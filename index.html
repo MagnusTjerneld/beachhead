@@ -12124,9 +12124,7 @@ function uiTick(force){
   for(const b of postRow.children){const kp=b.dataset.p==='off'||b.dataset.p==='def';b.disabled=sk?!kp:!usOn.length;b.setAttribute('aria-pressed',String(sk?sk.post===b.dataset.p:!!u&&u.post===b.dataset.p));}
   $('bStop').disabled=!usOn.length&&!sk;$('bRtb').disabled=!usOn.length&&!sk;
   /* KROK's question about a set-down (issue 201), over the main view until it is answered or put aside */
-  {const el=$('mapAsk'),qk=G.kroks.find(q=>!q.dead&&q.waitDrop&&q.waitDrop.ask&&!q.waitDrop.ask.quiet&&q.cargo===q.waitDrop.cg),W=qk&&qk.waitDrop;
-   /* otherwise a unit that stands still and waits for the captain (ö 9163 kp02): the newest line whose wait goes on, oldest asked last */
-   const LQ=W?null:G.log.find(l=>l.ask&&l.acts&&l.acts.length&&!l.askOff&&(()=>{try{return l.ask();}catch(_){return false;}})());
+  {const el=$('mapAsk'),Q=askBox(),qk=Q&&Q.qk,W=qk&&qk.waitDrop,LQ=Q&&Q.LQ;/* askBox, shared with the reminder (issue 277) */
    if(!W&&LQ){const key='L|'+LQ.t+'|'+LQ.who+'|'+LQ.text;
      if(el._k!==key){el._k=key;el.hidden=false;el.textContent='';const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=txt;return e;},la=mk('div','la','');
        for(const a of LQ.acts){const bt=mk('button','',a.l);bt.type='button';bt.addEventListener('click',ev=>{if(ev.detail>1)return;/* the second click of a double click lands on the next question (issue 278) */recEv('svar',{who:LQ.uid||LQ.who,text:LQ.text,val:a.l,via:'fråga'});/* issue 282 */a.f();LQ.acts=null;LQ.askOff=1;renderLog();uiTick(true);});la.appendChild(bt);}
@@ -12263,9 +12261,13 @@ function askSnd(){
   tone(g,now,'sine',1320,0,.004,.5,.14);tone(g,now,'sine',2640,0,.004,.12,.07);
   tone(g,now+.15,'sine',990,0,.004,.5,.26);tone(g,now+.15,'sine',1980,0,.004,.1,.1);return true;
 }
-/* someone stands waiting for an answer: KROK with the load on the hook and a question that has not been put aside with Vänta
-   (the same test as the banner over the main view, issue 201) */
-function askOpen(){return G.kroks.some(q=>!q.dead&&q.waitDrop&&q.waitDrop.ask&&!q.waitDrop.ask.quiet&&q.cargo===q.waitDrop.cg);}
+/* the question the box over the main view shows (issue 201; one function for the box and the reminder since issue 277): KROK with the
+   load on the hook and a question that has not been put aside with Vänta; otherwise a unit that stands still and waits for the captain
+   (ö 9163 kp02), the newest line whose wait goes on, oldest asked last */
+function askBox(){const qk=G.kroks.find(q=>!q.dead&&q.waitDrop&&q.waitDrop.ask&&!q.waitDrop.ask.quiet&&q.cargo===q.waitDrop.cg);if(qk)return{qk};
+  const LQ=G.log.find(l=>l.ask&&l.acts&&l.acts.length&&!l.askOff&&(()=>{try{return l.ask();}catch(_){return false;}})());return LQ?{LQ}:null;}
+/* someone stands waiting for an answer, for the reminder: only KROK's question, as before (issue 277 asks Magnus whether every question should ring) */
+function askOpen(){const Q=askBox();return!!Q&&!!Q.qk;}
 function squelch(ship){
   if(!AUD.ctx||!AUD.on)return;const now=AUD.ctx.currentTime;if(now-AUD.lastSq<.35)return;AUD.lastSq=now;
   const g=AUD.ctx.createGain();g.gain.value=.22;g.connect(AUD.master);
