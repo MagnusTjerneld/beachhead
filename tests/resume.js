@@ -1,6 +1,6 @@
 // Resume of a recorded game (issue 194 point 2, Magnus 16 nov): reads a recording (Spela in testrunda, the format is described in the file's
 // legend) and writes the game as a timeline: the player's taken points and losses beside what the enemy captain knew (seen, lost) and decided
-// (alarm, counter, reinf, wait, noreserve, hear, mute, level, silent, gather, retake; any other raw). Usage: node tests/resume.js fil.json [--utan-vet] [--bara-beslut]
+// (alarm, counter, reinf, wait, noreserve, hear, mute, level, silent, gather, retake; any other raw), and the trials and flags (issue 281). Usage: node tests/resume.js fil.json [--utan-vet] [--bara-beslut]
 //   --utan-vet     leave out the captain's seen and lost lines (what he knew)
 //   --bara-beslut  only the captain's decisions and the player's taken points
 // The player's side comes from the log lines of the recording (the points "X tagen.", the units "Träffad. Signalen bruten." and the crew),
@@ -9,6 +9,10 @@ const fs=require('fs');
 const fmt=t=>{t=Math.max(0,Math.floor(t));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
 const refTxt=refs=>(refs||[]).map(r=>r.u+(r.age!=null?' ('+Math.round(r.age)+' s sedan)':'')).join(', ');
 const whyTxt=w=>w?Object.keys(w).map(k=>k+' '+w[k]).join(', '):'';
+/* the trials and flags (issue 281): the head's flags, and the event flaggor when one is switched; the names are those of the game's FLAG_NAME */
+const FLAG_NAME={cap:'Fiendens kapten',share:'delad syn',know:'Vad vi vet',cap2:'Tyst anfall',turret:'Glugg',armor:'Pansar',patrol:'Patruller',retake:'Återtagande',reserve:'Reserv och samling',
+  kust:'Kustartilleri',selcam:'Kameran följer valet',fade:'Glesare skog runt kameran',tline:'Tidslinje',autopause:'Autopaus'};
+const flagTxt=(f,keys)=>(keys||Object.keys(f||{})).map(k=>(FLAG_NAME[k]||k)+(f[k]?' på':' av')).join(', ');
 function resume(rec,opt){
   opt=opt||{};const out=[],ev=(rec&&rec.events)||[];
   for(const e of ev){
@@ -17,6 +21,7 @@ function resume(rec,opt){
       if(!/^Avlyssnat/.test(e.text)&&(m=/^(.+?) tagen\./.exec(e.text)))out.push({t:e.t,side:'du',p:0,txt:'tog '+m[1].replace(/^Radiomasten vid /,'radiomasten vid ')});
       else if(/Signalen bruten|^Besättningen föll/.test(e.text))out.push({t:e.t,side:'du',p:1,txt:e.who?'förlorade '+e.who:'förlorade besättningen'});
       else if(/^Avlyssnat/.test(e.text)&&!opt.bara)out.push({t:e.t,side:'hör',p:3,txt:e.text.replace(/^Avlyssnat: /,'')});}
+    else if(e.type==='flaggor'&&!opt.bara)out.push({t:e.t,side:'prov',p:2,txt:'slog om '+flagTxt(e.flags,e.changed)});
     else if(e.type==='kapten'){
       const z=e.p||(e.z!=null?'zon '+e.z:'');
       switch(e.d){
@@ -36,11 +41,12 @@ function resume(rec,opt){
         default:{const{t,type,d,...r}=e;out.push({t:e.t,side:'kapten',p:2,txt:'beslut '+d+' '+JSON.stringify(r)});}}}}/* an unknown decision is written raw, so that the next kind shows (issue 290) */
   out.sort((a,b)=>a.t-b.t);
   return out.map(o=>fmt(o.t)+'  '+o.side.padEnd(10)+' '+o.txt);}
-module.exports={resume,fmt};
+module.exports={resume,fmt,flagTxt,FLAG_NAME};
 if(require.main===module){
   const f=process.argv[2];if(!f){console.log('node tests/resume.js inspelning.json [--utan-vet] [--bara-beslut]');process.exit(1);}
   const rec=JSON.parse(fs.readFileSync(f,'utf8'));
   const a=process.argv.slice(3),opt={utanVet:a.includes('--utan-vet'),bara:a.includes('--bara-beslut')};
   const last=(rec.events||[]).find(e=>e.type==='slut');
   console.log('Ö '+rec.seed+(rec.island?' '+rec.island:'')+(rec.doctrine?' · '+rec.doctrine:'')+(last?' · '+(last.won?'vunnet':'förlorat')+' vid '+fmt(last.t):''));
+  if(rec.flags)console.log('Prov och flaggor: '+flagTxt(rec.flags));
   for(const l of resume(rec,opt))console.log(l);}

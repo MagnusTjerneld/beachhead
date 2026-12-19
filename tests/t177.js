@@ -17,8 +17,8 @@ ok(typeof sv.cfg==='string'&&sv.cfg===B.W.cfgKey,'and carries the island\'s sett
   okNext=true;f();okNext=false;f();ok(said.length===2,'after one that went through, a new failure is said again ('+said.length+')');}
 // loading with other settings warns, with the same does not
 {const run=cfg=>{const said=[];const W={cfgKey:'A'};
-    const f=new Function('GAME_VER','restart','applySave','SAVE','G','WORLD','R3','renderLog','uiTick','say','fmtT','cardIds',cut('loadGame')+'\nreturn loadGame;')
-      ('s10',()=>{},()=>{},{},{time:0},W,null,()=>{},()=>{},(u,t)=>said.push(t),t=>t+' s','');
+    const f=new Function('GAME_VER','restart','applySave','SAVE','G','WORLD','R3','renderLog','uiTick','say','fmtT','cardIds','flagDiff',cut('loadGame')+'\nreturn loadGame;')
+      ('s10',()=>{},()=>{},{},{time:0},W,null,()=>{},()=>{},(u,t)=>said.push(t),t=>t+' s','',B.flagDiff/* issue 281 */);
     f({ver:'s10',saved:0,seed:1,island:'X',t:0,cfg});return said;};
   ok(!run('A').some(t=>/Varning/.test(t)),'a save with the same settings loads without a warning');
   ok(run('B').some(t=>/Varning: sparningen gjordes med andra inställningar/.test(t)),'a save with other settings warns');
