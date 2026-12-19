@@ -5,3 +5,8 @@ tests/*.png
 .DS_Store
 tests/map.log
 tests/.runtimes.json
+*.done
+*.mp4
+/*.jpg
+*-kontrollpunkter/
+tests/g2.js.*.tmp
