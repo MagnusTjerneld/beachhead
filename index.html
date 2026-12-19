@@ -3026,6 +3026,12 @@ function vargFoam(u,x,y,v){const F=u.wf||(u.wf=[]);if(v<3)return;
 /* how far a known enemy reaches the boat: its reach, GADDA.threat m more, and GADDA.mob m more for troops and vehicles that move */
 const gaddaFoes=()=>G.enemies.filter(e=>!e.dead&&e.seen&&(e.canGround&&e.range||e.seaRange));/* the known guns GÄDDA must keep clear of, the coast artillery by its seaRange (issue 170) */
 const gReach=e=>(e.seaRange||e.range)+GADDA.threat+(e.mobile?GADDA.mob:0);/* the coast artillery by its reach over the sea */
+/* issue 232: how far (x,y) lies outside a known enemy's reach, negative inside. The coast artillery fires only in its cone (kustSees, issue 172),
+   which is set once when the island is made, so behind the cone the margin is the distance to the cone's edges less GADDA.threat; the bunker's
+   embrasure turns towards a threat, so it keeps its whole circle */
+function gThreat(e,x,y){const dx=x-e.lx,dy=y-e.ly,d=Math.hypot(dx,dy),c=e.kind==='kust'&&e.cone;if(!c)return d-gReach(e);
+  const m=(c.a0+c.a1)/2,h=(c.a1-c.a0)/2;if(Math.abs(angWrap(Math.atan2(dy,dx)-m))<=h)return d-gReach(e);
+  let b=1e9;for(const a of[m-h,m+h]){const ux=Math.cos(a),uy=Math.sin(a),t=clamp(dx*ux+dy*uy,0,e.seaRange);b=Math.min(b,Math.hypot(dx-ux*t,dy-uy*t));}return b-GADDA.threat;}
 /* water deep enough for it: the grid's shallow cells reach up the beach (a cell can be 3 m over the sea at its middle), so the ground
    itself is read, at the cell's middle and 4 m out to each side, and must lie GADDA.draft m under the surface everywhere */
 function gaddaDeep(){const W=WORLD;if(W._gDeep)return W._gDeep;const N=GW*GH,A=new Uint8Array(N),g=W.baseGrid||W.grid;
@@ -3055,19 +3061,19 @@ function gaddaSpot(u,tx,ty){const R=u.range-10,r0=GADDA.minR+10,ks=gaddaFoes();c
   const x0=Math.max(0,Math.floor((tx-R)/CELL)),x1=Math.min(GW-1,Math.floor((tx+R)/CELL)),y0=Math.max(0,Math.floor((ty-R)/CELL)),y1=Math.min(GH-1,Math.floor((ty+R)/CELL));
   let best=null,bc=1e18;
   for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){const i=gy*GW+gx;if(!seaPass(i)||own>=0&&lab[i]!==own)continue;const x=gx*CELL+CELL/2,y=gy*CELL+CELL/2,d=Math.hypot(x-tx,y-ty);if(d>R||d<r0)continue;
-    let n=0,cl=1e9;for(const e of ks){const m=Math.hypot(x-e.lx,y-e.ly)-gReach(e);if(m<=0)n++;else cl=Math.min(cl,m);}
+    let n=0,cl=1e9;for(const e of ks){const m=gThreat(e,x,y);if(m<=0)n++;else cl=Math.min(cl,m);}
     /* nearest the boat, but with GADDA.clear m to spare beyond every reach when the water allows */
     /* and rather 25 m out from the shore than tucked in under it, and inside the radio net when the water allows, so that the boat can
        still be given orders there (Magnus 26 okt: it went out of the net for a target and could not be reached) */
     const c=Math.hypot(x-u.x,y-u.y)+n*5000+Math.max(0,GADDA.clear-cl)*4+Math.max(0,25-navField(WORLD)[i])*3+(inNet(x,y)?0:GADDA.offNet)+(oth.some(q=>Math.hypot(q.x-x,q.y-y)<GADDA.form)?GADDA.sepCost:0);if(c<bc){bc=c;best={x,y,n};}}
-  if(best&&best.n)best.exp=ks.filter(e=>Math.hypot(best.x-e.lx,best.y-e.ly)<=gReach(e)).map(e=>ename(e)).join(', ');
+  if(best&&best.n)best.exp=ks.filter(e=>gThreat(e,best.x,best.y)<=0).map(e=>ename(e)).join(', ');
   return best;}
 /* the water inside the reach of a known enemy that fires on the ground (and GADDA.threat m more): the way goes round it when it can,
    at forty times the cost per metre. Renewed when what is known changes, at most once a second */
 function gaddaHot(){const H=G.gHot||(G.gHot={t:-9,k:'',v:0,m:new Uint8Array(GW*GH)});if(G.time-H.t<1)return H;H.t=G.time;
   const ks=gaddaFoes(),k=ks.map(e=>e.id+':'+Math.round(e.lx)+':'+Math.round(e.ly)).join();if(k===H.k)return H;
   H.k=k;H.v++;H.m.fill(0);for(const e of ks){const R=gReach(e),x0=Math.max(0,Math.floor((e.lx-R)/CELL)),x1=Math.min(GW-1,Math.floor((e.lx+R)/CELL)),y0=Math.max(0,Math.floor((e.ly-R)/CELL)),y1=Math.min(GH-1,Math.floor((e.ly+R)/CELL));
-    for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++)if(Math.hypot(gx*CELL+5-e.lx,gy*CELL+5-e.ly)<=R)H.m[gy*GW+gx]=1;}
+    for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++)if(gThreat(e,gx*CELL+5,gy*CELL+5)<=0)H.m[gy*GW+gx]=1;}
   H.cost=i=>H.m[i]?40:1;return H;}
 /* the boat in the water (26 okt, Magnus: "beter sig som en båt och inte en bil på vatten"). Its speed is its own, apart from where the
    bow points: the jets push along the hull, the water holds it back hard sideways and lightly ahead, so in a sharp turn at speed it
@@ -3212,7 +3218,7 @@ const turnWet=(i,x,y)=>{if(gaddaDeep()[i]!==1||navField(WORLD)[i]<GADDA.navD)ret
 function hullX(a,b){if(!b)return false;const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/3));for(let k=1;k<=n;k++){const L=shipLocal(a.x+(b.x-a.x)*k/n,a.y+(b.y-a.y)*k/n);if(Math.abs(L.lat)<21&&Math.abs(L.fwd)<50)return true;}return false;}
 function gaddaHull(u){const L=shipLocal(u.x,u.y);if(Math.abs(L.lat)<19&&Math.abs(L.fwd)<48){const s=L.lat<0?-1:1,p=shipPos(s*19,L.fwd);u.x=p[0];u.y=p[1];u.bvx*=.2;u.bvy*=.2;u.v=Math.hypot(u.bvx,u.bvy);}}
 const gaddaPainted=e=>!e.dead&&e.visibleNow;
-const gaddaExposed=u=>gaddaFoes().some(e=>Math.hypot(u.x-e.lx,u.y-e.ly)<=gReach(e));/* issue 170: also the coast artillery */
+const gaddaExposed=u=>gaddaFoes().some(e=>gThreat(e,u.x,u.y)<=0);/* issue 170: also the coast artillery; issue 232: in its cone */
 /* a robot at an enemy a unit sees now, if the robots already on their way will not finish it */
 /* the robot box is raised before the first shot (issue 149, Magnus 4 nov, provspel ö 2169): u.lift 0..1 is part of the simulation, GADDA_LIFT per
    second, up while the boat aims or lies in firing position, down otherwise; nothing is fired below 1 (an old save has no u.lift: 0) */
@@ -3236,7 +3242,7 @@ function gaddaAfter(u){if(u.ammo>=1)return;gaddaHome(u);say(u,'Robotarna slut. �
 function gaddaOut(u){const ks=gaddaFoes(),lab=gaddaSeaLab(),own=gaddaPiece(u.x,u.y),R=400;
   const x0=Math.max(0,Math.floor((u.x-R)/CELL)),x1=Math.min(GW-1,Math.floor((u.x+R)/CELL)),y0=Math.max(0,Math.floor((u.y-R)/CELL)),y1=Math.min(GH-1,Math.floor((u.y+R)/CELL));let best=null,bd=1e9;
   for(let gy=y0;gy<=y1;gy+=2)for(let gx=x0;gx<=x1;gx+=2){const i=gy*GW+gx;if(!seaPass(i)||own>=0&&lab[i]!==own)continue;const x=gx*CELL+CELL/2,y=gy*CELL+CELL/2,d=Math.hypot(x-u.x,y-u.y);if(d>R||d>=bd)continue;
-    if(ks.some(e=>Math.hypot(x-e.lx,y-e.ly)<gReach(e)+GADDA.clear*.5))continue;bd=d;best={x,y};}
+    if(ks.some(e=>gThreat(e,x,y)<GADDA.clear*.5))continue;bd=d;best={x,y};}
   return best;}
 function gaddaBreak(u){gaddaHome(u);const p=gaddaOut(u);if(p){u.orders.unshift({type:'move',x:p.x,y:p.y,post:u.post,out:1});u.path=null;}}
 function gaddaHome(u){if(u.orders[0]&&u.orders[0].type==='rtb')return;u.orders=u.orders.filter(o=>o.type!=='rtb');u.orders.unshift({type:'rtb',post:u.post});u.path=null;u.rtb=true;}
