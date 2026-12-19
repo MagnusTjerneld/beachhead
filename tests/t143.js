@@ -47,7 +47,7 @@ B.TURRET.on=true;
 /* the chart: the cone for a spotted bunker only */
 const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split(String.fromCharCode(13)).join('');/* a Windows checkout has CRLF */
 const i0=src.indexOf('// enemies\n  for(const e of G.enemies){'),dr=src.slice(i0,i0+5000);
-ok(i0>0&&/if\(!e\.seen\|\|e\.dead\)continue;/.test(dr.slice(0,200))&&/else if\(e\.kind==='turret'\)\{[^]*?const tc=turrCone\(e\);if\(tc\)\{[^]*?ctx\.arc\(x,y,e\.range,tc\.a0,tc\.a1\)/.test(dr),'the map draws a bunker only when it is spotted, and as a cone');
+ok(i0>0&&/if\(!e\.seen\|\|e\.dead&&!deadHid\(e\)\)continue;/.test(dr.slice(0,200))/* issue 256: a dead one we do not know of is drawn as last seen */&&/else if\(e\.kind==='turret'\)\{[^]*?const tc=turrCone\(e\);if\(tc\)\{[^]*?ctx\.arc\(x,y,e\.range,tc\.a0,tc\.a1\)/.test(dr),'the map draws a bunker only when it is spotted, and as a cone');
 ok(B.turrCone(e)===e.cone&&B.turrCone({kind:'tank',cone:e.cone})===null,'turrCone: a bunker with a cone; nothing else');
 /* ---- the armour ---- */
 const T={kind:'tank',x:0,y:0,hd:0,hp:160,maxhp:160},Lt={kind:'light',x:0,y:0,hd:0,hp:60,maxhp:60},side=(t,a)=>B.armorF(t,{x:Math.cos(a)*100,y:Math.sin(a)*100});
