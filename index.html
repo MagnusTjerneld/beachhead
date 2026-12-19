@@ -2611,7 +2611,7 @@ function step(dt){
     if(mineWalled(cellIdx(u.x,u.y))&&!mineWalled(cellIdx(u._px,u._py))){u.x=u._px;u.y=u._py;u.path=null;}}
   /* HÖK keep apart (18 okt, Magnus: they hovered inside each other when they circled the same point): two closer than HOK_SEP
      are pushed apart along the line between them, the one flown by hand stays where it is */
-  {const H=G.units.filter(u=>u.kind==='drone'&&!u.dead);for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){const a=H[i],b=H[j];if(a.pad||b.pad)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=HOK_SEP)continue;
+  {const H=G.units.filter(u=>u.kind==='drone'&&!u.dead);for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++){const a=H[i],b=H[j];if(a.pad||b.pad||a.landed||b.landed)continue;/* issue 224: a landed HÖK stands where landWhy let it, HOKLAND.gap from the next */let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=HOK_SEP)continue;
     if(d<.01){const t=(i*2.4+j)%TAU;dx=Math.cos(t);dy=Math.sin(t);d=.01;}const m=(HOK_SEP-d)/d,fa=G.ctrl===a.id?0:G.ctrl===b.id?1:.5,fb=1-fa;
     a.x-=dx*m*fa;a.y-=dy*m*fa;b.x+=dx*m*fb;b.y+=dy*m*fb;}}
   capTick(dt);
