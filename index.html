@@ -4370,7 +4370,7 @@ function move(u,dt){
   }
   if(u.waitT&&G.time<u.waitT){u.state='Ingen framkomlig väg';return;}
   if(u.unsafeWait&&(u.override||G.ctrl===u.id)){u.unsafeWait=false;u.wayWait=false;u.hold=false;}
-  if(u.unsafeWait&&G.time<(u.safeT||0)){if(u.waitTxt)u.state=u.waitTxt;return;}
+  if(u.unsafeWait&&G.time<(u.safeT||0)&&!(o.type==='rtb'&&u.kind==='tank'&&G.time-(u.lastHit??-99)<1)){if(u.waitTxt)u.state=u.waitTxt;return;}/* issue 310: hit while waiting on the way home, it looks again at once */
   if(!u.path||!u.path.length||u.pathFor!==o||Math.hypot(tx-u.pathT.x,ty-u.pathT.y)>20){
     if(u.air)u.path=airPath(u,tx,ty,o);
     else{let pth=null;
@@ -4396,7 +4396,13 @@ function move(u,dt){
            plain way. Driving home is the unit's own safety decision, on Offensiv too */
         if(home){const pl=astar(u.x,u.y,tx,ty,pass,costFor(pathPost(u,o.post))),L=p=>{let t=0,q=u;for(const r of p){t+=Math.hypot(r.x-q.x,r.y-q.y);q=r;}return t;};
           const thru=p=>!!p&&G.enemies.some(f=>!f.dead&&f.seen&&f.canGround&&p.some(r=>Math.hypot(r.x-u.x,r.y-u.y)>35&&Math.hypot(r.x-f.lx,r.y-f.ly)<f.range));
+          /* issue 310 (Magnus 20 dec): a VARG already in reach and under fire does not wait; it drives out at once, to the nearest spot
+             out of reach (escapePt) and from there on home; with no such spot near, by the way round the threats (or the plain way) */
+          const under=G.time-(u.lastHit??-99)<3;
           if(o.direct)pth=pl;
+          else if(under&&o.via){pth=pth||pl;u.unsafeWait=false;}
+          else if(under&&pl&&(!pth||thru(pth)||L(pth)>Math.max(L(pl)*RTB_WAY.k,L(pl)+RTB_WAY.add))){const p=escapePt(u);u.unsafeWait=false;
+            if(p){o.via=p;u.path=null;u.pathFor=null;return;}pth=pth||pl;}/* the way that keeps out of reach where it can, which leaves it soonest */
           else if(pl&&(!pth||thru(pth)||L(pth)>Math.max(L(pl)*RTB_WAY.k,L(pl)+RTB_WAY.add))){const lp=L(pl),lr=pth?L(pth):0,km=m=>(m/1000).toFixed(1).replace('.',',')+' km',hm=svcHome(u),b=fieldMedic(u),
               by=G.enemies.filter(f=>!f.dead&&f.seen&&f.canGround&&pl.some(r=>Math.hypot(r.x-f.lx,r.y-f.ly)<f.range)).slice(0,3).map(ename);
             u.path=null;u.pathFor=null;u.waitT=0;u.unsafeWait=true;u.safeT=G.time+5;u.state=u.waitTxt='Väntar: raka vägen till '+(hm?hm.name:'HMS Birka')+' går genom '+(by.length?by.join(' och '):'kända hot');
