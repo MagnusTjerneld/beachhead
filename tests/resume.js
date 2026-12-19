@@ -1,6 +1,6 @@
 // Resume of a recorded game (issue 194 point 2, Magnus 16 nov): reads a recording (Spela in testrunda, the format is described in the file's
 // legend) and writes the game as a timeline: the player's taken points and losses beside what the enemy captain knew (seen, lost) and decided
-// (alarm, counter, reinf, wait, noreserve, hear, mute, level, silent). Usage: node tests/resume.js fil.json [--utan-vet] [--bara-beslut]
+// (alarm, counter, reinf, wait, noreserve, hear, mute, level, silent, gather, retake; any other raw). Usage: node tests/resume.js fil.json [--utan-vet] [--bara-beslut]
 //   --utan-vet     leave out the captain's seen and lost lines (what he knew)
 //   --bara-beslut  only the captain's decisions and the player's taken points
 // The player's side comes from the log lines of the recording (the points "X tagen.", the units "Träffad. Signalen bruten." and the crew),
@@ -30,7 +30,10 @@ function resume(rec,opt){
         case'hear':out.push({t:e.t,side:'kapten',p:2,txt:'hör skott och larmar vid '+z+(e.n?', '+e.n+' pjäser vrids':'')});break;
         case'mute':out.push({t:e.t,side:'kapten',p:2,txt:'en tyst post vid '+z+' ger larm'+(e.n?', '+e.n+' pjäser vrids':'')});break;
         case'level':if(!opt.bara)out.push({t:e.t,side:'kapten',p:3,txt:'nivå '+(e.lvl==='alarm'?'larm':'lugnt')});break;
-        case'silent':out.push({t:e.t,side:'kapten',p:0,txt:'ledningen tystnar (ledningscentralen tagen)'});break;}}}
+        case'gather':out.push({t:e.t,side:'kapten',p:1,txt:'samlar '+e.n+' förband'+(e.at?' vid '+e.at.x+','+e.at.y:'')+' före motanfall mot '+z+(e.why?' ['+whyTxt(e.why)+']':'')});break;/* issue 290 */
+        case'retake':{const ph=e.why&&e.why.ph;out.push({t:e.t,side:'kapten',p:ph==='done'?0:1,txt:ph==='start'?'framme vid '+z+', räknar ned för att ta tillbaka den':ph==='break'?'nedräkningen vid '+z+' bryts':ph==='done'?'tar tillbaka '+z:'återtagande vid '+z+(e.why?' ['+whyTxt(e.why)+']':'')});break;}
+        case'silent':out.push({t:e.t,side:'kapten',p:0,txt:'ledningen tystnar (ledningscentralen tagen)'});break;
+        default:{const{t,type,d,...r}=e;out.push({t:e.t,side:'kapten',p:2,txt:'beslut '+d+' '+JSON.stringify(r)});}}}}/* an unknown decision is written raw, so that the next kind shows (issue 290) */
   out.sort((a,b)=>a.t-b.t);
   return out.map(o=>fmt(o.t)+'  '+o.side.padEnd(10)+' '+o.txt);}
 module.exports={resume,fmt};
