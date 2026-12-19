@@ -4526,7 +4526,7 @@ const capFree=(e,ex)=>!e.dead&&e.mobile&&!e.march&&!e.gath&&e.guard==null&&!e.tg
 function capSend(list,p,n,leash,z,spread,C){let k=0;for(const e of list){if(k>=n)break;let tx=p.x,ty=p.y;if(spread){const a=hash2(G.seed|0,C.idx*8+k,91)*TAU;tx+=Math.cos(a)*spread;ty+=Math.sin(a)*spread;}
     const pth=astar(e.x,e.y,tx,ty,passLand,()=>1);if(!pth||!pth.length)continue;e.march=pth;e.mi=0;e.route=null;e.hx=tx;e.hy=ty;e.leash=Math.max(e.leash||0,leash);e.capTo=z;e.capT=G.time;e.capArr=null;e.capKeep=false;k++;}return k;}
 /* a troop the captain sent stands where it was sent for RETAKE.hold s, and a gathering one stands too; only then does it go back to its patrol (issue 189, review 17 nov) */
-const capHold=e=>e.gath||e.capTo!=null&&(e.capKeep||G.time-e.capT<RETAKE.hold);/* capKeep: the troops that took a station back stay on it as its guard */
+const capHold=e=>e.gath||e.capTo!=null&&(e.capKeep||G.time-(e.capArr??e.capT)<RETAKE.hold);/* capKeep: the troops that took a station back stay on it as its guard; the hold counts from the arrival, not the send (issue 238: after a march over 150 s it was over at once) */
 const capRelease=e=>{e.capTo=null;e.capArr=null;e.capKeep=false;};
 /* the reserve for the command centre (issue 194): the RESERVE.keep nearest mobile troops, never sent away while it stands */
 function capHeld(){const H=new Set(),c=RESERVE.on&&G.relays.find(r=>r.type==='central');if(!c||c.captured)return H;
