@@ -3242,7 +3242,7 @@ const GADDA_LIFT=.8;
 function gaddaTrain(u,tx,ty){u.liftUp=true;u.trainWant=clamp(angWrap(Math.atan2(ty-u.y,tx-u.x)-u.heading),-GADDA.arc,GADDA.arc);}
 const gaddaTrained=u=>Math.abs((u.trainWant||0)-(u.train||0))<.06;
 function gaddaFire(u,e){if(u.cd>0||u.ammo<1||(u.lift||0)<1)return false;
-  const inbound=G.fx.reduce((s,f)=>f.k==='shot'&&!f.done&&f.side==='f'&&f.tg===e&&f.ws==='gadda'?s+f.dmg*dmgMult(f.a,e,'gadda'):s,0);if(inbound>=e.hp)return false;
+  const inbound=G.fx.reduce((s,f)=>f.k==='shot'&&!f.done&&f.side==='f'&&f.tg===e&&f.ws==='gadda'?s+hitDmg(f,e):s,0);if(inbound>=e.hp)return false;
   u.cd=1/u.rate;u.ammo-=1;G.gaddaFired=(G.gaddaFired||0)+1;if(!e.isStruct)e.reveal=Math.max(e.reveal,2);shoot(u,e,u.dmg,GADDA.acc,'f','gadda');gaddaAfter(u);return true;}
 /* a robot at a point: it lands within GADDA.spread m of it */
 function gaddaFirePt(u,x,y){if(u.cd>0||u.ammo<1||(u.lift||0)<1)return false;u.cd=1/u.rate;u.ammo-=1;G.gaddaFired=(G.gaddaFired||0)+1;const r=Math.sqrt(Math.random())*GADDA.spread,a=Math.random()*TAU,x2=x+Math.cos(a)*r,y2=y+Math.sin(a)*r;
@@ -3564,7 +3564,7 @@ function fireAt(u,tgt){
   const d=dist(u,tgt);
   /* no robot at a target that the robots and shells already on their way will finish if they hit (18 okt, issue 31: a wing of four
      fired five at a robot team one robot kills); if one misses, the next robot goes when it has */
-  const inbound=G.fx.reduce((s,f)=>f.k==='shot'&&!f.done&&f.side==='f'&&f.tg===tgt&&(f.ws==='rocket'||f.ws==='cannon')?s+f.dmg*dmgMult(f.a,tgt,f.w):s,0);
+  const inbound=G.fx.reduce((s,f)=>f.k==='shot'&&!f.done&&f.side==='f'&&f.tg===tgt&&(f.ws==='rocket'||f.ws==='cannon')?s+hitDmg(f,tgt):s,0);/* issue 234: with directed armour */
   if(u.ammo>=1&&u.cd<=0&&d<=reachR(u,tgt)&&inbound<tgt.hp){u.cd=1/u.rate;u.ammo-=1;shoot(u,tgt,u.dmg,u.acc,'f','rocket');if(u.ammo<1){/* the last robot fired at another target than the ordered one: the ordered target decides (prov 24 okt, ö 2915 kp17: "Skicka mig till service" and "Återvänder för att ladda om" came one after the other) */const ot=u.orders[0]&&u.orders[0].type==='attack'?u.orders[0].enemy:null;if(hokDry(u,tgt)||ot&&ot!==tgt&&hokDry(u,ot))return;say(u,'Robotarna slut. Skicka mig till service, Birka eller en tagen verkstad, för att ladda om.',[{l:'Till service',f:()=>goRtb(u,'Återvänder för att ladda om.',true)}]);}}
   if(!tgt.dead&&u.mgcd<=0&&d<=MG.range&&tgt.cls!=='armor'){u.mgcd=1/MG.rate;shoot(u,tgt,MG.dmg,MG.acc,'f','mg');}
 }
@@ -4883,6 +4883,8 @@ function shoot(a,t,dmg,acc,side,w){
 /* how hard a hit shakes the camera of the unit taking it: a rifle round barely, a shell or a missile fully. Blasts and mines,
    which set lastHit without a shot, shake fully */
 const JOLT={e_rifle:.2,e_auto:.45,e_shell:1,e_at:1,e_sam:1,flak:.8};
+/* what shot f takes off t when it hits, with directed armour (issue 234: resolveShot, and fireAt's and gaddaFire's count of what is already on its way) */
+const hitDmg=(f,t)=>f.dmg*dmgMult(f.a,t,f.w)*(f.side==='e'||!isBj(t)?armorF(t,f.a):1);
 function resolveShot(f){
   f.done=true;const t=f.tg,W=WSPEC[f.ws];
   if(f.ws==='gadda'){/* every robot that lands goes off with a bang (omprov 26 okt, Magnus: only the last one, which destroyed the target, was heard) */if(f.coord){gaddaBlast(f);return;}G.fx.push({k:'boom',x:f.x2,y:f.y2,t:0,ttl:1,small:true});}
@@ -4891,7 +4893,7 @@ function resolveShot(f){
   if(W.flak||!f.hit||!live){G.fx.push({k:'puff',x:f.x2,y:f.y2,h:f.h2,t:0,ttl:W.flak?1.2:.9,c:W.flak?0x2a2a2a:f.h2>groundY(f.x2,f.y2)+1?0x6a665e:0x8a7458,s:W.flak?3:f.ws==='cannon'||f.ws==='e_shell'?2.4:1.1,hit:false,ws:f.ws});}
   if(!f.hit||!live)return;
   G.fx.push({k:'spark',x:f.x2,y:f.y2,h:f.h2,t:0,ttl:.18,ws:f.ws,armor:t.cls==='armor'||(!t.cls&&!t.isStruct&&t.kind==='tank')});
-  t.hp-=f.dmg*dmgMult(f.a,t,f.w)*(f.side==='e'||!isBj(t)?armorF(t,f.a):1);
+  t.hp-=hitDmg(f,t);
   if(f.side==='e'){t.lastHit=G.time;t.joltT=G.time;t.jolt=JOLT[f.ws]??.5;}
   if(t.hp<=0){if(t.isShip)killShip(t);else if(t.isStruct)killStruct(t,f.a,'shot');else if(f.side==='f')killEnemy(t,f.a);else if(t.kind==='krok')killKrok(t);else killUnit(t,null);}
 }
