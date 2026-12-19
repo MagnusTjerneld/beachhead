@@ -1493,7 +1493,7 @@ function buildWorldTry(seed,tryK,type,move){
      and the ways are the same every time (it draws nothing from the world's random sequence) */
   if(PATROL.on)W._pat=()=>{W._pat=null;/* run once, from defenseDress, when the buildings stand: the patrols leave the placement of everything else as it was */const nz=lz.length,sz=nz<=PATROL.size[0]?0:nz>=PATROL.size[1]?1:.5;let nW=Math.round(PATROL.n[0]+(PATROL.n[1]-PATROL.n[0])*sz)+(doctrine==='rorligt'?1:doctrine==='fastning'?-1:0);nW=clamp(nW,PATROL.n[0],PATROL.n[1]);
     const hs=(a2,b2)=>hash2(s|0,a2,b2+771),isP=e=>e.kind==='light'&&e.route;let have=E.filter(e=>e.route).length;
-    const free=E.filter(e=>(e.kind==='light'||e.kind==='tank'||e.kind==='at')&&!e.cover&&e.guard==null&&!e.route).sort((a2,b2)=>(a2.kind==='at'?0:1)-(b2.kind==='at'?0:1)||(a2.id<b2.id?-1:1));
+    const free=E.filter(e=>(e.kind==='light'||e.kind==='tank'||e.kind==='at')&&!e.cover&&e.guard==null&&!e.route&&!e.anc/* issue 213: the fortress's reserve stays round the wreck (issue 139) */).sort((a2,b2)=>(a2.kind==='at'?0:1)-(b2.kind==='at'?0:1)||(a2.id<b2.id?-1:1));
     /* too few free units (the budget went to bunkers, 2024): to reach two, an observation post walks. The ground cover of the air defence stays with it
        (Magnus 17 nov, morning report: rather one patrol fewer) */
     if(have+free.length<2)for(const kd of['inf'])for(const e of E)if(e.kind===kd&&!e.route&&!free.includes(e)&&e.guard==null&&have+free.length<2){free.push(e);delete e.cover;}
