@@ -4611,7 +4611,8 @@ function capLog(C,d){d.t=G.time;C.decT=G.time;C.log.push(d);if(C.log.length>300)
   if(REC.on)recEv('kapten',{d:d.type,z:d.z,p:(G.relays[d.z]||{}).id,n:d.n,refs:capRefs(C,d.refs),why:d.why,at:d.at?{x:r0(d.at.x),y:r0(d.at.y)}:undefined});return d;}
 function capAlarm(pt,ex){let n=0;for(const e of G.enemies)if(!e.dead&&!e.mobile&&e.kind!=='kust'&&capZone(e)!==ex&&Math.hypot(e.x-pt.x,e.y-pt.y)<=CAP.alarmR){e.alert={t:G.time,x:pt.x,y:pt.y};n++;}
   return n;}
-function capTick(dt){if(!CAP.on||G.over)return;let C=G.eCap;if(!C)C=G.eCap={idx:0,next:0,histT:0,slowT:0,hist:new Map(),seen:new Map(),zones:[],log:[],stat:{},q:new Map(),mute:[],rollT:CAP.roll,ear:{q:new Map(),ev:[]}};
+function capTick(dt){{const C0=G.eCap;if(C0&&C0.gath&&!capUp()){for(const e of C0.gath.u){e.gath=false;capRelease(e);}C0.gath=null;}}/* issue 239: a silent captain lets a gathering go, else the troops stood at the rally point for good */
+  if(!CAP.on||G.over)return;let C=G.eCap;if(!C)C=G.eCap={idx:0,next:0,histT:0,slowT:0,hist:new Map(),seen:new Map(),zones:[],log:[],stat:{},q:new Map(),mute:[],rollT:CAP.roll,ear:{q:new Map(),ev:[]}};
   if(!capUp()){C.silent=true;if(!shareUp()&&!C.hushed){C.hushed=true;C.hushedT=G.time;recEv('kapten',{d:'silent'});if(capStation())say(null,'Fiendens ledning har tystnat.');}return;}C.silent=false;
   if(G.time>=C.histT){C.histT=G.time+CAP.hist;capRead(C);}
   capAlert(C);capGather(C);capRetake(C,dt);
