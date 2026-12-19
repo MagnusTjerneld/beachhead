@@ -5584,6 +5584,9 @@ function crewTick(c,dt){
   if(o.type==='move'){tx=o.x;ty=o.y;c.state='Går till '+sq(tx,ty);}
   else if(o.type==='board'){const v=o.unit;
     if(!crewCan(v)||v.crew||v.carried){c.orders.shift();c.path=null;say(c,c.name+' kan inte gå ombord på '+(v?v.name:'fordonet')+'.');return;}
+    /* issue 252: aboard a KROK only while its landing for this crew is its order; a new order, a retreat, a cleared queue or flying it
+       by hand ends the landing, and the crew stays where it is instead of walking after KROK */
+    if(v.kind==='krok'&&!(v.orders[0]&&v.orders[0].type==='crewland'&&v.orders[0].unit===c)){c.orders.shift();c.path=null;c.state='Väntar på order';return;}
     tx=v.x;ty=v.y;arr=CREW.boardR;c.state='Går till '+v.name;
     if(Math.hypot(c.x-tx,c.y-ty)<=arr){if(crewStill(v)){crewBoard(c,v);return;}c.state='Väntar på att '+v.name+' stannar';c.path=null;return;}}
   else if(o.type==='birka'){
