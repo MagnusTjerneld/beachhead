@@ -2523,9 +2523,13 @@ function beachGo(inn){const S=G.beach;if(!S)return false;
 /* ground units in her way are pushed aside, out of the hull, and plan their way anew (to the beach and to the harbour) */
 function beachShove(){for(const u of G.units){if(u.dead||u.carried||(u.air&&!u.onPad)||onDeck(u.x,u.y))continue;const m=shipLocal(u.x,u.y);
   if(Math.abs(m.lat)<19&&Math.abs(m.fwd)<50){const q=shipPos((m.lat<0?-1:1)*21,m.fwd);u.x=q[0];u.y=q[1];u.path=null;}}}
+const RAMP_SAY=8;/* issue 223: s with someone on a ramp before the log says who */
 function beachTick(dt){const S=G.beach;if(!S||!beachMoving())return;const B=WORLD.beach,R=G.ramp||{bow:1,side:1};
   /* the ramps fold up before she moves, once nobody is on them */
-  if(S.ph==='ramp'){const on=G.units.filter(u=>!u.dead&&!u.carried&&(onRamp(u.x,u.y)||onSideRamp(u.x,u.y)));S.hold=on.length>0;
+  if(S.ph==='ramp'){const on=G.units.filter(u=>!u.dead&&!u.carried&&!aloft(u)&&(onRamp(u.x,u.y)||onSideRamp(u.x,u.y)));S.hold=on.length>0;/* issue 223: what flies over a ramp does not hold her */
+    /* issue 223: one with an order that stands on the ramp is not driven off; after RAMP_SAY s the log says who holds her, once until the ramps are clear */
+    if(S.hold&&(S.holdT||0)+dt>RAMP_SAY&&!S.holdSaid){S.holdSaid=true;say(null,'HMS Birka kan inte fälla upp ramperna: '+on.map(u=>u.name).join(', ')+' står på rampen.');}
+    if(!S.hold)S.holdSaid=false;
     /* one standing there with nothing to do drives off it, out from the ship, after 3 s */
     S.holdT=S.hold?(S.holdT||0)+dt:0;if(S.holdT>3)for(const u of on)if(!u.orders.length&&!u.mission){const m=shipLocal(u.x,u.y),q=onRamp(u.x,u.y)?shipPos(clamp(m.lat,-12,12),RAMP.bow-rampReach()-8):shipPos(RAMP.side+rampReach()+8,m.fwd);u.orders=[{type:'move',x:q[0],y:q[1],post:u.post}];u.path=null;}
     if(S.hold||R.bow>0||R.side>0)return;S.ph='run';S.v=0;S.holdT=0;}
