@@ -13498,10 +13498,13 @@ function loadGame(sv){if(!sv)return false;if(sv.ver!==GAME_VER){say(null,'Sparni
   if(cfgOff)say(null,'Varning: sparningen gjordes med andra inställningar för ön (fiendens budget, kustens bunkrar, patrullerna eller öns form) än de som gäller nu. Ön är byggd med dagens, så terrängen och försvaret kan skilja sig från läget i sparningen.');
   /* issue 281: the trials and flags the save was made with; the game goes on with today's, so the player is told which differ */
   const fd=flagDiff(sv.flags);if(fd.length)say(null,'Varning: sparningen gjordes med andra prov och flaggor än de som gäller nu ('+fd.join(', ')+' när den sparades). Spelet går vidare med dagens, så fienden kan bete sig annorlunda än i sparningen. Ändra under Inställningar › Prov… för att spela som då.');return true;}
+/* a save picked in a list or a checkpoint (issue 287): the version is looked at before the title's island is started, or one in an older
+   format left the player in the middle of the title's island with the game running; on the title screen a box says why */
+function loadPick(sv){if(sv&&sv.ver!==GAME_VER&&TITLE.on){recAsk('Sparningen är gjord i ett äldre sparformat och kan inte laddas.',[['Stäng',null]]);return;}if(sv&&TITLE.on)startGame();loadGame(sv);}
 /* the list in Inställningar: each slot with its island and time, Ladda on those of this version */
 function saveDialog(){const rows=[...SAVE.auto,SAVE.man].map(k=>({k,m:saveMeta(saveRead(k))})).filter(x=>x.m).sort((a,b)=>a.m.saved<b.m.saved?1:-1);
   if(!rows.length){recAsk('Det finns inga sparade spel i den här webbläsaren än. Spelet sparar av sig självt varje minut.',[['Stäng',null]]);return;}
-  recAsk('Sparade spel, senaste först. Ett spel i ett äldre sparformat kan inte laddas.',[...rows.map(x=>[(x.k===SAVE.man?'Ditt: ':'Auto: ')+x.m.island+' '+fmtT(x.m.t)+', sparat '+new Date(x.m.saved).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+(x.m.ok?'':' (äldre format)'),()=>{if(TITLE.on)startGame();loadGame(saveRead(x.k));}]),['Avbryt',null]]);}
+  recAsk('Sparade spel, senaste först. Ett spel i ett äldre sparformat kan inte laddas.',[...rows.map(x=>[(x.k===SAVE.man?'Ditt: ':'Auto: ')+x.m.island+' '+fmtT(x.m.t)+', sparat '+new Date(x.m.saved).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+(x.m.ok?'':' (äldre format)'),()=>loadPick(saveRead(x.k))]),['Avbryt',null]]);}
 /* a link that ends in #tf-<id> puts the case first on the title screen */
 /* a link that ends in #bana-... puts that map first on the title screen (issue 145) */
 const BANA_BOOT=(()=>{try{return banaParse(location.hash);}catch(_){return null;}})();
@@ -13509,7 +13512,7 @@ const TF_BOOT=(()=>{try{const m=/^#tf-([a-z0-9]+)$/.exec(location.hash||'');retu
 /* a checkpoint of a recording as a starting point (22 okt): each checkpoint holds the whole state as a save, and this loads it */
 function loadCheckpoints(text){let r=null;try{r=JSON.parse(text);}catch(_){}const cps=r&&Array.isArray(r.events)?r.events.filter(e=>e.type==='kontrollpunkt'&&e.save):[];
   if(!cps.length){recAsk(r&&r.events?'Inspelningen har inga kontrollpunkter med spelläge. Inspelningar gjorda före 22 oktober saknar det.':'Filen är inte en inspelning från spelet.',[['Stäng',null]]);return;}
-  recAsk('Kontrollpunkter i inspelningen från '+(r.island||('ö '+r.seed))+'. Spelet startar pausat där läget var.',[...cps.map((e,i)=>[(i+1)+'. '+fmtT(e.save.t)+(e.note?' · '+e.note.slice(0,48):''),()=>{if(TITLE.on)startGame();loadGame(e.save);}]),['Avbryt',null]]);}
+  recAsk('Kontrollpunkter i inspelningen från '+(r.island||('ö '+r.seed))+'. Spelet startar pausat där läget var.',[...cps.map((e,i)=>[(i+1)+'. '+fmtT(e.save.t)+(e.note?' · '+e.note.slice(0,48):''),()=>loadPick(e.save)]),['Avbryt',null]]);}
 if(hasDOM){$('bTest').addEventListener('click',()=>{setMenu(false);testfallDialog();});
 /* the trials in a box of their own (Magnus 19 nov: the list in Settings grew long): one row per flag with what it does, read
    from the button's title so that the text is visible on a phone too, and whether it is on by default; the buttons themselves
