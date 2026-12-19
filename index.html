@@ -983,7 +983,7 @@ function buildWorld(seed,doc){
   let W=null,first=null;const N=SHAPE_CFG.rough?12:8,log=w=>{const lg=buildWorld.log=buildWorld.log||[];lg.push(w.valid?"ok":w.why);if(lg.length>200)lg.shift();};
   for(let k=0;k<N;k++){W=buildWorldTry(seed,k);W.tries=k+1;W.valid=validWorld(W);log(W);if(W.valid)break;}
   if(!W.valid&&SHAPE_CFG.rough&&!SHAPE_CFG.force){first=W;const own=W.V.shape.type,Ro=rng(seed*37+11),alts=Object.keys(SHAPES).filter(t=>t!==own&&SHAPE_CFG.mix[t]>0).map(t=>({t,r:Ro()})).sort((a,b)=>a.r-b.r).map(o=>o.t);
-    for(let a=0;a<alts.length&&!W.valid;a++)for(let k=0;k<N;k++){W=buildWorldTry(seed,100+a*N+k,alts[a],true);W.tries=first.tries+a*N+k+1;W.valid=validWorld(W);W.shapeFrom=own;log(W);if(W.valid)break;}
+    for(let a=0;a<alts.length&&!W.valid;a++)for(let k=0;k<N;k++){W=buildWorldTry(seed,100+a*N+k,alts[a]);W.tries=first.tries+a*N+k+1;W.valid=validWorld(W);log(W);if(W.valid)break;}
     if(!W.valid){W=buildWorldTry(seed,N-1);W.tries=N;W.valid=false;}}
   W.seed=seed;W.doc=null;W.baseDoc=W.plan.doctrine;W.baseEnemies=W.enemies.slice();W.ak='';WORLD=W;setDefense(W,doc,true);return W;
 }
@@ -1060,7 +1060,7 @@ function validWorld(W){
    every target for every candidate on every pick, which was most of the time it takes to build an island */
 function nearLists(cand,tg,r){const B=new Map(),key=(x,y)=>x*4096+y;for(let j=0;j<tg.length;j++){const k=key(Math.floor(tg[j].x/r),Math.floor(tg[j].y/r));let a=B.get(k);if(!a){a=[];B.set(k,a);}a.push(j);}
   return cand.map(c=>{const bx=Math.floor(c.x/r),by=Math.floor(c.y/r),o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=B.get(key(bx+dx,by+dy));if(!a)continue;for(const j of a)if(Math.hypot(tg[j].x-c.x,tg[j].y-c.y)<r)o.push(j);}return Int32Array.from(o);});}
-function buildWorldTry(seed,tryK,type,move){
+function buildWorldTry(seed,tryK,type){
   const s=seed+tryK*7919,V=levelFor(s,seed,type),R=rng(s*13+5);
   V.passMap=new Map();V.harbor=null;V.beach=null;V.cove=null;
   const Z=V.zones,NZ=Z.length;
@@ -1175,7 +1175,7 @@ function buildWorldTry(seed,tryK,type,move){
     const okR1=i=>i!==hz&&dz[i]>=R1_HARB;V.r1Harb=Math.round(dz[r1z]);
     if(!okR1(r1z)){const alt=lz.filter(i=>i!==r3z&&i!==r2z&&i!==land&&pd[i]>=1&&pd[i]<=half&&okR1(i)).sort((a,b)=>(pd[a]+p3[a]===pd[r3z]?0:1)-(pd[b]+p3[b]===pd[r3z]?0:1)||pd[b]-pd[a]||dz[b]-dz[a]);
       /* no such zone: the points change type, the radar station takes R1's zone by the harbour and the workshop the radar's */
-      if(alt.length){V.r1From=r1z;r1z=alt[0];V.r1Harb=Math.round(dz[r1z]);}else if(okR1(r2z)){V.r1From=r1z;V.r1Swap=true;[r1z,r2z]=[r2z,r1z];V.r1Harb=Math.round(dz[r1z]);}else V.r1Stuck=true;}}
+      if(alt.length){r1z=alt[0];V.r1Harb=Math.round(dz[r1z]);}else if(okR1(r2z)){[r1z,r2z]=[r2z,r1z];V.r1Harb=Math.round(dz[r1z]);}}}
   const cc=coastal.filter(i=>!Z[i].water&&i!==land&&i!==hz&&safe.has(i)&&coastPt.has(i)&&(isRound?angDiff(coastPt.get(i).a,coastPt.get(land).a)>60:Math.hypot(coastPt.get(i).x-V.beach.x,coastPt.get(i).y-V.beach.y)>450));if(cc.length&&R()<.5){const ci=cc[Math.floor(R()*cc.length)];V.cove=isRound?{...cpt(ci,5),a:Z[ci].a}:cptClear(ci,55,170,false)||cpt(ci,55);if(!isRound)V.cove.z=ci;}
   let sp=null;
   if(isRound){const ba=V.beach.a*PI/180;for(let f=1;f<2.2&&!sp;f+=.01){const x=CX+Math.cos(ba)*f*V.RX,y=CY+Math.sin(ba)*f*V.RY;if(clear(x,y))sp={x:x+Math.cos(ba)*20,y:y+Math.sin(ba)*20};}if(!sp)sp=polar(V.beach.a,1.4);}
@@ -1265,7 +1265,7 @@ function buildWorldTry(seed,tryK,type,move){
   {const P=W.birkaPath,src=[{x:CARRIER.x,y:CARRIER.y,r:850},...(P?[{x:P.pts[P.pts.length-1].x,y:P.pts[P.pts.length-1].y,r:850}]:[]),{x:relays[0].x,y:relays[0].y,r:500},{x:relays[2].x,y:relays[2].y,r:500}];
     const gap=q=>Math.min(...src.map(c=>Math.hypot(q.x-c.x,q.y-c.y)-c.r));
     if(gap(relays[1])>0){let best=null;for(const c of src){const q=snapZ(c,r2z);if(q&&(!best||gap(q)<gap(best)))best=q;}
-      if(best&&gap(best)<gap(relays[1])){relays[1].x=best.x;relays[1].y=best.y;W.r2moved=true;}}
+      if(best&&gap(best)<gap(relays[1])){relays[1].x=best.x;relays[1].y=best.y;}}
     /* the radar mast is guyed from two levels in three directions (mkRadar, anchors up to 115 m from the mast): where no turn of the three
        puts all six anchors on land, the station moves (Magnus 15 nov, ö 4787: it stood 28 m from the shore and two anchors stood in the sea;
        7 of 92 islands had some). The check is mkRadar's, on the terrain's height and from the point, and since the mast stands up to 25 m
@@ -3269,7 +3269,7 @@ function gaddaFire(u,e){if(u.cd>0||u.ammo<1||(u.lift||0)<1)return false;
   u.cd=1/u.rate;u.ammo-=1;G.gaddaFired=(G.gaddaFired||0)+1;if(!e.isStruct)e.reveal=Math.max(e.reveal,2);shoot(u,e,u.dmg,GADDA.acc,'f','gadda');gaddaAfter(u);return true;}
 /* a robot at a point: it lands within GADDA.spread m of it */
 function gaddaFirePt(u,x,y){if(u.cd>0||u.ammo<1||(u.lift||0)<1)return false;u.cd=1/u.rate;u.ammo-=1;G.gaddaFired=(G.gaddaFired||0)+1;const r=Math.sqrt(Math.random())*GADDA.spread,a=Math.random()*TAU,x2=x+Math.cos(a)*r,y2=y+Math.sin(a)*r;
-  launch(u,null,x2,y2,groundY(x2,y2)+.3,'gadda','f',true,u.dmg,'gadda');const f=G.fx[G.fx.length-2];if(f&&f.k==='shot')f.coord=true;
+  const f=launch(u,null,x2,y2,groundY(x2,y2)+.3,'gadda','f',true,u.dmg,'gadda');f.coord=true;
   fireHeard(u,{x,y},u);/* issue 188, 231 */gaddaAfter(u);return true;}
 /* out of robots: home to Birka first, the rest of the queue after; the robots are loaded when the captain approves it there */
 function gaddaAfter(u){if(u.ammo>=1)return;gaddaHome(u);say(u,'Robotarna slut. Återvänder till HMS Birka och laddar om'+(u.orders.length>1?', sedan fortsätter jag med kön.':'.'));}
@@ -3559,9 +3559,9 @@ const slabel=s=>STRUCT[s.kind].label.toLowerCase()+' '+s.id;
 const wlabel=w=>w.own?'vrak':DEBRIS[w.kind]?DEBRIS[w.kind].toLowerCase():'vrak';
 /* issue 230 (Magnus 19 dec): manual fire needs a free line of sight too, as the gunner's own choice does. A target in the sight behind a
    ridge is not taken; it is kept in u.aimBlocked (when nothing clear is in the sight) so the driver is told why no shot goes (noShotSay) */
-function aimTarget(u,hidden){
+function aimTarget(u){
   let best=null,bd=1e9,blk=null,bb=1e9;
-  for(const t of G.enemies.concat(G.structs)){if(t.dead)continue;if(!hidden&&!t.isStruct&&!(t.visibleNow||(t.seen&&!t.mobile&&t.lx===t.x&&t.ly===t.y)))continue;const d=dist(u,t);if(d>(u.kind==='drone'?reachR(u,t):u.range)||d<3)continue;const a=Math.atan2(t.y-u.y,t.x-u.x),tol=Math.atan2(t.isStruct?6:3.5,d)+.03;if(Math.abs(angWrap(a-u.turret))>tol)continue;
+  for(const t of G.enemies.concat(G.structs)){if(t.dead)continue;if(!t.isStruct&&!(t.visibleNow||(t.seen&&!t.mobile&&t.lx===t.x&&t.ly===t.y)))continue;const d=dist(u,t);if(d>(u.kind==='drone'?reachR(u,t):u.range)||d<3)continue;const a=Math.atan2(t.y-u.y,t.x-u.x),tol=Math.atan2(t.isStruct?6:3.5,d)+.03;if(Math.abs(angWrap(a-u.turret))>tol)continue;
     if(d<bd){if(!sees(u,t)){if(d<bb){bb=d;blk=t;}continue;}bd=d;best=t;}}
   u.aimBlocked=best?null:blk;return best;
 }
@@ -3579,7 +3579,7 @@ function droneRocket(u,quiet){
   /* issue 231: shoot hears it; the second alarm from the shooter is gone */}
 function manualFire(u){
   if(u.cd>0)return;
-  const t=aimTarget(u,false);if(!t&&noShotSay(u))return;/* issue 230: no shot through the ridge */
+  const t=aimTarget(u);if(!t&&noShotSay(u))return;/* issue 230: no shot through the ridge */
   u.cd=1/u.rate;
   if(t){if(!t.isStruct)t.reveal=Math.max(t.reveal,2);shoot(u,t,u.dmg,.92,'f','cannon');return;}
   let x2=u.x+Math.cos(u.turret)*u.range,y2=u.y+Math.sin(u.turret)*u.range;
@@ -4932,10 +4932,11 @@ function hOf(o){const g=groundY(o.x,o.y);if(o.kind==='mus')return g+.6;if(o.land
 function launch(a,t,x2,y2,h2,ws,side,hit,dmg,w){
   const W=WSPEC[ws],dx=x2-a.x,dy=y2-a.y,d=Math.hypot(dx,dy)||1,ang=a.turret!=null&&a.kind==='tank'?a.turret:a.aim!=null&&!a.mobile?a.aim:Math.atan2(dy,dx);
   const mz=a.ty==='bjorn'?6.3:3.4,mx=a.x+Math.cos(ang)*mz,my=a.y+Math.sin(ang)*mz,h1=hOf(a)+(a.kind==='tank'?-.2:0)/* the gun of a VARG at 0.8 scale */;
-  G.fx.push({k:'shot',x1:mx,y1:my,h1,x2,y2,h2,t:0,ttl:Math.max(.05,Math.hypot(x2-mx,y2-my)/W.v),ws,side,a,tg:t,hit,dmg,w,done:false});
-  if(ws==='gadda'){const f=G.fx[G.fx.length-1];gaddaFly(f);gaddaAim(f);}
-  else if(ws==='rocket'&&side==='f'&&hit)hokAim(G.fx[G.fx.length-1]);
+  const S={k:'shot',x1:mx,y1:my,h1,x2,y2,h2,t:0,ttl:Math.max(.05,Math.hypot(x2-mx,y2-my)/W.v),ws,side,a,tg:t,hit,dmg,w,done:false};G.fx.push(S);
+  if(ws==='gadda'){gaddaFly(S);gaddaAim(S);}
+  else if(ws==='rocket'&&side==='f'&&hit)hokAim(S);
   G.fx.push({k:'flash',a,x:mx,y:my,h:h1,t:0,ttl:ws==='mg'||ws==='e_rifle'?.05:.09,big:ws==='cannon'||ws==='e_shell',ws,side});
+  return S;/* the shot (issue 266: callers took G.fx[G.fx.length-2], which counted on exactly one flash after it) */
 }
 /* range matters for weapons that are not homing (decided 19 okt, Magnus, issue 44): hit chance and damage rise from full at the
    weapon's whole reach to RANGE_F.max more at a third of it, for our cannon and machine gun and for the enemy's shells, flak,
@@ -7343,7 +7344,7 @@ function testfall(id){const T=TESTFALL.find(t=>t.id===id);if(!T)return false;if(
     if(G.selIds.length)setSel(G.selIds);if(G.tfPing)ping(G.tfPing.x,G.tfPing.y);cardIds='';renderLog();uiTick(true);}
   say(null,'Testfall: '+T.t+'. '+T.note+' Spelet står pausat; mellanslag startar.');return true;}
 function testfallDialog(){recAsk('Testfall ur testplanen. Spelet du har på gång avbryts; ett testfall startar pausat med en rad i loggen om vad du ska pröva.',[...TESTFALL.map(T=>[T.t,()=>testfall(T.id)]),['Avbryt',null]]);}
-if(typeof globalThis!=='undefined')globalThis.__BH={canSee,crewWay,missionOf,MIS_W,TLINE,tlBuild,tlAdd,KNOW,AIRSCOUT,contactOf,contactTick,contactFlush,dryFor,REC,recEv,MIS_CFG,crewPatT,gaddaExposed,gaddaHome,gaddaFoes,engageHold,resetFor,benchDone,BOOTQ,PHOTO,say,noContact,noNet,unscoutedNear,askText,askActs,wayCost,fireSpot,RTB_WAY,callHints,kustBoom,kustPortal,scenFit,krokPath,capPath,hullX,mastKeep,wreckWhy,spotFail,CAP,setCap,capTick,capRead,capUp,capLevel,capStation,capAlert,FERRY,FERRY_HULL,mkFerry,scenSitesF,scenFerryBerths,scenDrive,scenFerryLane,scenFerryRoad,scenFerryLand,scenFerryEta,scenFerryShut,scenOfKey,scenKeyOf,scenQuay,scenWet,BJORN,ENG2,isBj,armorF,buildLock,buildCost,startUpgrade,upgradable,applyV2,bjornSpot,krokPick,krokHookTarget,resolveShot,mineTick,unlocked,moveCarrier,updateEnemy,bargSpot,bargLine,setDefense,TANKER_HULL,OIL,scenBerths,mkCisternS,mkOilWorks,oilSegD,KUST_ISLE,KUST,kustIsle,kustShut,kustCone,inKustCone,kustSees,kustZero,kustIsleTick,misBrief,killEnemy,navHmap,depOK,shoot,mkKraftverk,mkCistern,mkPumphus,mkTanker,get WORLD(){return WORLD;},passTank,costFor,smooth,astarCells,lineOK,pathPost,snowFireK,FIRE_SNOW,birkaPatrol,BIRKA_PATROL,scenShipStart,scenShore,misCell,misOpen,misNear,SCEN,SCEN_CFG,scenTick,scenSites,scenTankerPlan,scenSetup,scenStepNow,scenFire,scenGoal,scenWin,selUnits,CREW,isCrew,crewCan,crewU,crewTick,crewBoard,crewOff,crewFetch,crewStill,crewTip,krokCrewLand,stowed,airR,RAMP,rampReach,onDeck,fetchTick,selfItems,playOn,gaddaGo,gaddaYield,gaddaBirkaMask,birkaSweep,unitById,gaddaFire,gaddaFirePt,musWait,ppLevels:n=>{if(EPP){EPP.N=n;EPP.w=0;}},banaHash,banaParse,banaWhen,gaddaRoute,gaddaPiece,drawDoctrine,MISSION,repairCand,fieldMedic,passLand,TOW,towOrder,towSafePt,towSet,towTick,towable,ENEMY_SHARE,shareTip,shareHint,get TF(){return TF;},CALLSIGN,callTag,nextCall,numberUnits,killUnit,BARG,bargLine,bargTime,misLimit,misSeen,misTick,landWhy,landSpot,landScouted,landThreat,HOKLAND,aloft,elevOK,goRtb,getingAim,getingStrike,rKnown,groupAll,asmtOf,newGrp,hokAim,HOK_AA,WRING,harborGo,misBriefText:F=>misBriefText(F),briefFacts:()=>briefFacts(),hides,airSeeR,resSave,resLoad,resultOf,finishResult,resBest,get R3(){return R3;},get EFTER(){return EFTER;},get EPP(){return EPP;},get BENCH(){return BENCH;},benchNext:()=>benchNext(),groundY:(x,z)=>groundY(x,z),get LANDING(){return WORLD.landing;},fxBoom:(...a)=>fxBoom(...a),fxFire:(...a)=>fxFire(...a),DECK_Y,CRANE,cranePose,gaddaShoal,krokDefault,haltSel,autoLift,damagedV,krokCanLift,repCap,cancelLift,launch,gaddaAt,gaddaBerth,gaddaNetPt,ROBOT,BOAT,gaddaPhys,WIN,COAST,checkWin,GADDA,gaddaFree,gaddaManual,CTRL,gaddaDown,gaddaTick,gaddaOrder,gaddaForm,gaddaRearm,gaddaSpot,seaPass,atBirkaSide,gaddaSeeR,get BENCH(){return BENCH;},get FEEDQ(){return FEEDQ;},get FEED(){return FEED;},benchStart,MINE_PLAN,setHigh,highG,moonVec,hiHit,hiReach,get GETING(){return GETING;},reachVs,knownLo,secureMask,airCover:(x,y)=>airCover(x,y),get GW(){return GW;},unitHOf:o=>hOf(o),FIRE,fireSpot,wayCost,coverCheck,krokLegsWant,get KROK_LEGS_R(){return KROK_LEGS_R;},wreckSafe,BIRKA_AIR,inBirka,BEACH_IN,beachBerth,birkaNav,navFree,navField,routeIn,routeOut,beachClear,routeArr,beachLine,NAV,beachState,beachGo,beached,berthed,birkaMoving,beachIcon:()=>beachIcon(),birkaR,knownSafe,enemyStep,KROK_BROKE,noRes,KROK_COST,heightAt,reedsOf,surroundData,sync3D,FOCUS,AREA,areaOK,areaKnown,MAST,mastFree,workMast,LOS,LOS_CALL,losCall,SUPPORT,HEIGHT_F,sees,losClear,RANGE_F,MOVE_DEF,WEAVE,saveState,applySave,graphEnc,graphDec,KAJ,isSecured,cellIdx,servicePads,moveCarrier:(x,y,a)=>moveCarrier(x,y,a),FOREST_HIDE,SHAPE_CFG,SCOOT,SIZE_ACC,startScoot,ENEMY,TYPES,ENGAGE,engageCalc,makeEnemy,counterattack,SHAPES,HARB,birkaClear,BIRKA_MOVE,harborTick,moveCarrier,validWorld,buildWorldTry,zoneAt,elevAt,titleRoute,titleDirector,taskMarks,setSel:ids=>setSel(ids),freePad,recycle,atBirka,recycleValue,START,sendToService,homeAt,ROVER,roverOut,roverBlast,roverKey:()=>roverKey(),CTRL,SUPPORT,coverAt,ENEMY_CFG,CARRIER,inNet,RADIO,linkAt,reachR,AUTOPAUSE,setPaused,callItems,canHit,dmgMult,requestSpot,spotPoint,spotterFor,testfall,get TESTFALL(){return TESTFALL;},islandName,cancelBuild,droneRocket,callIn,callCands,rtbSel,logRows,safeLZ,airDanger,krokHook,REP,computeLock,lockedAt,mineSide,queueBuild,obstacleFor,mineFound,winLevel,decorHit,startFire,setFollowMe,stopFollowMe,capturePoint,homeFor,makeUnit,krokOrder,addWreck,lookedEmpty,harborItem,airlift,killKrok,launchTest:(a,t,p)=>{launch(a,t,t.x,t.y,hOf(t),'cannon','f',true,0,'cannon');const f=G.fx[G.fx.length-2];f.t=f.ttl*p;},launchTestE:(a,t,p)=>{launch(a,t,t.x,t.y,hOf(t),'e_shell','e',true,0);const f=G.fx[G.fx.length-2];f.t=f.ttl*p;},orderKrok,killStruct,manualFire,aimTarget,airPath,makeKrok,INCOME,SVC_COST,SALVAGE,STRUCT,firingPoint:(u,e)=>firingPoint(u,e),buildWorld,astar,newGame,applySave,step,giveOrder,defaultOrder,shipPos,groupOrder,setSel,assignWing,selectWing,CTRL,eyesOn,sentBackIn,netReturnPt,airThreatR,rejoinWing,groupService,BEV_SPOT,shipLocal,deckSpot,get G(){return G;},get W(){return WORLD;},unitById,nearBirkaRamp,rampDown,clearBlocker,reachFrom,barrierSide,relayGuards,relayLocked,ENG_HOLD,CAP2,capHear,obsState,obsDelay,TURRET,ARMOR,inCone,turrCone,coneClamp,coneOf,armorSide,armorOf,armorWord,strikeSide,bunkerFaces,BUNK_AIM,PATROL,patrolBack,polyLen,RETAKE,RESERVE,capHeld,capRetake,capGather,shareNote,capHold,capRelease,varvLost,mineUnfind,marchStep,hullOf,capGatherStart,capSend};
+if(typeof globalThis!=='undefined')globalThis.__BH={canSee,crewWay,missionOf,MIS_W,TLINE,tlBuild,tlAdd,KNOW,AIRSCOUT,contactOf,contactTick,contactFlush,dryFor,REC,recEv,MIS_CFG,crewPatT,gaddaExposed,gaddaHome,gaddaFoes,engageHold,resetFor,benchDone,BOOTQ,PHOTO,say,noContact,noNet,unscoutedNear,askText,askActs,wayCost,fireSpot,RTB_WAY,callHints,kustBoom,kustPortal,scenFit,krokPath,capPath,hullX,mastKeep,wreckWhy,spotFail,CAP,setCap,capTick,capRead,capUp,capLevel,capStation,capAlert,FERRY,FERRY_HULL,mkFerry,scenSitesF,scenFerryBerths,scenDrive,scenFerryLane,scenFerryRoad,scenFerryLand,scenFerryEta,scenFerryShut,scenOfKey,scenKeyOf,scenQuay,scenWet,BJORN,ENG2,isBj,armorF,buildLock,buildCost,startUpgrade,upgradable,applyV2,bjornSpot,krokPick,krokHookTarget,resolveShot,mineTick,unlocked,moveCarrier,updateEnemy,bargSpot,bargLine,setDefense,TANKER_HULL,OIL,scenBerths,mkCisternS,mkOilWorks,oilSegD,KUST_ISLE,KUST,kustIsle,kustShut,kustCone,inKustCone,kustSees,kustZero,kustIsleTick,misBrief,killEnemy,navHmap,depOK,shoot,mkKraftverk,mkCistern,mkPumphus,mkTanker,get WORLD(){return WORLD;},passTank,costFor,smooth,astarCells,lineOK,pathPost,snowFireK,FIRE_SNOW,birkaPatrol,BIRKA_PATROL,scenShipStart,scenShore,misCell,misOpen,misNear,SCEN,SCEN_CFG,scenTick,scenSites,scenTankerPlan,scenSetup,scenStepNow,scenFire,scenGoal,scenWin,selUnits,CREW,isCrew,crewCan,crewU,crewTick,crewBoard,crewOff,crewFetch,crewStill,crewTip,krokCrewLand,stowed,airR,RAMP,rampReach,onDeck,fetchTick,selfItems,playOn,gaddaGo,gaddaYield,gaddaBirkaMask,birkaSweep,unitById,gaddaFire,gaddaFirePt,musWait,ppLevels:n=>{if(EPP){EPP.N=n;EPP.w=0;}},banaHash,banaParse,banaWhen,gaddaRoute,gaddaPiece,drawDoctrine,MISSION,repairCand,fieldMedic,passLand,TOW,towOrder,towSafePt,towSet,towTick,towable,ENEMY_SHARE,shareTip,shareHint,get TF(){return TF;},CALLSIGN,callTag,nextCall,numberUnits,killUnit,BARG,bargLine,bargTime,misLimit,misSeen,misTick,landWhy,landSpot,landScouted,landThreat,HOKLAND,aloft,elevOK,goRtb,getingAim,getingStrike,rKnown,groupAll,asmtOf,newGrp,hokAim,HOK_AA,WRING,harborGo,misBriefText:F=>misBriefText(F),briefFacts:()=>briefFacts(),hides,airSeeR,resSave,resLoad,resultOf,finishResult,resBest,get R3(){return R3;},get EFTER(){return EFTER;},get EPP(){return EPP;},get BENCH(){return BENCH;},benchNext:()=>benchNext(),groundY:(x,z)=>groundY(x,z),get LANDING(){return WORLD.landing;},fxBoom:(...a)=>fxBoom(...a),fxFire:(...a)=>fxFire(...a),DECK_Y,CRANE,cranePose,gaddaShoal,krokDefault,haltSel,autoLift,damagedV,krokCanLift,repCap,cancelLift,launch,gaddaAt,gaddaBerth,gaddaNetPt,ROBOT,BOAT,gaddaPhys,WIN,COAST,checkWin,GADDA,gaddaFree,gaddaManual,CTRL,gaddaDown,gaddaTick,gaddaOrder,gaddaForm,gaddaRearm,gaddaSpot,seaPass,atBirkaSide,gaddaSeeR,get BENCH(){return BENCH;},get FEEDQ(){return FEEDQ;},get FEED(){return FEED;},benchStart,MINE_PLAN,setHigh,highG,moonVec,hiHit,hiReach,get GETING(){return GETING;},reachVs,knownLo,secureMask,airCover:(x,y)=>airCover(x,y),get GW(){return GW;},unitHOf:o=>hOf(o),FIRE,fireSpot,wayCost,coverCheck,krokLegsWant,get KROK_LEGS_R(){return KROK_LEGS_R;},wreckSafe,BIRKA_AIR,inBirka,BEACH_IN,beachBerth,birkaNav,navFree,navField,routeIn,routeOut,beachClear,routeArr,beachLine,NAV,beachState,beachGo,beached,berthed,birkaMoving,beachIcon:()=>beachIcon(),birkaR,knownSafe,enemyStep,KROK_BROKE,noRes,KROK_COST,heightAt,reedsOf,surroundData,sync3D,FOCUS,AREA,areaOK,areaKnown,MAST,mastFree,workMast,LOS,LOS_CALL,losCall,SUPPORT,HEIGHT_F,sees,losClear,RANGE_F,MOVE_DEF,WEAVE,saveState,applySave,graphEnc,graphDec,KAJ,isSecured,cellIdx,servicePads,moveCarrier:(x,y,a)=>moveCarrier(x,y,a),FOREST_HIDE,SHAPE_CFG,SCOOT,SIZE_ACC,startScoot,ENEMY,TYPES,ENGAGE,engageCalc,makeEnemy,counterattack,SHAPES,HARB,birkaClear,BIRKA_MOVE,harborTick,moveCarrier,validWorld,buildWorldTry,zoneAt,elevAt,titleRoute,titleDirector,taskMarks,setSel:ids=>setSel(ids),freePad,recycle,atBirka,recycleValue,START,sendToService,homeAt,ROVER,roverOut,roverBlast,roverKey:()=>roverKey(),CTRL,SUPPORT,coverAt,ENEMY_CFG,CARRIER,inNet,RADIO,linkAt,reachR,AUTOPAUSE,setPaused,callItems,canHit,dmgMult,requestSpot,spotPoint,spotterFor,testfall,get TESTFALL(){return TESTFALL;},islandName,cancelBuild,droneRocket,callIn,callCands,rtbSel,logRows,safeLZ,airDanger,krokHook,REP,computeLock,lockedAt,mineSide,queueBuild,obstacleFor,mineFound,winLevel,decorHit,startFire,setFollowMe,stopFollowMe,capturePoint,homeFor,makeUnit,krokOrder,addWreck,lookedEmpty,harborItem,airlift,killKrok,launchTest:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'cannon','f',true,0,'cannon');f.t=f.ttl*p;},launchTestE:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'e_shell','e',true,0);f.t=f.ttl*p;},orderKrok,killStruct,manualFire,aimTarget,airPath,makeKrok,INCOME,SVC_COST,SALVAGE,STRUCT,firingPoint:(u,e)=>firingPoint(u,e),buildWorld,astar,newGame,applySave,step,giveOrder,defaultOrder,shipPos,groupOrder,setSel,assignWing,selectWing,CTRL,eyesOn,sentBackIn,netReturnPt,airThreatR,rejoinWing,groupService,BEV_SPOT,shipLocal,deckSpot,get G(){return G;},get W(){return WORLD;},unitById,nearBirkaRamp,rampDown,clearBlocker,reachFrom,barrierSide,relayGuards,relayLocked,ENG_HOLD,CAP2,capHear,obsState,obsDelay,TURRET,ARMOR,inCone,turrCone,coneClamp,coneOf,armorSide,armorOf,armorWord,strikeSide,bunkerFaces,BUNK_AIM,PATROL,patrolBack,polyLen,RETAKE,RESERVE,capHeld,capRetake,capGather,shareNote,capHold,capRelease,varvLost,mineUnfind,marchStep,hullOf,capGatherStart,capSend};
 if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,logBtns,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,droneRocket,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
 
 function renderLog(){
@@ -8283,7 +8284,7 @@ function mkBjGear(){const B=VARG_GEO.bjG,np=B.slots*18,nw=7*18*3,ge=new THREE.Bu
 function mkUnitMesh(u){
   if(u.kind==='bjorn')u=Object.assign({},u,{kind:'tank',ty:'bjorn'});/* a model asked for by the build kind: the wrecks and the gallery */
   const g=new THREE.Group(),SK=unitSkin(),CS=svCall(u),v3=(x,y,z)=>new THREE.Vector3(x,y,z);/* CS: the call number, on the model (issue 114) */
-  if(u.kind==='gadda'){const m=mkGadda(THREE,{color:u.color,skin:SK,call:CS}),U=m.userData,L=U.launcher,ram=U.ram;m.remove(U.trav);const root=new THREE.Group();
+  if(u.kind==='gadda'){const m=mkGadda(THREE,{color:u.color,skin:SK,call:CS}),U=m.userData,L=U.launcher;m.remove(U.trav);const root=new THREE.Group();
     slingLugs(m,[[2.5,1.04,1],[2.5,1.04,-1],[-4.4,.99,1],[-4.4,.99,-1]]);/* on the deck, ahead of the ridge's slope and abaft the launcher */root.add(sh(bake(m,true)));root.add(U.trav);
     U.trav.traverse(q=>{if(q.isMesh)q.castShadow=true;});Object.assign(root.userData,{launcher:L,caps:U.caps,setLift:U.setLift,setTrain:U.setTrain,lift:0,slingPts:m.userData.slingPts,lugs:m.userData.lugs});return root;}
   if(u.kind==='crew'){/* the downed crew (issue 124): three men in orange suits and helmets, close together, and a signal panel on the ground */
@@ -8652,7 +8653,7 @@ function mkKraftverk(){const g=new THREE.Group(),hall=new THREE.Group(),yard=new
     for(const dx of[-.8,0,.8])add(yard,cyl(.15,.18,1.1,6),INS,-26+dx,3.7,z+.6);add(yard,cyl(.45,.45,2.4,10),STEEL,-26.4,3.55,z-.5).rotation.x=PI/2;}
   for(const x of[-21,-31])for(const z of[-4,0,4]){add(yard,cyl(.09,.11,3.4,6),STEEL2,x,1.7,z);add(yard,cyl(.26,.26,.07,8),INS,x,2.9,z);add(yard,box(.14,.14,2.6),STEEL2,x,3.45,z);}
   for(const[x,z]of[[X1,-Z],[X0,Z]]){add(yard,cyl(.07,.07,4,6),STEEL2,x,2,z);add(yard,box(.35,.2,.2),R3.lampMat,x,4.05,z);}
-  g.add(yard);g.userData.yard=yard;g.userData.lampAt=[[18.2,5.5,0]];
+  g.add(yard);g.userData.yard=yard;
   return sh(bake(g,true));}
 /* oil cistern (issue 129): a standing steel tank 22 m across, 14 m high with a flat cone roof and a rail, a spiral stair, a pipe at the foot and a concrete bund 36 x 36 m,
    3 m high, with a gate in its +x wall. broken: the roof has sunk into a dish, the shell is sooted and the bund floor is black (the game lays the fire on it) */
@@ -8685,7 +8686,7 @@ function mkCistern(broken){const g=new THREE.Group(),body=new THREE.Group(),
   add(bd,box(.6,3,34.8),CONC2,-17.7,1.5,0);
   for(const s of[-1,1])add(bd,box(.6,3,15.8),CONC2,17.7,1.5,s*9.5);
   add(bd,box(.6,.5,3.4),CONC2,17.7,2.75,0);for(const s of[-1,1]){add(bd,box(.12,2.5,1.5),STEEL,17.7,1.25,s*.8);add(bd,box(.16,2.5,.12),STEEL2,17.7,1.25,s*1.62);}
-  g.add(bd);g.userData.bund=bd;g.userData.fireAt=[0,12.6,0];g.userData.hp=120;
+  g.add(bd);g.userData.bund=bd;
   return sh(bake(g,true));}
 /* pumphouse (issue 129): 12 x 8 x 5 m with a sheet roof and a door at the +x end, and a short stretch of the pipeline (two 0.8 m pipes on 1 m supports) leaving through the +x wall */
 function mkPumphus(){const g=new THREE.Group(),house=new THREE.Group(),pipes=new THREE.Group(),
@@ -8699,7 +8700,7 @@ function mkPumphus(){const g=new THREE.Group(),house=new THREE.Group(),pipes=new
   /* the pipe stretch: two pipes at z = +-0.75 from the wall to x = 18, flanges and saddles on 1 m supports every 4 m */
   for(const z of[-.75,.75]){pipeH(pipes,'x',.4,12.4,PIPE,12,1.4,z,12);for(const x of[7,11,15,18])add(pipes,cyl(.5,.5,.14,12),STEEL,x,1.4,z).rotation.z=PI/2;
     for(const x of[8,12,16]){add(pipes,box(.5,1,.7),STEEL2,x,.5,z);add(pipes,box(.6,.16,.9),STEEL,x,1.0,z);}}
-  g.add(pipes);g.userData.pipes=pipes;g.userData.pipeEnd=[18,1.4,0];
+  g.add(pipes);g.userData.pipes=pipes;
   return sh(bake(g,true));}
 /* small oil cistern (issue 129, Magnus 4 nov, the small tanks at Bergs and Stora Höggarn): 11 m across and 10 m high, a flat cone roof with
    a rail, a straight ladder with a cage, a concrete ring at the foot; pale grey (a grey-green by place is not built, issue 264). No bund of its
@@ -8715,7 +8716,7 @@ function mkCisternS(broken){const g=new THREE.Group(),body=new THREE.Group(),R=O
   /* the ladder on the +x side: two stiles, rungs every 0.4 m, a cage of hoops from 2.5 m up */
   const ld=new THREE.Group();for(const z of[-.25,.25])add(ld,box(.06,9.6,.06),STEEL2,R+.35,5.3,z);for(let y=.6;y<10;y+=.4)add(ld,box(.05,.05,.5),STEEL,R+.35,y,0);
   if(!broken)for(let y=2.6;y<10.5;y+=1.2){const h=new THREE.Mesh(new THREE.TorusGeometry(.45,.025,3,10,PI),STEEL2);h.rotation.set(PI/2,0,-PI/2);h.position.set(R+.45,y,0);ld.add(h);}
-  g.add(ld);g.userData.ladder=ld;g.userData.fireAt=[0,9.5,0];
+  g.add(ld);g.userData.ladder=ld;
   return sh(bake(g,true));}
 /* a bar of radius r between two points (a round pipe, eight sides) */
 function oilBar(P,m,a,c,r){const d=new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2]),L=d.length();if(L<.01)return null;const o=mesh(cyl(.5,.5,1,8),m,(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2);
@@ -8813,7 +8814,7 @@ function mkTanker(){const g=new THREE.Group(),hull=new THREE.Group(),fit=new THR
   add(sup,box(.8,.8,.8),REDL,-53,19.3,-11);add(sup,box(.4,.4,.4),R3.lampMat,-52.7,19.3,-11.3);add(sup,box(.8,.8,.8),GRNL,-53,19.3,11);add(sup,box(.4,.4,.4),R3.lampMat,-52.7,19.3,11.3);
   add(sup,box(.45,.45,.45),R3.lampMat,-68,10,0);
   for(const x of[-35,-12,12,36])for(const s of[-1,1]){add(fit,cyl(.1,.1,3.2,6),STEEL2,x,9.7,s*10.5);add(fit,box(.5,.3,.4),R3.lampMat,x,11.3,s*10.5);}
-  g.add(sup);g.userData.house=sup;g.userData.funnelTop=[-63,23,0];g.userData.length=150;g.userData.beam=24;g.userData.freeboard=8;
+  g.add(sup);g.userData.house=sup;g.userData.length=150;g.userData.beam=24;g.userData.freeboard=8;
   return sh(bake(g,true));}
 /* the ferry (issue 129, Färjeläget, Magnus 4 nov): a car ferry of the archipelago type, 54 x 15 m, an open car deck with the bow ramp down and
    the stern ramp up, a two-deck house with the wheelhouse on the starboard side, yellow above the waterline. Origin at the waterline, +x the bow
@@ -8863,7 +8864,7 @@ function mkFerry(){const g=new THREE.Group(),hull=new THREE.Group(),fit=new THRE
   /* position lights on the wheelhouse wings, a stern light, and the deck floodlights on posts */
   add(sup,box(.5,.5,.5),REDL,2,10.2,2.9);add(sup,box(.5,.5,.5),GRNL,2,10.2,7.7);add(sup,box(.3,.3,.3),R3.lampMat,-27,3.9,0);
   for(const x of[-18,0,18])for(const s of[-1,1])if(s<0||x>0){add(fit,cyl(.08,.08,2.6,6),STEEL2,x,4.5,s*6.9);add(fit,box(.4,.25,.35),R3.lampMat,x,5.9,s*6.9);}
-  g.add(sup);g.userData.house=sup;g.userData.funnelTop=[-8,12,5.3];g.userData.length=54;g.userData.beam=15;g.userData.freeboard=3.2;g.userData.draft=2.2;
+  g.add(sup);g.userData.house=sup;g.userData.length=54;g.userData.beam=15;g.userData.freeboard=3.2;g.userData.draft=2.2;
   return sh(bake(g,true));}
 /* ---- end of the issue 129 models ---- */
 function mkEnemyMesh(e){
@@ -9431,9 +9432,8 @@ function mkDecor(D,st){
     else{const bands=m.type==='N'?[YEL,BLK]:m.type==='S'?[BLK,YEL]:m.type==='E'?[BLK,YEL,BLK]:[YEL,BLK,YEL],H=4.2,seg=H/bands.length;   // bottom to top
       bands.forEach((b,i)=>g.add(mesh(cyl(.2,.24,seg,6),b,0,-.4+seg*(i+.5),0)));
       const cone=up=>{const c=mesh(new THREE.ConeGeometry(.42,.6,8),BLK,0,0,0);if(!up)c.rotation.z=PI;return c;};const top=H-.4;
-      const pair=m.type==='N'?[[true,top+.45],[true,top+1.05]]:m.type==='S'?[[false,top+1.05],[false,top+.45]]:m.type==='E'?[[true,top+1.05],[false,top+.45]]:[[false,top+1.05],[true,top+.45]];
-      for(const[up,y]of pair){const c=cone(up);c.position.y=m.type==='E'?(up?top+1.05:top+.45):y;g.add(c);}
-      if(m.type==='E'){g.children[g.children.length-2].position.y=top+1.0;g.children[g.children.length-1].position.y=top+.4;}}
+      const pair=m.type==='N'?[[true,top+.45],[true,top+1.05]]:m.type==='S'?[[false,top+1.05],[false,top+.45]]:m.type==='E'?[[true,top+1.0],[false,top+.4]]:[[false,top+1.05],[true,top+.45]];
+      for(const[up,y]of pair){const c=cone(up);c.position.y=y;g.add(c);}}
     g.position.set(m.x,0,m.y);st.add(g);R3.bobs.push(g);g.userData.bob=Math.random()*TAU;g.userData.y0=0;}
   for(const b of D.boats){const g=mkBoat(b);g.userData.y0=.15;st.add(g);R3.bobs.push(g);R3.boatM.push(g);
     if(b.anchored){// moored to a red or orange buoy a few metres off the bow

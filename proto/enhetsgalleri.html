@@ -345,7 +345,7 @@ function mkBjGear(){const B=VARG_GEO.bjG,np=B.slots*18,nw=7*18*3,ge=new THREE.Bu
 function mkUnitMesh(u){
   if(u.kind==='bjorn')u=Object.assign({},u,{kind:'tank',ty:'bjorn'});/* a model asked for by the build kind: the wrecks and the gallery */
   const g=new THREE.Group(),SK=unitSkin(),CS=svCall(u),v3=(x,y,z)=>new THREE.Vector3(x,y,z);/* CS: the call number, on the model (issue 114) */
-  if(u.kind==='gadda'){const m=mkGadda(THREE,{color:u.color,skin:SK,call:CS}),U=m.userData,L=U.launcher,ram=U.ram;m.remove(U.trav);const root=new THREE.Group();
+  if(u.kind==='gadda'){const m=mkGadda(THREE,{color:u.color,skin:SK,call:CS}),U=m.userData,L=U.launcher;m.remove(U.trav);const root=new THREE.Group();
     slingLugs(m,[[2.5,1.04,1],[2.5,1.04,-1],[-4.4,.99,1],[-4.4,.99,-1]]);/* on the deck, ahead of the ridge's slope and abaft the launcher */root.add(sh(bake(m,true)));root.add(U.trav);
     U.trav.traverse(q=>{if(q.isMesh)q.castShadow=true;});Object.assign(root.userData,{launcher:L,caps:U.caps,setLift:U.setLift,setTrain:U.setTrain,lift:0,slingPts:m.userData.slingPts,lugs:m.userData.lugs});return root;}
   if(u.kind==='crew'){/* the downed crew (issue 124): three men in orange suits and helmets, close together, and a signal panel on the ground */
@@ -714,7 +714,7 @@ function mkKraftverk(){const g=new THREE.Group(),hall=new THREE.Group(),yard=new
     for(const dx of[-.8,0,.8])add(yard,cyl(.15,.18,1.1,6),INS,-26+dx,3.7,z+.6);add(yard,cyl(.45,.45,2.4,10),STEEL,-26.4,3.55,z-.5).rotation.x=PI/2;}
   for(const x of[-21,-31])for(const z of[-4,0,4]){add(yard,cyl(.09,.11,3.4,6),STEEL2,x,1.7,z);add(yard,cyl(.26,.26,.07,8),INS,x,2.9,z);add(yard,box(.14,.14,2.6),STEEL2,x,3.45,z);}
   for(const[x,z]of[[X1,-Z],[X0,Z]]){add(yard,cyl(.07,.07,4,6),STEEL2,x,2,z);add(yard,box(.35,.2,.2),R3.lampMat,x,4.05,z);}
-  g.add(yard);g.userData.yard=yard;g.userData.lampAt=[[18.2,5.5,0]];
+  g.add(yard);g.userData.yard=yard;
   return sh(bake(g,true));}
 /* oil cistern (issue 129): a standing steel tank 22 m across, 14 m high with a flat cone roof and a rail, a spiral stair, a pipe at the foot and a concrete bund 36 x 36 m,
    3 m high, with a gate in its +x wall. broken: the roof has sunk into a dish, the shell is sooted and the bund floor is black (the game lays the fire on it) */
@@ -747,7 +747,7 @@ function mkCistern(broken){const g=new THREE.Group(),body=new THREE.Group(),
   add(bd,box(.6,3,34.8),CONC2,-17.7,1.5,0);
   for(const s of[-1,1])add(bd,box(.6,3,15.8),CONC2,17.7,1.5,s*9.5);
   add(bd,box(.6,.5,3.4),CONC2,17.7,2.75,0);for(const s of[-1,1]){add(bd,box(.12,2.5,1.5),STEEL,17.7,1.25,s*.8);add(bd,box(.16,2.5,.12),STEEL2,17.7,1.25,s*1.62);}
-  g.add(bd);g.userData.bund=bd;g.userData.fireAt=[0,12.6,0];g.userData.hp=120;
+  g.add(bd);g.userData.bund=bd;
   return sh(bake(g,true));}
 /* pumphouse (issue 129): 12 x 8 x 5 m with a sheet roof and a door at the +x end, and a short stretch of the pipeline (two 0.8 m pipes on 1 m supports) leaving through the +x wall */
 function mkPumphus(){const g=new THREE.Group(),house=new THREE.Group(),pipes=new THREE.Group(),
@@ -761,7 +761,7 @@ function mkPumphus(){const g=new THREE.Group(),house=new THREE.Group(),pipes=new
   /* the pipe stretch: two pipes at z = +-0.75 from the wall to x = 18, flanges and saddles on 1 m supports every 4 m */
   for(const z of[-.75,.75]){pipeH(pipes,'x',.4,12.4,PIPE,12,1.4,z,12);for(const x of[7,11,15,18])add(pipes,cyl(.5,.5,.14,12),STEEL,x,1.4,z).rotation.z=PI/2;
     for(const x of[8,12,16]){add(pipes,box(.5,1,.7),STEEL2,x,.5,z);add(pipes,box(.6,.16,.9),STEEL,x,1.0,z);}}
-  g.add(pipes);g.userData.pipes=pipes;g.userData.pipeEnd=[18,1.4,0];
+  g.add(pipes);g.userData.pipes=pipes;
   return sh(bake(g,true));}
 /* small oil cistern (issue 129, Magnus 4 nov, the small tanks at Bergs and Stora Höggarn): 11 m across and 10 m high, a flat cone roof with
    a rail, a straight ladder with a cage, a concrete ring at the foot; pale grey (a grey-green by place is not built, issue 264). No bund of its
@@ -777,7 +777,7 @@ function mkCisternS(broken){const g=new THREE.Group(),body=new THREE.Group(),R=O
   /* the ladder on the +x side: two stiles, rungs every 0.4 m, a cage of hoops from 2.5 m up */
   const ld=new THREE.Group();for(const z of[-.25,.25])add(ld,box(.06,9.6,.06),STEEL2,R+.35,5.3,z);for(let y=.6;y<10;y+=.4)add(ld,box(.05,.05,.5),STEEL,R+.35,y,0);
   if(!broken)for(let y=2.6;y<10.5;y+=1.2){const h=new THREE.Mesh(new THREE.TorusGeometry(.45,.025,3,10,PI),STEEL2);h.rotation.set(PI/2,0,-PI/2);h.position.set(R+.45,y,0);ld.add(h);}
-  g.add(ld);g.userData.ladder=ld;g.userData.fireAt=[0,9.5,0];
+  g.add(ld);g.userData.ladder=ld;
   return sh(bake(g,true));}
 /* a bar of radius r between two points (a round pipe, eight sides) */
 function oilBar(P,m,a,c,r){const d=new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2]),L=d.length();if(L<.01)return null;const o=mesh(cyl(.5,.5,1,8),m,(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2);
@@ -875,7 +875,7 @@ function mkTanker(){const g=new THREE.Group(),hull=new THREE.Group(),fit=new THR
   add(sup,box(.8,.8,.8),REDL,-53,19.3,-11);add(sup,box(.4,.4,.4),R3.lampMat,-52.7,19.3,-11.3);add(sup,box(.8,.8,.8),GRNL,-53,19.3,11);add(sup,box(.4,.4,.4),R3.lampMat,-52.7,19.3,11.3);
   add(sup,box(.45,.45,.45),R3.lampMat,-68,10,0);
   for(const x of[-35,-12,12,36])for(const s of[-1,1]){add(fit,cyl(.1,.1,3.2,6),STEEL2,x,9.7,s*10.5);add(fit,box(.5,.3,.4),R3.lampMat,x,11.3,s*10.5);}
-  g.add(sup);g.userData.house=sup;g.userData.funnelTop=[-63,23,0];g.userData.length=150;g.userData.beam=24;g.userData.freeboard=8;
+  g.add(sup);g.userData.house=sup;g.userData.length=150;g.userData.beam=24;g.userData.freeboard=8;
   return sh(bake(g,true));}
 /* the ferry (issue 129, Färjeläget, Magnus 4 nov): a car ferry of the archipelago type, 54 x 15 m, an open car deck with the bow ramp down and
    the stern ramp up, a two-deck house with the wheelhouse on the starboard side, yellow above the waterline. Origin at the waterline, +x the bow
@@ -925,7 +925,7 @@ function mkFerry(){const g=new THREE.Group(),hull=new THREE.Group(),fit=new THRE
   /* position lights on the wheelhouse wings, a stern light, and the deck floodlights on posts */
   add(sup,box(.5,.5,.5),REDL,2,10.2,2.9);add(sup,box(.5,.5,.5),GRNL,2,10.2,7.7);add(sup,box(.3,.3,.3),R3.lampMat,-27,3.9,0);
   for(const x of[-18,0,18])for(const s of[-1,1])if(s<0||x>0){add(fit,cyl(.08,.08,2.6,6),STEEL2,x,4.5,s*6.9);add(fit,box(.4,.25,.35),R3.lampMat,x,5.9,s*6.9);}
-  g.add(sup);g.userData.house=sup;g.userData.funnelTop=[-8,12,5.3];g.userData.length=54;g.userData.beam=15;g.userData.freeboard=3.2;g.userData.draft=2.2;
+  g.add(sup);g.userData.house=sup;g.userData.length=54;g.userData.beam=15;g.userData.freeboard=3.2;g.userData.draft=2.2;
   return sh(bake(g,true));}
 /* ---- end of the issue 129 models ---- */
 function mkEnemyMesh(e){
