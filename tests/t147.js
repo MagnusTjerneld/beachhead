@@ -12,6 +12,9 @@ const kinds=L=>L.map(e=>e.id+e.kind).sort().join(',');
 const BP=B.PATROL;
 ok(BP&&BP.on===true&&BP.n[0]===2&&BP.n[1]===4&&BP.halt===20,'PATROL is on by default with n [2,4] and halt 20');
 
+// issue 216 (Magnus 20 dec): every island gets at least one patrol; 3300, 3850 and 8250 had one, one and none, 2024 none
+for(const sd of [3300,3850,8250]){seedRand(5);B.newGame(sd);const n=pats(B.G).length;ok(n>=1,'ö '+sd+': at least one patrol ('+n+')');}
+
 // 1: two to four patrols, the same budget as with the flag off
 let tot=0;
 for(const sd of SEEDS){BP.on=false;seedRand(5);B.newGame(sd);const stOff=B.G.structs.map(q=>q.kind+Math.round(q.x)+','+Math.round(q.y)).join('|'),off=B.W.enemies.map(e=>({id:e.id,kind:e.kind,x:e.x,y:e.y,route:!!e.route,cover:e.cover,guard:e.guard}));
@@ -19,10 +22,13 @@ for(const sd of SEEDS){BP.on=false;seedRand(5);B.newGame(sd);const stOff=B.G.str
   /* Magnus 17 nov (morning report): the ground cover of the air defence is never lent to a patrol, rather one patrol fewer; 2024 has no other free units */
   const lent=off.filter(o=>o.cover!=null&&!WE.find(e=>e.id===o.id&&e.cover!=null));
   ok(lent.length===0,'ö '+sd+': the air defence keeps its ground cover'+(lent.length?' ('+lent.map(o=>o.id).join(' ')+')':''));
-  ok(sd===2024?p.length<=4:p.length>=2&&p.length<=4,'ö '+sd+': '+p.length+' patrols ('+p.map(e=>e.id).join(' ')+')'+(sd===2024?', fewer allowed: the budget went to bunkers':''));
+  ok(sd===2024?p.length>=1&&p.length<=4:p.length>=2&&p.length<=4,'ö '+sd+': '+p.length+' patrols ('+p.map(e=>e.id).join(' ')+')'+(sd===2024?', fewer allowed but at least one (issue 216): the budget goes to bunkers':''));
   ok(B.G.structs.map(q=>q.kind+Math.round(q.x)+','+Math.round(q.y)).join('|')===stOff,'ö '+sd+': the buildings stand where they stood with the flag off');
-  ok(off.length===WE.length&&kinds(off)===kinds(WE),'ö '+sd+': the same enemies by id and kind as with the flag off');
-  ok(sum(off)===sum(WE),'ö '+sd+': the same sum of strength ('+sum(WE)+')');
+  /* issue 216: an island the budget left without a patrol gets the vehicle patrol on the beach road past the budget, and only that */
+  const xtra=WE.filter(e=>!off.find(o=>o.id===e.id)),WE0=WE.filter(e=>!xtra.includes(e));
+  ok(xtra.length===0||xtra.length===1&&xtra[0].kind==='light'&&!!xtra[0].route&&!off.some(o=>o.route),'ö '+sd+': '+(xtra.length?'one patrol more than with the flag off, where it had none ('+xtra[0].id+')':'no enemy more than with the flag off'));
+  ok(off.length===WE0.length&&kinds(off)===kinds(WE0),'ö '+sd+': the same enemies by id and kind as with the flag off');
+  ok(sum(off)===sum(WE0),'ö '+sd+': the same sum of strength ('+sum(WE0)+(xtra.length?' and '+sum(xtra)+' past the budget':'')+')');
   const pid=new Set(p.map(e=>e.id)),offMoved=off.filter(o=>!pid.has(o.id)&&WE.find(e=>e.id===o.id&&(Math.abs(e.x-o.x)>.01||Math.abs(e.y-o.y)>.01)));
   ok(offMoved.length===0,'ö '+sd+': what is not a patrol stands where it stood'+(offMoved.length?' ('+offMoved.map(o=>o.id+o.kind).join(' ')+')':''));
   ok(off.filter(o=>o.route).length<=1,'ö '+sd+': with the flag off at most the one patrol on the road');

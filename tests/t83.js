@@ -13,7 +13,7 @@ const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};const said=(G,re)=>G.log.find
   const L=B.W.landing;B.krokOrder(k,{type:'drop',x:L.x,y:L.y,cap:true},false);run(2);
   ok(!!said(G,/Flyger dit och väntar med BÄVER/),'on unsecured land with BÄVER on Dold it flies there and waits with the load');ok(k.orders[0]&&k.orders[0].type==='move'&&!!k.cargo,'as a flight with BÄVER still on the hook');}
 // 2. a new order cancels a lift that waits
-{B.newGame(2024);const G=B.G;G.running=true;G.netAll=true;const k=G.kroks[0],v=B.makeUnit('tank',B.W.landing.x,B.W.landing.y);G.units.push(v);
+{B.newGame(2024);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)if(e.route)e.dead=true;/* issue 216: 2024's patrol on the beach road would fire on the VARG at the landing */const k=G.kroks[0],v=B.makeUnit('tank',B.W.landing.x,B.W.landing.y);G.units.push(v);
   G.krokAuto=false;B.krokOrder(k,{type:'lift',unit:v,cap:true},false);B.krokOrder(k,{type:'drop',x:B.CARRIER.x,y:B.CARRIER.y,cap:true},true);for(let i=0;i<100&&!v.awaitKrok;i++)run(.1);ok(v.awaitKrok===k.id,'VARG waits for KROK');
   G.selIds=[v.id];G.sel=v.id;B.groupOrder({world:{x:v.x+60,y:v.y}});run(1);
   ok(!v.awaitKrok&&!k.orders.some(q=>q.unit===v),'a move order cancels the lift');ok(!!said(G,/Avbeställer lyftet/),'and VARG says so');ok(!k.orders.some(q=>q.type==='drop'),'the set-down queued after it goes too');}
