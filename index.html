@@ -999,9 +999,13 @@ function defenseDress(W){if(W._pat)W._pat();/* issue 189 */const bar=new Uint8Ar
   const hit=t=>{const bx=Math.floor(t.x/16),by=Math.floor(t.y/16);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const L=near.get((bx+dx)*4096+by+dy);if(L&&L.some(e=>Math.hypot(e.x-t.x,e.y-t.y)<16))return true;}return false;};
   W.trees=W.treeAll.filter(t=>!bar[t.ci]&&!hit(t));
   W.labels=W.labels.filter(l=>l.t!=='Pass');for(const p of W._pass)if(!W.barriers.some(b=>pairKey(b.za,b.zb)===pairKey(p.a,p.b)))W.labels.push({x:p.x,y:p.y,t:'Pass',off:0});}
-function birkaClear(W){const P=W.birkaPath,g=W.baseGrid,wet=(x,y)=>{if(x<0||y<0||x>=WW||y>=WH)return true;const t=g[cellIdx(x,y)];return t===DEEP||t===SHAL;},end=P.L-200;/* the last stretch runs along the quay */
-  for(let s=0;s<end;s+=5){let i=0;while(i<P.pts.length-2&&P.len[i+1]<s)i++;const a=P.pts[i],b=P.pts[i+1],t=(s-P.len[i])/((P.len[i+1]-P.len[i])||1),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
-    if(!wet(x,y))return false;for(let k=0;k<8;k++){const an=k*PI/4;if(!wet(x+Math.cos(an)*20,y+Math.sin(an)*20))return false;}}
+/* issue 209: her way in as the navigator planned it (P.route, from the anchorage to the point off her berth), walked every 4 m and turned
+   with her, her hull's outline (NAV_HULL) at least half the navigator's margin from land in the field that counts the holms and shoals laid
+   out after it was planned. Until 19 dec it walked birkaPath, the last 170 m or less, and stopped 200 m before its end, so it never ran */
+function birkaClear(W){const R=W.birkaPath.route,D=navField(W),m=NAV.margin/2;
+  const hull=(x,y,a)=>{const c=Math.cos(a),s=Math.sin(a);for(const[lat,f]of NAV_HULL)if(navAt(D,x+s*lat-c*f,y-c*lat-s*f)<m)return false;return true;};
+  for(let k=0;k<R.length-1;k++){const a=R[k],b=R[k+1],da=angWrap(b.a-a.a),n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/4),Math.ceil(Math.abs(da)/.1));
+    for(let j=0;j<=n;j++)if(!hull(lerp(a.x,b.x,j/n),lerp(a.y,b.y,j/n),a.a+da*j/n))return false;}
   return true;}
 function validWorld(W){
   if(!W.beach){W.why='Birka når inte landstigningsstranden';return false;}
@@ -1036,9 +1040,8 @@ function validWorld(W){
     const seen=new Int32Array(g.length).fill(-1),sizes=[];for(let i=0;i<g.length;i++){if(seen[i]>=0||g[i]<BEACH)continue;const id=sizes.length,st=[i];seen[i]=id;let n=0;
       while(st.length){const c=st.pop(),x=c%GW,y=(c/GW)|0;n++;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const m=ny*GW+nx;if(seen[m]<0&&g[m]>=BEACH){seen[m]=id;st.push(m);}}}sizes.push(n);}
     sizes.sort((a,b)=>b-a);if(sizes.length>1&&sizes[1]>sizes[0]*.15){W.why='hamnen delar ön';return false;}}
-  // the finished way in, holms and all, keeps 20 m of water on both sides of the hull line until the harbour mouth
+  // the finished way in, holms and all, keeps her hull off land from the anchorage to the point off her berth (issue 209)
   if(W.birkaPath&&!birkaClear(W)){W.why='Birkas väg över land';return false;}
-  if(W.birkaPath&&W.birkaPath.noBerth){W.why='Birka kan inte lägga till vid kajen';return false;}/* her hull would cross land on any way in (19 okt) */
   // the new shapes and every rough coast: every point reachable over land from the beach once the barriers are open (BÄVER cannot cross water)
   if(W.V.shape.type!=='rund'||W.V.shape.rough){const r=new Uint8Array(g.length),s0=cellIdx(W.landing.x,W.landing.y),st=[s0];r[s0]=1;
     while(st.length){const c=st.pop(),x=c%GW,y=(c/GW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(r[n]||none[n])continue;const t=g[n];if(t!==LAND&&t!==BEACH)continue;r[n]=1;st.push(n);}}
@@ -1213,7 +1216,7 @@ function buildWorldTry(seed,tryK,type,move){
     let P=null;for(const c of cand){const q={x:dock.x+H.nx*c.o-H.ny*c.b,y:dock.y+H.ny*c.o+H.nx*c.b};if(!navFree(W,q.x,q.y,dock.a+PI))continue;
       let ok=true;const n=Math.ceil(c.d/3);for(let k=0;k<=n&&ok;k++)if(!hullOK(lerp(dock.x,q.x,k/n),lerp(dock.y,q.y,k/n),dock.a))ok=false;if(ok){P=q;break;}}
     if(P){const route=birkaNav(W,{x:CARRIER.x,y:CARRIER.y,th:CARRIER.a+PI},{x:P.x,y:P.y,th:dock.a+PI});
-      if(route){const L=Math.hypot(dock.x-P.x,dock.y-P.y);W.birkaPath={pts:[P,dock],len:[0,L],L,sB:0,route,noBerth:false};}}}
+      if(route){const L=Math.hypot(dock.x-P.x,dock.y-P.y);W.birkaPath={pts:[P,dock],len:[0,L],L,sB:0,route};}}}
   // distance to the path's segments, not just its corner points: a straightened leg can be 800 m long with nothing in between,
   // and a holm placed in the middle of one put Birka's way over land (fixed 14 okt)
   const segD=(px,py,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy||1;let t=((px-a.x)*dx+(py-a.y)*dy)/l2;t=t<0?0:t>1?1:t;return Math.hypot(a.x+dx*t-px,a.y+dy*t-py);};
