@@ -1468,7 +1468,7 @@ function buildWorldTry(seed,tryK,type,move){
         if(cl.length<3)continue;let sx=0,sy=0;for(const c of cl){const p=cellCenter(c);sx+=p.x;sy+=p.y;}out.push({x:sx/cl.length,y:sy/cl.length,n:cl.length,z:zid[cl[0]]});}
       return anc?out.sort((a,b)=>Math.hypot(a.x-anc.x,a.y-anc.y)-Math.hypot(b.x-anc.x,b.y-anc.y)):out.sort((a,b)=>b.n-a.n);};
   let pockets=pocketsOf(),pocketsClosed=0,over=0;
-  if(doctrine==='fastning'||doctrine==='djup')for(let k=0;k<4&&pockets.length;k++){if(!take('rb')){if(k>=2)break;over++;}/* the first two even past the budget (19 okt: with R1 forward the budget ran out before the pockets on 4242) */const pk=pockets[0];add('rb','RB',snapZ(pk,pk.z));pocketsClosed++;pockets=pocketsOf();}
+  if(doctrine==='fastning'||doctrine==='djup')for(let k=0;k<4&&pockets.length;k++){if(!take('rb')){if(k>=2)break;over++;spent.rb=(spent.rb||0)+1;/* issue 218: counted in spent too */}/* the first two even past the budget (19 okt: with R1 forward the budget ran out before the pockets on 4242) */const pk=pockets[0];add('rb','RB',snapZ(pk,pk.z));pocketsClosed++;pockets=pocketsOf();}
   // ground cover for the air defence, from its own earmarked budget: no AA site or MANPADS post stands without ground troops,
   // so knocking out the air defence means a fight, not target practice from beyond reach. A hidden anti-tank team (170 m)
   // sits on the flank and holds there (it does not chase alarms, so it never reaches down to the beach); the first point (R1) is left as it was, so the opening fight is unchanged; the sites the attacker meets next get two; what is left goes to a tank reserve
@@ -1528,14 +1528,15 @@ function buildWorldTry(seed,tryK,type,move){
     W.patrols=E.filter(e=>e.route).length;};
   const line=inner;
   if(first&&mids.length){R();R();}   // keep the world's random sequence where the old placement drew from it
-  W.plan={doctrine,budget,left:Math.round(left),spent,defended:[...Dz],inner:inner.length,outer:outer.length,barred:lineBar.length,mined:W.mineSites.length,cracks:cracks.length,open:deliberate.length,airPockets:pockets.length,overBudget:over,entries:entries.map(e=>e.kind),beachT:nBeach};
   {const role=p=>lineBar.some(x=>x.p===p)?'barrier':minedP.includes(p)?'mine':deliberate.includes(p)?'open':cracks.includes(p)?'crack':'';const mid=p=>{const st=sites.get(p);if(st)return{x:st.x,y:st.y};const a2=zc[p.a],b2=zc[p.b];return{x:(a2.x+b2.x)/2,y:(a2.y+b2.y)/2};};
     W.planDbg={entries:entries.map(e=>({z:e.z,x:e.pt.x,y:e.pt.y,w:e.w,kind:e.kind})),pass:pass.map(p=>({a:p.a,b:p.b,...mid(p),t:+traffic.get(p).toFixed(2),line:inner.includes(p)?'inner':outer.includes(p)?'outer':'',role:role(p),crackRank:cracks.indexOf(p)})),
       Dz:[...Dz],outerZ:[...outerZ],dw,pockets,pocketsClosed,nPass:pass.length,nZ:lz.length,obj:{r1:r1z,r2:r2z,r3:r3z,land},zc:zc.map(c=>c&&{x:c.x,y:c.y})};}
   /* the standard harbour is a point of its own (decided 14 okt): bunkers and air defence within 170 m of the quay that guard nothing
      else become its guards, and if there are none it gets one bunker, so it is locked by defenders you can find, not by a radius */
   if(V.harbor&&V.harbor.std&&harborPt){const hg=E.filter(e=>e.guard==null&&(e.kind==='turret'||e.kind==='aa')&&Math.hypot(e.x-harborPt.x,e.y-harborPt.y)<170);
-    for(const e of hg)e.guard=3;if(!hg.length){take('turret');add('turret','T',snapZ({x:harborPt.x+V.harbor.nx*0-V.harbor.ny*55,y:harborPt.y+V.harbor.nx*55},null,TIER.beach),{guard:3});}}
+    for(const e of hg)e.guard=3;if(!hg.length){if(!take('turret')){over++;spent.turret=(spent.turret||0)+1;}/* issue 218: past the budget it is placed all the same, and counted */add('turret','T',snapZ({x:harborPt.x-V.harbor.ny*55,y:harborPt.y+V.harbor.nx*55},null,TIER.beach),{guard:3});}}
+  /* issue 218: the plan is written last, when the harbour's guard is placed too */
+  W.plan={doctrine,budget,left:Math.round(left),spent,defended:[...Dz],inner:inner.length,outer:outer.length,barred:lineBar.length,mined:W.mineSites.length,cracks:cracks.length,open:deliberate.length,airPockets:pockets.length,overBudget:over,entries:entries.map(e=>e.kind),beachT:nBeach};
     bunkerFaces(W,E,grid,landing,[...relays,...(harborPt?[harborPt]:[]),...(anc?[anc]:[])]);
   W.enemies=E;return E;};
   const gridPlan=grid.slice();let E=planDefense(rng(s*97+3),true);
