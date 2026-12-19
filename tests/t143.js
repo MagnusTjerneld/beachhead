@@ -26,11 +26,11 @@ ok(Math.abs(B.TURRET.turn-30*PI/180)<1e-9,'TURRET.turn: 30 degrees a second (Mag
 put(at(e.face+PI,B.TURRET.backSee-10));calm();tick(20);
 ok(e.tgtU!==g&&!!e.alert&&ang(e.aim,e.face)>.2,'behind it at '+(B.TURRET.backSee-10)+' m (inside backSee) it does not fire at once but starts to turn');
 tick(140);ok(ang(e.aim,Math.atan2(g.y-e.y,g.x-e.x))<.05&&B.inCone(e,g),'after a turn at 30 degrees a second its gun is on it and its cone, which followed the gun, holds it (too close below it to fire: depOK)');
-const sh1=B.ENEMY_SHARE.on;B.ENEMY_SHARE.on=false;/* the edge alone: shared sight of where it was before turned the gun 9 degrees toward it once the faces changed (issue 212) */
+ok(B.ENEMY_SHARE.on,'shared sight is on (issue 301: it no longer turns a bunker, so the edge is tested with it)');
 calm();put(at(e.face+PI/4+.1,100));e.tgtU=null;e.cd=0;tick(40);
 ok(e.tgtU!==g,'just past the edge of the cone (45 degrees plus) no target');
 put(at(e.face+PI/4-.05,100));e.tgtU=null;e.cd=0;tick(40);
-ok(e.tgtU===g,'just inside the edge: target');B.ENEMY_SHARE.on=sh1;
+ok(e.tgtU===g,'just inside the edge: target');
 /* Magnus 18 nov: an alarm from behind turns it all the way round, and 20 s after the alarm it turns back to the way in */
 put(at(e.face,400));calm();const al=at(e.face+PI-.2,200);e.alert={t:G.time,x:al.x,y:al.y};tick(80);
 const half=ang(e.aim,e.face);ok(half>PI/2&&half<PI*.9,'4 s after an alarm from behind it has turned '+(half*180/PI).toFixed(0)+' degrees (30 a second)');
