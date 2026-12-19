@@ -6658,7 +6658,11 @@ function giveOrder(u,o,append,mode){append=append||WSHIFT;
   if((o.type==='raze'||o.type==='strike'||o.type==='demolish')&&mastKeep(o.s)){say(u,'Radiomasten '+o.s.id+' behövs för ledningsnätet och står kvar tills radarstationen är tagen.');return;}
   if(o.type==='mast'&&o.s&&!inNet(o.s.x,o.s.y)){say(u,'Radiomasten '+o.s.id+' ligger utanför ledningsnätet och kan inte kopplas in därifrån. Koppla in en mast närmare, eller ta en punkt eller hamnen, så att nätet når den.');return;}
   if(u.awaitKrok)cancelLift(u);/* issue 169: every new order lets go of a lift still waited for, not only the group click */
-  u.awaitRep=null;if(u.kind==='tank'&&(u.rtb||u.hp<u.maxhp*.3)&&!o.toRep){u.holdHp=u.hp;u.rtb=false;u.saved=null;}
+  u.awaitRep=null;
+  /* a field repair BÄVER set off for on its own is broken off when the unit gets an order before BÄVER is there, except under 30 %: at
+     60 m BÄVER emptied the unit's orders and the new one was lost (issue 249; the group order did this only after the coupling, kp04) */
+  if(!o.toRep&&u.hp>=u.maxhp*.3)for(const w of G.units){const wo=w.orders[0];if(w===u||w.dead||!wo||wo.type!=='repair'||wo.unit!==u)continue;w.orders.shift();w.path=null;w.repScan=G.time+30;say(w,'Lagningen av '+u.name+' avbryts: den fick en ny order.');}
+  if(u.kind==='tank'&&(u.rtb||u.hp<u.maxhp*.3)&&!o.toRep){u.holdHp=u.hp;u.rtb=false;u.saved=null;}
   if(G.ctrl===u.id)dropCtrl();
   if(append){if(u.rtb&&u.saved){u.saved.push(o);}else u.orders.push(o);}
   else{
