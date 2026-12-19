@@ -3678,7 +3678,9 @@ function roverOut(v){const m=v&&v.musId?unitById(v.musId):null;
 /* GETING (decided 16 okt) replaces SPARV: the same autonomous scout with a built-in charge. It attacks only on the captain's order, or
    by itself on Offensiv against something it sees and can destroy; never by hand (there is no height control), so the captain may fly
    it to look but the attack is always its own. The attack is a dive: into a vehicle or a position, or into the ground as close as it
-   gets to troops, where the distance sets the damage. The charge is too small for a bunker or a tank. The unit is spent. */
+   gets to troops, where the distance sets the damage. It is not sent against a bunker or a tank (GETING.kills), since one charge does not
+   destroy them, but the blast does the same damage to whatever is within GETING.blast, a bunker and a tank too: no factor by class
+   (issue 235, Magnus 19 dec: a charge has a certain effect whatever it hits). The unit is spent. */
 /* low or high (decided 22 okt, Magnus, after trying it as an eye in the sky at 70 m): the captain picks the height per GETING. Low (lo, the
    default) it sees everything but is heard at its sig (70 m) by everything that can fire on aircraft. High (hi) only the air defence's radar
    notices it, it sees further (visHi) and the whole fight in its downward camera, but only the big targets: bunkers, air defence and
@@ -3731,7 +3733,7 @@ function getingTick(u,dt){
   if(e.visibleNow&&Math.hypot(e.x-u.x,e.y-u.y)<GETING.diveR){/* contact against vehicles and positions, the ground nearby against troops */
     getingDive(u,e);return true;}
   return false;}
-function getingBlast(u,x,y){G.fx.push({k:'boom',x,y,t:0,ttl:1.1});fireHeard({x,y},null,null);/* issue 231 */
+function getingBlast(u,x,y){G.fx.push({k:'boom',x,y,t:0,ttl:1.1});fireHeard({x,y},null,null);/* issue 231; the damage goes by distance only, the same to every class (issue 235) */
   const hurt=d=>d<=GETING.full?GETING.dmg:d<GETING.blast?GETING.dmg*(GETING.blast-d)/(GETING.blast-GETING.full):0,e0=u.dive&&u.dive.e;
   for(const e of G.enemies){if(e.dead)continue;const h=hurt(Math.hypot(e.x-x,e.y-y));if(h>0){e.hp-=h;e.reveal=Math.max(e.reveal||0,2);if(e.hp<=0)killEnemy(e,u);}}
   for(const v of G.units){if(v===u||v.dead||v.carried||v.air)continue;const h=hurt(Math.hypot(v.x-x,v.y-y));if(h>0){v.hp-=h;v.lastHit=G.time;if(v.hp<=0)killUnit(v,'Träffad av '+u.name+'s laddning.');}}
