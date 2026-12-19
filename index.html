@@ -9950,6 +9950,7 @@ function buildStatic(){
   if(R3.stat){R3.scene.remove(R3.stat);R3.stat.traverse(o=>{if(o.geometry&&!o.userData.shared)o.geometry.dispose();});}
   for(const m of[R3.units,R3.enemies,R3.wrecks,R3.relays,R3.fx,R3.kroks,R3.structs])m.clear();R3.parts.length=0;
   while(R3.dyn.children.length)R3.dyn.remove(R3.dyn.children[0]);R3.rings=null;R3.foam=null;/* the foam pool pointed at removed meshes (issue 171) */
+  if(R3.ropes){for(const L of R3.ropes.values()){L.geometry.dispose();L.material.dispose();}R3.ropes=null;}/* so do the tow ropes: towRopes found the old line in the map and never put it back in the scene (issue 263) */
   R3.route=null;if(R3.tags)for(const o of R3.tags.values()){o.sp.material.map.dispose();o.sp.material.dispose();if(o.dc){o.dc.geometry.dispose();o.dc.material.map.dispose();o.dc.material.dispose();}}R3.tags=new Map();R3.marks=new Map();R3.looseM=[];
   const W=WORLD,SX=W.SX,SY=W.SY,nx=SX+1,ny=SY+1,st=new THREE.Group();
   const pos=new Float32Array(nx*ny*3),col=new Float32Array(nx*ny*3),idx=new (nx*ny>65535?Uint32Array:Uint16Array)(SX*SY*6);// the grid has more than 65535 vertices: 16-bit indices would wrap and scramble the southern triangles
