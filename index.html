@@ -7370,7 +7370,7 @@ function drawBatteryLimit(ctx,u,route,k){
 /* the parts of the chart that only change with the view, the island or a destroyed villa or jetty, kept as a picture per canvas:
    redrawing them every frame was most of the chart's cost (hundreds of small paths, the whole sheet), now it is one copy */
 function mapStatic(ctx,w,h,s,ox,oy,k){const cv=ctx.canvas,T=ctx.getTransform(),dd=G.ddead,
-    key=s+'|'+ox+'|'+oy+'|'+w+'|'+h+'|'+T.a+'|'+T.b+'|'+T.c+'|'+T.d+'|'+T.e+'|'+T.f+'|'+cv.width+'|'+cv.height+'|'+(dd.v?Object.keys(dd.v).length:0)+'|'+(dd.j?Object.keys(dd.j).length:0)+'|'+(dd.c?Object.keys(dd.c).length:0);
+    key=s+'|'+ox+'|'+oy+'|'+w+'|'+h+'|'+T.a+'|'+T.b+'|'+T.c+'|'+T.d+'|'+T.e+'|'+T.f+'|'+cv.width+'|'+cv.height+'|'+(dd.v?Object.keys(dd.v).join():'')+'|'+(dd.j?Object.keys(dd.j).join():'')+'|'+(dd.c?Object.keys(dd.c).join():'');/* which are destroyed, not how many (issue 259) */
   let C=cv._mapStatic;if(!C){C=cv._mapStatic=document.createElement('canvas');}
   if(C._key!==key||C._world!==WORLD||C._doc!==WORLD.doc){C._key=key;C._world=WORLD;C._doc=WORLD.doc;if(C.width!==cv.width||C.height!==cv.height){C.width=cv.width;C.height=cv.height;}
     const c=C.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,C.width,C.height);c.setTransform(T);mapStaticDraw(c,w,h,s,ox,oy,k);}
