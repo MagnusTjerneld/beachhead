@@ -1,7 +1,7 @@
 // harbour and docking: the planned path is open water, the harbour is point H with its own guards and is taken by BÄVER like the others,
 // Birka sails in at about 10 knots with acceleration and braking, docks aligned, and carries the deck BÄVER, KROK's spot and an idle KROK along
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const GW=220,DEEP=0,SHAL=1;
 const loc=p=>{const C=B.CARRIER,f={x:Math.cos(C.a),y:Math.sin(C.a)},dx=p.x-C.x,dy=p.y-C.y;return{lat:-dx*f.y+dy*f.x,fwd:dx*f.x+dy*f.y};};
 for(const[f,seed]of[['as',1000],['hastsko',1037],['udde',1111]]){

@@ -4,7 +4,7 @@
 global.performance={now:()=>Date.now()};
 const fs=require('fs'),path=require('path');
 global.location={search:'',hash:'#photo=1&kust=1&ekapten=1&eshare=1&wtok=3&efter=bloom&budget=150'};/* the options after #, as on the artefact */
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 /* ---- address options read the hash too ---- */
 ok(B.BOOTQ.get('photo')==='1','BOOTQ reads the hash');

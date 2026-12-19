@@ -3,7 +3,7 @@
 // TURRET.backSee m; the chart draws the cone of a spotted bunker; the damage factors front, side and rear for tank and light, BJÖRN unchanged;
 // over a sample of islands every bunker has its face and the cones at each point cover the way in but not the whole circle.
 global.performance={now:()=>Date.now()};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const PI=Math.PI,ang=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
 ok(B.TURRET.on===true&&Math.abs(B.TURRET.arc-PI/2)<1e-9&&B.TURRET.backSee===60,'TURRET: on, 90 degrees, 60 m behind');
 ok(B.ARMOR.on===true&&B.ARMOR.tank.front===.6&&B.ARMOR.tank.side===1&&B.ARMOR.tank.rear===1.5&&B.ARMOR.light.front===.8&&B.ARMOR.light.rear===1.3,'ARMOR: the values of the order');

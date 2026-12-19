@@ -3,7 +3,7 @@
 // once the vehicle is put on Offensiv; GADDA pressed to Birka's side gets clear and round her without a new order.
 global.performance={now:()=>0};
 let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
-require('./g2.js');const B=globalThis.__BH;
+require('./lib.js').game();const B=globalThis.__BH;
 const fresh=seed=>{B.newGame(seed);const G=B.G;G.running=true;for(let i=0;i<20;i++)B.step(.05);return G;};
 const last=G=>(G.log||[])[0]||{text:''};
 /* ---- the masts ---- */

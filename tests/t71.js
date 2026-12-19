@@ -2,7 +2,7 @@
 // joins the leader when the wing has none; a whole wing goes to service in one order, each to its own place; a unit on a pad shows
 // a wrench and one waiting for a pad an hourglass; a new BÄVER drives out of the build bay to its own box and waits there
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 // no minefields: the wing's way on ö 7341 crosses one, and since a mine costs a VARG 110 of 150 (15 nov) the leader would turn home
 const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;G.mines=[];for(let i=0;i<40;i++)B.step(.05);return G;};
 const land=(G,r)=>{const L=G.relays[r];return{x:L.x,y:L.y};};

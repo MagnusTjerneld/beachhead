@@ -3,7 +3,7 @@
 // edge of its radio link losing and finding it every frame (issue 36); then HÖK hovering inside each other, and a GETING with a
 // link through a relay but no contact (issue 35)
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;for(let i=0;i<40;i++)B.step(.05);return G;};
 // 1. KROK comes back to its pad with a load, a BÄVER waits 8.6 m away (as on the deck in the round): it fetches it
 {const G=setup(1490),k=G.kroks[0],u=G.units.find(v=>v.kind==='eng');

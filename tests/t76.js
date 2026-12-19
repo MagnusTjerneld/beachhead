@@ -1,7 +1,7 @@
 // line of sight against the ground (19 okt, issue 38): a bunker and a VARG with a ridge between them do not see or fire on each
 // other; at a spot on the edge with a clear line they do, whatever the difference in height
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.newGame(7341);const G=B.G,W=B.W;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;
 const g=W.grid,land=(x,y)=>{const c=g[B.cellIdx(x,y)];return c===2||c===3;},hv=(x,y)=>Math.max(0,B.elevAt(x,y,W.seed,W.V));
 // a pair 90 to 120 m apart with the ground between, and on the line from the low one a spot where the bunker can be seen

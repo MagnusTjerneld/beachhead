@@ -4,7 +4,7 @@
 // the land is scouted meanwhile the order is carried out. Automation, with nobody to ask, keeps the old rules.
 // Issue 203: a unit outside the command net is flagged for the chart, the card and the panel, and an order does not reach it.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;for(let i=0;i<40;i++)B.step(.05);return G;};
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const hook=(G,x,y,post)=>{const k=G.kroks[0],u=G.units.find(v=>v.kind==='eng');k.x=x+40;k.y=y;k.orders=[];k.cargo=u;u.carried=k.id;u.post=post;return{k,u};};

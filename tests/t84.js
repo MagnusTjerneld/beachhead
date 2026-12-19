@@ -1,7 +1,7 @@
 // Testfall (Magnus 22 okt): every case in the game's TESTFALL starts on its island, sets up its situation and passes its own check,
 // stands paused with its note in the log, and then plays ten seconds without an error; the ids work in a link (#tf-<id>)
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const SHARD=(process.env.SHARD||'0/1').split('/').map(Number),mine=k=>k%SHARD[1]===SHARD[0];/* run.js runs this test in parts (issue 181) */const T=B.TESTFALL;{const seen=new Set();T.forEach(t=>{ok(/^[a-z0-9]+$/.test(t.id)&&!seen.has(t.id),t.id+': an id that works in a link and is unique among all '+T.length+' cases');seen.add(t.id);});}/* issue 292: the whole list, not only this part's */
 for(const[ti,t]of T.entries()){if(!mine(ti))continue;
   let err=null;try{ok(B.testfall(t.id),t.id+': starts');}catch(e){err=e;}

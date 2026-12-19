@@ -3,7 +3,7 @@
 // ranges in: the hit chance rises with each round at the same target and is forgotten after KUST.zeroT s. The mission kust has the cone too.
 global.performance={now:()=>Date.now()};
 process.env.BH_KUST='1';
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 /* an island with the battery on it (1185: it sees most of its water, see the measurement in issue 172) */
 B.newGame(1185);let G=B.G;G.running=true;const e=G.enemies.find(q=>q.kind==='kust');
 ok(!!e,'ö 1185 has the coast artillery');

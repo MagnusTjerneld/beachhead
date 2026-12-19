@@ -1,7 +1,7 @@
 // Code review 19 dec. Issue 238: a troop the captain sent stands RETAKE.hold s from its arrival, not from the send; after a march
 // longer than the hold it was released the frame it arrived, and the station was never taken back.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let G;
 function fresh(seed){B.newGame(seed||1264);G=B.G;G.running=true;G.netAll=true;G.mines=G.mines||[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;B.setCap(true);}
 fresh();B.step(.05);

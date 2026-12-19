@@ -3,7 +3,7 @@
 // alla är tagna, i stället för att släppa ordern; och på väg hem kör en VARG inte runt ön över ospanad mark eller genom känd räckvidd utan
 // väntar och frågar.
 global.performance={now:()=>Date.now()};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 B.newGame(2929);let G=B.G;G.running=true;
 /* ---- every cell is seen at most a few times ---- */

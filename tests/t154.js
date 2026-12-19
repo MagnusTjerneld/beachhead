@@ -2,7 +2,7 @@
 // servicen som stannar på plattan när ett hot dyker upp (kp03), gruppordern som bryter en lagning i fält som inte är en nödlagning (kp04, kp05).
 // Slutet efter Spela vidare (kp06) prövas i t113.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let G;
 function fresh(sd,doc){B.newGame(sd,doc);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;G.units=[];G.enemies=[];return G;}
 const put=(k,x,y)=>{const u=B.makeUnit(k,x,y);G.units.push(u);return u;};

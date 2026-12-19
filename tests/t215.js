@@ -2,7 +2,7 @@
 // enemy really moves, which no one has seen. Before, e.stale was set when the enemy's true position left the last seen one, so the mark began to
 // fade the same second an unseen air defence drove off, and an enemy that stood still out of sight never faded.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const G=()=>B.G;
 function fix(){B.newGame(2024,'fastning');G().running=true;G().units=[];const e=G().enemies.find(x=>x.kind==='tank'&&!x.dead)||G().enemies.find(x=>x.mobile&&!x.dead);
   for(const x of G().enemies)if(x!==e)x.dead=true;e.seen=true;e.lx=e.x;e.ly=e.y;e.repT=G().time;e.hold=true;e.hx=e.x;e.hy=e.y;e.route=null;e.march=null;return e;}

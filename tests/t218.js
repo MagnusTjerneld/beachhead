@@ -1,7 +1,7 @@
 // Issue 230 (Magnus 19 dec): manual fire needs a free line of sight too. aimTarget (and so manualFire and HÖK's droneRocket) does not take a
 // target behind a ridge; no shot goes, and the driver is told "Inget fritt skottfält", once as long as he keeps trying (hysteresis).
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let G;
 /* a unit of the kind and an enemy within its range with the ground between them */
 function find(kind,dmin,dmax){

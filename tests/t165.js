@@ -1,7 +1,7 @@
 // Code review 19 dec. Issue 241: an enemy takes a KROK as its target only with a free line of sight to it, as it does a unit, and what it sees
 // of a KROK reaches the captain's picture (shareNote). The loop over G.kroks had neither: a gun fired at a KROK through a ridge, and a KROK was never reported.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let found=null;
 for(const sd of[1185,1264,9163,3410,6795,2024,5555,9052]){B.newGame(sd);const G=B.G;G.running=true;G.units.length=0;B.LOS.on=true;
   const k=B.makeKrok();k.landed=true;G.kroks=[k];

@@ -3,7 +3,7 @@
 // the retaking counts only troops that arrived after a send; a lost field yard builds nothing and its queue is paid back; dead samples leave the
 // shared-sight list; a minefield found out of contact is unfound if its finder dies; the timeline shows a lost KROK, a retaking and a gathering.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const src=require('fs').readFileSync(__dirname+'/../index.html','utf8');
 let G;const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 function fresh(seed){seedRand(7);B.newGame(seed||1264);G=B.G;G.running=true;G.netAll=true;G.mines=G.mines||[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;B.setCap(true);}

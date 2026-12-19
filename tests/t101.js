@@ -2,7 +2,7 @@
 // share a stamp (grp) and go in together; the HÖK holds outside the target's reach and waits for the VARG however long it takes (Magnus 30 okt; 20 s at the longest only without VARG); a
 // unit sent at the same target later is not in the group and is not waited for
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.newGame(7341);const W=B.W,c=W.grid,land=(x,y)=>{const v=c[Math.floor(y/10)*220+Math.floor(x/10)];return v>=2&&B.elevAt(x,y,W.seed,W.V)>1.5;};
 function arena(){for(let r=0;r<=700;r+=30)for(let b=0;b<6.28;b+=.3){const D={x:1100+Math.cos(b)*r,y:1100+Math.sin(b)*r};
   const a=Math.atan2(D.y-B.CARRIER.y,D.x-B.CARRIER.x),f={x:Math.cos(a),y:Math.sin(a)},n={x:-f.y,y:f.x};let k=true;

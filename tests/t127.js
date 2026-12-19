@@ -2,7 +2,7 @@
 // berth at the quay and it turns back, the enemy goes for the quay, and the rest of the island is taken. A quay lost lets the ferry in again. Headless.
 // The model of the ferry (mkFerry) is cut out of g2.js the way t120 does.
 const fs=require('fs'),path=require('path');global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const SC=B.SCEN.farjelaget;
 const stepN=(n,dt,f)=>{for(let i=0;i<n;i++){B.step(dt||.2);if(f&&f())return i;if(B.G.over)return i;}return n;};
 const fresh=()=>{B.newGame(1,'auto',{scen:'farjelaget'});const G=B.G;G.running=true;G.known.fill(1);G.knownV++;B.LOS.on=false;return G;};

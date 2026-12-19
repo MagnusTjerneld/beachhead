@@ -3,7 +3,7 @@
 // none where it does not; Birka is denied the harbour while a shut fairway lives, goes round it outside its reach where there is a way
 // round, and may go when it is blown up; the briefing names the fairway.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const K=B.KUST_ISLE;
 ok(K.on===0,'the flag is off by default');
 // off: nothing is added to the world

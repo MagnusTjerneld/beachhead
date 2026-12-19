@@ -2,7 +2,7 @@
 // vehicles would drive them, not on the road cell nearest its pass; it keeps clear of the landing, the points and other fields, and a
 // bunker watches every field from close by
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const MP=B.MINE_PLAN;let n=0,onWay=0,bad=[],far=[];
 for(const sd of[3019,1234,4242,5555,1554]){B.newGame(sd,'fastning');const W=B.W,G=B.G,land=i=>W.grid[i]===3||W.grid[i]===2;
   const ways=[];for(const shut of[true,false]){const bar=new Set();if(shut)for(const b of G.barriers)for(const c of b.cells)bar.add(c);

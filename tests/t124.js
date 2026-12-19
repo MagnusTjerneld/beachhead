@@ -2,7 +2,7 @@
 // decision refers only to units in that picture, a taken command centre silences it, the same seed gives the same decisions, and off (an
 // explicit choice since issue 187, when on became the default) changes nothing. Decisions 1 (alarm), 2 (reinforce) and 3 (counterattack with the strength condition).
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;B.CAP2.on=false;B.RETAKE.on=false;B.RESERVE.on=false;/* issues 188, 167, 194: these tests are about the captain as it was; t142 and t148 test the new rules */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.CAP2.on=false;B.RETAKE.on=false;B.RESERVE.on=false;/* issues 188, 167, 194: these tests are about the captain as it was; t142 and t148 test the new rules */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let G;const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 function fresh(cap,n){seedRand(7);B.newGame(1264);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;
   B.setCap(!!cap);if(!cap)B.ENEMY_SHARE.on=false;const r=G.relays[0];
@@ -13,7 +13,7 @@ const known=new Set();const watch=()=>{if(G.eRep)for(const k of G.eRep.keys())kn
 
 // on is the default (issue 187, Magnus 11 nov), with shared sight; BH_EKAPTEN=0 and 1 set it explicitly; off changes nothing
 ok(B.CAP.on===true&&B.ENEMY_SHARE.on===true,'the captain is on by default, and shared sight with it');
-{const cp=require('child_process'),q=v=>cp.execFileSync(process.execPath,['-e',"global.performance={now:()=>0};require('./g2.js');const B=globalThis.__BH;console.log(B.CAP.on+' '+B.ENEMY_SHARE.on)"],{cwd:__dirname,env:{...process.env,BH_EKAPTEN:v}}).toString().trim();
+{const cp=require('child_process'),q=v=>cp.execFileSync(process.execPath,['-e',"global.performance={now:()=>0};require('./lib.js').game();const B=globalThis.__BH;console.log(B.CAP.on+' '+B.ENEMY_SHARE.on)"],{cwd:__dirname,env:{...process.env,BH_EKAPTEN:v}}).toString().trim();
   ok(q('0')==='false false','BH_EKAPTEN=0 turns the captain off ('+q('0')+')');ok(q('1')==='true true','BH_EKAPTEN=1 turns it on ('+q('1')+')');}
 fresh(false);run(1200,watch);
 ok(!G.eCap&&!G.enemies.some(e=>!e.mobile&&e.alert&&!e.alert.own)&&/* own: a bunker shot at or seeing someone close behind turns by itself (Magnus 18 nov) */!G.enemies.some(e=>e.capTo!=null),'explicitly off: no picture, no alarm on a fixed gun, nobody sent');

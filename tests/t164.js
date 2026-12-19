@@ -2,7 +2,7 @@
 // a high GETING not at all without radar. The check behind came before them, so a bunker saw both within TURRET.backSee m on its blind side,
 // turned round and reported, though in front it saw the MUS only at 40 m and the GETING never.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const PI=Math.PI;
 B.newGame(1185);const G=B.G;G.running=true;B.LOS.on=false;
 const e=G.enemies.find(q=>q.kind==='turret'&&!q.coast&&q.cone&&!q.radar);

@@ -3,7 +3,7 @@
 // net, service and the chart follow; a coupled mast keeps covering its zone; the reserve for the command centre is never sent away; a counterattack
 // gathers before it goes; with the flags off nothing of this happens.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;B.CAP2.on=false;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail=1;};
+require('./lib.js').game();const B=globalThis.__BH;B.CAP2.on=false;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail=1;};
 let G,lines;
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 function fresh(types,seed){seedRand(11);B.newGame(seed||3410);G=B.G;G.running=true;G.netAll=false;G.mines=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;

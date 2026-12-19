@@ -1,7 +1,7 @@
 // BJÖRN and BÄVER v2 (issue 92, Magnus 4 nov): values, directional armour, the lock until Birka has berthed in the harbour, the limit of two, the drive
 // off Birka by the side ramp, no lift by KROK (nor of its wreck), no service on Birka's pads, BÄVER v2's field repair to 100 % and the upgrade
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const G=()=>B.G,run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return G().time;B.step(.05);}return f()?G().time:null;};
 let seed=0;for(const sd of[2024,9949,1490,3402,9052,1264,2547,3100,2169]){B.newGame(sd);if(G().harbor){seed=sd;break;}}

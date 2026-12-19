@@ -1,7 +1,7 @@
 // the captain's salvage order follows KROK's stance (prov 20 okt, ö 9949 kp04): in Defensiv a pile within reach of known air defence
 // is skipped with a reason and an offer of Offensiv; in Offensiv KROK fetches it anyway, warns once, and brings it home
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.newGame(9949);const G=B.G;G.running=true;for(const e of G.enemies)e.dead=true;
 const run=s=>{for(let t=0;t<s;t+=.25)B.step(.25);},last=re=>G.log.find(l=>re.test(l.text));
 G.known.fill(1);const k=G.kroks[0],C=B.CARRIER;

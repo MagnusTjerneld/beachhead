@@ -1,7 +1,7 @@
 // Birka's air (kp02, Magnus 20 okt): nothing that fires on aircraft stands, shifts or drives where it reaches KROK's waiting circle
 // over Birka; and a vehicle KROK carries is set down on secured land on the island near the point, never on a far skerry (ö 4754)
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let bad=0;for(const s of[9949,2358,5753,4754,1234]){B.newGame(s);bad+=B.G.enemies.filter(e=>B.inBirka(e,e.x,e.y)).length;}
 ok(bad===0,'5 islands (2358 and 5753 had air defence inside): none inside at the start');
 B.newGame(9949);const G=B.G,C=B.CARRIER;G.running=true;

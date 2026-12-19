@@ -1,7 +1,7 @@
 // Code review 19 dec. Issue 233: a unit recycled at Birka is dead to the orders of others. recycle took it out of G.units without u.dead,
 // and every order that names a unit asks .dead: a HÖK kept escorting it, BÄVER kept driving to mend it, and its MUS the same.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 B.newGame(1234);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;run(.2);
 const C=B.CARRIER,L=G.relays[0],v=B.makeUnit('tank',C.x,C.y),m=B.makeUnit('mus',C.x,C.y),b=B.makeUnit('eng',L.x,L.y);G.units.push(v,m,b);

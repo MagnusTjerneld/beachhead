@@ -1,7 +1,7 @@
 // Provspel ö 3842 kp02 (10 nov): GÄDDA out of the net chose the nearest water in the net as the crow flies, a lagoon cut off from the sea,
 // and lay still a minute. gaddaNetPt now searches over the water from where the boat lies, so its way back is water it can reach.
 global.performance={now:()=>Date.now()};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.newGame(3842);const G=B.G,W=B.W,GW=220,GH=220;G.running=true;
 /* the open sea: the water reached from the map's corner */
 const open=new Uint8Array(GW*GH),qu=[0];open[0]=1;for(let h=0;h<qu.length;h++){const c=qu[h],cx=c%GW,cy=(c/GW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(!open[n]&&B.seaPass(n)){open[n]=1;qu.push(n);}}}

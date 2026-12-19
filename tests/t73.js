@@ -2,7 +2,7 @@
 // harbour; the point R1 stands in the station's yard; a radio mast becomes a relay that widens the net (20 okt: as soon as BÄVER gets to
 // it, its whole zone and 250 m round it; with the radar station taken the masts are torn down like any building)
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const SHARD=(process.env.SHARD||'0/1').split('/').map(Number),mine=k=>k%SHARD[1]===SHARD[0];/* run.js runs this test in parts (issue 181) */const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const SHARD=(process.env.SHARD||'0/1').split('/').map(Number),mine=k=>k%SHARD[1]===SHARD[0];/* run.js runs this test in parts (issue 181) */const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 // 1. R1 and the harbour, over a run of islands
 {let bad=0,inYard=0,yards=0,n=0;const ex=[];
   for(let s=3000;s<3030;s++){if(!mine(s))continue;B.newGame(s);const W=B.W,z=W.zones,V=W.V;n++;if(z.r1z===z.hz||(V.r1Harb!=null&&V.r1Harb<300)){bad++;ex.push(s);}

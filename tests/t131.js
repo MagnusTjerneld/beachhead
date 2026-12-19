@@ -2,7 +2,7 @@
 // sprängladdningen, batteriet går upp i en kedja av sprängningar; GÄDDA:s klick på land flyttar den till vattnet i stället för att skjuta en robot,
 // och en robot mot en punkt på land kommer bara med strike (hjulets Robot mot platsen).
 global.performance={now:()=>0};process.env.BH_KUST='1';
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 /* ---- the coast battery ---- */
 let seed=0;for(let s=1000;s<1100&&!seed;s++){B.newGame(s);if(B.G.kustIsle)seed=s;}

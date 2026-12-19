@@ -2,7 +2,7 @@
 // stands on the ground, the battery runs down at HOKLAND.drain of the flying rate, it is no aircraft for the enemy (no air reach, no elevation
 // limit) but can be seen and shot at, and it lifts by itself when an enemy comes within sight, when hit, and at every new order
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const run=n=>{for(let i=0;i<n;i++)B.step(.05);};
 B.newGame(7341);let G=B.G;G.running=true;G.netAll=true;G.mines=[];
 function fresh(){B.newGame(7341);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.enemies=[];G.units=[];G.known.fill(1);G.knownV++;LOS();}

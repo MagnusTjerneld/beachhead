@@ -1,7 +1,7 @@
 // Shared sight between enemies in a zone (issue 80, Magnus 30 okt and 2 nov): a flag, off by default. With it on, an enemy in the same zone
 // learns of a unit another enemy has seen after ENEMY_SHARE.t s (not before), from the position then, and not after the command centre is taken.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.newGame(7341);const W=B.W,c=W.grid,land=(x,y)=>{const v=c[Math.floor(y/10)*220+Math.floor(x/10)];return v>=2&&B.elevAt(x,y,W.seed,W.V)>1.5;};
 function arena(){for(let r=0;r<=700;r+=30)for(let b=0;b<6.28;b+=.3){const D={x:1100+Math.cos(b)*r,y:1100+Math.sin(b)*r};
   let k=true;let z0=null;for(let s=-110;s<=110&&k;s+=20)for(let l=-110;l<=110&&k;l+=20){const z=W.zid[B.cellIdx(D.x+s,D.y+l)];if(!land(D.x+s,D.y+l)||z<0||(z0!=null&&z!==z0))k=false;z0=z;}if(k)return D;}

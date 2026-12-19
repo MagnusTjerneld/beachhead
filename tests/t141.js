@@ -4,7 +4,7 @@
 // Also 15 nov: the radar station is moved off the shore where its mast's stays would stand in the water (block 5).
 // And a mine costs twice what it did: a VARG 110 of 150, a BÄVER its life.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;G.mines=[];for(let i=0;i<40;i++)B.step(.05);return G;};
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const fly=(G,x,y)=>{const h=B.makeUnit('drone',x,y);G.units.push(h);B.giveOrder(h,{type:'move',x:x+400,y,post:'def'});run(4);return h;};

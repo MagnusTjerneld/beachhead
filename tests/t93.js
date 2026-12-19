@@ -3,7 +3,7 @@
 // nothing is saved headless (the game has no DOM here), and a store that throws does not stop the game
 global.performance={now:()=>0};
 const mem={};global.localStorage={getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v);}};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const R=(o)=>Object.assign({d:'2026-10-30T12:00',s:1234,m:'halshugg',o:'djup',w:true,t:600,l:100,u:2,v:30,r:200},o);
 B.newGame(1234,null,{uppdrag:'halshugg'});const G=B.G;
 // the result is read from the game

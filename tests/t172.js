@@ -1,7 +1,7 @@
 // Code review 19 dec. Issue 220: the field yard stopped for any enemy within VARV_CONTEST by its true place, and said so, so the captain
 // got free scouting round every yard. Now it stops for an enemy that is seen (by its last known place) or that fires on something at the yard.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let G,r=null;
 for(const seed of [1264,3402,6795,9052,2024,5555]){B.newGame(seed);G=B.G;r=G.relays.find(q=>q.type==='varv');if(r)break;}
 ok(!!r,'an island with a field yard');

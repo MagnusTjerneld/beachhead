@@ -4,7 +4,7 @@
 // 3. The timeline of the end screen (tlBuild): the player's points and losses from the game, the captain's decisions from G.eCap.log, in time order,
 //    at most TLINE.max rows with "N more" counted, only the player's events with the captain off.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;B.CAP2.on=false;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.CAP2.on=false;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 
 // 1. the weights

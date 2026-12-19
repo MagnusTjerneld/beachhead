@@ -5,7 +5,7 @@
 //  4. issue 162: every radio mast can be reached from Birka alone through the chain of masts.
 //  5. issue 200: the harbour does not stand against a cliff.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const PI=Math.PI,near=(a,b,e)=>Math.abs(a-b)<=(e==null?1e-6:e);
 
 // ---- 1. the lean from four corners

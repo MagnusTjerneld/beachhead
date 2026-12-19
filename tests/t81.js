@@ -1,7 +1,7 @@
 // KROK's legs (Magnus 21 okt): folded in flight, down before a pickup, before setting down and at service. Follows a lift of a VARG
 // on the beach, setting it down 250 to 400 m away, a pile carried home and a trip home for repair, and reads what the legs want
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.newGame(2024);const G=B.G;G.running=true;for(const e of G.enemies)e.dead=true;G.known.fill(1);
 const k=G.kroks[0],L=B.W.landing,u=B.makeUnit('tank',L.x,L.y);G.units.push(u);
 const d=()=>Math.hypot(u.x-k.x,u.y-k.y);

@@ -2,7 +2,7 @@
 // Now gaddaExposed, gaddaSpot, gaddaHot and gaddaOut count the cone for the coast artillery (gThreat); the bunker keeps its whole circle, since
 // its embrasure turns towards a threat.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.newGame(1264);const G=B.G;G.running=true;G.units=[];
 const k=B.makeEnemy({id:'KA1',kind:'kust',x:0,y:0});k.seen=true;k.lx=k.x;k.ly=k.y;k.face=0;k.cone={a0:-.6,a1:.6};G.enemies=[k];
 const at=(x,y)=>({x:k.x+x,y:k.y+y});

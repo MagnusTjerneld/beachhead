@@ -1,7 +1,7 @@
 // Code review 19 dec. Issue 230: two of tankCombat's fire paths did not ask for a free line of sight: a VARG on its way back (u.rtb) and the
 // wing firing on the target the driver marked (markOf). Both shot through a ridge as soon as someone else saw the target. Now both ask sees().
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let G,pair=null;
 for(const seed of [3402,1264,6795,9052]){B.newGame(seed);G=B.G;G.running=true;G.units=[];B.LOS.on=true;
   const land=(x,y)=>B.passLand(B.cellIdx(x,y));

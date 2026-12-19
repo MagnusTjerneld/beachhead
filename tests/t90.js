@@ -3,7 +3,7 @@
 // building and at a point, goes home by itself when it is out of robots and loads again only when the captain approves; and an air
 // defence shoots about one robot in seven down
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const G=()=>B.G,until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;B.step(.05);}return !!f();};
 const wet=(x,y)=>B.heightAt(x,y)<0;
 const boat=(x,y)=>{const u=B.makeUnit('gadda',x,y);G().units.push(u);return u;};

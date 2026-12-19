@@ -1,7 +1,7 @@
 // Rättelser beslutade 12 till 16 nov (natt 17 nov, paket D1): BÄVER:s stopp för kontakt (issue 198), vakter som låser en punkt (issue 204),
 // sprängorder bakom en annan spärr (issue 168) och besättningen hemma vid rampen (issue 184).
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(sd,opt){B.newGame(sd,null,opt);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;G.units=[];return G;}

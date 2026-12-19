@@ -2,7 +2,7 @@
 // as a silent post (issue 188): the captain finds it at the roll call every CAP.roll s, or when a mobile enemy comes within CAP.findR of it.
 // Before, the counterattack (or "avvaktar") came CAP.lag s after the taking, read from the world, also when no enemy was near.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let G,S;
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 /* a station S taken by the player with nobody of ours there, and a reserve of mobile troops far from it */

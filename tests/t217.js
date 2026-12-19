@@ -1,7 +1,7 @@
 // Issue 235 (Magnus 19 dec): a charge has a certain effect whatever it hits. GETING's blast does the same damage by distance to a bunker, a tank
 // and a team on foot; no factor by class. The code already did so (only the comment said otherwise), so this test locks it in.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.newGame(3402);const G=B.G;G.running=true;G.units=[];
 const x=1200,y=1200,kinds=['turret','tank','inf'];
 for(const d of [2,6,10]){

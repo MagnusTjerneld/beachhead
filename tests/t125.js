@@ -4,7 +4,7 @@
 // (a way over land from the beach to the wreck, and no more than N air defence positions that have to be put out for KROK to lift).
 // The share of islands that fell back to depth is reported.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const seeds=[];for(let i=0;i<20;i++)seeds.push(1100+i*173);
 const NAA=10;let inner=0,near=0,fell=0,same=0,tried=0,solv=0,noSpot=0,rows=[],autoFort=0,otherChanged=0;
 for(const seed of seeds){

@@ -2,7 +2,7 @@
 // on the sand; vehicles, BÄVER too, drive ashore and back to service over it; service stands still while she moves; back out to the
 // anchorage on an order; the harbour waits for her there
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return G().time;B.step(.05);}return f()?G().time:null;};const G=()=>B.G;
 // 1. the berth is planned with the island: on 9949 by the landing, afloat all the way in

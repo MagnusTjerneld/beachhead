@@ -2,7 +2,7 @@
 // (as fast as the move code drives on it) and the straightening of the search's way keeps a bend of road that the chord across the ground does
 // not beat in cost; before, the chord was taken whenever it was passable.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const fs=require('fs'),h=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
 ok(/const ROAD_V=1\.4;/.test(h)&&(h.match(/sp\*=ROAD_V/g)||[]).length===2&&/1\/ROAD_V;/.test(h),'speed on road and cost of road share ROAD_V');
 B.newGame(1264);const G=B.G,W=B.WORLD,GW=B.GW;G.known.fill(1);G.knownV++;G.enemies=[];

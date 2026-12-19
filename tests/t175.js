@@ -2,7 +2,7 @@
 // so a bunker or a troop could stand on a building's cell or inside a villa or cottage. Now a new plan keeps the buildings' cells and a margin
 // round them, the farms', masts' and the decoration's houses, out of every enemy's place (planDefense, issue 214).
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const near=8,docs=['framskjutet','djup','fastning','rorligt'],seeds=[1264,3402,6795,2024,9052,5555];let n=0,bad=[],base=0;
 for(const seed of seeds)for(const doc of docs){B.newGame(seed,doc);const G=B.G,W=B.W,D=W.decor||{};n++;
   const H=[...(D.villas||[]),...(D.cabins||[]),...(D.sheds||[]),...(D.light?[D.light]:[])];

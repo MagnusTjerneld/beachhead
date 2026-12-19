@@ -2,7 +2,7 @@
 // when an enemy has seen one of our units at it and the report has reached the captain, not the moment one of our units sees the vehicle.
 // Without the captain (CAP.on false) as before.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let G,w,u;
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 /* the vehicle with one of our tanks beside it (it cannot fire or die), and no enemy within 450 m of it */

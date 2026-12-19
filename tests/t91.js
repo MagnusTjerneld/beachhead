@@ -1,7 +1,7 @@
 // GÄDDA's testfall (26 okt) played through as the note says: driving into the shore fast and slow, over a shoal fast and at half speed,
 // two robots at a seen bunker, none at an unseen one, a farm and a point, the reload that waits for the captain, and the launch by KROK
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const G=()=>B.G,until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;B.step(.05);}return !!f();};
 const boat=()=>G().units.find(u=>u.kind==='gadda'),go=id=>{B.testfall(id);G().paused=false;return boat();};
 const drive=(u,thr,s)=>{G().ctrl=u.id;B.CTRL.thr=thr;B.CTRL.steer=0;until(()=>u.aground||u.dead||u.hp<u.maxhp,s);B.CTRL.thr=0;G().ctrl=null;};

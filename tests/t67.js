@@ -2,7 +2,7 @@
 // against a SPARV that has not seen it, packs up and moves after a fight or when our vehicles come close, cannot fire meanwhile, and
 // what we knew fades and is forgotten; the MANPADS team fires its magazine, then moves while it reloads
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const setup=()=>{B.newGame(7341);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;
   for(const u of G.units)if(u.kind!=='eng'){u.x=G.relays[0].x-700;u.y=G.relays[0].y;u.orders=[];u.hold=true;}return G;};

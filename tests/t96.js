@@ -1,7 +1,7 @@
 // VARG in the water leaves the same wake rings as GÄDDA, smaller (issue 81, Magnus 30 okt): drives out from Birka's side over open water,
 // leaves rings of the small size, none on the deck or ashore, and the shared pool is not outgrown by one more boat
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const G=()=>B.G,until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;B.step(.05);}return !!f();};
 B.testfall('flank');G().paused=false;const t=G().units.find(u=>u.kind==='tank'),boat=t;
 ok(!!t,'a VARG to try with');

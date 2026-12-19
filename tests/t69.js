@@ -3,7 +3,7 @@
 // share of its hull (issue 25), a unit done outside the net comes back into it (issue 37 a), and KROK's set-down follows its own
 // stance for the air and the vehicle's stance for secured land (issue 22)
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;for(let i=0;i<40;i++)B.step(.05);return G;};
 const foe=(G,kind,x,y)=>{const e=B.makeEnemy({id:'Q'+kind,kind,x,y});e.seen=true;e.lx=x;e.ly=y;e.visibleNow=true;e.mobile=false;G.enemies.push(e);return e;};
 // 1. another HÖK beside the target does not stretch the rocket to 170 m; a VARG that sees it does

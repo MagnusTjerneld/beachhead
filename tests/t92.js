@@ -3,7 +3,7 @@
 // portal, and the mission fails when its time is out. Birka's way to the harbour goes round its reach, and an attack on it ends when it
 // falls silent (Magnus 29 okt)
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const G=()=>B.G,until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;B.step(.05);}return !!f();};
 const start=()=>{for(let sd=1012;sd<1200;sd++){B.newGame(sd,null,{uppdrag:'kust'});if(G().mission==='kust'&&B.W.harbor&&B.W.birkaPath)return sd;}return null;};
 const sd=start();ok(sd!=null,'an island takes the battery (ö '+sd+')');

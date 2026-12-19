@@ -2,7 +2,7 @@
 // get it only when the unit is back in contact; a minefield found out of contact is reported then; a HÖK takes scouted ground when the detour is
 // reasonable and the straight way otherwise, with the line in the log; with KNOW off the game is as before.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 let G;
 const texts=()=>G.log.map(l=>l.text);

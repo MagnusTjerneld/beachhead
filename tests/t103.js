@@ -4,7 +4,7 @@
 // losses 0.28 before issue 104's group attack (5b4df80, not 106's camouflaged points as first thought) and 0.74 after. hokHold lets
 // go only while the fight lasts; grpHold now does the same, and only the target firing on the HÖK releases it for good.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the sandbox's round island */
 B.newGame(7341);const W=B.W,c=W.grid,land=(x,y)=>{const v=c[Math.floor(y/10)*220+Math.floor(x/10)];return v>=2&&B.elevAt(x,y,W.seed,W.V)>1.5;};
 function arena(){for(let r=0;r<=700;r+=30)for(let b=0;b<6.28;b+=.3){const D={x:1100+Math.cos(b)*r,y:1100+Math.sin(b)*r};

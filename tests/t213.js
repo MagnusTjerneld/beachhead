@@ -2,7 +2,7 @@
 // yard or the harbour sends nobody there; the units react only to what they see themselves. Before, the old counterattack sent the three nearest
 // mobile enemies at once, whatever they were doing. With the captain off the old counterattack stands, as the game without him.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 function fix(cap,type){seedRand(7);B.newGame(1264);const G=B.G;G.running=true;G.units=[];B.setCap(cap);
   G.relays.find(q=>q.type==='central').captured=true;

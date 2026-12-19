@@ -4,7 +4,7 @@
 // CAP.findR or at the roll call every CAP.roll s, and gives alarm and reinforcement; the radio lines say no number of units; with CAP2 off nothing of
 // this applies and the captain is the one of issue 187.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let G,S,P,lines,seen;
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 /* one player tank that cannot fire and cannot die, a station held by the player at S, and the posts near the other point P */
@@ -23,7 +23,7 @@ const firstRep=()=>{let t=null;if(G.eRep)for(const a of G.eRep.values())if(a.len
 const kill=ids=>{for(const id of ids)B.killEnemy(en(id),null);};
 
 ok(B.CAP2&&B.CAP2.on===true&&B.CAP.fixLag===25&&B.CAP.hearR===320&&B.CAP.findR===60&&B.CAP.roll===180,'the flag is on by default and the values are named constants');
-{const cp=require('child_process'),q=v=>cp.execFileSync(process.execPath,['-e',"global.performance={now:()=>0};require('./g2.js');console.log(String(globalThis.__BH.CAP2.on))"],{cwd:__dirname,env:{...process.env,BH_CAP2:v}}).toString().trim();
+{const cp=require('child_process'),q=v=>cp.execFileSync(process.execPath,['-e',"global.performance={now:()=>0};require('./lib.js').game();console.log(String(globalThis.__BH.CAP2.on))"],{cwd:__dirname,env:{...process.env,BH_CAP2:v}}).toString().trim();
   ok(q('0')==='false'&&q('1')==='true','BH_CAP2=0 turns the package off, 1 on');}
 
 // 1. three fixed posts see the same tank and all are put out of action within 20 s: no report goes

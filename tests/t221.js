@@ -2,7 +2,7 @@
 // and its wreck is not drawn, until we know it is dead: an own unit in contact sees the place it died or the place the chart has it.
 // Only the chart: e.dead, e.seen and the targets are as before. drawMap reads deadHid(e) for the mark and the wreck.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const run=sec=>{const n=Math.round(sec/.05);for(let i=0;i<n;i++)B.step(.05);};
 let G;
 function fresh(){B.newGame(5756);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.units=[];G.enemies=[];G.krokAuto=false;B.LOS.on=false;

@@ -3,7 +3,7 @@
 // kustartilleriet och lagar en skadad enhet som ensam; BÄVER utan KROK fyller inte loggen; lagningsgränsen följer BÄVER v2; och testfallen
 // ospanat och natet lämnar inga spärrar kvar i G.lock.
 global.performance={now:()=>0};process.env.BH_KUST='1';
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 const landPt=(G,r0,r1)=>{const C=B.CARRIER;for(let r=r0;r<r1;r+=20)for(let a=0;a<6.28;a+=.15){const x=C.x+Math.cos(a)*r,y=C.y+Math.sin(a)*r;if(B.W.grid[B.cellIdx(x,y)]===3&&B.passTank(B.cellIdx(x,y))&&!(G.lock&&G.lock[B.cellIdx(x,y)]))return{x,y};}return null;};
 const fresh=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;G.known.fill(1);G.knownV++;G.mines=[];G.krokAuto=false;for(const e of G.enemies)e.dead=true;G.units=G.units.filter(v=>v.kind==='tank'||v.kind==='eng'?false:true);return G;};

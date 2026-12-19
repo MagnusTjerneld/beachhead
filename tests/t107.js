@@ -5,7 +5,7 @@
 const fs=require('fs'),path=require('path');global.performance={now:()=>0};
 let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 /* ---- the game: numbers, names, lowest free, saves ---- */
-require('./g2.js');const B=globalThis.__BH;
+require('./lib.js').game();const B=globalThis.__BH;
 B.newGame(7341);let G=B.G;G.running=true;
 {const e=G.units.find(u=>u.kind==='eng'),k=G.kroks[0];
   ok(e.num===1&&e.tag==='B01'&&e.name==='BÄVER B01','the starting BÄVER is B01 ('+e.name+')');

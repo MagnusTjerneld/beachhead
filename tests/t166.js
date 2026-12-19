@@ -3,7 +3,7 @@
 // group. The wheel's Observera, Hämta besättningen, Lämna lasten här and the × in the order list go through noContact too, but they live in
 // the DOM part of the game and are not reached headless.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.newGame(1185);const G=B.G;G.running=true;G.netAll=false;G.mines=[];G.units=[];G.enemies=[];G.krokAuto=false;
 const put=(k,x,y)=>{const u=B.makeUnit(k,x,y);G.units.push(u);return u;};
 // a point on land in the net and one on land well outside it

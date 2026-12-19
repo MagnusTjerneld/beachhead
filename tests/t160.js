@@ -1,7 +1,7 @@
 // Code review 19 dec. Issue 239: a gathering is let go when the captain falls silent (the command centre taken, or the captain turned off);
 // e.gath was cleared only in capGather, which a silent captain never reaches, so the troops stood at the rally point for the rest of the game.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let G;
 function fresh(seed){B.newGame(seed||1264);G=B.G;G.running=true;G.netAll=true;G.mines=G.mines||[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;B.setCap(true);}
 function gather(){B.step(.05);const C=G.eCap,mob=G.enemies.filter(x=>x.mobile&&!x.dead).slice(0,4),r=G.relays.find(q=>q.type!=='central'&&q.type!=='hamn');

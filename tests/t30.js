@@ -1,5 +1,5 @@
 global.performance={now:()=>0};
-require('./g2.js');
+require('./lib.js').game();
 const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */
 B.newGame(7341);const G=B.G;G.running=true;
 const t=G.units.find(u=>u.kind==='tank');

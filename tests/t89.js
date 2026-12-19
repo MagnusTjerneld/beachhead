@@ -2,7 +2,7 @@
 // the captain's service order goes where it was sent, an air defence that drove off is forgotten when an own unit looks at the empty
 // place, and the harbour's own menu sends Birka there from the beach
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const G=()=>B.G,until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;B.step(.05);}return !!f();};
 const clearAll=()=>{for(const e of G().enemies)e.dead=true;G().netAll=true;G().running=true;};
 // 1. KROK with a pile on the hook gets a salvage order: both loads reach Birka

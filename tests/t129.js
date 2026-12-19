@@ -3,7 +3,7 @@
 // and gives the world in play back untouched; the start keeps the island, so Spela igen plays the same one.
 global.performance={now:()=>0};
 let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
-require('./g2.js');const B=globalThis.__BH,S=B.SCEN.stroemmen,F=B.SCEN.farjelaget;
+require('./lib.js').game();const B=globalThis.__BH,S=B.SCEN.stroemmen,F=B.SCEN.farjelaget;
 B.newGame(3100,'auto',{uppdrag:'scen'});let G=B.G;
 ok(G.seed===3100&&G.doy===S.when.doy&&Math.abs(G.tod-S.when.tod)<1e-6&&!!G.scen,'with nothing chosen Strömmen is its own island, date and hour ('+G.seed+', '+G.doy+', '+G.tod+')');
 B.newGame(5555,'auto',{uppdrag:'scen',isle:5555,doy:200});G=B.G;

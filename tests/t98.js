@@ -1,7 +1,7 @@
 // The mission briefing (issue 91, Magnus 30 okt): the order written from the mission and the island's facts. It must be the same every time for an
 // island, differ in wording between islands, never name the doctrine or the enemy's numbers, and contain no en or em dashes
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 const bad=/doktrin|framskjutet|djupförsvar|fästning|rörligt försvar|reserv|–|—/i,seen=[],texts=new Set();
 for(const [sd,mis] of [[1012,'frita'],[2024,'halshugg'],[3402,'crew'],[5555,'barg'],[9052,'halshugg'],[7670,'frita'],[1035,'crew'],[1100,'kust']]){
   B.newGame(sd,null,{uppdrag:mis});const t=B.misBriefText(),again=B.misBriefText();

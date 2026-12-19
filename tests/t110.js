@@ -2,7 +2,7 @@
 // fixed positions near the line to it (or fewer where the island has no such place), the time follows from the distance and the positions,
 // and the vehicle is drawn in 3D only once an own unit has had it within its sight
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 let full=0,n=0;const lims=[];
 for(const sd of[5555,1012,2024,3402,4741,6531,7670,9052]){
   B.newGame(sd,null,{uppdrag:'barg'});const G=B.G,L=B.LANDING;if(G.mission!=='barg'){console.log('     ö '+sd+': no place, played as '+G.mission);continue;}n++;

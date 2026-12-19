@@ -1,7 +1,7 @@
 // Code review 19 dec. Issue 275: the panel's Till service (bRtb) wrote its own rtb order: no escape route out of the fire, no saved queue
 // for Fortsätt trots risk, and GÄDDA lost her queue. It now goes through goRtb as the own menu does (rtbSel). The button itself is in the DOM part.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
 B.newGame(1185);const G=B.G;G.running=true;G.netAll=true;G.mines=[];G.units=[];G.enemies=[];G.krokAuto=false;B.LOS.on=false;
 for(const b of G.barriers)b.cleared=true;B.computeLock();
 const put=(k,x,y)=>{const u=B.makeUnit(k,x,y);G.units.push(u);return u;};
