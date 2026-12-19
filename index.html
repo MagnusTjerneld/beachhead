@@ -3608,6 +3608,7 @@ function recycleWarn(us){const w=[];for(const k of['eng']){const left=G.units.fi
 function recycle(us){us=us.filter(atBirka);if(!us.length)return 0;let tot=0;
   for(const u of us){const v=recycleValue(u);tot+=v;const m=u.musId?unitById(u.musId):null;
     if(G.ctrl===u.id)dropCtrl();G.units=G.units.filter(x=>x!==u&&!(m&&x===m&&m.carried===u.id));
+    u.dead=true;if(m&&m.carried===u.id)m.dead=true;/* issue 233: gone for the orders of others too (escort, repair, a KROK's lift), which all ask .dead */
     if(m&&m.carried!==u.id&&m.owner===u.id)m.owner=null;say(null,u.name+' återvunnen vid HMS Birka: '+v+' material.');}
   G.res+=tot;G.selIds=G.selIds.filter(id=>G.units.some(u=>u.id===id));G.sel=G.selIds[0]||null;
   for(const k in G.wings){G.wings[k]=G.wings[k].filter(id=>G.units.some(u=>u.id===id));if(!G.wings[k].length)delete G.wings[k];}
