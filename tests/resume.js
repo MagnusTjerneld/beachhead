@@ -1,6 +1,6 @@
 // Resume of a recorded game (issue 194 point 2, Magnus 16 nov): reads a recording (Spela in testrunda, the format is described in the file's
 // legend) and writes the game as a timeline: the player's taken points and losses beside what the enemy captain knew (seen, lost) and decided
-// (alarm, counter, reinf, wait, noreserve, hear, mute, level, silent, gather, retake; any other raw), and the trials and flags (issue 281). Usage: node tests/resume.js fil.json [--utan-vet] [--bara-beslut]
+// (alarm, counter, reinf, wait, noreserve, hear, mute, level, silent, gather, retake; any other raw), the trials and flags (issue 281), and the player's answers to questions (svar, issue 282). Usage: node tests/resume.js fil.json [--utan-vet] [--bara-beslut]
 //   --utan-vet     leave out the captain's seen and lost lines (what he knew)
 //   --bara-beslut  only the captain's decisions and the player's taken points
 // The player's side comes from the log lines of the recording (the points "X tagen.", the units "Träffad. Signalen bruten." and the crew),
@@ -21,6 +21,7 @@ function resume(rec,opt){
       if(!/^Avlyssnat/.test(e.text)&&(m=/^(.+?) tagen\./.exec(e.text)))out.push({t:e.t,side:'du',p:0,txt:'tog '+m[1].replace(/^Radiomasten vid /,'radiomasten vid ')});
       else if(/Signalen bruten|^Besättningen föll/.test(e.text))out.push({t:e.t,side:'du',p:1,txt:e.who?'förlorade '+e.who:'förlorade besättningen'});
       else if(/^Avlyssnat/.test(e.text)&&!opt.bara)out.push({t:e.t,side:'hör',p:3,txt:e.text.replace(/^Avlyssnat: /,'')});}
+    else if(e.type==='svar'&&!opt.bara)out.push({t:e.t,side:'du',p:2,txt:'svarade '+JSON.stringify(e.val)+(e.who?' till '+e.who:'')+(e.text?' på "'+String(e.text).slice(0,90)+'"':'')});/* issue 282 */
     else if(e.type==='flaggor'&&!opt.bara)out.push({t:e.t,side:'prov',p:2,txt:'slog om '+flagTxt(e.flags,e.changed)});
     else if(e.type==='kapten'){
       const z=e.p||(e.z!=null?'zon '+e.z:'');
