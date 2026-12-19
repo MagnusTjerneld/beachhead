@@ -5602,14 +5602,15 @@ function misSetup(){const L=WORLD.landing,far=(x,y,d)=>Math.hypot(x-L.x,y-L.y)>d
   if(G.mission==='kust'){/* the coast artillery on the granite of the coast, high over the water (Magnus 29 okt: built into the rock), out of reach
        of Birka and the landing beach, so that the beach is a way in outside its sector, and with a way on land from the beach to its
        portal; bare rock round it counts most, then height, then nearness to the fairway. The island's air defence a little inland */
-    const SR=ENEMY.kust.seaRange,bk=shipPos(0,0),hl=(x,y)=>{const W=WORLD;if(!W.hall)return 0;const nx=W.SX+1;let n=0;for(let dy=-20;dy<=20;dy+=10)for(let dx=-20;dx<=20;dx+=10)n+=W.hall[Math.round((y+dy)/WH*W.SY)*nx+Math.round((x+dx)/WW*W.SX)]?1:0;return n;};
-    const faceOf=p=>{let sx=0,sy=0;for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const gx=Math.floor(p.x/CELL)+dx,gy=Math.floor(p.y/CELL)+dy;if(WORLD.grid[gy*GW+gx]===DEEP){sx+=dx;sy+=dy;}}return Math.atan2(sy,sx);};/* out to the open water nearest it */
+    /* the rock, the face and Birka's distances are the island battery's (kustHall, kustFace, kustRock, kustClear; issue 255); the mission's own
+       rules are the way that must stay open, the landing NR+60 m off and the nearness to the fairway */
+    const SR=ENEMY.kust.seaRange,bk=shipPos(0,0);
     /* Birka keeps NR m from it (her middle: its reach, KUST.navOut and half her length), so her start, the way in to the beach and the
        berth in the harbour lie outside that, and the navigator must find a way to the harbour round it */
     const NR=SR+KUST.navOut+45,Hb=WORLD.harbor&&WORLD.birkaPath&&WORLD.birkaPath.pts?WORLD.harbor.dock:null,s0=Hb&&WORLD.birkaPath.pts[0];
-    const no=[],ok=(x,y,gx,gy)=>far(x,y,NR+60)&&Math.hypot(x-bk[0],y-bk[1])>NR+20&&(!Hb||Math.hypot(x-Hb.x,y-Hb.y)>NR+20&&Math.hypot(x-s0.x,y-s0.y)>NR+20)&&misNear(gx,gy,8,v=>v===DEEP)&&!misNear(gx,gy,2,v=>v===DEEP||v===SHAL)&&misOpen(gx,gy,1)&&no.every(q=>Math.hypot(q.x-x,q.y-y)>40);
-    let a=null,fc=0;for(let k=0;k<8&&!a;k++){const c=misCell(ok,(x,y,gx,gy)=>hl(x,y)*12+heightAt(x,y)*4-(fairX(WORLD,y)-x)*.15+h(gx,gy,1)*20);if(!c)break;
-      const f=faceOf(c),p={x:c.x-Math.cos(f)*KUST.portal,y:c.y-Math.sin(f)*KUST.portal},pth=passLand(cellIdx(p.x,p.y))&&astar(L.x,L.y,p.x,p.y,passLand,()=>1);
+    const no=[],ok=(x,y,gx,gy)=>far(x,y,NR+60)&&kustClear(x,y,NR,bk,Hb,s0)&&kustRock(gx,gy)&&no.every(q=>Math.hypot(q.x-x,q.y-y)>40);
+    let a=null,fc=0;for(let k=0;k<8&&!a;k++){const c=misCell(ok,(x,y,gx,gy)=>kustHall(x,y)*12+heightAt(x,y)*4-(fairX(WORLD,y)-x)*.15+h(gx,gy,1)*20);if(!c)break;
+      const f=kustFace(c),p={x:c.x-Math.cos(f)*KUST.portal,y:c.y-Math.sin(f)*KUST.portal},pth=passLand(cellIdx(p.x,p.y))&&astar(L.x,L.y,p.x,p.y,passLand,()=>1);
       let sea=!!(pth&&pth.length);if(sea&&Hb){WORLD.navOut=[{x:c.x,y:c.y,r:NR}];/* first the cheap way over the grid, then her own search, which is slow where there is no way */const mN=NAV.maxN;NAV.maxN=150000;/* a capped search: one with no way runs to the cap */sea=navHmap(WORLD,s0)[cellIdx(CARRIER.x,CARRIER.y)]<1e9&&!!birkaNav(WORLD,{x:CARRIER.x,y:CARRIER.y,th:CARRIER.a+PI},{x:s0.x,y:s0.y,th:Hb.a+PI});NAV.maxN=mN;WORLD.navOut=null;}
       if(sea){a=c;fc=f;}else no.push(c);}
     if(!a){G.mission='frita';return;}WORLD.navOut=[{x:a.x,y:a.y,r:NR}];
@@ -5648,6 +5649,11 @@ function misSetup(){const L=WORLD.landing,far=(x,y,d)=>Math.hypot(x-L.x,y-L.y)>d
    It is placed beyond the plan's budget, like the mission's (the plan is tuned for the rest of the defence and the world stays as it was).
    The island has none where no place on the coast gives a detour of KUST_ISLE.minRatio times the way and minExtra m more, or a shut way. */
 const kustHall=(x,y)=>{const W=WORLD;if(!W.hall)return 0;const nx=W.SX+1;let n=0;for(let dy=-20;dy<=20;dy+=10)for(let dx=-20;dx<=20;dx+=10)n+=W.hall[Math.round((y+dy)/WH*W.SY)*nx+Math.round((x+dx)/WW*W.SX)]?1:0;return n;};
+/* on the coast's rock: deep water within 80 m, no water at all within 20 m, and open ground round it; and Birka's start, her way in
+   (s0) and her berth (Hb) more than NR+20 m off, where there is a harbour (issue 255: the mission and the island battery share these) */
+const kustRock=(gx,gy)=>misNear(gx,gy,8,v=>v===DEEP)&&!misNear(gx,gy,2,v=>v===DEEP||v===SHAL)&&misOpen(gx,gy,1);
+const kustClear=(x,y,NR,bk,Hb,s0)=>Math.hypot(x-bk[0],y-bk[1])>NR+20&&(!Hb||Math.hypot(x-Hb.x,y-Hb.y)>NR+20&&Math.hypot(x-s0.x,y-s0.y)>NR+20);
+/* out to the open water nearest it */
 const kustFace=p=>{let sx=0,sy=0;for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const gx=Math.floor(p.x/CELL)+dx,gy=Math.floor(p.y/CELL)+dy;if(WORLD.grid[gy*GW+gx]===DEEP){sx+=dx;sy+=dy;}}return Math.atan2(sy,sx);};
 /* the sector it can fire into: the directions round its face with water within its reach, as {a0,a1} in radians (a0<a1), or null for the whole circle */
 function kustCone(e){const N=72,st=TAU/N,wet=[];for(let k=0;k<N;k++){const a=e.face+(k<N/2?k:k-N)*st;let w=false;for(let r=60;r<=e.seaRange&&!w;r+=30)w=wetAt(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r);wet.push(w);}
@@ -5663,8 +5669,8 @@ function kustIsle(){const K=KUST_ISLE;if(!K.on||!G.harbor||!WORLD.landing||!WORL
   const RT=WORLD.birkaPath.route,segD=(px,py,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy||1;let t=((px-a.x)*dx+(py-a.y)*dy)/l2;t=t<0?0:t>1?1:t;return Math.hypot(a.x+dx*t-px,a.y+dy*t-py);};
   const nearWay=(x,y)=>{for(let k=0;k<RT.length-1;k++)if(segD(x,y,RT[k],RT[k+1])<K.near)return true;return false;};/* the circle must reach her way */
   const cs=[];for(let gy=2;gy<GH-2;gy++)for(let gx=2;gx<GW-2;gx++){const i=gy*GW+gx;if(WORLD.grid[i]!==LAND)continue;const x=gx*CELL+5,y=gy*CELL+5;
-    if(!(far(x,y,K.land)&&Math.hypot(x-bk[0],y-bk[1])>NR+20&&Math.hypot(x-Hb.x,y-Hb.y)>NR+20&&Math.hypot(x-s0.x,y-s0.y)>NR+20))continue;
-    if(!(misNear(gx,gy,8,v=>v===DEEP)&&!misNear(gx,gy,2,v=>v===DEEP||v===SHAL)&&misOpen(gx,gy,1)))continue;
+    if(!(far(x,y,K.land)&&kustClear(x,y,NR,bk,Hb,s0)))continue;
+    if(!kustRock(gx,gy))continue;
     if(!nearWay(x,y))continue;
     cs.push({x,y,gx,gy,sc:kustHall(x,y)*12+heightAt(x,y)*4+h(gx,gy,1)*20});}
   why.cs=cs.length;cs.sort((a,b)=>b.sc-a.sc);const pick=[];for(const c of cs){if(pick.length>=K.cand)break;if(pick.every(q=>Math.hypot(q.x-c.x,q.y-c.y)>K.sep))pick.push(c);}
