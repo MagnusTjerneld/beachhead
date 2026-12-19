@@ -140,7 +140,7 @@ fresh(SD);G.enemies=[];
   ok(!k.landed&&k.orders.length===0&&!k.crew,'an enemy in sight: it lifts and the order is struck');}
 // and sets the crew down again (Landa och sätt av)
 fresh(SD);G.enemies=[];
-{const{v,c}=found();const k=G.kroks[0],P={x:c.x,y:c.y};B.crewBoard(c,k);
+{const{v,c}=found();const k=G.kroks[0],P={x:c.x,y:c.y};k.x+=60;/* off Birka's pad, or the crew is home at once and the mission over (issue 226: no step runs after the end) */B.crewBoard(c,k);
   B.krokOrder(k,{type:'crewland',mode:'unload',x:P.x,y:P.y,unit:null},false);run(6000,()=>!k.crew&&!k.landed&&k.orders.length===0);
   ok(!k.crew&&!c.carried&&B.passLand(B.cellIdx(c.x,c.y)),'KROK sets the crew down on land');}
 

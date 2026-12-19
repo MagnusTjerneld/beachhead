@@ -2572,7 +2572,7 @@ function moveCarrier(x,y,a){
   for(const o of ks){const q=wp(o.pad);o.k.pad=q;if(o.home){o.k.x+=q.x-o.p0.x;o.k.y+=q.y-o.p0.y;o.k.heading+=da;}}}
 function step(dt){
   for(const u of G.units.concat(G.kroks)){if(u._px!=null&&dt>0){u.vx=(u.x-u._px)/dt;u.vy=(u.y-u._py)/dt;}u._px=u.x;u._py=u.y;}/* for MOVE_DEF */
-  G.time+=dt;if(misLimit()&&G.time>misLimit())checkWin();misTick(dt);kustIsleTick();fetchTick();G.tod+=dt/240;if(G.tod>=24){G.tod-=24;G.doy=G.doy%DAYS+1;}harborTick(dt);beachTick(dt);rampTick(dt);
+  G.time+=dt;if(misLimit()&&G.time>misLimit())checkWin();misTick(dt);if(G.over)return;/* issue 226: the end screen is drawn; nothing more may die or be paid after it */kustIsleTick();fetchTick();G.tod+=dt/240;if(G.tod>=24){G.tod-=24;G.doy=G.doy%DAYS+1;}harborTick(dt);beachTick(dt);rampTick(dt);
   const cap=G.relays.filter(r=>r.captured&&r.type!=='hamn').length;
   G.res+=dt*(INCOME.base+INCOME.relay*cap);
   contactTick(dt);/* issue 98 */
@@ -2601,6 +2601,7 @@ function step(dt){
   if(G.newC){const L=G.newC;G.newC=null;autoPause(L);}
   padTick();
   for(const u of G.units)updateUnit(u,dt);
+  if(G.over)return;/* issue 226: a point taken that won the map */
   towTick();
   /* no vehicle ever ends a step inside a known minefield it was not already in, by hand, by a shove from Birka or any other way: it stays
      where it stood (decided 25 okt, Magnus, provspel ö 7670 kp09; the routes already keep out, this is the guarantee). MUS goes in on
@@ -13617,7 +13618,7 @@ function frameBody(now,P){
   try{resTick(now,now-last);}catch(_){}const dtr=Math.min(.05,(now-last)/1000);last=now;
   if(G.ctrl){CTRL.thr=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);CTRL.steer=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);}
   else{CTRL.thr=0;CTRL.steer=0;}
-  if(G.running&&!G.paused&&!G.over){let t=dtr*G.speed;while(t>1e-6){const st=Math.min(t,.033);step(st);t-=st;}}
+  if(G.running&&!G.paused&&!G.over){let t=dtr*G.speed;while(t>1e-6&&!G.over){const st=Math.min(t,.033);step(st);t-=st;}/* issue 226: no step after the end */}
   P.push(performance.now());
   for(const u of[...G.units,...G.kroks]){const aimCam=G.ctrl===u.id&&u.kind==='tank',fast=G.ctrl===u.id&&G.mlook;u.camH+=angWrap((aimCam?u.turret:u.heading+(G.ctrl===u.id&&freeLook(u)?G.gyaw||0:0))-u.camH)*Math.min(1,(fast?20:3.5)*dtr);}
   const cu=unitById(G.cam);
