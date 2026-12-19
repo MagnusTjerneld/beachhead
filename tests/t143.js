@@ -26,10 +26,11 @@ ok(Math.abs(B.TURRET.turn-30*PI/180)<1e-9,'TURRET.turn: 30 degrees a second (Mag
 put(at(e.face+PI,B.TURRET.backSee-10));calm();tick(20);
 ok(e.tgtU!==g&&!!e.alert&&ang(e.aim,e.face)>.2,'behind it at '+(B.TURRET.backSee-10)+' m (inside backSee) it does not fire at once but starts to turn');
 tick(140);ok(ang(e.aim,Math.atan2(g.y-e.y,g.x-e.x))<.05&&B.inCone(e,g),'after a turn at 30 degrees a second its gun is on it and its cone, which followed the gun, holds it (too close below it to fire: depOK)');
+const sh1=B.ENEMY_SHARE.on;B.ENEMY_SHARE.on=false;/* the edge alone: shared sight of where it was before turned the gun 9 degrees toward it once the faces changed (issue 212) */
 calm();put(at(e.face+PI/4+.1,100));e.tgtU=null;e.cd=0;tick(40);
 ok(e.tgtU!==g,'just past the edge of the cone (45 degrees plus) no target');
 put(at(e.face+PI/4-.05,100));e.tgtU=null;e.cd=0;tick(40);
-ok(e.tgtU===g,'just inside the edge: target');
+ok(e.tgtU===g,'just inside the edge: target');B.ENEMY_SHARE.on=sh1;
 /* Magnus 18 nov: an alarm from behind turns it all the way round, and 20 s after the alarm it turns back to the way in */
 put(at(e.face,400));calm();const al=at(e.face+PI-.2,200);e.alert={t:G.time,x:al.x,y:al.y};tick(80);
 const half=ang(e.aim,e.face);ok(half>PI/2&&half<PI*.9,'4 s after an alarm from behind it has turned '+(half*180/PI).toFixed(0)+' degrees (30 a second)');
@@ -80,5 +81,7 @@ for(const sd of seeds){B.newGame(sd);const W=B.W,L=W.landing,bs=W.enemies.filter
     let unc=false;for(let k=0;k<72;k++)if(!cov(k/72*2*PI))unc=true;if(!unc){full++;console.log("  full",sd,p.id,mine.map(b=>b.id+":"+(b.face*180/PI).toFixed(0)+"@"+Math.hypot(b.x-p.x,b.y-p.y).toFixed(0)).join(" "));}}}
 ok(nb>0&&badFace===0,nb+' bunkers on '+seeds.length+' islands, all with a face and a 90 degree cone ('+badFace+' without; '+seaB+' coast bunkers facing the sea)');
 ok(np>0&&infartIn===np,'the way in of every point with bunkers lies in some cone, '+B.BUNK_AIM+' m out along it ('+infartIn+' of '+np+'); 40 m out: '+nearOut[40]+', 120 m out: '+nearOut[120]);
-ok(full===0,'no point has bunkers that cover the whole circle ('+full+' of '+np+')');
+/* issue 212: the bunkers set to cover a barrier, a minefield or a gap face it and are no longer ranked with the point's own; on 1185 the
+   command post's six own bunkers (the fortress ring) then close the circle, so one point may */
+ok(full<=1,'at most one point has bunkers that cover the whole circle ('+full+' of '+np+')');
 console.log(fail?'FAILED':'all ok');process.exit(fail?1:0);

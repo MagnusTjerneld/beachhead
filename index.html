@@ -963,6 +963,9 @@ function bunkerFaces(W,E,grid,landing,pts){
   const by=new Map(),set=(e,f)=>{e.face=f;e.cone=coneOf(f,TURRET.arc);};
   for(const e of E){if(e.kind!=='turret')continue;
     if(e.coast){const f=seaFace(e);if(f!=null){set(e,f);continue;}}
+    /* a bunker set to cover a barrier, a minefield or a gap faces it (issue 212: it faced the way in to the nearest point, or the landing,
+       and could not fire on the obstacle it was put there for) */
+    if(e.watch&&Math.hypot(e.watch.x-e.x,e.watch.y-e.y)>1){set(e,Math.atan2(e.watch.y-e.y,e.watch.x-e.x));continue;}
     let bp=null,bd=BUNK_NEAR;for(const p of pts){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;bp=p;}}
     if(!bp){set(e,Math.atan2(landing.y-e.y,landing.x-e.x));continue;}
     if(!by.has(bp))by.set(bp,[]);by.get(bp).push(e);e.facePt=pts.indexOf(bp);}/* which point it was set for (the test reads it) */
@@ -1403,9 +1406,9 @@ function buildWorldTry(seed,tryK,type,move){
   add('turret','T',snapZ({x:relays[2].x+45,y:relays[2].y+40},r3z),{guard:2});add('turret','T',snapZ({x:relays[2].x-50,y:relays[2].y-45},r3z),{guard:2});add('aa','L',snapZ({x:relays[2].x-55,y:relays[2].y+30},r3z),{guard:2});
   add('turret','T',snapZ(toward(relays[0],landing,70),r1z),{guard:0});add('turret','T',snapZ({x:relays[1].x+50,y:relays[1].y-40},r2z),{guard:1});
   // obstacles are covered by fire from the defender's side
-  W.barriers.forEach((b2,i)=>{if(!lineBar[i].cover)return;const fs=b2.sides.find(x=>x.z===b2.far)||b2.sides[0];add('turret','T',snapZ(toward(fs,zc[b2.far]||fs,45),b2.far));});
+  W.barriers.forEach((b2,i)=>{if(!lineBar[i].cover)return;const fs=b2.sides.find(x=>x.z===b2.far)||b2.sides[0];add('turret','T',snapZ(toward(fs,zc[b2.far]||fs,45),b2.far),{watch:{x:b2.x,y:b2.y}});});
   // a minefield nobody watches is only a delay: each gets a bunker on the defender's side
-  for(const m of W.mineSites){if(!take('turret'))break;const p=m.p,far=Dz.has(p.a)!==Dz.has(p.b)?(Dz.has(p.a)?p.a:p.b):(outerZ.has(p.a)?p.a:p.b);add('turret','T',snapZ(toward(m,zc[far]||m,MINE_PLAN.watch),null));}/* by the field, wherever it lies */
+  for(const m of W.mineSites){if(!take('turret'))break;const p=m.p,far=Dz.has(p.a)!==Dz.has(p.b)?(Dz.has(p.a)?p.a:p.b):(outerZ.has(p.a)?p.a:p.b);add('turret','T',snapZ(toward(m,zc[far]||m,MINE_PLAN.watch),null),{watch:{x:m.x,y:m.y}});}/* by the field, wherever it lies */
   for(const m of W.mineSites)delete m.p;
   // beaches by doctrine
   let nBeach=0;{const lnd=entries.filter(e=>e.z===land),rest=entries.filter(e=>e.z!==land).sort((a2,b2)=>b2.w-a2.w);
@@ -1470,7 +1473,7 @@ function buildWorldTry(seed,tryK,type,move){
   // fortress ring, extra air defence, then bunkers at the busiest gaps; what is still left stays unspent
   for(let k=0;k<DOC.ring;k++){if(!take('turret'))break;const a2=k*2.4+.6;if(anc)add('turret','T',snapZ({x:anc.x+Math.cos(a2)*85,y:anc.y+Math.sin(a2)*85},null),{anc:true});else add('turret','T',snapZ({x:relays[2].x+Math.cos(a2)*85,y:relays[2].y+Math.sin(a2)*85},r3z),{guard:2});}
   for(let k=0;k<DOC.extraAA;k++){if(!take('aa'))break;if(anc){const a2=k*3.1+1.1;add('aa','L',snapZ({x:anc.x+Math.cos(a2)*50,y:anc.y+Math.sin(a2)*50},null),{anc:true});continue;}const r=relays[k%2?1:2];add('aa','L',snapZ({x:r.x+(k%2?-60:70),y:r.y+(k%2?55:-40)},zid[cellIdx(r.x,r.y)]));}
-  for(const p of cracks.slice(0,2)){if(!take('turret'))break;const st=sites.get(p),far=Dz.has(p.a)!==Dz.has(p.b)?(Dz.has(p.a)?p.a:p.b):(outerZ.has(p.a)?p.a:p.b);const q=st?(st.sides.find(x=>x.z===far)||st.sides[0]):{x:p.x,y:p.y};add('turret','T',snapZ(toward(q,zc[far]||q,40),far));}
+  for(const p of cracks.slice(0,2)){if(!take('turret'))break;const st=sites.get(p),far=Dz.has(p.a)!==Dz.has(p.b)?(Dz.has(p.a)?p.a:p.b):(outerZ.has(p.a)?p.a:p.b);const q=st?(st.sides.find(x=>x.z===far)||st.sides[0]):{x:p.x,y:p.y};add('turret','T',snapZ(toward(q,zc[far]||q,40),far),{watch:{x:q.x,y:q.y}});}
   /* the coast (decided 26 okt, Magnus): with GÄDDA firing from the sea the enemy guards its shore with bunkers, as a real defence does.
      COAST.n bunkers 40 to 80 m up from open water, nearest the ways in, at least COAST.apart m from other bunkers; taken from what the
      doctrine would put in its speciality. COAST.n 0 is the old defence, kept for the testbot */
