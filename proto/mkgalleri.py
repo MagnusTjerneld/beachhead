@@ -1,6 +1,6 @@
 # Builds proto/enhetsgalleri.html, the unit gallery, from proto/enhetsgalleri.src.html and the game's own model code and value tables
 # in ../index.html, so the gallery always shows the units and numbers that are in the game.
-import os,re
+import os,re,sys
 here=os.path.dirname(os.path.abspath(__file__))
 g=open(os.path.join(here,'..','index.html'),encoding='utf-8').read()
 def grab(start,end_marker='\n}\n'):
@@ -17,5 +17,6 @@ stats='\n'.join([stmt('const HOVER_Y='),stmt('const hov='),stmt('const ENEMY={')
                  'const COST='+cost+';','const KROK_SRC='+repr(krok)+';'])
 src=open(os.path.join(here,'enhetsgalleri.src.html'),encoding='utf-8').read()
 src=src.replace('/*GAME-MODELS*/',code).replace('/*GAME-STATS*/',stats)
-open(os.path.join(here,'enhetsgalleri.html'),'w',encoding='utf-8').write(src)
+out=sys.argv[1] if len(sys.argv)>1 else os.path.join(here,'enhetsgalleri.html')  # issue 295: CI builds to a temporary file
+open(out,'w',encoding='utf-8').write(src)
 print('ok',len(src))
