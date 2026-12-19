@@ -10713,6 +10713,9 @@ function sync3D(dtr){
     km.position.set(ke.x,unitY(ke,dtr),ke.y);km.rotation.y=-ke.heading;for(const sp of km.userData.spin)sp[0].rotation[sp[1]]+=sp[2]*dtr;km.userData.cable.visible=true;km.visible=!ke.dead;krokLoad3D(ke,km,dtr);
     /* the intro's landing flies its KROK itself, legs included (titleLandingApply) */
     if(!(TITLE.on&&TITLE.land&&TITLE.land.k===ke)){const ud=km.userData,w=krokLegsWant(ke);ud.legT=ud.legT==null?w:clamp(ud.legT+Math.sign(w-ud.legT)*dtr/KROK_LEGS_T,0,1);krokLegs(ud,ud.legT);}}
+  /* a KROK that has left G.kroks (dead, taken away after 4 s) loses its model too, as the units do (issue 271: it stayed in the scene,
+     hidden, until the island changed); it has gone invisible at its death already, so there is nothing to blow apart here */
+  for(const[id,km]of R3.kroks)if(!G.kroks.some(k=>k.id===id)){D.remove(km);R3.kroks.delete(id);}
   if(TITLE.on&&TITLE.land)titleLandingApply(dtr);
   seen.clear();
   /* the secret installations, all that the chart hides at the start, are not seen in the intro or the fly-over either (Magnus 1 nov) */
