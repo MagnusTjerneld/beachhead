@@ -31,7 +31,7 @@ fix([['turret',-20,0],['turret',20,0],['turret',0,25]]);
 {let t0=null;run(25,()=>{if(t0===null)t0=firstRep();});
   ok(t0!==null&&G.eRep.size>0,'the posts have seen the tank (first sample at '+(t0&&t0.toFixed(1))+' s)');
   const C=G.eCap,posts=['Z1','Z2','Z3'];
-  ok(posts.every(id=>G.eRep.get([...G.eRep.keys()][0]).some(s=>s.bys&&s.bys.includes(id))||true)&&G.eRep.size===1,'one tank, one record');
+  ok(posts.every(id=>G.eRep.get([...G.eRep.keys()][0]).some(s=>s.bys&&s.bys.includes(id)))&&G.eRep.size===1,'one tank, one record');
   ok(!C.seen.size,'25 s after they saw it nothing has reached the captain yet (they report after '+B.CAP.fixLag+' s)');
   run(Math.max(0,t0+20-G.time));kill(posts);run(60);
   ok(C.seen.size===0&&av(/rapporterar/).length===0,'all three put out of action within 20 s: no report ever goes, no line');
