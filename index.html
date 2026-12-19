@@ -11680,7 +11680,7 @@ $('bMusic').addEventListener('click',()=>{audInit();setMusic(!MUS.on);});
 document.addEventListener('pointerdown',()=>audInit(),{capture:true});
 $('bClock').addEventListener('click',()=>{G.tod+=3;if(G.tod>=24){G.tod-=24;G.doy=G.doy%DAYS+1;}uiTick(true);});
 $('bSpeed').addEventListener('click',()=>{G.speed=G.speed===1?2:1;uiTick(true);});
-$('bHelp').addEventListener('click',()=>{G.paused=true;$('intro').hidden=false;$('bStart').textContent='Fortsätt';uiTick(true);});
+$('bHelp').addEventListener('click',()=>{G.helpWas=G.paused;G.paused=true;/* Fortsätt keeps a pause the player had set (issue 276) */$('intro').hidden=false;$('bStart').textContent='Fortsätt';uiTick(true);});
 $('bStart').addEventListener('click',()=>{audInit();const first=TITLE.on;startGame();if(first)opStart(true);});
 /* a click in the film itself (not on a button or the help) hides the logo and every control so the film can run clean in full
    screen, and the next click brings them back (decided 13 okt); the very first click still starts the intro */
@@ -11970,6 +11970,9 @@ $('bSwap').addEventListener('click',ev=>{ev.stopPropagation();swapViews();});
 window.addEventListener('keydown',e=>{
   if(FILM.on){if(e.target&&e.target.closest&&e.target.closest('#filmSave'))return;/* the save buttons take Enter and space themselves */if(e.key==='Enter'||e.key===' '){e.preventDefault();filmClick();}else if(e.code==='KeyF')toggleFull();return;}
   if(!$('brief').hidden){if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();briefClose();}return;}
+  /* the help in the middle of a game and the results are dialogs: Escape closes them, the game's keys wait (issue 276: space let the pause go behind the help) */
+  if(!$('resDlg').hidden){if(e.key==='Escape'){e.preventDefault();resDialog(false);}return;}
+  if(!TITLE.on&&!$('intro').hidden){if(e.key==='Escape'){e.preventDefault();$('bStart').click();}return;}
   if(TITLE.on){if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();if(!$('intro').hidden&&e.key==='Escape'){$('intro').hidden=true;return;}titleWake(true);}return;}
   if(e.key==='Backspace'&&G.running&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'')){e.preventDefault();haltSel();uiTick(true);return;}
   if(e.key==='Escape'){closeWheel();if(G.ctrl){setCtrl(null);uiTick(true);}else if(G.selK){G.selK=null;uiTick(true);}return;}
@@ -12671,9 +12674,9 @@ function titleWake(skip){
 function showTitle(){
   TITLE.on=true;TITLE.man=null;TITLE.route=null;if(TITLE.ext)TITLE.ext.for=null;TITLE.dir=null;TITLE.floor=null;TITLE.landFor=null;TITLE.vy=null;TITLE.alt=null;TITLE.cam=null;TITLE.sp=null;TITLE.savedTod=G.tod;$('title').hidden=false;$('titleStage').appendChild(paneCam);fitPanes();
 }
-function startGame(){
+function startGame(){const first=TITLE.on;
   if(TITLE.on){TITLE.on=false;$('title').hidden=true;if(TITLE.drone)TITLE.drone.visible=false;if(TITLE.ext&&TITLE.ext.wing){for(const g of TITLE.ext.wing)g.visible=false;TITLE.ext.get.visible=false;}if(TITLE.savedTod!=null)G.tod=TITLE.savedTod;placePanes();if(R3)R3.snap=true;}
-  $('intro').hidden=true;G.running=true;G.paused=false;G.resumedAt=G.time;uiTick(true);
+  $('intro').hidden=true;G.running=true;if(first||!G.helpWas){G.paused=false;G.resumedAt=G.time;}G.helpWas=false;uiTick(true);
 }
 
 /* ---------- the opening of a round (seasons step 3, decided 15 and 16 okt) ----------
