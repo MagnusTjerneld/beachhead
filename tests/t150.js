@@ -71,7 +71,7 @@ const PI=Math.PI,near=(a,b,e)=>Math.abs(a-b)<=(e==null?1e-6:e);
   S.wet=4;const old=B.radarStays(0,0,wet,tree);S.wet=w0;const now=B.radarStays(0,0,wet,tree);
   ok(old.A.length===6&&wetOf(old)>0,'with water at 4 against 1 under the trees, as before, the turn puts '+wetOf(old)+' anchor in the sea where the dry ones stand under trees');
   ok(now.A.length===6&&wetOf(now)===0,'with water at RADAR_STAY.wet = '+S.wet+' every anchor stands dry ('+now.A.filter(s=>tree(s.ax,s.az)).length+' under trees)');}
-{const THREE=require('three'),M=require('./lib.js').models(THREE,'mkRadar,newGame,heightAt,getG:()=>G,getW:()=>WORLD');delete global.document;/* headless: no chart picture for the islands built here */
+{const THREE=require('three'),M=require('./lib.js').models(THREE,'mkRadar,newGame,heightAt,getG:()=>G,getW:()=>WORLD');delete global.document;/* no chart picture for the islands built here: lib.js's canvas takes it since issue 306, but it costs half a minute over these islands */
   const lampMat=new THREE.MeshLambertMaterial(),winMat=new THREE.MeshLambertMaterial();M.setR3({lampMat,winMat});
   let islands=0,bad=[],moved=0,n=0;
   for(const seed of[4787,1490,1518,2547,3410,6795,7968,9052,2024,3019]){M.newGame(seed);const r=M.getG().relays.find(q=>q.type==='radar');islands++;if(M.getW().r2dry)moved++;

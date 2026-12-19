@@ -18,4 +18,10 @@ const check=lbl=>{const G=B.G,W=B.WORLD,sit=G.scen&&G.scen.sites,o=sit&&sit.offi
 B.newGame(1,'auto',{scen:'stroemmen'});const o1=check('first start');
 B.newGame(1,'auto',{scen:'stroemmen'});const o2=check('started again on the same island');
 ok(o1&&o2&&o1.x===o2.x&&o1.y===o2.y&&o1.a===o2.a,'the spot is the same both times');
+/* issue 306: the chart draws both where the simulation has them (a filled office, the canopy as an outline); before, only the pipes and the jetty */
+{const paths=[];let cur=[];const ctx=new Proxy({},{get:(t,p)=>p==='beginPath'?()=>{cur=[];}:p==='moveTo'||p==='lineTo'?(x,y)=>{cur.push({x,y});}:p==='fill'||p==='stroke'?()=>{paths.push({how:p,pts:cur.slice()});}
+    :p==='measureText'?()=>({width:0}):p==='createLinearGradient'||p==='createRadialGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true});
+  B.scenChart(ctx,1);
+  for(const k of[0,1]){const R=B.oilOfficeRect(o2,k),hit=paths.find(q=>q.pts.length===4&&q.pts.every(p=>Math.abs(Math.hypot(p.x-R.x,p.y-R.y)-Math.hypot(R.hl,R.hd))<.01));
+    ok(!!hit&&hit.how===(k?'stroke':'fill'),'the chart draws '+(k?'the canopy as an outline':'the office filled')+' where it stands'+(hit?' ('+hit.how+')':''));}}
 done();

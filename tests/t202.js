@@ -3,7 +3,7 @@
 // Now the wreck keeps v2 and its model is built with it, and the bay's print carries b.v2, also in the key that says when to build anew.
 const THREE=require('three'),L=require('./lib.js');L.seed();const {ok,done}=L.head();
 const M=L.models(THREE,'mkWreckMesh,newGame,applyV2,killUnit,getG:()=>G',{extra:['mkWreckMesh','charred']});
-const doc=global.document;delete global.document;M.newGame(2024);global.document=doc;
+M.newGame(2024);
 M.setR3({});global.CHAR_M=null;global.CHAR_M2=null;/* charred's shared materials are declared further down */
 const G=M.getG(),u=G.units.find(v=>v.kind==='eng'&&!v.dead);
 ok(!!u,'ö 2024 starts with a BÄVER');

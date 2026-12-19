@@ -4,7 +4,7 @@
 // put a line back in R3.dyn.
 const THREE=require('three'),L=require('./lib.js');L.seed();const {ok,done}=L.head();
 const M=L.models(THREE,'towRopes,newGame,getG:()=>G',{extra:['towRopes']});
-const doc=global.document;delete global.document;M.newGame(2024);global.document=doc;
+M.newGame(2024);
 const G=M.getG(),u=G.units.find(v=>!v.dead);
 G.wrecks.push({id:'W_t198',kind:'crate',x:u.x+12,y:u.y,rot:0,tow:u.id});
 const R3={dyn:new THREE.Group(),units:new Map(),enemies:new Map(),wrecks:new Map(),relays:new Map(),fx:new Map(),kroks:new Map(),structs:new Map(),parts:[]};M.setR3(R3);

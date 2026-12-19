@@ -367,7 +367,7 @@ node tests/poster.js ut.jpg --scener egna.js       egna scener, ut_<namn>.jpg
 | `t181.js` | Code review 19 dec, issue 209: Birkas planerade väg in är fri på ö 2024 och 3410, och en klippa på 12 m mitt på vägen underkänner världen med "Birkas väg över land". |
 | `t182.js` | Code review 19 dec, issue 260: den nedskjutna HÖK:s kontaktskugga är dold under fallet och syns när vraket ligger (vraket byggt med spelets modellkod). |
 | `t183.js` | Code review 19 dec, issue 261: holmarna på ö 2024 byggda två gånger håller en mesh per del, den senaste byggnadens. |
-| `t184.js` | Code review 19 dec, issue 262: oljedepåns kontor och lastskärm på Strömmen och cisternerna står på land i jämn mark, utan öppna rutor, träd eller stugor, på samma plats vid två starter. |
+| `t184.js` | Code review 19 dec, issue 262: oljedepåns kontor och lastskärm på Strömmen och cisternerna står på land i jämn mark, utan öppna rutor, träd eller stugor, på samma plats vid två starter; och (issue 306) sjökortet ritar kontoret och lastskärmen där de står. |
 | `t185.js` | Code review 19 dec, issue 281: sparningen bär `flagState()`, `flagDiff` säger vilka prov som skiljer, och resume.js skriver händelsen `flaggor`. |
 | `t186.js` | Code review 19 dec, issue 282: de tre knapparna som kör ett svar och de två Vänta spelar in `svar` först, legenden beskriver händelsen och resume.js skriver den. |
 | `t187.js` | Code review 19 dec, issue 284: `recEnemy` skriver `aim` i grader avrundat till 5 (en sväng på några grader ger samma rad), `al` inom larmets 20 s, `to` (zon 0 också) och `pat`, och på ö 3410 syns patrullerna och pjäsernas riktning. |

@@ -3,10 +3,9 @@
 // when she lies on the ground. The wreck is built with the game's own model code (tests/lib.js), on ö 2024 in the air over land.
 const THREE=require('three'),L=require('./lib.js');L.seed();const {ok,done}=L.head();
 const M=L.models(THREE,'mkWreckMesh,wreckFall,newGame,getG:()=>G',{extra:['mkWreckMesh','wreckFall','charred']});
-const doc=global.document;delete global.document;/* headless: no chart picture while the island is built */
 global.CHAR_M=null;global.CHAR_M2=null;global.fP=()=>{};global.fxGroundHit=()=>{};/* the fire and the dust are not looked at here */
 M.setR3({lampMat:new THREE.MeshLambertMaterial(),winMat:new THREE.MeshLambertMaterial()});
-M.newGame(2024);global.document=doc;const G=M.getG(),u=G.units.find(q=>q.kind==='drone')||G.units[0],x=G.relays[0].x,y=G.relays[0].y;
+M.newGame(2024);const G=M.getG(),u=G.units.find(q=>q.kind==='drone')||G.units[0],x=G.relays[0].x,y=G.relays[0].y;
 G.time=100;const w={x,y,rot:.3,own:true,kind:'drone',fall:{x,y,h:60,vx:0,vy:0,T:3,t0:G.time,hd:0}};
 const m=M.mkWreckMesh(w),B=m.userData.blob;
 ok(B&&B.isMesh,'the wreck of a HÖK has its contact shadow (userData.blob)');

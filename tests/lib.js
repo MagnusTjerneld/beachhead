@@ -27,9 +27,13 @@ function source(){fresh();return fs.readFileSync(G2,'utf8').split('\r').join('')
 function marks(){const src=source(),i=src.indexOf(MARK),R0=src.indexOf('\nlet R3=null;\n'),j=src.indexOf('function mkEnemyMesh(e){'),k=src.indexOf('\n}\n',j)+3;return{src,i,R0,j,k};}
 const fnSrc=(src,n)=>{const a=src.indexOf('\nfunction '+n+'(');if(a<0)throw new Error('function '+n+' not found');return src.slice(a,src.indexOf('\n}\n',a)+3);};
 const stSrc=(src,n)=>{const a=src.indexOf('\nconst '+n+'=');if(a<0)throw new Error('const '+n+' not found');return src.slice(a,src.indexOf('\n',a+1)+1);};
-const cv=()=>({width:0,height:0,getContext:()=>new Proxy({},{get:(t,p)=>p==='createRadialGradient'||p==='createLinearGradient'?()=>({addColorStop(){}}):()=>{},set:()=>true})});
+/* a canvas that takes any drawing and gives nothing back: gradients take colour stops, and image data has its pixels (issue 306: buildChart's
+   createImageData came back undefined, and t150 and t182 to t184 took global.document away while an island was built) */
+const imgData=(w,h)=>({width:w|0,height:h|0,data:new Uint8ClampedArray(Math.max(0,(w|0)*(h|0)*4))});
+const cv=()=>({width:0,height:0,getContext:()=>new Proxy({},{get:(t,p)=>p==='createRadialGradient'||p==='createLinearGradient'||p==='createPattern'?()=>({addColorStop(){}})
+  :p==='createImageData'?(w,h)=>typeof w==='object'?imgData(w.width,w.height):imgData(w,h):p==='getImageData'?(x,y,w,h)=>imgData(w,h):p==='measureText'?s=>({width:String(s).length*6}):()=>{},set:()=>true})});
 // ret: what to return (names, comma list); setR3 is always added. extra: functions further down the file; consts: single line consts further down
-function models(THREE,ret,o){o=o||{};const m=marks();global.document={createElement:cv};
+function models(THREE,ret,o){o=o||{};const m=marks();global.document={createElement:cv};if(typeof globalThis.Path2D==='undefined')globalThis.Path2D=function(){return new Proxy({},{get:()=>()=>{}});};/* the chart's lines (issue 306) */
   const body=(m.src.slice(0,m.i)+'\n'+m.src.slice(m.R0,m.k)+(o.extra||[]).map(n=>fnSrc(m.src,n)).join('')+(o.consts||[]).map(n=>stSrc(m.src,n)).join(''))
     .replace('(function(){','').split('\n').filter(l=>!l.startsWith("if(typeof globalThis!=='undefined')globalThis.__BH=")).join('\n')
     +'\nreturn{'+ret+',setR3:o=>{R3=o;}};\n';
