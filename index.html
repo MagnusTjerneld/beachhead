@@ -5253,7 +5253,8 @@ const AIRSCOUT={detour:1.5,extra:400,k:3,min:150,gain:60};
 const contactOf=u=>u.cont===undefined?netOf(u):u.cont;
 function contactTick(dt){if(!KNOW.on)return;
   for(const u of G.units){if(u.dead)continue;
-    if(u.carried){if(!u.cont){u.cont=true;contactFlush(u);}continue;}
+    if(u.carried){const c=unitById(u.carried),n=u.kind==='crew'||!c||c.dead||c.kind==='krok'||contactOf(c);/* issue 221: a carried unit has its carrier's contact (a MUS aboard a VARG out of the net reported at once); under a KROK and the crew with its radio as before */
+      u.inT=u.outT=0;if(n&&!u.cont){u.cont=true;contactFlush(u);}else if(!n)u.cont=false;continue;}
     const n=netOf(u);if(u.cont===undefined){u.cont=n;u.inT=u.outT=0;continue;}
     if(n){u.outT=0;u.inT+=dt;if(!u.cont&&u.inT>=KNOW.back){u.cont=true;contactFlush(u);}}
     else{u.inT=0;u.outT+=dt;if(u.cont&&u.outT>=KNOW.out)u.cont=false;}}}
