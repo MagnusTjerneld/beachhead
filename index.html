@@ -4540,7 +4540,7 @@ function shareTip(e,u){const S=ENEMY_SHARE;if(!S.on||!G.eRep)return null;const z
 const CAP={on:false/* set to true just below (issue 187); setCap keeps shared sight in step */,tick:5,hist:1,lag:10,lagR2:30,keep:60,zoneR:250,hotR:300,alarmR:500,nearR:150,reinf:150,frac:.4,maxSent:2,leash:200,cLeash:160,cN:3,ratio:1.5,
   qAlarm:10,qReinf:45,qCounter:90,qWait:30,calm:90/* issue 187: seconds after the last decision before the alert level falls back to calm */,qLine:45/* issue 187: seconds between two intercepted alarm lines from the same post that point at the same chart square; the decision repeats every qAlarm, and the bot got a line every 15 s */,jit:.2,share0:null,
   fixLag:25/* issue 188: a fixed post reports after this many s (a mobile one after lag) */,hearR:320/* issue 188: a living enemy this close hears a shot */,findR:60/* issue 188: a mobile enemy this close finds a dead post */,roll:180/* issue 188: the roll call, s */,qHear:10/* issue 188: s between two heard shots from the same chart square */,hearSq:200/* issue 231: m, the side of the chart square a heard shot is placed in */,
-  slow:10/* CAP.tick*2: the value was missing, so C.slowT became NaN; set because it was missing, only applies with ?ekapten (issue 171) */};
+  slow:10/* CAP.tick*2: the value was missing, so C.slowT became NaN; set because it was missing (issue 171); it applies whenever the captain is on, which is the default since issue 187 (issue 247) */};
 function setCap(on){if(on&&!CAP.on)CAP.share0=ENEMY_SHARE.on;CAP.on=!!on;if(on)ENEMY_SHARE.on=true;else if(CAP.share0!=null){ENEMY_SHARE.on=CAP.share0;CAP.share0=null;}}
 /* issue 187: ?ekapten=0 and BH_EKAPTEN=0 turn the captain off explicitly (needed once on is the default); anything else in the address turns it on */
 setCap(true);/* issue 187 (Magnus 11 nov): on by default in the smyg branch; ekapten=0 and BH_EKAPTEN=0 below, or the setting, turn it off */
@@ -4571,7 +4571,6 @@ function obsState(s){let best=1e9,wait=false;for(const id of s.bys){const e=eByI
 function capMute(C,s){for(const id of s.bys){const e=eById(id);if(e&&!e.preKill){e.preKill=true;C.stat.preKill=(C.stat.preKill||0)+1;}}}
 const capJit=(C,k)=>1+(hash2(G.seed|0,C.idx*8+k,77)-.5)*2*CAP.jit;
 function capZone(e){const p=e.mobile?{x:e.hx,y:e.hy}:e;let b=-1,bd=1e9;for(let i=0;i<G.relays.length;i++){const d=Math.hypot(G.relays[i].x-p.x,G.relays[i].y-p.y);if(d<bd){bd=d;b=i;}}return b;}
-/* the picture: each reported unit's newest sighting that is at least the lag old, weighted down with age */
 /* issue 188: the picture with a delay per observer and the survival rule, then the heard shots and the posts that fell silent */
 function capReadV2(C){const dead=new Set();for(const u of G.units)if(u.dead)dead.add(u.id);
   if(G.eRep)for(const[k,a]of G.eRep){const id=k.slice(k.indexOf('|')+1);let h=C.hist.get(id);if(!h)C.hist.set(id,h=[]);
@@ -4579,8 +4578,8 @@ function capReadV2(C){const dead=new Set();for(const u of G.units)if(u.dead)dead
   const prev=C.seen;C.seen=new Map();
   for(const[id,h]of C.hist){let j=-1;for(let i=0;i<h.length;i++){const st=obsState(h[i]);h[i].st=st;if(st==='ok')j=i;}
     const nh=[];for(let i=0;i<h.length;i++){const q=h[i];if(q.st==='dead'){capMute(C,q);continue;}if(i<j)continue;nh.push(q);}h.length=0;for(const q of nh)h.push(q);
-    if(j<0)continue;const s=h[0];if(dead.has(id))continue;
-    const w=1-(G.time-s.t)/(CAP.keep+CAP.fixLag);if(w<=0){C.hist.delete(id);continue;}C.seen.set(id,{id,x:s.x,y:s.y,t:s.t,kind:s.kind,hp:s.hp,w,by:s.rby});}
+    if(j<0)continue;const s=h[0];
+    const w=1-(G.time-s.t)/(CAP.keep+CAP.fixLag);if(w<=0){C.hist.delete(id);continue;}if(dead.has(id))continue;/* issue 247: a dead unit's history ages out as the others do, not kept for ever */C.seen.set(id,{id,x:s.x,y:s.y,t:s.t,kind:s.kind,hp:s.hp,w,by:s.rby});}
   for(const s of C.seen.values())if(!prev.has(s.id)){capReport(C,s);recEv('kapten',{d:'seen',u:s.id,x:r0(s.x),y:r0(s.y),by:s.by,age:r1(G.time-s.t)});}
   if(REC.on)for(const id of prev.keys())if(!C.seen.has(id))recEv('kapten',{d:'lost',u:id,dead:dead.has(id)||undefined});
   /* heard shots: the report goes when a living hearer has carried it through its delay; sound gives alarm and turned guns, no reinforcement */
@@ -4611,12 +4610,13 @@ function fireHeard(at,hit,src){const S=CAP.hearSq,q={x:(Math.floor(at.x/S)+.5)*S
   for(const m of G.enemies){if(!m.mobile||m.dead||!(Math.hypot(m.x-at.x,m.y-at.y)<=R||hit&&Math.hypot(m.x-hit.x,m.y-hit.y)<=R))continue;
     const own=src&&!src.dead&&!src.carried&&dist(m,src)<=m.vision&&sees(m,src);m.alert=own?{x:at.x,y:at.y,t:G.time}:{x:q.x,y:q.y,t:G.time};}
   capHear(hit||at,at,hit?at:null);}
+/* the picture: each reported unit's newest sighting that is at least the lag old, weighted down with age (the first captain, without cap2) */
 function capRead(C){if(cap2())return capReadV2(C);const lag=capLag(),dead=new Set();for(const u of G.units)if(u.dead)dead.add(u.id);
   if(G.eRep)for(const[k,a]of G.eRep){const s=a[a.length-1],id=k.slice(k.indexOf('|')+1);let h=C.hist.get(id);if(!h)C.hist.set(id,h=[]);
     if(!h.length||h[h.length-1].t<s.t)h.push({t:s.t,x:s.x,y:s.y,kind:s.k,hp:s.hp,by:s.by});}
   const prev=C.seen;C.seen=new Map();
-  for(const[id,h]of C.hist){while(h.length>1&&G.time-h[1].t>=lag)h.shift();const s=h[0];if(G.time-s.t<lag||dead.has(id))continue;
-    const w=1-(G.time-s.t)/(CAP.keep+CAP.lag);if(w<=0){C.hist.delete(id);continue;}C.seen.set(id,{id,x:s.x,y:s.y,t:s.t,kind:s.kind,hp:s.hp,w,by:s.by});}
+  for(const[id,h]of C.hist){while(h.length>1&&G.time-h[1].t>=lag)h.shift();const s=h[0];if(G.time-s.t<lag)continue;
+    const w=1-(G.time-s.t)/(CAP.keep+CAP.lag);if(w<=0){C.hist.delete(id);continue;}if(dead.has(id))continue;/* issue 247 */C.seen.set(id,{id,x:s.x,y:s.y,t:s.t,kind:s.kind,hp:s.hp,w,by:s.by});}
   /* a report reaches the captain (issue 187): the intercepted line comes now, not when the post saw the unit */
   for(const s of C.seen.values())if(!prev.has(s.id)){capReport(C,s);recEv('kapten',{d:'seen',u:s.id,x:r0(s.x),y:r0(s.y),by:s.by,age:r1(G.time-s.t)});}
   if(REC.on)for(const id of prev.keys())if(!C.seen.has(id))recEv('kapten',{d:'lost',u:id,dead:dead.has(id)||undefined});}
@@ -4726,7 +4726,7 @@ function capTick(dt){{const C0=G.eCap;if(C0&&C0.gath&&!capUp()){for(const e of C
   while(C.mute&&C.mute.length){const m=C.mute.shift(),z=Z[m.z];if(!z||z.r.captured)continue;
     let n=capAlarm(m.at,-1);for(const e of G.enemies)if(!e.dead&&e.mobile&&capZone(e)===m.z&&Math.hypot(e.x-m.at.x,e.y-m.at.y)<=CAP.hearR){e.alert={x:m.at.x,y:m.at.y,t:G.time};n++;}
     capLog(C,{type:'mute',z:m.z,refs:[],n,at:m.at,why:{post:m.post,by:m.by}});
-    if(qt('r'+m.z)<=G.time){const sent=G.enemies.filter(e=>!e.dead&&e.capTo===m.z&&G.time-e.capT<120).length;
+    if(qt('r'+m.z)<=G.time){const sent=G.enemies.filter(e=>!e.dead&&e.capTo===m.z&&G.time-(e.capArr??e.capT)<RETAKE.hold).length;/* issue 247: the window capHold keeps them by, not 120 s from the send */
       if(sent<CAP.maxSent){const res=G.enemies.filter(e=>capFree(e,m.z)&&!held.has(e)&&Z[capZone(e)]&&Z[capZone(e)].threat<=0).sort((a,b)=>Math.hypot(a.x-z.r.x,a.y-z.r.y)-Math.hypot(b.x-z.r.x,b.y-z.r.y));
         const nn=Math.min(CAP.maxSent-sent,Math.round(CAP.frac*res.length));
         if(nn<1)capNote('r'+m.z,{d:'noreserve',z:m.z,p:z.r.id,for:'mute',free:res.length,held:held.size});
@@ -4747,7 +4747,7 @@ function capTick(dt){{const C0=G.eCap;if(C0&&C0.gath&&!capUp()){for(const e of C
     else{quiet('c'+z.i,CAP.qWait);capAlarm(r,-1);capLog(C,{type:'wait',z:z.i,refs,n:0,why});return;}}
   /* (2) reinforce the zone where the seen strength most exceeds its defence */
   const hot=Z.filter(z=>!z.r.captured&&z.threat>CAP.reinf&&qt('r'+z.i)<=G.time).sort((a,b)=>b.threat-a.threat);
-  for(const z of hot){const sent=G.enemies.filter(e=>!e.dead&&e.capTo===z.i&&G.time-e.capT<120).length;if(sent>=CAP.maxSent)continue;
+  for(const z of hot){const sent=G.enemies.filter(e=>!e.dead&&e.capTo===z.i&&G.time-(e.capArr??e.capT)<RETAKE.hold).length;/* issue 247 */if(sent>=CAP.maxSent)continue;
     const res=G.enemies.filter(e=>capFree(e,z.i)&&!held.has(e)&&Z[capZone(e)]&&Z[capZone(e)].threat<=0).sort((a,b)=>Math.hypot(a.x-z.r.x,a.y-z.r.y)-Math.hypot(b.x-z.r.x,b.y-z.r.y));
     const n=Math.min(CAP.maxSent-sent,Math.round(CAP.frac*res.length));if(n<1){capNote('r'+z.i,{d:'noreserve',z:z.i,p:z.r.id,for:'reinf',free:res.length,held:held.size});continue;}C.slowT=G.time+CAP.slow;
     const k=capSend(res,z.r,n,CAP.leash,z.i,0,C);if(k){quiet('r'+z.i,CAP.qReinf);capLog(C,{type:'reinf',z:z.i,refs:z.refs.slice(),n:k,why:{threat:r0(z.threat),mine:r0(z.mine),theirs:r0(z.theirs),free:res.length}});return;}}
