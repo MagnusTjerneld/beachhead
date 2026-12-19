@@ -764,10 +764,10 @@ function mkPumphus(){const g=new THREE.Group(),house=new THREE.Group(),pipes=new
   g.add(pipes);g.userData.pipes=pipes;g.userData.pipeEnd=[18,1.4,0];
   return sh(bake(g,true));}
 /* small oil cistern (issue 129, Magnus 4 nov, the small tanks at Bergs and Stora Höggarn): 11 m across and 10 m high, a flat cone roof with
-   a rail, a straight ladder with a cage, a concrete ring at the foot; pale grey or grey-green by place (paint). No bund of its own: its
-   group has one. broken: no roof, the shell sooted from the top */
-function mkCisternS(broken,paint){const g=new THREE.Group(),body=new THREE.Group(),R=OIL.smallTank,
-    SHELL=mat(broken?0x4a4745:paint||0xd6d7d0),BAND=mat(broken?0x3a2622:0x9a3a2c),CONC=mat(0x8a8a84),STEEL=mat(0x6f777c),STEEL2=mat(0x4b5258),SOOT=MAT_D(0x151413);
+   a rail, a straight ladder with a cage, a concrete ring at the foot; pale grey (a grey-green by place is not built, issue 264). No bund of its
+   own: its group has one. broken: no roof, the shell sooted from the top */
+function mkCisternS(broken){const g=new THREE.Group(),body=new THREE.Group(),R=OIL.smallTank,
+    SHELL=mat(broken?0x4a4745:0xd6d7d0),BAND=mat(broken?0x3a2622:0x9a3a2c),CONC=mat(0x8a8a84),STEEL=mat(0x6f777c),STEEL2=mat(0x4b5258),SOOT=MAT_D(0x151413);
   const add=(p,geo,m,x,y,z)=>{const o=mesh(geo,m,x,y,z);p.add(o);return o;};
   add(body,cyl(R+.3,R+.3,.5,24),CONC,0,.25,0);add(body,new THREE.CylinderGeometry(R,R,9.4,28,1,true),SHELL,0,5.1,0);add(body,new THREE.CylinderGeometry(R+.03,R+.03,.8,28,1,true),BAND,0,7.6,0);
   if(!broken){add(body,cyl(.6,R+.1,.9,28),SHELL,0,10.25,0);const rail=new THREE.Mesh(new THREE.TorusGeometry(R-.15,.04,3,24),STEEL);rail.rotation.x=PI/2;rail.position.y=10.75;body.add(rail);
@@ -823,14 +823,12 @@ function mkOilWorks(sit){const g=new THREE.Group(),lamps=[],PIPE=mat(0xb4bab2),P
     for(const r of[{x:C.x,y:C.y,hx:62,hy:62},...sit.smalls.map(s=>({x:s.x,y:s.y,hx:s.hx+OIL.smallTank+10,hy:24}))]){const C4=[{x:r.x-r.hx,y:r.y-r.hy},{x:r.x+r.hx,y:r.y-r.hy},{x:r.x+r.hx,y:r.y+r.hy},{x:r.x-r.hx,y:r.y+r.hy}];for(let i=0;i<4;i++){const a=C4[i],b=C4[(i+1)%4],L=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(L/5),ry=-Math.atan2(b.y-a.y,b.x-a.x);let prev=null;
       for(let k=0;k<=n;k++){const x=lerp(a.x,b.x,k/n),y=lerp(a.y,b.y,k/n),ok=WORLD.grid[cellIdx(x,y)]===LAND&&!near(x,y),h=groundY(x,y);if(!ok){prev=null;continue;}
         add(box(.1,2.4,.1),STEEL2,x,h+1.1,y);if(prev)for(const yy of[.9,2])oilBar(g,STEEL,[prev.x,prev.h+yy,prev.y],[x,h+yy,y],.03);prev={x,y,h};}}}}
-  /* the office and the loading canopy: on open land 70 to 90 m from the big pad, clear of the pipes and the tanks */
-  {const T=sit.tanks;let spot=null;for(const r of[72,86])for(let i=0;i<8&&!spot;i++){const a=i/8*TAU+.2,x=C.x+Math.cos(a)*r,y=C.y+Math.sin(a)*r;
-      if(WORLD.grid[cellIdx(x,y)]!==LAND||sit.pipes.some(l=>{for(let k=0;k<l.length-1;k++)if(oilSegD(x,y,l[k],l[k+1])<16)return true;return false;})||T.some(t=>Math.hypot(t.x-x,t.y-y)<t.r+20)||Math.hypot(sit.pump.x-x,sit.pump.y-y)<20)continue;
-      if(Math.abs(groundY(x+12,y)-groundY(x-12,y))>2.5||Math.abs(groundY(x,y+12)-groundY(x,y-12))>2.5)continue;spot={x,y,a};}
-    if(spot){const{x,y}=spot,h=groundY(x,y),ux=-Math.sin(spot.a),uy=Math.cos(spot.a),ry=-Math.atan2(uy,ux);sit.office=spot;
+  /* the office and the loading canopy, where scenSetup put them (sit.office, oilOffice; issue 262) */
+  {const spot=sit.office;
+    if(spot){const{x,y}=spot,h=groundY(x,y),ux=-Math.sin(spot.a),uy=Math.cos(spot.a),ry=-Math.atan2(uy,ux);
       add(box(16,.4,8),CONC2,x,h+.1,y,ry);add(box(15.8,5.6,7.8),WALLM,x,h+3,y,ry);add(box(16.4,.4,8.4),ROOF,x,h+5.9,y,ry);
       for(const o of[-5,0,5]){const p={x:x+ux*o-uy*3.95,y:y+uy*o+ux*3.95};add(box(2.8,1.2,.1),R3.winMat,p.x,h+3.6,p.y,ry);}
-      const c={x:x+ux*24,y:y+uy*24},hc=groundY(c.x,c.y);add(box(20,.4,9),ROOF,c.x,hc+5.6,c.y,ry);add(box(20.4,.6,9.4),YEL,c.x,hc+5.2,c.y,ry);
+      const c={x:x+ux*OIL_OFFICE.off,y:y+uy*OIL_OFFICE.off},hc=groundY(c.x,c.y);add(box(20,.4,9),ROOF,c.x,hc+5.6,c.y,ry);add(box(20.4,.6,9.4),YEL,c.x,hc+5.2,c.y,ry);
       for(const o of[-8,8])for(const q of[-3.5,3.5])add(box(.35,5.2,.35),STEEL,c.x+ux*o-uy*q,hc+2.6,c.y+uy*o+ux*q);
       for(const q of[-2,2])add(box(14,.3,1.2),CONC2,c.x-uy*q,hc+.15,c.y+ux*q,ry);for(const o of[-4,4]){const p={x:c.x+ux*o,y:c.y+uy*o};add(box(.9,1.6,.6),mat(0xb83a2a),p.x,hc+.8,p.y,ry);}
       const l=mesh(box(1.2,.2,1.2),R3.lampMat,c.x,hc+5.3,c.y);g.add(l);lamps.push(l);}}
