@@ -10,7 +10,7 @@ const sigOf=seed=>{B.newGame(seed,'djup',{});const G=B.G;
   return crypto.createHash('md5').update(s).digest('hex');};
 const SC=B.SCEN.stroemmen;
 // without the flag the world is as it was (hashes taken from the game before the scenario, same doctrine)
-ok(sigOf(1264)==='17225fe5c0d8074a56ba68e1db5a7703'&&sigOf(2547)==='98bb5fed0219c5b6cd2ea12367f35f12'/* new 15 nov: the radar station moved off the shore, so its stays stand on land */&&sigOf(4741)==='3639174517644197b0d3430831454b5e'/* new 16 nov (issue 162, 200): masts moved, bridged or dropped so that Birka's net alone reaches them all, and a harbour site without a wall at the quay's ends */,'without the flag the island, points, enemies and buildings are as before');
+ok(sigOf(1264)==='17225fe5c0d8074a56ba68e1db5a7703'&&sigOf(2547)==='2b02bfe5a6ed7c7a2b088b871f81d84d'/* new 15 nov: the radar station moved off the shore, so its stays stand on land; new 19 dec (issue 214): T12 of the djup doctrine one cell off a building */&&sigOf(4741)==='3639174517644197b0d3430831454b5e'/* new 16 nov (issue 162, 200): masts moved, bridged or dropped so that Birka's net alone reaches them all, and a harbour site without a wall at the quay's ends */,'without the flag the island, points, enemies and buildings are as before');
 ok(B.G.scen===null&&B.G.mission==='frita'&&B.G.power===undefined,'no scenario state without the flag');
 ok(B.ENEMY_CFG.budget===130,'the enemy budget is back to 130');
 // the scenario's island

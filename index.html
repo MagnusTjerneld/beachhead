@@ -1402,6 +1402,11 @@ function buildWorldTry(seed,tryK,type,move){
   const E=[],cnt={T:0,L:0,I:0,A:0,P:0,SV:0,RB:0};
   let bi=0;for(const{p}of lineBar){const st=sites.get(p);const far=Dz.has(p.a)!==Dz.has(p.b)?(Dz.has(p.a)?p.a:p.b):(outerZ.has(p.a)?p.a:p.b);W.barriers.push(Object.assign({id:'S'+(++bi),far},st));}
   const barC=new Uint8Array(GW*GH);for(const b2 of W.barriers)for(const c of b2.cells)barC[c]=1;
+  /* issue 214: another doctrine is planned on the grid from before the buildings (W._replan), so the buildings and the decoration's houses, with a
+     margin, are kept out like the barriers' cells: no bunker in a farmhouse, no troop on a villa's wall */
+  if(!first){const D=W.decor||{},hs=[...(W.structs||[]).map(q=>[q,12]),...(D.villas||[]).map(q=>[q,16]),...(D.cabins||[]).map(q=>[q,12]),...(D.sheds||[]).map(q=>[q,10]),...(D.light?[[D.light,12]]:[])];
+    for(const[q,r]of hs){const gx0=Math.floor(q.x/CELL),gy0=Math.floor(q.y/CELL),k=Math.ceil(r/CELL);for(let oy=-k;oy<=k;oy++)for(let ox=-k;ox<=k;ox++){const gx=gx0+ox,gy=gy0+oy;if(gx<0||gy<0||gx>=GW||gy>=GH)continue;
+      if(Math.hypot(gx*CELL+CELL/2-q.x,gy*CELL+CELL/2-q.y)<r)barC[gy*GW+gx]=1;}}}
   const unbar=p=>{const c=cellIdx(p.x,p.y);if(!barC[c]&&(grid[c]===LAND||grid[c]===BEACH))return p;let best=null,bd=1e9;const gx0=c%GW,gy0=(c/GW)|0;for(let oy=-8;oy<=8;oy++)for(let ox=-8;ox<=8;ox++){const gx=gx0+ox,gy=gy0+oy;if(gx<0||gy<0||gx>=GW||gy>=GH)continue;const n=gy*GW+gx;if(barC[n]||(grid[n]!==LAND&&grid[n]!==BEACH)||!reach[n])continue;const d=ox*ox+oy*oy;if(d<bd){bd=d;best=n;}}return best==null?p:cellCenter(best);};
   const add=(kind,pfx,p,extra)=>{p=unbar(p);E.push(Object.assign({id:pfx+(++cnt[pfx]),kind,x:p.x,y:p.y},extra||{}));};
   // core: the command post is always held; every point has a guard so taking it means fighting for it
