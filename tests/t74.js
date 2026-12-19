@@ -25,4 +25,14 @@ const m2=G.units.find(u=>u.id===m.id);ok(m2.orders[0]===m2.mission&&G.relays.inc
 ok(G.enemies.every(x=>!x.tgtU||G.units.includes(x.tgtU)||G.kroks.includes(x.tgtU)),'the enemies\' targets are units of the loaded game');
 let err=null;try{for(let i=0;i<60*20;i++)B.step(.05);}catch(x){err=x;}
 ok(!err&&G.time>before.time+59,'and the game goes on for a minute ('+(err?err.message:Math.round(G.time)+' s')+')');
+/* issue 305: the fields of G are what a save holds, and a save of another layout must not load as this one. The names below (G's keys after
+   newGame, and every G.x the source assigns) belong to SAVE.ver; a change to G without a new SAVE.ver fails here. When it fails: raise
+   SAVE.ver in index.html (with a line in its comment), and write the new version and the names printed here into GFIELDS */
+const GFIELDS={ver:10,names:'activeView assault barriers beach box briefFirst briefWas bu3 build buildAt cam camDeadT camDown camOrb camZoom colorIdx cont count coverTold ctrl ctrlMark ctrlSel ddead doc doy drag eCap eRep enemies failed fbuild feed2 feed2T fires firing followMe fx gHot gaddaDown gaddaFired getingSpent grpN gyaw harbor helpWas hokDown ju3 known knownHi knownV krokAuto krokMsg krokN krokQ kroks kt kustIsle kustWhy landPct late lock lockN lockV log lostValue masts mineT mines misBat misCrew misCrewU misGot misLimit misRing misW mission mlook netAll netShip newC nextId nextW over overrides pads paused pings pitch power ramp reachAll relays res resumedAt running salvaged salvagedOwn scen seed sel selIds selK speed spotSaid start structs svcSpent testfall tfPing tfWreck time tl tod tver units unitsLost unlockFx wingOrd wings wrecks'};
+{B.newGame(7341);const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),names=new Set(Object.keys(B.G));
+  for(const m of src.matchAll(/\bG\.([A-Za-z_$][\w$]*)\s*(?:=(?!=)|\+=|-=|\|\|=|\?\?=)/g))names.add(m[1]);
+  const now=[...names].sort().join(' '),was=new Set(GFIELDS.names.split(' ')),nw=new Set(now.split(' ')),ver=+String(B.saveState().ver).replace(/^s/,'')/* GAME_VER is 's'+SAVE.ver */;
+  const diff=[...nw].filter(n=>!was.has(n)).map(n=>'+'+n).concat([...was].filter(n=>!nw.has(n)).map(n=>'-'+n)).join(' ');
+  ok(ver===GFIELDS.ver&&!diff,ver!==GFIELDS.ver?'SAVE.ver is '+ver+' but the list of G\'s fields is for '+GFIELDS.ver+': write the version and these names into GFIELDS: '+now
+    :diff?'G\'s fields changed ('+diff+') with SAVE.ver still '+ver+': raise SAVE.ver and write these names into GFIELDS: '+now:'G\'s fields are those of SAVE.ver '+ver+' ('+nw.size+' names)');}
 console.log(fail?fail+' FAILED':'all passed');process.exit(fail?1:0);
