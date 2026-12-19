@@ -3424,7 +3424,7 @@ function gaddaTick(u,dt){
     if(sd.st==='a'){if(gaddaGo(u,sd.ax,sd.ay,dt,10))sd.st='b';u.state='Återvänder till HMS Birka';return;}
     if(gaddaGo(u,sd.x,sd.y,dt,8)&&atBirkaSide(u)){if(u.hp>=u.maxhp-.5){u.orders.shift();u.rtb=false;
         if(u.ammo<u.maxAmmo&&!(u.rearm>0))say(u,'Vid HMS Birka med '+u.ammo+' av '+u.maxAmmo+' robotar. Laddar om när det finns material ('+GADDA.robot+' per robot).');}
-      u.state='Lagas vid HMS Birka '+Math.round(u.hp/u.maxhp*100)+' %';return;}
+      u.state=(noRes(u)?'Vid HMS Birka · väntar på material, skrovet ':'Lagas vid HMS Birka ')+Math.round(u.hp/u.maxhp*100)+' %';return;}/* issue 236: svcPay refused, so it says so instead of being mended */
     u.state='Återvänder till HMS Birka';return;}
   if(o.type==='attack'||o.type==='strike'){const e=o.enemy,s=o.s;
     if(e&&e.dead||s&&s.dead){u.orders.shift();u.path=null;return;}if(kustStop(u,o))return;
