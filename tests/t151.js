@@ -21,7 +21,7 @@ fresh();
   ok(B.armorSide(t,{x:t.x-200,y:t.y})==='rear','a unit behind it hits it from the rear');
   t.hx=t.x;t.hy=t.y;t.leash=0;const hd0=t.hd;t.aim=3;for(let i=0;i<20;i++)B.updateEnemy(t,.05);ok(angD(t.hd,hd0)<1e-9,'standing still the hull does not turn with the gun');
   const lt=B.makeEnemy({id:'L1',kind:'light',x:p.x,y:p.y});ok(angD(lt.hd,lt.aim)<1e-9,'a new light armour starts with the hull where the gun points');
-  ok(/m\.rotation\.y=-e\.hd;m\.userData\.head\.rotation\.y=-\(e\.aim-e\.hd\)/.test(src)&&/vehTilt3D\(m,px,py,m\.userData\.truck\?e\.hd:hullOf\(e\)/.test(src),'the 3D hull is drawn at e.hd and the turret at e.aim');}
+  ok(/aim=lp\?lp\.aim:e\.aim,hd=lp\?lp\.hd:e\.hd;/.test(src)&&/m\.rotation\.y=-hd;m\.userData\.head\.rotation\.y=-\(aim-hd\)/.test(src)&&/vehTilt3D\(m,px,py,m\.userData\.truck\?hd:hullOf\(e\)/.test(src),'the 3D hull is drawn at e.hd and the turret at e.aim (out of sight as last seen, issue 267)');}
 
 // 2. patrol against the captain's troops (issues 189, 167, 194)
 {fresh();const e=G.enemies.find(x=>x.patR&&x.mobile);ok(!!e,'there is a patrol on the island');
