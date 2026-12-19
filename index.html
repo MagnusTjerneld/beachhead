@@ -2323,7 +2323,7 @@ function mdBushGeo(seed,en){const rr=rng(seed),pos=[],nb=en?4:5+Math.floor(rr()*
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g;}
 /* stones under the surface take a green cast from algae and weed, fading in over the half metre under the water line */
 function mdWet(m){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <begin_vertex>','#include <begin_vertex>\n{vec4 wp=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nwp=instanceMatrix*wp;\n#endif\nvWY=(modelMatrix*wp).y;}');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.78,.34),smoothstep(.05,-.5,vWY));');};m.customProgramCacheKey=()=>'mdwet';return m;}
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWY;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.78,.34),(1.0-smoothstep(-.5,.05,vWY)));');};m.customProgramCacheKey=()=>'mdwet';return m;}
 /* the shadow quality (Magnus 30 okt, issue 100): the sun's shadow map in pixels over its 300 m box; mellan is what the game always had */
 const SHAD={k:'mellan'},SHAD_N={av:0,lag:1024,mellan:2048,hog:4096},SHAD_T={av:'av',lag:'låg',mellan:'mellan',hog:'hög'};try{const v=localStorage.getItem('bh.skugg');if(SHAD_N[v]!=null)SHAD.k=v;}catch(_){}
 const SIKT={k:'lang'},SIKT_K={lang:1,medel:.75,kort:.55},SIKT_N={lang:'lång',medel:'medel',kort:'kort'};try{const v=localStorage.getItem('bh.sikt');if(SIKT_K[v])SIKT.k=v;}catch(_){}
@@ -10279,7 +10279,7 @@ const ROAD_GLSL=`float rH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx
     vec3 c=mix(vec3(.47,.42,.35),vec3(.57,.52,.43),rN(p*.12))*(.93+.14*rN(p*.9));
     /* fine grain and stones, gone before they could shimmer: by distance, and by the size of a pixel on the ground */
     float px=length(fwidth(p)),fd=(1.0-smoothstep(30.0,110.0,dist))*(1.0-smoothstep(.04,.12,px));
-    float tr=exp(-pow((d-tw)/.3,2.0));
+    float z=(d-tw)/.3,tr=exp(-z*z);/* not pow: (d-tw) is negative inside the tracks, and pow of a negative base is undefined in GLSL (issue 268) */
     /* stones in two sizes (cells of 25 and 8 cm, some of them holding one): oblong, turned at random, of different sizes, lighter or
        darker, a little lighter on top; fewer and smaller in the packed tracks */
     float st=roadStones(p,4.0,.38,.13)*(1.0-tr*.6)+roadStones(p+7.3,12.5,.5,.09)*(1.0-smoothstep(.02,.05,px));
@@ -10319,7 +10319,7 @@ function seasonShader(sh,kind){Object.assign(sh.uniforms,SEASU);
       float yl=smoothstep(.5,.68,mdN(vSWP.xz/8.0+41.0))*smoothstep(.55,.85,mdN(vSWP.xz/2.2+59.0)*.6+.4)*smoothstep(1.4,3.2,hgt)*smoothstep(.55,.85,n3.y)*rock*(1.0-smoothstep(600.0,1400.0,length(vSWP-cameraPosition)));
       c=mix(c,vec3(.62,.62,.57),lic*.32*fd);c=mix(c,vec3(.8,.64,.36),clamp(yl*.5*0.35,0.0,.9));float sw=smoothstep(.45,.62,mdN(vSWP.xz/3.0+71.0))*(1.0-smoothstep(.1,.7,hgt));
       c=mix(c,mix(vec3(.24,.23,.2),vec3(.33,.37,.18),sw),blk*.35);
-      if(hgt<-.1){float wd=smoothstep(.42,.6,mdN(vSWP.xz/7.0+91.0))*smoothstep(-.1,-.8,hgt)*(1.0-smoothstep(-4.0,-6.0,hgt));c=mix(c,vec3(.24,.32,.13),wd*.7);}
+      if(hgt<-.1){float wd=smoothstep(.42,.6,mdN(vSWP.xz/7.0+91.0))*(1.0-smoothstep(-.8,-.1,hgt))*smoothstep(-6.0,-4.0,hgt);c=mix(c,vec3(.24,.32,.13),wd*.7);}
       diffuseColor.rgb=c;}{vec3 c=diffuseColor.rgb;float gr=clamp((c.g-max(c.r,c.b))*10.0,0.0,1.0);
       c=mix(c,mix(vec3(.7,.62,.38),vec3(.5,.42,.31),uBrown)*(.6+.8*c.g),gr*uGrass);
       /* snow lies down to the water line, on the moderate slopes of the shore too (18 okt, Magnus: the black lichen band along the
@@ -10329,12 +10329,12 @@ function seasonShader(sh,kind){Object.assign(sh.uniforms,SEASU);
          snow and the ice (18 okt) */
       float v=uSnow*1.15-n3.z*.35+(nz-.5)*.6,sm=smoothstep(.5,.62,v)*lvl*smoothstep(-.45,-.2,vSWP.y)/*road*/;
       diffuseColor.rgb=mix(c,vec3(.93,.95,.98),sm);}
-      {float uw=smoothstep(-.3,-4.2,vSWP.y)*.85;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.15,.22),uw);}/* under the surface everything goes over into the sea's dark by about 3 m, the visibility: the undersides of cliffs and shoals showed through with a sharp lower edge (18 okt) */`,
+      {float uw=(1.0-smoothstep(-4.2,-.3,vSWP.y))*.85;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.15,.22),uw);}/* under the surface everything goes over into the sea's dark by about 3 m, the visibility: the undersides of cliffs and shoals showed through with a sharp lower edge (18 okt) */`,
     /* snow on top of stones and on the islets, on the faces turned up (18 okt, Magnus: they stayed bare in winter) */
     snowtop:`{vec3 gn=normalize(cross(dFdx(vSWP),dFdy(vSWP)));/* the face's own slope: the islets and stones are scaled unevenly, which tilts a transformed normal */
       float nz=sNoise(vSWP.xz/3.0+vSWP.y*.3)*.5+.5;float sm=uSnow*smoothstep(.3,.65,abs(gn.y)+(nz-.5)*.35)*smoothstep(-.05,.1,vSWP.y);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.94,.97),clamp(sm*1.25,0.0,.95));
-      float uw=smoothstep(-.3,-4.2,vSWP.y)*.85;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.15,.22),uw);}`,
+      float uw=(1.0-smoothstep(-4.2,-.3,vSWP.y))*.85;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.15,.22),uw);}`,
     conifer:`{vec3 n3=normalize(vSWN);float nz=sNoise(vSWP.xz/2.5+vSWP.y*.4);
       float sm=uSnow*(.5*smoothstep(.2,.5,n3.y+(nz-.5)*.5)+.55*smoothstep(3.0,5.5,vSLY));
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.9,.93,.96),clamp(sm,0.0,.7));}`,
@@ -10343,7 +10343,7 @@ function seasonShader(sh,kind){Object.assign(sh.uniforms,SEASU);
        panicles a soft purple-brown in summer and pale in winter; a touch of snow on the tips and the sea's dark under the surface */
     reed:`{float r=vColor.r,tip=clamp(vSLY,0.0,1.0);vec3 gr=mix(vec3(.28,.4,.16),vec3(.5,.6,.28),tip),st=mix(vec3(.46,.39,.27),vec3(.8,.7,.47),tip);
       vec3 c=mix(gr,st,clamp(uGrass*1.2+(r-.5)*.35+uYoung*smoothstep(.35,.75,tip+(r-.5)*.3),0.0,1.0))*(.85+r*.3);if(vColor.g>.5)c=mix(vec3(.5,.4,.36),vec3(.78,.7,.58),uGrass);
-      c=mix(c,vec3(.9,.92,.95),uSnow*.3*tip);float uw=smoothstep(-.3,-2.5,vSWP.y)*.85;diffuseColor.rgb=mix(c,vec3(.07,.15,.22),uw);}`,
+      c=mix(c,vec3(.9,.92,.95),uSnow*.3*tip);float uw=(1.0-smoothstep(-2.5,-.3,vSWP.y))*.85;diffuseColor.rgb=mix(c,vec3(.07,.15,.22),uw);}`,
     /* broadleaf autumn per kind (decided 17 okt, Magnus): birch golden yellow to yellow-brown and never red; aspen yellow to orange;
        maple yellow, orange and clear red; rowan orange to red and first; oak yellow-brown to rust late, keeping its dry leaves;
        alder olive and last, falling green. Each kind is shifted against the season's autumn curve, and each tree by its own value */
@@ -10446,8 +10446,8 @@ function mkWaterMat(){
        if(uHasDepth>0.5){vec2 uv=(vWPos.xz/2200.0*uGrid+0.5)/(uGrid+1.0);
         if(uv.x>0.0&&uv.y>0.0&&uv.x<1.0&&uv.y<1.0){float dep=8.0-texture2D(uDepth,uv).r*16.0;
           float nz=0.55+0.45*sin(vWPos.x*0.37+uTime*0.5)*sin(vWPos.z*0.29-uTime*0.37)+0.25*sin(vWPos.x*1.3-vWPos.z*1.1+uTime);
-          float edge=smoothstep(0.8,0.2,dep)+smoothstep(1.6,0.4,dep)*0.35*nz;
-          float band=smoothstep(0.6,0.95,sin(dep*4.0+uTime*1.5+nz*1.8))*smoothstep(3.0,0.6,dep);
+          float edge=(1.0-smoothstep(0.2,0.8,dep))+(1.0-smoothstep(0.4,1.6,dep))*0.35*nz;
+          float band=smoothstep(0.6,0.95,sin(dep*4.0+uTime*1.5+nz*1.8))*(1.0-smoothstep(0.6,3.0,dep));
           float lip=smoothstep(0.02,0.3,dep);
           float fo=clamp(edge+band*0.75*nz,0.0,1.0)*lip*clamp(1.0-wDist/900.0,0.0,1.0);
           diffuseColor.a*=mix(.5,1.0,smoothstep(.3*(1.0+uIce*.8),3.0*(1.0+uIce*.8),dep));diffuseColor.a=mix(diffuseColor.a,1.0,smoothstep(2.1*(1.0+uIce*.8),5.6*(1.0+uIce*.8),dep));/* opaque from about 4 m: the water was 0.86 everywhere, so the undersides of islets and stones showed through to their lower edge (18 okt) */outgoingLight=mix(outgoingLight,uFoam,fo*0.5);diffuseColor.a=max(diffuseColor.a*smoothstep(0.0,0.9,dep),fo*0.45);/* the foam toned down (18 okt): against the darker sea the white line along every shore read as an edge */
@@ -10457,10 +10457,10 @@ function mkWaterMat(){
              and the band reaches out from the shore by distance, not only by depth, up to about 40 to 70 m in the deepest winter
              (fixed 17 okt, issue 11: since the coast slopes as granite the water is deep a metre out, and the depth band was a metre wide) */
           if(uIce>0.001||uFloe>0.001){float iN=sNoise(vWPos.xz/18.0)*1.1+sNoise(vWPos.xz/5.0)*.45,iceD=uIce*(1.1+iN*1.5);
-            float cR=texture2D(uDepth,uv).g*200.0,iceR=uIce*110.0*(.75+iN*.35),rawC=smoothstep(iceR,iceR-14.0,cR)*step(.02,dep)*step(cR,199.0);
-            float dS=texture2D(uDepth,uv).b*100.0,iceS=uIce*60.0*(.7+iN*.45),rawS=smoothstep(iceS,iceS-5.0,dS)*step(.02,dep);
+            float cR=texture2D(uDepth,uv).g*200.0,iceR=uIce*110.0*(.75+iN*.35),rawC=(1.0-smoothstep(iceR-14.0,iceR,cR))*step(.02,dep)*step(cR,199.0);
+            float dS=texture2D(uDepth,uv).b*100.0,iceS=uIce*60.0*(.7+iN*.45),rawS=(1.0-smoothstep(iceS-5.0,iceS,dS))*step(.02,dep);
             float cd=1e4;for(int i=0;i<23;i++){if(i>=uChanN-1)break;vec2 a=uChan[i],b=uChan[i+1],ab=b-a;float t=clamp(dot(vWPos.xz-a,ab)/max(dot(ab,ab),1.0),0.0,1.0);cd=min(cd,length(vWPos.xz-a-ab*t));}
-            float open=smoothstep(14.0,22.0,cd),raw=max(max(smoothstep(iceD,iceD-.3,dep)*step(.02,dep),rawC),rawS),ice=raw*open;
+            float open=smoothstep(14.0,22.0,cd),raw=max(max((1.0-smoothstep(iceD-.3,iceD,dep))*step(.02,dep),rawC),rawS),ice=raw*open;
             /* the ice is snow-covered and lit like the snow on land (decided 18 okt, Magnus): the same sky and sun light on a flat surface,
                with the sun's shadow, instead of drawn unlit from the sky's brightness; so it takes the low sun's colour and the trees' shadows */
             vec3 iUp=normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz),iL=ambientLightColor;
@@ -10489,7 +10489,7 @@ function mkWaterMat(){
             vec3 iceC=mix(vec3(.86,.89,.93),vec3(.93,.95,.98),sNoise(vWPos.xz/3.0))*iL;
             float rim=max(max(raw*(1.0-smoothstep(iceD-.3,iceD-.12,dep))*(1.0-rawC)*(1.0-rawS),rawC*smoothstep(iceR-14.0,iceR-5.0,cR)),rawS*(1.0-rawC)*smoothstep(iceS-5.0,iceS-1.5,dS))*.5;
             float bits=raw*(1.0-open)*step(.62,sNoise(vWPos.xz/2.2));
-            float floe=uFloe*(1.0-raw)*smoothstep(5.5,2.5,dep)*step(.8,sNoise((vWPos.xz+uTime*vec2(.25,.1))/7.0));
+            float floe=uFloe*(1.0-raw)*(1.0-smoothstep(2.5,5.5,dep))*step(.8,sNoise((vWPos.xz+uTime*vec2(.25,.1))/7.0));
             float k=max(max(ice,bits),floe);outgoingLight=mix(outgoingLight,iceC*(1.0-rim*.45),k);diffuseColor.a=max(diffuseColor.a,k);}}}}`);};
   return m;
 }
