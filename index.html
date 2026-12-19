@@ -283,6 +283,8 @@ button:disabled{opacity:.45;cursor:default}
 .btn.big{padding:9px 16px;font-size:15px}
 .btn.pri{background:var(--signal);color:#1b1a12;border-color:var(--signal)}
 body.selcam .ru.nocam .rn span::after{content:' ⊘';opacity:.75;font-weight:400}
+/* issue 296 (19 dec): an emergency way to the side panel on narrow screens; the real narrow layout is issue 101 */
+@media (max-width:1099px){html,body{overflow:auto}}
 </style>
 
 <div id="app">
