@@ -4572,7 +4572,7 @@ function capRead(C){if(cap2())return capReadV2(C);const lag=capLag(),dead=new Se
   if(REC.on)for(const id of prev.keys())if(!C.seen.has(id))recEv('kapten',{d:'lost',u:id,dead:dead.has(id)||undefined});}
 function capZones(C){const Z=G.relays.map((r,i)=>({i,id:r.id,r,mine:0,theirs:0,threat:0,refs:[]}));
   for(const e of G.enemies)if(!e.dead){const i=capZone(e);if(i>=0)Z[i].mine+=e.hp;}
-  for(const s of C.seen.values())for(const z of Z)if(Math.hypot(s.x-z.r.x,s.y-z.r.y)<=CAP.zoneR){z.theirs+=s.hp*s.w;z.refs.push(s.id);}
+  for(const s of C.seen.values())for(const z of Z)if(Math.hypot(s.x-z.r.x,s.y-z.r.y)<=CAP.zoneR){if(s.kind!=='krok')z.theirs+=s.hp*s.w;z.refs.push(s.id);}/* issue 303 (Magnus 19 dec): a KROK raises the alarm (refs) but is no threat to a zone */
   for(const z of Z)z.threat=z.theirs-z.mine;C.zones=Z;return Z;}
 /* the free reserve: mobile, not marching, not just alerted or in a fight */
 const capFree=(e,ex)=>!e.dead&&e.mobile&&!e.march&&!e.gath&&e.guard==null&&!e.tgtU&&!(e.alert&&G.time-e.alert.t<10)&&capZone(e)!==ex;
@@ -4688,7 +4688,7 @@ function capTick(dt){{const C0=G.eCap;if(C0&&C0.gath&&!capUp()){for(const e of C
   if(G.time<C.slowT)return;
   /* (3) counterattack a taken point (not before the lag has passed), with the strength condition */
   for(const z of Z){const r=z.r;if(C.gath)break;if(!r.captured||r.type==='central'||G.time-(r.capT??-1e9)<capLag()||cap2()&&!(r.capKnown!=null&&r.capKnown<=G.time)/* issue 242: not before the captain has found it taken */||qt('c'+z.i)>G.time)continue;
-    const near=[...C.seen.values()].filter(s=>Math.hypot(s.x-r.x,s.y-r.y)<=CAP.nearR),vs=near.reduce((a,s)=>a+s.hp*s.w,0),refs=near.map(s=>s.id);
+    const near=[...C.seen.values()].filter(s=>s.kind!=='krok'/* issue 303: no ground for a counterattack */&&Math.hypot(s.x-r.x,s.y-r.y)<=CAP.nearR),vs=near.reduce((a,s)=>a+s.hp*s.w,0),refs=near.map(s=>s.id);
     const res=G.enemies.filter(e=>capFree(e,-1)&&!held.has(e)).sort((a,b)=>Math.hypot(a.x-r.x,a.y-r.y)-Math.hypot(b.x-r.x,b.y-r.y)),hp=res.reduce((a,e)=>a+e.hp,0);
     if(!res.length){capNote('c'+z.i,{d:'noreserve',z:z.i,p:r.id,for:'counter',held:held.size});continue;}C.slowT=G.time+CAP.slow;const why={res:r0(hp),seen:r0(vs)};if(held.size)why.held=held.size;
     if(hp>=CAP.ratio*vs){if(RESERVE.on&&res.length>1&&capGatherStart(C,z,res,r,refs,why))return;const k=capSend(res,r,CAP.cN,CAP.cLeash,z.i,25,C);if(k){quiet('c'+z.i,CAP.qCounter);capLog(C,{type:'counter',z:z.i,refs,n:k,why});
