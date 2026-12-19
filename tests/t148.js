@@ -1,5 +1,5 @@
 // The enemy retakes a station and the captain keeps a reserve (issue 167 and issue 194, Magnus 16 nov): after the counterattack has come to a taken
-// station and none of the player's units is within CAP.nearR, it counts down and goes back to the enemy (not the harbour, not the command centre); the
+// station and none of the player's units is within CAP.nearR, it counts down and goes back to the enemy (not the harbour, not the command centre, not the radar station); the
 // net, service and the chart follow; a coupled mast keeps covering its zone; the reserve for the command centre is never sent away; a counterattack
 // gathers before it goes; with the flags off nothing of this happens.
 global.performance={now:()=>0};
@@ -41,16 +41,10 @@ B.RETAKE.on=true;B.RESERVE.on=false;/* the retaking alone first */
   ok(rel('hamn').captured&&rel('central').captured,'the harbour and the command centre stay taken');
   fresh(['hamn']);run(20*500);ok(rel('hamn').captured&&(G.eCap.stat.retaken||0)===0,'the harbour is not retaken with the captain on');}
 
-// the net, the service and the chart owner follow
-{fresh(['radar']);G.netAll=true;const r=rel('radar');const m=G.structs.find(s=>s.kind==='mast'&&!s.dead);
-  m.relay=true;G.masts.push({x:m.x,y:m.y,id:m.id});const v0=G.tver||0;
-  const inside=B.inNet(r.x+700,r.y+700);
-  run(20*400);
-  ok(!r.captured&&G.netAll===false,'the radar retaken: the net round the island goes (netAll off)');
-  ok((G.tver||0)>v0,'G.tver goes up');
-  ok(B.inNet(m.x,m.y)&&B.inNet(m.x+30,m.y),'a coupled mast still covers its zone');
-  ok(B.mastKeep(m),'the mast is kept again (mastKeep)');
-  ok(!B.capUp||true,'(the flags keep the captain up)');}
+// the radar station is never retaken (issue 246, Magnus 19 dec, val a: taking it back cut the net round the island; before, this block checked that
+// the net went and a coupled mast kept its zone); the service and the chart owner follow below
+{fresh(['radar']);G.netAll=true;const r=rel('radar');run(20*400);
+  ok(B.RETAKE.keep.includes('radar')&&r.captured&&G.netAll===true&&(G.eCap.stat.retaken||0)===0,'the radar station stays taken and the net round the island stays');}
 {fresh(['varv'],1264);const v=rel('varv');G.buildAt=v.id;run(20*500);
   ok(!v.captured&&G.buildAt==='ship','a yard retaken: the building place goes back to the ship');
   ok(B.servicePads&&!G.relays.some(r=>r.id===v.id&&r.captured),'service at a retaken station does not exist (captured is the owner)');}
