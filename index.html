@@ -13382,7 +13382,8 @@ async function recSave(){recTick();const data={...REC.head,saved:new Date().toIS
   groupService=wrap(groupService,'service',us=>({units:(us||[]).map(u=>u.id)}));
   airlift=wrap(airlift,'luftlyft',(us,pt)=>({units:(us||[]).map(u=>u.id),x:pt&&r0(pt.x),y:pt&&r0(pt.y)}));
   say=wrap(say,'meddelande',(u,text)=>({who:u?u.id:null,text:String(text)}));
-  diagErr=wrap(diagErr,'fel',(where,err)=>({where,msg:String(err&&err.message||err)}));
+  /* issue 285: an error goes into the recording the first time only, as diagErr itself shows it once (DIAG.seen); one thrown every frame gave sixty a second */
+  {const de=diagErr;diagErr=function(where,err){if(!DIAG.seen.has(where+': '+(err&&err.message||err)))try{recEv('fel',{where,msg:String(err&&err.message||err)});}catch(_){}return de.apply(this,arguments);};}
   restart=wrap(restart,'omstart',(seed,doc,w)=>({seed,doy:w&&w.doy,tod:w&&w.tod}));
   /* KROK's orders, the camera and the Stopp and Till service buttons too (issue 24: they went past the wrappers above, so where the
      captain pointed a KROK or which unit the camera was on could not be traced afterwards) */
