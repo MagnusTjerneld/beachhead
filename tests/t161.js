@@ -17,4 +17,5 @@ ok(aboard&&m.dead===true,'and its MUS aboard too');
 run(1);
 ok(!b.orders.some(o=>o.type==='repair'&&o.unit===v),'BÄVER drops the repair of the recycled VARG');
 ok(h.orders[0]&&h.orders[0].unit===v2,'the HÖK escorts the next one in the group ('+(h.orders[0]&&h.orders[0].unit&&h.orders[0].unit.name)+')');
+{const l=G.log.find(x=>x.uid===h.id&&/Eskorterar nu/.test(x.text));ok(!!l&&!/förlorat/.test(l.text)&&l.text.includes(v.name+' återvunnen'),'and says the VARG was recycled, not lost: '+(l&&l.text));}
 console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);

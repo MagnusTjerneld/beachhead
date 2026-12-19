@@ -3615,7 +3615,7 @@ function recycleWarn(us){const w=[];for(const k of['eng']){const left=G.units.fi
 function recycle(us){us=us.filter(atBirka);if(!us.length)return 0;let tot=0;
   for(const u of us){const v=recycleValue(u);tot+=v;const m=u.musId?unitById(u.musId):null;
     if(G.ctrl===u.id)dropCtrl();G.units=G.units.filter(x=>x!==u&&!(m&&x===m&&m.carried===u.id));
-    u.dead=true;if(m&&m.carried===u.id)m.dead=true;/* issue 233: gone for the orders of others too (escort, repair, a KROK's lift), which all ask .dead */
+    u.dead=true;u.recycled=true;if(m&&m.carried===u.id)m.dead=true;/* issue 233: gone for the orders of others too (escort, repair, a KROK's lift), which all ask .dead */
     if(m&&m.carried!==u.id&&m.owner===u.id)m.owner=null;say(null,u.name+' återvunnen vid HMS Birka: '+v+' material.');}
   G.res+=tot;G.selIds=G.selIds.filter(id=>G.units.some(u=>u.id===id));G.sel=G.selIds[0]||null;
   for(const k in G.wings){G.wings[k]=G.wings[k].filter(id=>G.units.some(u=>u.id===id));if(!G.wings[k].length)delete G.wings[k];}
@@ -4190,7 +4190,7 @@ function move(u,dt){
   else if(o.type==='demine'){const m=o.mine;if(m.cleared){u.orders.shift();u.path=null;return;}if(dist(u,m)<m.r+5||(o.sd&&dist(u,o.sd)<3)){workMine(m,u,dt);return;}/* mines are cleared by hand: BÄVER drives to the edge of the field */if(!o.sd||(u.waitT&&G.time<u.waitT))o.sd=mineSide(m,u);tx=o.sd.x;ty=o.sd.y;arr=2;u.state='På väg mot minfält '+m.id;}
   else if(o.type==='raze'){const st=o.s;if(st.dead){u.orders.shift();u.path=null;return;}tx=st.x;ty=st.y;arr=effRange(u)*.8;u.state='På väg mot '+slabel(st);}
   else if(o.type==='follow'){
-    if(o.escort&&(!o.unit||o.unit.dead)){const nx=(o.group||[]).map(id=>G.units.find(v=>v.id===id&&!v.dead&&!v.carried)).filter(Boolean).sort((a,b)=>dist(a,u)-dist(b,u))[0];if(nx){o.unit=nx;say(u,'Eskortmålet förlorat. Eskorterar nu '+nx.name+'.');}}
+    if(o.escort&&(!o.unit||o.unit.dead)){const nx=(o.group||[]).map(id=>G.units.find(v=>v.id===id&&!v.dead&&!v.carried)).filter(Boolean).sort((a,b)=>dist(a,u)-dist(b,u))[0];if(nx){const was=o.unit;o.unit=nx;say(u,(was&&was.recycled?was.name+' återvunnen':'Eskortmålet förlorat')+'. Eskorterar nu '+nx.name+'.');}}/* issue 233: a recycled unit is not lost */
     const t=o.unit;if(!t||t.dead){u.orders.shift();u.path=null;u.escTgt=null;if(u.mission===o)u.mission=null;if(o.escort)say(u,'Ingen kvar att eskortera.');return;}
     if(o.escort&&u.air){const e=escortTarget(u,o);u.escTgt=e;
       if(e){const R=effRange(u),d=Math.hypot(u.x-e.lx,u.y-e.ly)||1,k=Math.min(d,R*.75),sw=Math.sin(G.time*.4+u.id.charCodeAt(u.id.length-1))*WEAVE.amp;/* the escort's firing point slides across the line too (issue 58) */tx=e.lx+(u.x-e.lx)/d*k-(u.y-e.ly)/d*sw;ty=e.ly+(u.y-e.ly)/d*k+(u.x-e.lx)/d*sw;arr=4;u.state='Eskort · bekämpar '+ename(e)+' åt '+t.name;}
