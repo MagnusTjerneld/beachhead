@@ -3979,9 +3979,12 @@ function requestSpot(u,e){
      21 okt, provspel ö 3019 kp11: HÖK-1 left the wing's attack on T4 to spot T4 from a safe distance, and only HÖK-2 struck); it
      counts as the spotter (spotterFor), and one with the strike queued later is left to it as well */
   if(G.units.some(v=>v.kind==='drone'&&!v.dead&&!v.carried&&v.orders.some(q=>q.type==='attack'&&q.enemy===e)))return;
-  if(spotterFor(e)||G.units.some(v=>!v.dead&&v.air&&!v.carried&&dist(v,e)<airSeeR(v,e)*.95))return;
+  /* a high GETING never sees troops (the sight rule skips it): it neither counts as seeing them nor is sent to spot them (issue 229: it
+     hovered blind, and the VARG waited for ever) */
+  const blind=v=>e.cls==='inf'&&v.kind==='scout'&&!!v.high&&!v.dive;
+  if(spotterFor(e)||G.units.some(v=>!v.dead&&v.air&&!v.carried&&!blind(v)&&dist(v,e)<airSeeR(v,e)*.95))return;
   const ok=v=>v.kind==='drone'&&!v.dead&&!v.carried&&v.id!==G.ctrl&&!v.rtb&&v.fuel>v.maxFuel*.4;
-  const sv=G.units.filter(v=>v.kind==='scout'&&!v.dead&&!v.carried&&v.id!==G.ctrl&&!v.rtb&&v.fuel>v.maxFuel*.3&&(!v.orders.length||(v.mission&&v.mission.type==='explore'&&v.orders[0]===v.mission))).sort((p,q)=>dist(p,e)-dist(q,e));
+  const sv=G.units.filter(v=>v.kind==='scout'&&!blind(v)&&!v.dead&&!v.carried&&v.id!==G.ctrl&&!v.rtb&&v.fuel>v.maxFuel*.3&&(!v.orders.length||(v.mission&&v.mission.type==='explore'&&v.orders[0]===v.mission))).sort((p,q)=>dist(p,e)-dist(q,e));
   const hs=G.units.filter(ok).sort((p,q)=>dist(p,e)-dist(q,e));
   if(sv.length&&(!hs.length||dist(sv[0],e)<dist(hs[0],e)*1.6+150)&&sendSpotter(sv[0],e,u))return;
   /* a GETING that could spot but found no safe point is named on the line and can be sent anyway, nearest first (Magnus 23 nov, provspel
