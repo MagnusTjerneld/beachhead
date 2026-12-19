@@ -4969,7 +4969,7 @@ function killUnit(u,msg){
   u.dead=true;u.diedAt=G.time;u.hp=0;u.orders=[];u.path=null;tlAdd('lost',{id:u.id,kind:u.kind});if(u.kind!=='crew'){G.lostValue+=u.cost;G.unitsLost++;}/* the crew is not one of ours to lose (issue 124) */
   const F=hokFall(u);G.fx.push(F?{k:'boom',x:u.x,y:u.y,h:F.h,air:true,t:0,ttl:1.1}:{k:'boom',x:u.x,y:u.y,t:0,ttl:1.1});
   if(u.kind==='crew'){say(u,msg||'Besättningen föll.');return;}/* no wreck, no loss of material: the mission fails (issue 124) */
-  const w=addWreck(F?F.x:u.x,F?F.y:u.y,Math.round(u.cost*.5),true,u.ty||u.kind);if(WRECK_KINDS.own.has(u.kind)&&u.kind!=='mus')startFire(u.x,u.y,70,.8,1);
+  const w=addWreck(F?F.x:u.x,F?F.y:u.y,Math.round(u.cost*.5),true,u.ty||u.kind);if(u.v2)w.v2=true;/* the wreck of a BÄVER v2 keeps its look (issue 265) */if(WRECK_KINDS.own.has(u.kind)&&u.kind!=='mus')startFire(u.x,u.y,70,.8,1);
   if(F){w.fall={x:u.x,y:u.y,h:F.h,vx:F.vx,vy:F.vy,T:F.T,t0:G.time,hd:u.heading};w.t0=G.time+F.T;u.fell=1;
     if(F.land){G.fx.push({k:'boom',x:F.x,y:F.y,t:-F.T,ttl:.9,small:true});startFire(F.x,F.y,45,.6,.4);G.fires[G.fires.length-1].t0=G.time+F.T;}}
   say(u,msg||'Träffad. Signalen bruten.');
@@ -9519,7 +9519,7 @@ function mkWreckMesh(w){
       for(let k=0;k<2;k++){const b=mesh(cyl(.05,.05,1.2+rn(),4),BAR,Math.cos(a)*r+(rn()-.5)*1.4,hgt+.3,Math.sin(a)*r+(rn()-.5)*.4);b.rotation.set((rn()-.5)*1.2,0,(rn()-.5)*1.2);g.add(b);}}
     const slab=mesh(box(4.2,.3,3.6),SOOT,(rn()-.5),.6,(rn()-.5));slab.rotation.set(.35,rn()*3,.2);g.add(slab);
     for(let i=0;i<6;i++){const s2=.4+rn()*.7,c=mesh(box(s2,s2*.6,s2*.8),rn()<.5?C2:SOOT,(rn()-.5)*7,s2*.3,(rn()-.5)*7);c.rotation.set(rn(),rn()*3,rn());g.add(c);}}
-  else if((w.own?WRECK_KINDS.own:WRECK_KINDS.enemy).has(w.kind)){const v=w.own?mkUnitMesh({kind:w.kind,color:'#3a3a3a',ammo:0}):mkEnemyMesh({kind:w.kind,id:w.id});
+  else if((w.own?WRECK_KINDS.own:WRECK_KINDS.enemy).has(w.kind)){const v=w.own?mkUnitMesh({kind:w.kind,v2:w.v2,color:'#3a3a3a',ammo:0}):mkEnemyMesh({kind:w.kind,id:w.id});
     const H=headOf(v);if(H&&H.parent)H.parent.remove(H);if(v.userData.blob)v.remove(v.userData.blob);charred(v);v.rotation.set(.05,0,.07);v.position.y=-.2;g.add(v);}
   /* the missions' loads: the downed crew by its orange canopy, and the enemy's broken-down vehicle, whole and not burnt (issue 73) */
   else if(w.kind==='crew'){const can=mesh(box(7,.08,5),mat(0xe8641e),0,.06,0);can.rotation.y=.4;g.add(can);for(let i=0;i<3;i++){const f=new THREE.Group();f.add(mesh(box(.5,1.1,.35),mat(0x4e5a3c),0,.55,0));f.add(mesh(box(.3,.3,.3),mat(0xc9a27e),0,1.25,0));f.position.set(-1.6+i*1.2,0,2.8+(i%2)*.4);f.rotation.y=i;g.add(f);}}
@@ -9584,14 +9584,14 @@ function hallTex(){if(hallTex.t)return hallTex.t;const W=512,H=732,S=H/10,c=mkCa
    from its nozzle and the new unit grows layer by layer (clipped at the print height, with a glowing edge). Idle, the gantry parks
    at the forward end, clear of the big crane. A KROK is built on its pad, so the bay only works for it. */
 function printTick(sh,now){const gan=sh.gantry;if(!gan)return;const hd=gan.userData,b=G.build[0],busy=!!b&&G.running&&!TITLE.on,dt=Math.min(.05,now-(R3.printT||now));R3.printT=now;
-  const grow=busy&&b.kind!=='krok',p=busy?clamp(1-b.t/(b.total||1),0,1):0;
-  if(grow&&R3.printKind!==b.kind){if(R3.printM){R3.ship.remove(R3.printM);R3.ship.remove(R3.printEdge);}
-    const m=mkUnitMesh({kind:b.kind,color:'#9aa6ae'});R3.clip=R3.clip||new THREE.Plane(new THREE.Vector3(0,-1,0),0);
+  const grow=busy&&b.kind!=='krok',p=busy?clamp(1-b.t/(b.total||1),0,1):0,pk=b&&b.kind+(b.v2?':v2':'');/* BÄVER v2 is printed as v2 (issue 265) */
+  if(grow&&R3.printKind!==pk){if(R3.printM){R3.ship.remove(R3.printM);R3.ship.remove(R3.printEdge);}
+    const m=mkUnitMesh({kind:b.kind,v2:b.v2,color:'#9aa6ae'});R3.clip=R3.clip||new THREE.Plane(new THREE.Vector3(0,-1,0),0);
     m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.clippingPlanes=[R3.clip];o.castShadow=false;}});
     m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),y0=sh.DY+(b.kind==='tank'?HOVER_Y:b.kind==='drone'||b.kind==='scout'?.6:0);
     m.position.set(BAY.lat,y0,-BAY.fwd);m.rotation.y=PI/2;R3.ship.add(m);R3.printLo=R3.ship.position.y+y0+bb.min.y;R3.printH=Math.max(1,sz.y);
     const ed=new THREE.Mesh(new THREE.BoxGeometry(1,.06,1),new THREE.MeshBasicMaterial({color:0xff9a40,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false}));ed.scale.set(Math.max(1,sz.z*.85),1,Math.max(1,sz.x*.85));ed.userData.noShadow=true;R3.ship.add(ed);
-    R3.printM=m;R3.printEdge=ed;R3.printKind=b.kind;}
+    R3.printM=m;R3.printEdge=ed;R3.printKind=pk;}
   if(!grow&&R3.printM){R3.ship.remove(R3.printM);R3.ship.remove(R3.printEdge);R3.printM=null;R3.printEdge=null;R3.printKind=null;}
   let headY=hd.top-5.8;
   if(grow){const yw=R3.printLo+R3.printH*p;R3.clip.constant=yw;R3.printEdge.position.set(BAY.lat,yw-R3.ship.position.y,-BAY.fwd);R3.printEdge.visible=p<.995;headY=Math.max(sh.DY+1.2,yw+.9);}
