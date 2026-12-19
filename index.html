@@ -2598,7 +2598,7 @@ function step(dt){
     const rflash=e.reveal>0&&(!K||rep||(e.flashOn&&!e.flashOn.dead&&contactOf(e.flashOn))),rpt=rep||rflash;
     if(rpt&&!e.seen){e.seen=true;if(!spot||spot.id!==G.ctrl)(G.newC||(G.newC=[])).push({e,by:spot});if(e.canAir){G.tver=(G.tver||0)+1;for(const v of G.units)if(v.air)v.path=null;}say(spot,(vis?'':'Mynningsflamma, kamouflerad. ')+'Kontakt: '+ename(e)+' i ruta '+sq(e.x,e.y)+'.');}
     e.visibleNow=vis;e.shown=K?vis&&rpt:vis;if(vis||rep||e.reveal>0)e.seenT=G.time;if(rpt){e.lx=e.x;e.ly=e.y;e.lhp=e.hp;e.stale=null;e.repT=G.time;}
-    else if((e.mobile||SCOOT[e.kind])&&e.seen){if(e.stale==null&&(e.x!==e.lx||e.y!==e.ly))e.stale=G.time;else if(e.stale!=null&&lookedEmpty(e)){e.seen=false;e.stale=null;}}/* every enemy that moves, not only SCOOT's air defence and missile teams: after STALE_FORGET s its mark turns grey on the chart and stays until an own unit looks at the empty place (issue 98, Magnus 30 okt; before, an air defence or missile team was dropped altogether after 40 s and the others stayed as they were last seen for good) */
+    else if((e.mobile||SCOOT[e.kind])&&e.seen){if(e.stale==null)e.stale=e.repT??G.time;/* issue 225 (Magnus 19 dec): it fades from the last report, not from when the enemy really moves, which no one has seen */else if((e.x!==e.lx||e.y!==e.ly)&&lookedEmpty(e)){e.seen=false;e.stale=null;}}/* every enemy that moves, not only SCOOT's air defence and missile teams: after STALE_FORGET s its mark turns grey on the chart and stays until an own unit looks at the empty place (issue 98, Magnus 30 okt; before, an air defence or missile team was dropped altogether after 40 s and the others stayed as they were last seen for good) */
   }
   /* a camouflaged point is spotted like camouflaged ground weapons: from the ground at 60 m, from the air at what the aircraft sees, and never from a high GETING, which sees only ground (issue 106, Magnus 30 okt). Only what is in the net reports it */
   for(const r of G.relays){if(!r.hid||r.seen)continue;
@@ -4417,7 +4417,7 @@ const SIZE_ACC={krok:1.1,drone:1,scout:.5};
 const MOVE_DEF={on:true,max:.3,full:12,ball:new Set(['kust','turret','tank','aa','light','inf'])};
 function moveDef(e,t){if(!MOVE_DEF.on||!MOVE_DEF.ball.has(e.kind)||!t.vx&&!t.vy)return 1;const dx=t.x-e.x,dy=t.y-e.y,d=Math.hypot(dx,dy)||1,lat=Math.abs(t.vx*dy-t.vy*dx)/d;
   return 1-MOVE_DEF.max*clamp(lat/MOVE_DEF.full,0,1);}
-const STALE_FORGET=40;/* s after which the mark of a moved enemy turns grey (issue 98) */
+const STALE_FORGET=40;/* s after the last report after which the mark of an enemy that can move turns grey (issue 98; from the report since issue 225) */
 /* an own unit that looks at the place where a moved enemy was last seen, and sees nothing there, forgets it at once, on the chart too
    (decided 25 okt, Magnus, provspel ö 7670 kp05: MUS drove up to where an air defence had stood and the chart still showed it there) */
 function lookedEmpty(e){const P={id:'L'+e.id,kind:e.kind,cls:e.cls,x:e.lx,y:e.ly};for(const u of G.units){if(u.dead||u.carried)continue;const r=Math.min(u.vision,u.air?HIDE_AIR*2:120)*.8;
@@ -5330,7 +5330,7 @@ function contactTick(dt){if(!KNOW.on)return;
 function contactFlush(u){
   if(u.pend){for(const id in u.pend){const p=u.pend[id],e=G.enemies.find(x=>x.id===id);if(!e||e.dead||p.t<=(e.repT??-1))continue;
     if(!e.seen){e.seen=true;(G.newC||(G.newC=[])).push({e,by:u});if(e.canAir){G.tver=(G.tver||0)+1;for(const v of G.units)if(v.air)v.path=null;}say(u,'Kontakt: '+ename(e)+' i ruta '+sq(p.x,p.y)+', sett av '+u.name+' utanför ledningsnätet.');}
-    e.lx=p.x;e.ly=p.y;if(p.hp!=null)e.lhp=p.hp;e.repT=p.t;e.stale=(e.mobile||SCOOT[e.kind])&&(e.x!==p.x||e.y!==p.y)?p.t:null;}
+    e.lx=p.x;e.ly=p.y;if(p.hp!=null)e.lhp=p.hp;e.repT=p.t;e.stale=e.mobile||SCOOT[e.kind]?p.t:null;/* issue 225: from the report */}
     u.pend=null;}
   if(u.pendR){for(const id in u.pendR){const r=G.relays.find(x=>x.id===id);if(!r||!r.hid||r.seen)continue;r.seen=true;G.knownV++;say(u,'Kontakt: '+PTYPE[r.type].label.toLowerCase()+' '+r.id+' i ruta '+sq(r.x,r.y)+', sett av '+u.name+' utanför ledningsnätet.');}u.pendR=null;}/* issue 227 */
   for(const m of G.mines||[])if(m.hidden&&m.hiddenBy===u.id){m.hidden=false;say(u,'Minfält upptäckt i ruta '+sq(m.x,m.y)+', rapporterat av '+u.name+' när kontakten kom tillbaka. Marken där är spärrad tills det är röjt.',[{l:'Skicka BÄVER',f:()=>callIn('eng',{mine:m})},{l:'Visa',f:()=>focusPoint(m.x,m.y)}],1);}}
