@@ -11976,6 +11976,9 @@ window.addEventListener('keydown',e=>{
   if(TITLE.on){if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();if(!$('intro').hidden&&e.key==='Escape'){$('intro').hidden=true;return;}titleWake(true);}return;}
   if(e.key==='Backspace'&&G.running&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'')){e.preventDefault();haltSel();uiTick(true);return;}
   if(e.key==='Escape'){closeWheel();if(G.ctrl){setCtrl(null);uiTick(true);}else if(G.selK){G.selK=null;uiTick(true);}return;}
+  /* a held key repeats: the keys below switch something or call in, so only the first press counts (issue 279: E held took and let go the
+     control over and over); the driving keys and R (the rocket waits for its own reload) repeat while you steer */
+  if(e.repeat&&!(G.ctrl&&(DRIVE.includes(e.code)||e.code==='KeyR')))return;
   if(CALLKEY[e.code]&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&G.running){e.preventDefault();doCall(CALLKEY[e.code],e.key,e.shiftKey);uiTick(true);return;}
   if(e.code==='KeyQ'&&!e.ctrlKey&&!e.metaKey&&G.running){swapViews();return;}
   if(G.ctrl&&DRIVE.includes(e.code)){keys.add(e.code);e.preventDefault();return;}
