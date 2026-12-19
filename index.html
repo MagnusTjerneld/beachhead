@@ -10959,7 +10959,7 @@ function renderMain(){const m=downSwapped()?downMesh(downUnit()):null;if(m)m.vis
 /* the radius of the thinning (FADE): the camera's distance to the unit it follows plus FADE.pad, 0 (off) in the photo mode, the film,
    the downward GETING view and when the flag is off; the other views are always drawn with 0 */
 function fadeSet(){const U=FADE.U;U.uFadeR.value=0;U.uFadeH.value=FADE.half;if(!FADE.on||PHOTO||FILM.on||!U.uFadeCam.value)return;const u=unitById(G.cam);if(!u||u.dead||u.kind==='scout'&&G.camDown)return;
-  const c=R3.cam.position,y=Math.max(0,groundY(u.x,u.y))+(u.alt||0)+1.5;U.uFadeCam.value.copy(c);U.uFadeR.value=Math.hypot(c.x-u.x,c.y-y,c.z-u.y)+FADE.pad;}
+  const c=R3.cam.position,y=(u.alt!=null?u.alt:Math.max(0,groundY(u.x,u.y)))+1.5;/* u.alt is the height over the sea already (issue 270: the ground was counted twice) */U.uFadeCam.value.copy(c);U.uFadeR.value=Math.hypot(c.x-u.x,c.y-y,c.z-u.y)+FADE.pad;}
 /* efterbehandling (issue 87, Magnus 28 okt, i main samma dag): ?efter=knee eller aces, bloom, grade. Scenen ritas till en
    buffert med flyttal (med kantutjämning där WebGL2 finns), så att ljus över vitt finns kvar, och ett sista steg lägger på bloom,
    tonkurva och färgton på hela bilden, också på våra egna shaders (vatten, himmel, mark). knee låter allt under 0,75 vara som förut och
