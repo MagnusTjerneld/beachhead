@@ -5492,7 +5492,7 @@ function misBrief(F){F=F||briefFacts();const pick=(k,a)=>a[Math.floor(hash2(F.se
   if(m==='halshugg'){up=pick(4,['Ta ledningscentralen','Slå ut ön genom att ta ledningscentralen'])+(F.central?', som ligger inom ringen '+at(F.central)+' (radie '+F.central.r+' m, cirka '+Math.round(F.central.d/10)*10+' m från stranden; ringens mitt är inte dess plats). Den är kamouflerad och okänd tills den är spanad':'')+', inom '+T+' minuter. Resten av ön behöver inte tas.';
     beg.push('Tiden ute: uppdraget misslyckas.');}
   else if(m==='crew'){up='Hitta den nedskjutna besättningen och få den ombord på Birka innan fienden når den. Den sköts ned av luftvärn och gömmer sig fortfarande inom ringen '+(F.crew?at(F.crew)+' (radie '+F.crew.r+' m; ringens mitt är inte besättningens plats)':'på sjökortet')+'.';
-    beg.push('KROK landar bara där marken är öppen, fast och spanad och utanför känt hots räckvidd. Fienden inom 15 m från besättningen, eller besättningen eller fordonet den sitter i utslagen: uppdraget misslyckas.');}
+    beg.push('KROK landar bara där marken är öppen, fast och spanad och utanför känt hots räckvidd. Fienden inom '+MIS_CFG.crewTaken+' m från besättningen, eller besättningen eller fordonet den sitter i utslagen: uppdraget misslyckas.');}
   else if(m==='barg'){up='Bärga fiendens havererade fordon '+(F.wreck?at(F.wreck)+' (krysset på sjökortet)':'')+' och lyft det till Birka med KROK inom '+T+' minuter.';
     beg.push('Tiden ute eller lasten förlorad: uppdraget misslyckas.');}
   else if(m==='kust'){up='Öppna farleden genom att spränga kustartilleriet, som stänger den, inom '+T+' minuter.';
@@ -5771,11 +5771,11 @@ const scenOfKey=k=>k==='scen'?SCEN.stroemmen:k&&k.slice(0,4)==='scen'&&SCEN[k.sl
 /* does an island hold a scenario's places (issue 129, Magnus 5 nov: a scenario on any island where they fit)? The island is built for the test and
    the world in play put back, so the game behind the dialog is untouched; the places' reason in words when they do not fit */
 const SCEN_WHY={'avstånd':'inget färjeläge tillräckligt långt från landstigningen','harbour/landing':'ingen hamn eller landstigning','hamn/landning':'ingen hamn eller landstigning',kraftverk:'ingen plats för reservkraftverket',oljehamn:'ingen plats för oljehamnen',
-  strand:'ingen strand för motanfallet','strand 1':'ingen strand för färjans landstigning','strand 2':'ingen andra strand','väg över land':'ingen väg över land','färjeläge':'inget färjeläge','färjans väg in':'ingen väg in för färjan',tanker:'ingen väg in för tankfartyget'};
+  strand:'ingen strand för motanfallet','strand 1':'ingen strand för färjans landstigning','strand 2':'ingen andra strand','väg över land':'ingen väg över land','färjeläge':'inget färjeläge','färjans väg':'ingen väg in för färjan','väg till färjeläget':'ingen väg över land från färjeläget till hamnen',/* issue 254: the keys scenSitesF gives */tanker:'ingen väg in för tankfartyget'};
 function scenFit(def,seed){const W0=WORLD,b0=ENEMY_CFG.budget;let ok=false,why='';
   try{ENEMY_CFG.budget=def.budget;buildWorld(seed,def.doc);const W=WORLD;
     if(def.kind==='ferry'){ok=!!scenSitesF();why=W._fsitesWhy;}else{ok=!!scenSites();why=W._sitesWhy;if(ok&&!scenTankerPlan()){ok=false;why='tanker';}}}
-  catch(e){ok=false;why='';}
+  catch(e){ok=false;why='';console.warn('scenFit '+(def.name||'')+' ö '+seed+':',e);}/* issue 254: an error is not "får inte plats" in silence */
   finally{WORLD=W0;ENEMY_CFG.budget=b0;coverW=null;canopyW=null;}
   return{ok,why:ok?'':SCEN_WHY[why]||'scenariots platser får inte plats'};}
 const scenKeyOf=g=>g.scen&&g.scen.id!=='stroemmen'?'scen'+g.scen.id:g.mission;
