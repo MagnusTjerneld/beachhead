@@ -2607,7 +2607,7 @@ function step(dt){
   contactTick(dt);/* issue 98 */
   const K=KNOW.on;
   for(const e of G.enemies){
-    if(e.dead){e.visibleNow=false;e.shown=false;if(deadHid(e)&&deadSeen(e))e.knownDead=true;/* issue 256 */continue;}
+    if(e.dead){e.visibleNow=false;e.shown=false;if(!e.knownDead&&deadSeen(e))deadKnown(e);/* issue 256 */continue;}
     e.reveal=Math.max(0,e.reveal-dt);
     let spot=null;const camo=!!e.camo;
     const flash=e.reveal>0,hid=camo&&hides(e);
@@ -2659,7 +2659,7 @@ function step(dt){
   if(G.fbuild.length){const b=G.fbuild[0],r=G.relays.find(x=>x.id===b.at);
     /* issue 220: only an enemy we know of near the yard (seen, by its last known place), or one firing on something at the yard, stops it;
        the yard is no free sensor for enemies nobody has seen */
-    const near=e=>!e.dead&&e.seen&&Math.hypot((e.lx??e.x)-r.x,(e.ly??e.y)-r.y)<VARV_CONTEST,
+    const near=e=>e.seen&&(!e.dead?Math.hypot((e.lx??e.x)-r.x,(e.ly??e.y)-r.y)<VARV_CONTEST:deadHid(e)&&Math.hypot(e.ghost.x-r.x,e.ghost.y-r.y)<VARV_CONTEST),/* issue 256: one dead unseen stops it until we know */
       fire=e=>!e.dead&&e.flashOn&&G.time-(e.lastFire??-99)<VARV_FIRE&&dist(e.flashOn,r)<VARV_CONTEST;
     const foe=r&&(G.enemies.find(near)||G.enemies.find(fire)),cut=r&&lockedAt(r.x,r.y);b.paused=!!foe||!!cut;b.cut=!!cut;
     if(cut){if(b.pmsg!==2){b.pmsg=2;const bb=lockBarrier(r);say(null,'Fältvarvet '+r.id+' är avskuret bakom spärr '+(bb?bb.id:'')+' och kan inte försörjas. Spräng spärren för att bygga.',bb?[{l:'Skicka BÄVER',f:()=>callIn('eng',{barrier:bb})}]:null);}}
@@ -4481,7 +4481,7 @@ const STALE_FORGET=40;/* s after the last report after which the mark of an enem
 /* an own unit that looks at the place where a moved enemy was last seen, and sees nothing there, forgets it at once, on the chart too
    (decided 25 okt, Magnus, provspel ö 7670 kp05: MUS drove up to where an air defence had stood and the chart still showed it there) */
 /* issue 256: dead, but still drawn as last seen (killEnemy) */
-const deadHid=e=>e.dead&&!e.knownDead&&!!e.ghost;
+const deadHid=e=>e.dead&&!e.knownDead&&!!e.ghost,deadQuiet=e=>e.dead&&!e.knownDead;/* issue 256: deadHid has a mark to keep on the chart; deadQuiet is any death not yet seen, also of one never seen */
 /* issue 256: an own unit in contact, or a taken point, sees the place an enemy died, or the place where the chart still has it */
 function deadSeen(e){const K=KNOW.on,ps=[{id:'D'+e.id,kind:e.kind,cls:e.cls,x:e.x,y:e.y}];if(e.ghost)ps.push({id:'G'+e.id,kind:e.kind,cls:e.cls,x:e.ghost.x,y:e.ghost.y});
   for(const P of ps){for(const u of G.units){if(u.dead||u.carried||!(K?contactOf(u):netOf(u)))continue;const r=Math.min(u.vision,u.air?HIDE_AIR*2:120)*.8;if(dist(u,P)<r&&sees(u,P))return true;}
@@ -5037,9 +5037,14 @@ function workStruct(st,u,dt){
 }
 /* issue 256 (Magnus 19 dec): the chart learns of a death only when we know of it. One that dies where it shows (e.shown) is known dead at once;
    one that dies unseen keeps its mark where it was last seen (e.ghost), fading as other unseen marks do, and its wreck is not drawn, until an
-   own unit in contact sees the place it died or the place it was last seen (deadSeen in step). Only the chart: e.seen, e.lx and e.dead are
-   set as before, so targets, orders and the win are as before */
-function killEnemy(e,by){if(e.dead)return;e.knownDead=!!e.shown||!e.seen;if(!e.knownDead)e.ghost={x:e.lx,y:e.ly};e.dead=true;e.deadT=G.time;/* issue 188 */if(e.canAir)G.tver=(G.tver||0)+1;e.hp=0;e.visibleNow=false;e.seen=true;e.lx=e.x;e.ly=e.y;G.fx.push({k:'boom',x:e.x,y:e.y,t:0,ttl:1.1});if(e.value>0){const w=addWreck(e.x,e.y,e.value,false,e.kind);w.of=e;}if(WRECK_KINDS.enemy.has(e.kind)||e.kind==='turret')startFire(e.x,e.y,90+Math.random()*60,1,1.5);/* a destroyed vehicle burns on, as in the trailer */say(by,ENEMY[e.kind].label+' '+e.id+' utslagen.'+(e.value>0?' Vrak att bärga.':''));}
+   own unit in contact sees the place it died or the place it was last seen (deadSeen in step). Magnus 20 dec: 3D (sync3D draws it whole as
+   last seen), the log line, the blast and fire, and the field yard (issue 220) wait for that too. e.seen, e.lx and e.dead are set as before,
+   so targets, orders and the win are as before */
+function killEnemy(e,by){if(e.dead)return;e.knownDead=!!e.shown;if(!e.knownDead&&e.seen)e.ghost={x:e.lx,y:e.ly};e.dead=true;e.deadT=G.time;/* issue 188 */if(e.canAir)G.tver=(G.tver||0)+1;e.hp=0;e.visibleNow=false;e.seen=true;e.lx=e.x;e.ly=e.y;if(e.value>0){const w=addWreck(e.x,e.y,e.value,false,e.kind);w.of=e;}
+  /* issue 256 (Magnus 20 dec): unseen, the blast, the fire and the line "utslagen" wait until the place is seen (deadKnown); so does one never seen */
+  if(e.knownDead){G.fx.push({k:'boom',x:e.x,y:e.y,t:0,ttl:1.1});deadKnown(e,by);}else e.deadBy=by?by.id:null;}
+function deadKnown(e,by){e.knownDead=true;if(by===undefined)by=e.deadBy!=null&&G.units.find(u=>u.id===e.deadBy&&!u.dead)||null;
+  if(WRECK_KINDS.enemy.has(e.kind)||e.kind==='turret')startFire(e.x,e.y,90+Math.random()*60,1,1.5);/* a destroyed vehicle burns on, as in the trailer */say(by,ENEMY[e.kind].label+' '+e.id+' utslagen.'+(e.value>0?' Vrak att bärga.':''));}
 /* a HÖK shot down in the air (Magnus 15 nov: an explosion, and the wreck falls to the ground): she blows up where she is hit and the
    wreck goes on from there with most of the speed she had, to the ground or the water. The wreck lies at the point of impact from the
    start with the fall as data on it (w.fall, drawn by wreckFall), so the simulation steps nothing and a save keeps it; its glow, the
@@ -7364,7 +7369,7 @@ function testfall(id){const T=TESTFALL.find(t=>t.id===id);if(!T)return false;if(
   say(null,'Testfall: '+T.t+'. '+T.note+' Spelet står pausat; mellanslag startar.');return true;}
 function testfallDialog(){recAsk('Testfall ur testplanen. Spelet du har på gång avbryts; ett testfall startar pausat med en rad i loggen om vad du ska pröva.',[...TESTFALL.map(T=>[T.t,()=>testfall(T.id)]),['Avbryt',null]]);}
 if(typeof globalThis!=='undefined')globalThis.__BH={canSee,crewWay,missionOf,MIS_W,TLINE,tlBuild,tlAdd,KNOW,AIRSCOUT,contactOf,contactTick,contactFlush,dryFor,REC,recEv,MIS_CFG,crewPatT,gaddaExposed,gaddaHome,gaddaFoes,engageHold,resetFor,benchDone,BOOTQ,PHOTO,say,noContact,noNet,unscoutedNear,askText,askActs,wayCost,fireSpot,RTB_WAY,callHints,kustBoom,kustPortal,scenFit,krokPath,capPath,hullX,mastKeep,wreckWhy,spotFail,CAP,setCap,capTick,capRead,capUp,capLevel,capStation,capAlert,FERRY,FERRY_HULL,mkFerry,scenSitesF,scenFerryBerths,scenDrive,scenFerryLane,scenFerryRoad,scenFerryLand,scenFerryEta,scenFerryShut,scenOfKey,scenKeyOf,scenQuay,scenWet,BJORN,ENG2,isBj,armorF,buildLock,buildCost,startUpgrade,upgradable,applyV2,bjornSpot,krokPick,krokHookTarget,resolveShot,mineTick,unlocked,moveCarrier,updateEnemy,bargSpot,bargLine,setDefense,TANKER_HULL,OIL,scenBerths,mkCisternS,mkOilWorks,oilSegD,KUST_ISLE,KUST,kustIsle,kustShut,kustCone,inKustCone,kustSees,kustZero,kustIsleTick,misBrief,killEnemy,navHmap,depOK,shoot,mkKraftverk,mkCistern,mkPumphus,mkTanker,get WORLD(){return WORLD;},passTank,costFor,smooth,astarCells,lineOK,pathPost,snowFireK,FIRE_SNOW,birkaPatrol,BIRKA_PATROL,scenShipStart,scenShore,misCell,misOpen,misNear,SCEN,SCEN_CFG,scenTick,scenSites,scenTankerPlan,scenSetup,scenStepNow,scenFire,scenGoal,scenWin,selUnits,CREW,isCrew,crewCan,crewU,crewTick,crewBoard,crewOff,crewFetch,crewStill,crewTip,krokCrewLand,stowed,airR,RAMP,rampReach,onDeck,fetchTick,selfItems,playOn,gaddaGo,gaddaYield,gaddaBirkaMask,birkaSweep,unitById,gaddaFire,gaddaFirePt,musWait,ppLevels:n=>{if(EPP){EPP.N=n;EPP.w=0;}},banaHash,banaParse,banaWhen,gaddaRoute,gaddaPiece,drawDoctrine,MISSION,repairCand,fieldMedic,passLand,TOW,towOrder,towSafePt,towSet,towTick,towable,ENEMY_SHARE,shareTip,shareHint,get TF(){return TF;},CALLSIGN,callTag,nextCall,numberUnits,killUnit,BARG,bargLine,bargTime,misLimit,misSeen,misTick,landWhy,landSpot,landScouted,landThreat,HOKLAND,aloft,elevOK,goRtb,getingAim,getingStrike,rKnown,groupAll,asmtOf,newGrp,hokAim,HOK_AA,WRING,harborGo,misBriefText:F=>misBriefText(F),briefFacts:()=>briefFacts(),hides,airSeeR,resSave,resLoad,resultOf,finishResult,resBest,get R3(){return R3;},get EFTER(){return EFTER;},get EPP(){return EPP;},get BENCH(){return BENCH;},benchNext:()=>benchNext(),groundY:(x,z)=>groundY(x,z),get LANDING(){return WORLD.landing;},fxBoom:(...a)=>fxBoom(...a),fxFire:(...a)=>fxFire(...a),DECK_Y,CRANE,cranePose,gaddaShoal,krokDefault,haltSel,autoLift,damagedV,krokCanLift,repCap,cancelLift,launch,gaddaAt,gaddaBerth,gaddaNetPt,ROBOT,BOAT,gaddaPhys,WIN,COAST,checkWin,GADDA,gaddaFree,gaddaManual,CTRL,gaddaDown,gaddaTick,gaddaOrder,gaddaForm,gaddaRearm,gaddaSpot,seaPass,atBirkaSide,gaddaSeeR,get BENCH(){return BENCH;},get FEEDQ(){return FEEDQ;},get FEED(){return FEED;},benchStart,MINE_PLAN,setHigh,highG,moonVec,hiHit,hiReach,get GETING(){return GETING;},reachVs,knownLo,secureMask,airCover:(x,y)=>airCover(x,y),get GW(){return GW;},unitHOf:o=>hOf(o),FIRE,fireSpot,wayCost,coverCheck,krokLegsWant,get KROK_LEGS_R(){return KROK_LEGS_R;},wreckSafe,BIRKA_AIR,inBirka,BEACH_IN,beachBerth,birkaNav,navFree,navField,routeIn,routeOut,beachClear,routeArr,beachLine,NAV,beachState,beachGo,beached,berthed,birkaMoving,beachIcon:()=>beachIcon(),birkaR,knownSafe,enemyStep,KROK_BROKE,noRes,KROK_COST,heightAt,reedsOf,surroundData,sync3D,FOCUS,AREA,areaOK,areaKnown,MAST,mastFree,workMast,LOS,LOS_CALL,losCall,SUPPORT,HEIGHT_F,sees,losClear,RANGE_F,MOVE_DEF,WEAVE,saveState,applySave,graphEnc,graphDec,KAJ,isSecured,cellIdx,servicePads,moveCarrier:(x,y,a)=>moveCarrier(x,y,a),FOREST_HIDE,SHAPE_CFG,SCOOT,SIZE_ACC,startScoot,ENEMY,TYPES,ENGAGE,engageCalc,makeEnemy,counterattack,SHAPES,HARB,birkaClear,BIRKA_MOVE,harborTick,moveCarrier,validWorld,buildWorldTry,zoneAt,elevAt,titleRoute,titleDirector,taskMarks,setSel:ids=>setSel(ids),freePad,recycle,atBirka,recycleValue,START,sendToService,homeAt,ROVER,roverOut,roverBlast,roverKey:()=>roverKey(),CTRL,SUPPORT,coverAt,ENEMY_CFG,CARRIER,inNet,RADIO,linkAt,reachR,AUTOPAUSE,setPaused,callItems,canHit,dmgMult,requestSpot,spotPoint,spotterFor,testfall,get TESTFALL(){return TESTFALL;},islandName,cancelBuild,droneRocket,callIn,callCands,rtbSel,logRows,safeLZ,airDanger,krokHook,REP,computeLock,lockedAt,mineSide,queueBuild,obstacleFor,mineFound,winLevel,decorHit,startFire,setFollowMe,stopFollowMe,capturePoint,homeFor,makeUnit,krokOrder,addWreck,lookedEmpty,harborItem,airlift,killKrok,launchTest:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'cannon','f',true,0,'cannon');f.t=f.ttl*p;},launchTestE:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'e_shell','e',true,0);f.t=f.ttl*p;},orderKrok,killStruct,manualFire,aimTarget,airPath,makeKrok,INCOME,SVC_COST,SALVAGE,STRUCT,firingPoint:(u,e)=>firingPoint(u,e),buildWorld,astar,newGame,applySave,step,giveOrder,defaultOrder,shipPos,groupOrder,setSel,assignWing,selectWing,CTRL,eyesOn,sentBackIn,netReturnPt,airThreatR,rejoinWing,groupService,BEV_SPOT,shipLocal,deckSpot,get G(){return G;},get W(){return WORLD;},unitById,nearBirkaRamp,rampDown,clearBlocker,reachFrom,barrierSide,relayGuards,relayLocked,ENG_HOLD,CAP2,capHear,obsState,obsDelay,TURRET,ARMOR,inCone,turrCone,coneClamp,coneOf,armorSide,armorOf,armorWord,strikeSide,bunkerFaces,BUNK_AIM,PATROL,patrolBack,polyLen,RETAKE,RESERVE,capHeld,capRetake,capGather,shareNote,capHold,capRelease,varvLost,mineUnfind,marchStep,hullOf,capGatherStart,capSend};
-if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,logBtns,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,droneRocket,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
+if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,deadQuiet,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,logBtns,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,droneRocket,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
 
 function renderLog(){
   if(!hasDOM)return;logBtnK=logBtns();
@@ -7667,7 +7672,7 @@ function drawMap(ctx,w,h,small){
     ctx.fillStyle='#d2561a';ctx.font=`700 ${10*k}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('FORDONET',w.x,w.y-10*k);ctx.restore();}
   // wrecks, rubble, materiel
   for(const wr of G.wrecks){
-    if(!isKnown(wr.x,wr.y)||wr.of&&deadHid(wr.of))continue;/* issue 256: not before we know it died */
+    if(!isKnown(wr.x,wr.y)||wr.of&&deadQuiet(wr.of))continue;/* issue 256: not before we know it died */
     const qi=G.krokQ.indexOf(wr.id);ctx.globalAlpha=qi>=0||wr.claimed||wreckScouted(wr)?1:.45;
     if(wr.kind==='rubble'){ctx.fillStyle='#8a6a48';ctx.strokeStyle='#4a3a2a';ctx.lineWidth=1*k;const r=(wr.big?6:4.5)*f;ctx.beginPath();ctx.moveTo(wr.x-r,wr.y+r*.6);ctx.lineTo(wr.x-r*.3,wr.y-r*.7);ctx.lineTo(wr.x+r*.2,wr.y-r*.2);ctx.lineTo(wr.x+r*.6,wr.y-r*.6);ctx.lineTo(wr.x+r,wr.y+r*.6);ctx.closePath();ctx.fill();ctx.stroke();}
     else if(wr.mis){ctx.fillStyle='#d2561a';ctx.strokeStyle=PAPER;ctx.lineWidth=1.4*k;ctx.beginPath();ctx.arc(wr.x,wr.y,6*k,0,TAU);ctx.fill();ctx.stroke();ctx.fillStyle=PAPER;ctx.font=`700 ${7*k}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(wr.kind==='crew'?'B':'F',wr.x,wr.y+.4*k);}
@@ -10846,7 +10851,9 @@ function sync3D(dtr){
   for(const e of G.enemies){
     /* 3D shows an enemy only where it is (decided 25 okt, Magnus, provspel ö 7670 kp05): one seen now, or a known one that has not moved since
        it was seen; an air defence that drove off unseen is gone from the 3D picture, while the chart keeps its last place, faded */
-    if(e.dead&&e.kind!=='kust'||!(e.shown||(e.seen&&!e.mobile&&e.x===e.lx&&e.y===e.ly)))continue;seen.add(e.id);/* the coast battery's rock stays when it is blown up */
+    /* issue 256 (Magnus 20 dec): one that died unseen where 3D showed it (fixed, at its last seen place) stays whole until we know it is dead */
+    const dq=deadHid(e)&&!e.mobile&&e.x===e.ghost.x&&e.y===e.ghost.y;
+    if(!dq&&(e.dead&&e.kind!=='kust'||!(e.shown||(e.seen&&!e.mobile&&e.x===e.lx&&e.y===e.ly))))continue;seen.add(e.id);/* the coast battery's rock stays when it is blown up */
     let m=R3.enemies.get(e.id);if(!m){m=mkEnemyMesh(e);D.add(m);R3.enemies.set(e.id,m);}
     const px=e.shown?e.x:e.lx,py=e.shown?e.y:e.ly;m.position.set(px,groundY(px,py),py);
     const lp=!e.shown&&e.lpose,aim=lp?lp.aim:e.aim,hd=lp?lp.hd:e.hd;/* issue 267: out of sight, as last seen */
@@ -10856,14 +10863,14 @@ function sync3D(dtr){
     else if(m.userData.face){m.rotation.y=-e.face;m.userData.head.rotation.y=-(aim-e.face);/* the coast battery's rock turns with the coast, its turret on its own */
       /* and stands at the height of the ground at its portal, 11 m inland, where that is higher: the ground rises from the sea, and the portal was buried */
       if(e.gy==null)e.gy=Math.max(groundY(px,py),groundY(px-Math.cos(e.face)*11,py-Math.sin(e.face)*11)-.3);m.position.y=e.gy;
-      if(e.dead){const H=m.userData.head;H.rotation.z=-.1;H.rotation.x=.06;H.position.y=3.55;}/* blown up: the turret knocked askew in its collar, the barrel down */}
+      if(e.dead&&!dq){const H=m.userData.head;H.rotation.z=-.1;H.rotation.x=.06;H.position.y=3.55;}/* blown up: the turret knocked askew in its collar, the barrel down */}
     else if(!e.mobile&&m.userData.head)m.userData.head.rotation.y=-aim;else if(m.userData.head&&ARMOR.on&&(e.kind==='tank'||e.kind==='light')){m.rotation.y=-hd;m.userData.head.rotation.y=-(aim-hd);/* hull and turret apart, the hull is what armorSide counts against (issue 190) */}else m.rotation.y=-aim;
     if(e.kind==='aa'||e.mobile&&(e.kind==='tank'||e.kind==='light'))vehTilt3D(m,px,py,m.userData.truck?hd:hullOf(e),VEH_TILT.dim[e.kind==='aa'?'aa':e.kind==='light'?'light':'etank'],false,groundY,dtr);/* issue 159, 163: the enemy's vehicles lean too */
   }
-  for(const[id,m]of R3.enemies)if(!seen.has(id)){const e=G.enemies.find(v=>v.id===id);if(e&&e.dead&&WRECK_KINDS.enemy.has(e.kind))blowApart(m,null,headOf(m));D.remove(m);R3.enemies.delete(id);}
+  for(const[id,m]of R3.enemies)if(!seen.has(id)){const e=G.enemies.find(v=>v.id===id);if(e&&e.dead&&!e.ghost&&WRECK_KINDS.enemy.has(e.kind))blowApart(m,null,headOf(m));/* issue 256: one found dead later is gone quietly, its wreck in its place */D.remove(m);R3.enemies.delete(id);}
   debrisTick(G.running&&!G.paused&&!FILM.on?dtr*G.speed:0,null);if(!FILM.on)fxTick(G.running&&!G.paused?dtr*G.speed:TITLE.on?dtr:0);/* the intro's particles (GÄDDA's spray) run on its own clock: held at 0 they stood frozen as two streaks where the boats had been, and once the 900 were used no more came (27 okt, Magnus) */
   seen.clear();
-  for(const w of G.wrecks){seen.add(w.id);let m=R3.wrecks.get(w.id);if(!m){m=mkWreckMesh(w);D.add(m);R3.wrecks.set(w.id,m);}m.visible=!w.mis||!!w.seen||G.over;
+  for(const w of G.wrecks){seen.add(w.id);let m=R3.wrecks.get(w.id);if(!m){m=mkWreckMesh(w);D.add(m);R3.wrecks.set(w.id,m);}m.visible=(!w.mis||!!w.seen||G.over)&&!(w.of&&deadQuiet(w.of));/* issue 256 */
     if(w.fall&&!m.userData.down&&!w.tow&&!w.mv)wreckFall(m,w,G.running&&!G.paused?dtr*G.speed:0);
     if(w.tow||w.mv){wreckOnGround(m,w);w.mv=!!w.tow;}/* a pile being towed (issue 123), and once more where it was let go */}
   for(const[id,m]of R3.wrecks)if(!seen.has(id)){D.remove(m);R3.wrecks.delete(id);}
