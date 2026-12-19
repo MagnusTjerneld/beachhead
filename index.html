@@ -2164,7 +2164,7 @@ const WCACHE=new Map();function newGame(seed,doc,when){
     enemies:WORLD.enemies.map(makeEnemy),units:[],
     structs:WORLD.structs.map(s=>Object.assign({},s,{isStruct:true,hp:STRUCT[s.kind].hp,maxhp:STRUCT[s.kind].hp,dead:false,prog:0,krok:false,hitBy:{}})),
     tod:0,doy:1,known:new Uint8Array(GW*GH),knownV:0,kt:0,fbuild:[],pads:{},ramp:{bow:1,side:1},buildAt:'ship',fires:[],ddead:{b:{},j:{}},kroks:[],krokQ:[],krokAuto:true,krokMsg:null,pitch:0,firing:false,mlook:false};
-  {const w=when||{},doy=w.doy||isleDoy(seed);G.doy=doy;G.tod=w.tod!=null?w.tod:isleTod(seed,doy);G.start={doy,tod:G.tod,own:!w.doy&&w.tod==null,uppdrag:mis,isle:SC?seed:undefined};}
+  {const w=when||{},doy=w.doy||isleDoy(seed);G.doy=doy;G.tod=w.tod!=null?w.tod:isleTod(seed,doy);G.start={doy,tod:G.tod,own:!w.doy&&w.tod==null,uppdrag:SC?scenKeyOf(G):mis,isle:SC?seed:undefined};}/* the scenario's own key, not 'scen', which scenOfKey reads as Strömmen: Spela igen, Börja om and a loaded save of Färjeläget started Strömmen (issue 219) */
   /* the leisure boats the season has out (seasons step 4): the others are laid up, neither drawn nor hit */
   {const SE=seasonAt(G.doy);if(WORLD.decor)WORLD.decor.boats.forEach((b,i)=>{b.off=hash2(i,G.seed,91)>=SE.boats;});}
   WORLD.grid.set(WORLD.baseGrid);for(const b of G.barriers)for(const c of b.cells)WORLD.grid[c]=WALL;
