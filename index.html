@@ -4728,7 +4728,7 @@ function updateEnemy(e,dt){
       if(!tgt.dead&&G.time-tgt.lastHitMsg>7){tgt.lastHitMsg=G.time;const ee=e;say(tgt,'Beskjuts av '+(e.seen?ename(e):'dold fiende')+', ruta '+sq(e.x,e.y)+'.',tgt.kind==='krok'?null:[{l:'Luftstöd',f:()=>callIn('air',ee.seen?{enemy:ee}:{world:{x:ee.x,y:ee.y}})},{l:'Visa',f:()=>focusUnit(tgt)}],1);}
     }
     if(e.march&&bd>rVs(e,tgt)*.85){marchStep(e,dt);return;}
-    if(e.mobile&&bd>rVs(e,tgt)*.85&&home<e.leash)enemyStep(e,tgt.x,tgt.y,dt);
+    if(e.mobile&&bd>rVs(e,tgt)*.85&&home<e.leash){enemyStep(e,tgt.x,tgt.y,dt);if(e.patR)e.offR=true;}/* issue 244: off its route */
     return;
   }
   if(G.scen&&scenFire(e,dt))return;/* the coast bunkers on the tanker, a group sent for the cisterns (issue 129) */
@@ -4737,10 +4737,11 @@ function updateEnemy(e,dt){
   else if(TC&&e.face!=null&&!(tp&&Math.hypot(tp.x-e.x,tp.y-e.y)<=look*1.2))e.aim=turnTo(e.aim,e.face,tv*dt);/* calm again: back to the way in */
   if(!e.mobile)return;
   if(e.march){marchStep(e,dt);return;}
-  if(tp&&!tp.air&&home<e.leash&&Math.hypot(tp.x-e.x,tp.y-e.y)>ENEMY_SHARE.near&&!(e.alert&&G.time-e.alert.t<20)){enemyStep(e,tp.x,tp.y,dt);return;}/* and a mobile one walks there */
-  if(e.alert&&G.time-e.alert.t<20&&home<e.leash&&Math.hypot(e.alert.x-e.x,e.alert.y-e.y)>40){enemyStep(e,e.alert.x,e.alert.y,dt);return;}
+  if(tp&&!tp.air&&home<e.leash&&Math.hypot(tp.x-e.x,tp.y-e.y)>ENEMY_SHARE.near&&!(e.alert&&G.time-e.alert.t<20)){enemyStep(e,tp.x,tp.y,dt);if(e.patR)e.offR=true;return;}/* and a mobile one walks there */
+  if(e.alert&&G.time-e.alert.t<20&&home<e.leash&&Math.hypot(e.alert.x-e.x,e.alert.y-e.y)>40){enemyStep(e,e.alert.x,e.alert.y,dt);if(e.patR)e.offR=true;return;}
   if(e.capTo!=null&&!capHold(e))capRelease(e);
-  if(!e.route&&e.patR&&PATROL.on&&!capHold(e))patrolBack(e);/* issue 189: back to its own route when the alarm, the chase or the captain's order is over */
+  if((!e.route||e.offR)&&e.patR&&PATROL.on&&!capHold(e)){e.offR=false;patrolBack(e);}/* issue 189: back to its own route when the alarm, the chase or the captain's order is over; issue 244: the chase and the alarm
+     keep e.route, so they mark e.offR, and it takes the route up again by patrolBack's way (astar beyond PATROL.back) instead of straight */
   if(e.route){if(e.pat&&G.time<(e.haltT||0))return;/* the halt at each end of the route (issue 189) */const p=e.route[e.ri];if(Math.hypot(p.x-e.x,p.y-e.y)<3){e.ri+=e.dir;if(e.ri>=e.route.length||e.ri<0){e.dir*=-1;e.ri=clamp(e.ri+2*e.dir,0,e.route.length-1);if(e.pat&&PATROL.on)e.haltT=G.time+PATROL.halt;}}else enemyStep(e,p.x,p.y,dt);}
   else if(home>8)enemyStep(e,e.hx,e.hy,dt);
 }
