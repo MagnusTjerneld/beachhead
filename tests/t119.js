@@ -10,7 +10,7 @@ const sigOf=seed=>{B.newGame(seed,'djup',{});const G=B.G;
   return crypto.createHash('md5').update(s).digest('hex');};
 const SC=B.SCEN.stroemmen;
 // without the flag the world is as it was (hashes taken from the game before the scenario, same doctrine)
-ok(sigOf(1264)==='17225fe5c0d8074a56ba68e1db5a7703'&&sigOf(2547)==='2b02bfe5a6ed7c7a2b088b871f81d84d'/* new 15 nov: the radar station moved off the shore, so its stays stand on land; new 19 dec (issue 214): T12 of the djup doctrine one cell off a building */&&sigOf(4741)==='3639174517644197b0d3430831454b5e'/* new 16 nov (issue 162, 200): masts moved, bridged or dropped so that Birka's net alone reaches them all, and a harbour site without a wall at the quay's ends */,'without the flag the island, points, enemies and buildings are as before');
+ok(sigOf(1264)==='11a689bb573fde8e53b71b30abb05199'&&sigOf(2547)==='0aa1cbfe2d6b34faa847b68e7fad1136'/* new 15 nov: the radar station moved off the shore, so its stays stand on land; new 19 dec (issue 214): T12 of the djup doctrine one cell off a building */&&sigOf(4741)==='926a3ccf2772e98953cf7571576ad910'/* new 16 nov (issue 162, 200): masts moved, bridged or dropped so that Birka's net alone reaches them all, and a harbour site without a wall at the quay's ends; all three new 19 dec (issue 217): the masts are placed by the chain's rule */,'without the flag the island, points, enemies and buildings are as before');
 ok(B.G.scen===null&&B.G.mission==='frita'&&B.G.power===undefined,'no scenario state without the flag');
 ok(B.ENEMY_CFG.budget===130,'the enemy budget is back to 130');
 // the scenario's island

@@ -1563,8 +1563,15 @@ function buildWorldTry(seed,tryK,type){
     return true;};
   const findSpot=(a,r0,r1,zi,loose,beach)=>{for(let t=0;t<80;t++){const ang=R()*TAU,rr=r0+R()*(r1-r0),x=a.x+Math.cos(ang)*rr,y=a.y+Math.sin(ang)*rr;if(spotOK(x,y,zi,loose,beach)){const c=cellCenter(cellIdx(x,y));return loose?{x,y}:c;}}return null;};
   const r5=v=>Math.round(v/5)*5;
-  const netSrc=[{x:CARRIER.x,y:CARRIER.y,r:NET.ship},{x:relays[0].x,y:relays[0].y,r:NET.point}],/* Birka and R1: not the harbour (issue 137, Magnus 3 nov, prov ö 2547: a mast 369 m from the nearest one could not be coupled in until the harbour was taken, so the chain of masts must grow from the ship's net and R1 alone) and not the command centre (relays[2]), which is the last thing taken (22 okt: it was counted by mistake) */
-    netReach0=(p,wide)=>netSrc.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<=q.r-30)||STR.some(q=>q.kind==='mast'&&Math.hypot(q.x-p.x,q.y-p.y)<=NET.mast-30)||(!!wide&&!!harborPt&&Math.hypot(p.x-harborPt.x,p.y-harborPt.y)<=NET.point-30);/* wide: the harbour counts too, the fallback for a zone no spot is in reach of the chain from Birka and R1 (issue 137) */
+  /* where a mast may stand so that the net reaches it: within Birka's net or within the net of a mast placed before that itself is reached
+     that way, the rule of the chain at the end of the plan (issue 217; issue 162, Magnus 16 nov: all masts reachable from Birka alone). Before,
+     R1 counted as a source too (issue 137), and the chain afterwards moved, bridged or dropped what it did not reach. wide: the fallback for a
+     zone where no spot is reached so, R1, the harbour or any mast placed before (the chain then moves or bridges it) */
+  const netHops=()=>{const ms=STR.filter(q=>q.kind==='mast');if(ms.length!==netHops.n){netHops.n=ms.length;const rs=[];
+      for(let more=true;more;){more=false;for(const m of ms)if(!rs.includes(m)&&(Math.hypot(m.x-CARRIER.x,m.y-CARRIER.y)<=NET.ship-30||rs.some(q=>Math.hypot(q.x-m.x,q.y-m.y)<=NET.mast-30))){rs.push(m);more=true;}}
+      netHops.rs=rs;}return netHops.rs;};netHops.n=-1;
+  const netReach0=(p,wide)=>Math.hypot(p.x-CARRIER.x,p.y-CARRIER.y)<=NET.ship-30||netHops().some(q=>Math.hypot(q.x-p.x,q.y-p.y)<=NET.mast-30)||
+      !!wide&&(Math.hypot(p.x-relays[0].x,p.y-relays[0].y)<=NET.point-30||STR.some(q=>q.kind==='mast'&&Math.hypot(q.x-p.x,q.y-p.y)<=NET.mast-30)||!!harborPt&&Math.hypot(p.x-harborPt.x,p.y-harborPt.y)<=NET.point-30);
   const addS=(kind,p,m)=>STR.push({id:'B'+(STR.length+1),kind,x:p.x,y:p.y,cell:cellIdx(p.x,p.y),a:p.a!=null?p.a:Math.floor(R()*4)*PI/2+(R()-.5)*.3,value:r5(STRUCT[kind].value*m)});
   /* the land plan, part two: a zone's buildings are one farm (a depot yard in the two core zones), not loose houses (decided 16 okt).
      The site is drawn among the good ones: flat ground off the bare rock, a short drive from the road and, for a farm, near the
@@ -1645,7 +1652,7 @@ function buildWorldTry(seed,tryK,type){
       for(let gy=1;gy<GH-1;gy+=2)for(let gx=1;gx<GW-1;gx+=2){const c=gy*GW+gx;if(grid[c]!==LAND)continue;const p=cellCenter(c),d=dist(p,M);if(d>=bd)continue;
         if(!inReach(p,C.rs)||!free(p,null))continue;bd=d;best=p;}
       if(best&&bd<Math.min(...C.rs.map(q=>dist(q,M)),Math.hypot(M.x-CARRIER.x,M.y-CARRIER.y)-ship+hop)-1){best.a=Math.floor(hash2(STR.length,7,s+735)*4)*PI/2;const zi=zid[cellIdx(best.x,best.y)];addS('mast',best,zi>=0?zoneVal(zi):1);STR[STR.length-1].id='B'+(Math.max(...STR.map(q=>+q.id.slice(1)))+1);/* a dropped mast must not leave its number to a new one */W.mastsBridged++;}
-      else{STR.splice(STR.indexOf(M),1);W.mastsDropped++;}}}
+      else{STR.splice(STR.indexOf(M),1);W.mastsDropped++;/* issue 217: the zone it stood in may now have none, against the decision of 24 okt (every zone has a mast) */const z=zid[M.cell];if(!STR.some(q=>q.kind==='mast'&&zid[q.cell]===z))(W.mastsBare||(W.mastsBare=[])).push(z);}}}
   // labels
   const lab=(p,t,off)=>W.labels.push({x:p.x,y:p.y,t,off:off?1:0});
   lab(landing,'Strand',1);if(harborPt&&!(V.harbor&&V.harbor.std))lab(harborPt,'Hamn',1);/* the standard harbour is point H and carries its own label */
