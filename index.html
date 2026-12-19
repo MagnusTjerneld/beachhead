@@ -2350,7 +2350,7 @@ function treeCull(cam,main,lim){const T=R3&&R3.treeTiles;if(!T)return;if(!TC)TC=
 const AUTOPAUSE={on:false};try{AUTOPAUSE.on=localStorage.getItem('bh.autopause')==='1';}catch(_){}
 function autoPause(L){
   if(!AUTOPAUSE.on||G.paused||G.time<1||G.time-(G.resumedAt??-99)<3)return;
-  G.paused=true;const e=L[0].e,by=L[0].by;ping(e.x,e.y);
+  setPaused(true);/* through setPaused, so that a recording has it (issue 307) */const e=L[0].e,by=L[0].by;ping(e.x,e.y);
   say(null,'Autopaus: '+(L.length>1?L.length+' nya kontakter, bland annat ':'ny kontakt: ')+ename(e)+' i ruta '+sq(e.x,e.y)+(by?', upptäckt av '+by.name:'')+'. Mellanslag fortsätter.',[{l:'Visa',f:()=>{if(by&&!by.dead)userCam(by.id);}},{l:'Fortsätt',f:()=>{setPaused(false);uiTick(true);}}]);}
 function setPaused(p){if(!G.running&&p)return;if(G.paused&&!p)G.resumedAt=G.time;G.paused=p;}
 /* ---------- the harbour and Birka's docking (decided 13 okt) ----------
@@ -3568,9 +3568,10 @@ const NOLOS_MSG=4;
 const aimName=t=>t.isStruct?slabel(t):t.seen?ename(t):'målet';
 function noShotSay(u){const t=u.aimBlocked;if(!t)return false;const again=u.losMsgE!==t||G.time-(u.losMsgT??-1e9)>NOLOS_MSG;u.losMsgE=t;u.losMsgT=G.time;
   if(again)say(u,'Inget fritt skottfält mot '+aimName(t)+'.');return true;}
-function droneRocket(u){
-  if(u.ammo<1){say(u,'Inga robotar kvar. Laddas om vid fartyget eller en verkstad.');return;}if(u.cd>0)return;
-  u.turret=u.heading;const t=aimTarget(u);if(!t&&noShotSay(u))return;if(!t||dist(u,t)>reachR(u,t)){say(u,'Inget mål i siktet inom '+u.range+' m ('+(u.range+ROCKET_EXT)+' m om en annan sorts enhet än HÖK har ögon på målet).');return;}
+/* quiet: R held down repeats (issue 279), and a repeat fires when it can but says nothing when it cannot (issue 307) */
+function droneRocket(u,quiet){
+  if(u.ammo<1){if(!quiet)say(u,'Inga robotar kvar. Laddas om vid fartyget eller en verkstad.');return;}if(u.cd>0)return;
+  u.turret=u.heading;const t=aimTarget(u);if(!t&&(quiet||noShotSay(u)))return;if(!t||dist(u,t)>reachR(u,t)){if(!quiet)say(u,'Inget mål i siktet inom '+u.range+' m ('+(u.range+ROCKET_EXT)+' m om en annan sorts enhet än HÖK har ögon på målet).');return;}
   u.cd=1/u.rate;u.ammo-=1;if(!t.isStruct)t.reveal=Math.max(t.reveal,2);shoot(u,t,u.dmg,u.acc,'f','rocket');if(u.ammo<1)say(u,'Robotarna slut. Skicka mig till service, Birka eller en tagen verkstad, för att ladda om.',[{l:'Till service',f:()=>goRtb(u,'Återvänder för att ladda om.',true)}]);
   /* issue 231: shoot hears it; the second alarm from the shooter is gone */}
 function manualFire(u){
@@ -7340,7 +7341,7 @@ function testfall(id){const T=TESTFALL.find(t=>t.id===id);if(!T)return false;if(
   say(null,'Testfall: '+T.t+'. '+T.note+' Spelet står pausat; mellanslag startar.');return true;}
 function testfallDialog(){recAsk('Testfall ur testplanen. Spelet du har på gång avbryts; ett testfall startar pausat med en rad i loggen om vad du ska pröva.',[...TESTFALL.map(T=>[T.t,()=>testfall(T.id)]),['Avbryt',null]]);}
 if(typeof globalThis!=='undefined')globalThis.__BH={canSee,crewWay,missionOf,MIS_W,TLINE,tlBuild,tlAdd,KNOW,AIRSCOUT,contactOf,contactTick,contactFlush,dryFor,REC,recEv,MIS_CFG,crewPatT,gaddaExposed,gaddaHome,gaddaFoes,engageHold,resetFor,benchDone,BOOTQ,PHOTO,say,noContact,noNet,unscoutedNear,askText,askActs,wayCost,fireSpot,RTB_WAY,callHints,kustBoom,kustPortal,scenFit,krokPath,capPath,hullX,mastKeep,wreckWhy,spotFail,CAP,setCap,capTick,capRead,capUp,capLevel,capStation,capAlert,FERRY,FERRY_HULL,mkFerry,scenSitesF,scenFerryBerths,scenDrive,scenFerryLane,scenFerryRoad,scenFerryLand,scenFerryEta,scenFerryShut,scenOfKey,scenKeyOf,scenQuay,scenWet,BJORN,ENG2,isBj,armorF,buildLock,buildCost,startUpgrade,upgradable,applyV2,bjornSpot,krokPick,krokHookTarget,resolveShot,mineTick,unlocked,moveCarrier,updateEnemy,bargSpot,bargLine,setDefense,TANKER_HULL,OIL,scenBerths,mkCisternS,mkOilWorks,oilSegD,KUST_ISLE,KUST,kustIsle,kustShut,kustCone,inKustCone,kustSees,kustZero,kustIsleTick,misBrief,killEnemy,navHmap,depOK,shoot,mkKraftverk,mkCistern,mkPumphus,mkTanker,get WORLD(){return WORLD;},passTank,costFor,smooth,astarCells,lineOK,pathPost,snowFireK,FIRE_SNOW,birkaPatrol,BIRKA_PATROL,scenShipStart,scenShore,misCell,misOpen,misNear,SCEN,SCEN_CFG,scenTick,scenSites,scenTankerPlan,scenSetup,scenStepNow,scenFire,scenGoal,scenWin,selUnits,CREW,isCrew,crewCan,crewU,crewTick,crewBoard,crewOff,crewFetch,crewStill,crewTip,krokCrewLand,stowed,airR,RAMP,rampReach,onDeck,fetchTick,selfItems,playOn,gaddaGo,gaddaYield,gaddaBirkaMask,birkaSweep,unitById,gaddaFire,gaddaFirePt,musWait,ppLevels:n=>{if(EPP){EPP.N=n;EPP.w=0;}},banaHash,banaParse,banaWhen,gaddaRoute,gaddaPiece,drawDoctrine,MISSION,repairCand,fieldMedic,passLand,TOW,towOrder,towSafePt,towSet,towTick,towable,ENEMY_SHARE,shareTip,shareHint,get TF(){return TF;},CALLSIGN,callTag,nextCall,numberUnits,killUnit,BARG,bargLine,bargTime,misLimit,misSeen,misTick,landWhy,landSpot,landScouted,landThreat,HOKLAND,aloft,elevOK,goRtb,getingAim,getingStrike,rKnown,groupAll,asmtOf,newGrp,hokAim,HOK_AA,WRING,harborGo,misBriefText:F=>misBriefText(F),briefFacts:()=>briefFacts(),hides,airSeeR,resSave,resLoad,resultOf,finishResult,resBest,get R3(){return R3;},get EFTER(){return EFTER;},get EPP(){return EPP;},get BENCH(){return BENCH;},benchNext:()=>benchNext(),groundY:(x,z)=>groundY(x,z),get LANDING(){return WORLD.landing;},fxBoom:(...a)=>fxBoom(...a),fxFire:(...a)=>fxFire(...a),DECK_Y,CRANE,cranePose,gaddaShoal,krokDefault,haltSel,autoLift,damagedV,krokCanLift,repCap,cancelLift,launch,gaddaAt,gaddaBerth,gaddaNetPt,ROBOT,BOAT,gaddaPhys,WIN,COAST,checkWin,GADDA,gaddaFree,gaddaManual,CTRL,gaddaDown,gaddaTick,gaddaOrder,gaddaForm,gaddaRearm,gaddaSpot,seaPass,atBirkaSide,gaddaSeeR,get BENCH(){return BENCH;},get FEEDQ(){return FEEDQ;},get FEED(){return FEED;},benchStart,MINE_PLAN,setHigh,highG,moonVec,hiHit,hiReach,get GETING(){return GETING;},reachVs,knownLo,secureMask,airCover:(x,y)=>airCover(x,y),get GW(){return GW;},unitHOf:o=>hOf(o),FIRE,fireSpot,wayCost,coverCheck,krokLegsWant,get KROK_LEGS_R(){return KROK_LEGS_R;},wreckSafe,BIRKA_AIR,inBirka,BEACH_IN,beachBerth,birkaNav,navFree,navField,routeIn,routeOut,beachClear,routeArr,beachLine,NAV,beachState,beachGo,beached,berthed,birkaMoving,beachIcon:()=>beachIcon(),birkaR,knownSafe,enemyStep,KROK_BROKE,noRes,KROK_COST,heightAt,reedsOf,surroundData,sync3D,FOCUS,AREA,areaOK,areaKnown,MAST,mastFree,workMast,LOS,LOS_CALL,losCall,SUPPORT,HEIGHT_F,sees,losClear,RANGE_F,MOVE_DEF,WEAVE,saveState,applySave,graphEnc,graphDec,KAJ,isSecured,cellIdx,servicePads,moveCarrier:(x,y,a)=>moveCarrier(x,y,a),FOREST_HIDE,SHAPE_CFG,SCOOT,SIZE_ACC,startScoot,ENEMY,TYPES,ENGAGE,engageCalc,makeEnemy,counterattack,SHAPES,HARB,birkaClear,BIRKA_MOVE,harborTick,moveCarrier,validWorld,buildWorldTry,zoneAt,elevAt,titleRoute,titleDirector,taskMarks,setSel:ids=>setSel(ids),freePad,recycle,atBirka,recycleValue,START,sendToService,homeAt,ROVER,roverOut,roverBlast,roverKey:()=>roverKey(),CTRL,SUPPORT,coverAt,ENEMY_CFG,CARRIER,inNet,RADIO,linkAt,reachR,AUTOPAUSE,setPaused,callItems,canHit,dmgMult,requestSpot,spotPoint,spotterFor,testfall,get TESTFALL(){return TESTFALL;},islandName,cancelBuild,droneRocket,callIn,callCands,rtbSel,logRows,safeLZ,airDanger,krokHook,REP,computeLock,lockedAt,mineSide,queueBuild,obstacleFor,mineFound,winLevel,decorHit,startFire,setFollowMe,stopFollowMe,capturePoint,homeFor,makeUnit,krokOrder,addWreck,lookedEmpty,harborItem,airlift,killKrok,launchTest:(a,t,p)=>{launch(a,t,t.x,t.y,hOf(t),'cannon','f',true,0,'cannon');const f=G.fx[G.fx.length-2];f.t=f.ttl*p;},launchTestE:(a,t,p)=>{launch(a,t,t.x,t.y,hOf(t),'e_shell','e',true,0);const f=G.fx[G.fx.length-2];f.t=f.ttl*p;},orderKrok,killStruct,manualFire,aimTarget,airPath,makeKrok,INCOME,SVC_COST,SALVAGE,STRUCT,firingPoint:(u,e)=>firingPoint(u,e),buildWorld,astar,newGame,applySave,step,giveOrder,defaultOrder,shipPos,groupOrder,setSel,assignWing,selectWing,CTRL,eyesOn,sentBackIn,netReturnPt,airThreatR,rejoinWing,groupService,BEV_SPOT,shipLocal,deckSpot,get G(){return G;},get W(){return WORLD;},unitById,nearBirkaRamp,rampDown,clearBlocker,reachFrom,barrierSide,relayGuards,relayLocked,ENG_HOLD,CAP2,capHear,obsState,obsDelay,TURRET,ARMOR,inCone,turrCone,coneClamp,coneOf,armorSide,armorOf,armorWord,strikeSide,bunkerFaces,BUNK_AIM,PATROL,patrolBack,polyLen,RETAKE,RESERVE,capHeld,capRetake,capGather,shareNote,capHold,capRelease,varvLost,mineUnfind,marchStep,hullOf,capGatherStart,capSend};
-if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
+if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,droneRocket,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
 
 function renderLog(){
   if(!hasDOM)return;
@@ -7350,7 +7351,7 @@ function renderLog(){
     li.innerHTML='<time></time><b></b><span></span>';
     li.children[0].textContent=fmt(l.t);li.children[1].textContent=l.who;li.children[2].textContent=l.text;
     if(l.acts&&l.acts.length&&(G.time-l.t<90||logAsks(l))){/* issue 274 */li.classList.add('act');const box=document.createElement('div');box.className='la';
-      for(const a of l.acts){const bt=document.createElement('button');bt.type='button';bt.textContent=a.l;bt.addEventListener('click',ev=>{ev.stopPropagation();recEv('svar',{who:l.uid||l.who,text:l.text,val:a.l,via:'logg'});/* issue 282 */a.f();l.acts=null;renderLog();uiTick(true);});box.appendChild(bt);}li.appendChild(box);}
+      for(const a of l.acts){const bt=document.createElement('button');bt.type='button';bt.textContent=a.l;bt.addEventListener('click',ev=>{ev.stopPropagation();if(ev.detail>1)return;/* the second click of a double click lands on the line drawn in its place (issue 307, as 278 in the question box) */recEv('svar',{who:l.uid||l.who,text:l.text,val:a.l,via:'logg'});/* issue 282 */a.f();l.acts=null;renderLog();uiTick(true);});box.appendChild(bt);}li.appendChild(box);}
     if(l.uid){li.title='Välj enheten och visa dess kamera';li.addEventListener('click',()=>{const u=unitById(l.uid);if(!u||u.dead)return;if(u.kind!=='krok')setSel([u.id]);userCam(u.id);uiTick(true);});}
     el.appendChild(li);
   }
@@ -9566,6 +9567,8 @@ function charred(g){if(!CHAR_M){CHAR_M=new THREE.MeshLambertMaterial({color:0x1f
 const headOf=m=>m.userData.head||m.userData.tur||null;
 /* flying pieces cast the sun's shadow but not the fire's: right by the light a piece shadowed whole sectors of the ground in hard wedges */
 function debAdd(o,v,w,r,smoke,tag){o.traverse(c=>{if(c.isMesh&&!c.userData.noShadow){c.castShadow=true;c.layers.disable(FILM_SHL);}});R3.scene.add(o);DEB.push({m:o,v,w,r,smoke,rest:!v,t:0,tag});}
+/* issue 307: a KROK shot down blows apart where it is hit, once, as the vehicles do (its model went invisible and nothing more) */
+function krokBlow(ke,km){if(!ke.dead||!km.visible||km.userData.blown)return;km.userData.blown=1;blowApart(km,null,null);}
 function blowApart(m,tag,H){m.updateMatrixWorld(true);const c=new THREE.Vector3().setFromMatrixPosition(m.matrixWorld),R=Math.random;
   if(H&&H.parent){H.updateMatrixWorld(true);const p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();H.matrixWorld.decompose(p,q,sc);H.parent.remove(H);charred(H);
     H.position.copy(p);H.quaternion.copy(q);H.scale.copy(sc);H.rotation.order='XYZ';/* whole and straight up, turning slowly about the upright with a little tumble, as a turret goes when the ammunition goes (Magnus 26 okt) */
@@ -10805,7 +10808,7 @@ function sync3D(dtr){
     for(const id of R3.uwake.keys())if(!live.has(id))R3.uwake.delete(id);wakeRingsDraw();}
   for(const[id,m]of R3.units)if(!seen.has(id)){const u=G.units.find(v=>v.id===id);if(u&&u.dead&&(WRECK_KINDS.own.has(u.kind)||u.fell))blowApart(m,null,u.fell?null:headOf(m));/* u.fell: a HÖK blown up in the air, whose pieces rain down (15 nov) */D.remove(m);R3.units.delete(id);}
   for(const ke of G.kroks){let km=R3.kroks.get(ke.id);if(!km){km=mkUnitMesh(ke);D.add(km);R3.kroks.set(ke.id,km);}
-    km.position.set(ke.x,unitY(ke,dtr),ke.y);km.rotation.y=-ke.heading;for(const sp of km.userData.spin)sp[0].rotation[sp[1]]+=sp[2]*dtr;km.userData.cable.visible=true;km.visible=!ke.dead;krokLoad3D(ke,km,dtr);
+    km.position.set(ke.x,unitY(ke,dtr),ke.y);km.rotation.y=-ke.heading;for(const sp of km.userData.spin)sp[0].rotation[sp[1]]+=sp[2]*dtr;km.userData.cable.visible=true;krokBlow(ke,km);km.visible=!ke.dead;krokLoad3D(ke,km,dtr);
     /* the intro's landing flies its KROK itself, legs included (titleLandingApply) */
     if(!(TITLE.on&&TITLE.land&&TITLE.land.k===ke)){const ud=km.userData,w=krokLegsWant(ke);ud.legT=ud.legT==null?w:clamp(ud.legT+Math.sign(w-ud.legT)*dtr/KROK_LEGS_T,0,1);krokLegs(ud,ud.legT);}}
   /* a KROK that has left G.kroks (dead, taken away after 4 s) loses its model too, as the units do (issue 271: it stayed in the scene,
@@ -11775,7 +11778,7 @@ $('bMusic').addEventListener('click',()=>{audInit();setMusic(!MUS.on);});
 document.addEventListener('pointerdown',()=>audInit(),{capture:true});
 $('bClock').addEventListener('click',()=>{G.tod+=3;if(G.tod>=24){G.tod-=24;G.doy=G.doy%DAYS+1;}uiTick(true);});
 $('bSpeed').addEventListener('click',()=>{G.speed=G.speed===1?2:1;uiTick(true);});
-$('bHelp').addEventListener('click',()=>{G.helpWas=G.paused;G.paused=true;/* Fortsätt keeps a pause the player had set (issue 276) */$('intro').hidden=false;$('bStart').textContent='Fortsätt';uiTick(true);});
+$('bHelp').addEventListener('click',()=>{G.helpWas=G.paused;setPaused(true);/* issue 307 *//* Fortsätt keeps a pause the player had set (issue 276) */$('intro').hidden=false;$('bStart').textContent='Fortsätt';uiTick(true);});
 $('bStart').addEventListener('click',()=>{audInit();const first=TITLE.on;startGame();if(first)opStart(true);});
 /* a click in the film itself (not on a button or the help) hides the logo and every control so the film can run clean in full
    screen, and the next click brings them back (decided 13 okt); the very first click still starts the intro */
@@ -12088,7 +12091,7 @@ window.addEventListener('keydown',e=>{
     selectWing(n);selCam(e);const now=performance.now();if(lastKey.k===n&&now-lastKey.t<350&&G.sel)userCam(G.sel);lastKey={k:n,t:now};uiTick(true);return;}
   if(e.code==='KeyC'){if(G.sel)userCam(G.sel);uiTick(true);}
   if(e.code==='KeyF'&&!G.ctrl){toggleFull();}
-  if(e.code==='KeyR'&&G.ctrl){const d=unitById(G.ctrl);if(d&&d.kind==='drone'){droneRocket(d);uiTick(true);}}
+  if(e.code==='KeyR'&&G.ctrl){const d=unitById(G.ctrl);if(d&&d.kind==='drone'){droneRocket(d,e.repeat);uiTick(true);}}
   if(e.code==='KeyF'&&G.ctrl){const k=unitById(G.ctrl);if(k&&k.kind==='krok'){krokHook(k);uiTick(true);}else if(k&&k.kind==='mus'){roverBlast(k);uiTick(true);}else if(k&&k.kind==='scout'&&!e.repeat){setHigh(k,!k.high);uiTick(true);}}/* GETING flown by hand: F high or low (Magnus 1 nov; H is the call for air support) */
   if(e.code==='KeyX'&&!e.repeat){roverKey();uiTick(true);}
   if(e.code==='KeyM'){audInit();setSound(!AUD.on);}
@@ -12156,7 +12159,7 @@ function banaCopy(r,btn){const url=location.href.split('#')[0]+banaHash(r),done=
   try{navigator.clipboard.writeText(url).then(()=>done(true),()=>done(false));}catch(_){done(false);}}
 /* Spela vidare (issue 146, Magnus 3 nov after ö 2169): a failed mission can be played on. The result is already saved as failed and nothing more is
    saved as a result; reaching the goal ends the map with the end screen (ö 9163 kp06, Magnus 27 nov), and so does nothing else; the island, the enemy and the units go on as they were */
-function playOn(){if(!G.failed||!G.over)return;G.over=false;G.cont=true;G.running=true;G.paused=false;if(hasDOM)$('end').hidden=true;
+function playOn(){if(!G.failed||!G.over)return;G.over=false;G.cont=true;G.running=true;setPaused(false);if(hasDOM)$('end').hidden=true;
   say(null,'Spelar vidare. Uppdraget är misslyckat och resultatet sparat; banan slutar när målet nås, utan nytt resultat.');}
 function showEnd(){
   const net=Math.max(0,G.lostValue-G.salvagedOwn);
@@ -12781,7 +12784,7 @@ function showTitle(){
 }
 function startGame(){const first=TITLE.on;
   if(TITLE.on){TITLE.on=false;$('title').hidden=true;if(TITLE.drone)TITLE.drone.visible=false;if(TITLE.ext&&TITLE.ext.wing){for(const g of TITLE.ext.wing)g.visible=false;TITLE.ext.get.visible=false;}if(TITLE.savedTod!=null)G.tod=TITLE.savedTod;placePanes();if(R3)R3.snap=true;}
-  $('intro').hidden=true;G.running=true;if(first||!G.helpWas){G.paused=false;G.resumedAt=G.time;}G.helpWas=false;uiTick(true);
+  $('intro').hidden=true;G.running=true;if(first||!G.helpWas)setPaused(false);G.helpWas=false;uiTick(true);
 }
 
 /* ---------- the opening of a round (seasons step 3, decided 15 and 16 okt) ----------
@@ -12813,8 +12816,8 @@ function opLines(){const P=islePos(G.seed),q=dayMD(G.doy);
    opening is wanted (never in the trailer, the benchmark, the tests or the still tools with ?nointro), and test cases do not go through it */
 function briefShow(first){const b=misBrief();$('brTitle').textContent=b.title;const el=$('brRows');el.textContent='';
   for(const [h,t] of b.rows){const d=document.createElement('div');d.className='brr';const bh=document.createElement('b');bh.textContent=h;const p=document.createElement('p');p.textContent=t;d.append(bh,p);el.append(d);}
-  G.briefFirst=!!first;G.briefWas=G.paused;G.paused=true;$('intro').hidden=true;$('brGo').textContent=first?'Börja':'Fortsätt';$('brief').hidden=false;uiTick(true);}
-function briefClose(){if($('brief').hidden)return;$('brief').hidden=true;if(G.briefFirst||!G.briefWas){G.paused=false;G.resumedAt=G.time;}uiTick(true);}
+  G.briefFirst=!!first;G.briefWas=G.paused;setPaused(true);$('intro').hidden=true;$('brGo').textContent=first?'Börja':'Fortsätt';$('brief').hidden=false;uiTick(true);}
+function briefClose(){if($('brief').hidden)return;$('brief').hidden=true;if(G.briefFirst||!G.briefWas)setPaused(false);uiTick(true);}
 $('brGo').addEventListener('click',briefClose);$('bBrief').addEventListener('click',()=>{setMenu(false);if(!TITLE.on&&G.running)briefShow(false);});
 const opWanted=()=>!!R3&&!FILM.on&&!BENCH.on&&!BOOTQ.has('nointro');
 function opStart(fly){
