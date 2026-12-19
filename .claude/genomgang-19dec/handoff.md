@@ -14,8 +14,8 @@ Läs detta först i nästa session. Grenen `claude/granskning-19dec` (från `cla
 
 Sessionen 19 dec nådde ett annat konto i Docs- och artefaktverktygen, så detta blev ogjort:
 
-1. **Designdokumentet** (https://claude.ai/artifact/LV1DFpR3XjETznwTT17eku): för in Magnus beslut. De står i `beslut.json` i den här mappen, ett per issue, och är kommenterade på respektive issue. Ändra bara det besluten berör och säg i svaret vad som ändrades.
-2. **Grenartefakten** "Uppdrag Arkipelag (gren granskning-19dec)": skapa den. Publicera från en kopia av index.html i scratchpad med egen `<title>`, aldrig från `D:\Dev\beachhead\index.html` utan url (se Fällor i CLAUDE.md), och med `music/theme.mp3` bredvid. Kontrollera först med get_artifact på huvudartefakten (FW4tJouRfh7tvCG1j6wCEc) att verktyget når rätt konto.
+1. **Designdokumentet** (https://claude.ai/artifact/LV1DFpR3XjETznwTT17eku): gjort 20 dec (Designen nu rev 270, loggen rev 794). Samma dag gick projektet över till issues som plan och beslutslogg (se CLAUDE.md, Plan och beslut). Uppgiften var: för in Magnus beslut. De står i `beslut.json` i den här mappen, ett per issue, och är kommenterade på respektive issue. Ändra bara det besluten berör och säg i svaret vad som ändrades.
+2. **Grenartefakten** "Uppdrag Arkipelag (gren granskning-19dec)": skapad 20 dec från 6412c57, https://claude.ai/artifact/UrcHaexBZGmEm7q47TFD56 (slug e193ef2a-2fbc-4678-8cba-4c1696b96eed), med downloads. Uppdatera den vid varje push. Publicera från en kopia av index.html i scratchpad med egen `<title>`, aldrig från `D:\Dev\beachhead\index.html` utan url (se Fällor i CLAUDE.md), och med `music/theme.mp3` bredvid. Kontrollera först med get_artifact på huvudartefakten (FW4tJouRfh7tvCG1j6wCEc) att verktyget når rätt konto.
 3. **Enhetsgalleriet**: `proto/enhetsgalleri.html` byggdes om i issue 264 och 266 men artefakten "Enhetsgalleri" (KGtiQZtGf2S3ZR2hnHtfXS) är inte publicerad på nytt. Publicera den när grenen går till main.
 
 ## Öppna frågor till Magnus

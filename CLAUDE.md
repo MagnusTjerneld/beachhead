@@ -1,13 +1,13 @@
 # Uppdrag Arkipelag (tidigare Brohuvud): arbetsregler för Claude
 
-## Designdokumentet
+## Plan och beslut: issues
 
-Designdokumentet "Uppdrag Arkipelag: designdokument" (https://claude.ai/artifact/LV1DFpR3XjETznwTT17eku) är källan för spelets design.
+GitHub-issues är projektets plan och beslutslogg (Magnus 20 dec: designdokumentet hade blivit för stort). Designdokumentet "Uppdrag Arkipelag: designdokument" (https://claude.ai/artifact/LV1DFpR3XjETznwTT17eku) är en lätt översikt som hänvisar till issues.
 
-- Varje beslut som fattas i en session förs in i designdokumentet i samma session, innan arbetet avslutas. Det gäller ändrade regler, värden som ändrar hur spelet spelas, avgjorda öppna frågor och sådant vi bestämmer att inte göra.
-- När något i spelet ändras så att dokumentet blir fel, rättas dokumentet samtidigt.
-- Ändra bara det som beslutet berör. Säg i svaret vad som ändrades i dokumentet.
-- Är det oklart om något är ett beslut eller bara en idé: fråga, eller för in det som öppen fråga.
+- Varje beslut skrivs som kommentar på sin issue i samma session, innan arbetet avslutas. Det gäller ändrade regler, värden som ändrar hur spelet spelas, avgjorda öppna frågor och sådant vi bestämmer att inte göra. Finns ingen issue skapas en. Issuen får etiketten `beslut`, och `status: beslutad` tills det är byggt.
+- Fliken "Designen nu" beskriver spelet som det är, ett kort stycke per ämne med hänvisningar till issues för detaljer och skäl. Rätta den bara när spelet ändras så att texten blir fel; ändra bara det som berörs och säg i svaret vad som ändrades.
+- Fliken "Beslutslogg" är ett arkiv till och med 19 dec 2026. Skriv inte i den.
+- Är det oklart om något är ett beslut eller bara en idé: fråga, eller skriv det som öppen fråga på issuen (etiketten `question`).
 
 ## Riktningen: ett smygspel
 
@@ -40,8 +40,8 @@ GitHub-issues (MagnusTjerneld/beachhead) är hela projektets lista över vad som
 
 - När något byggs som en issue gäller: nämn issuen i commiten ("issue 54") och i kodens kommentar. Stäng den med en kort kommentar om vad som byggdes och vilka commits, när ändringen når main. Når den bara en gren: skriv en kommentar på issuen om grenen och stäng den vid sammanslagningen.
 - Vid varje sammanslagning med main: gå igenom de öppna issues mot koden och stäng det som är klart (`state_reason` completed) eller inte längre gäller (not planned, med en rad om varför).
-- Ett nytt önskemål, en bugg eller en öppen fråga som inte löses i samma session blir en issue, med källan (provspel, ö, kontrollpunkt) och vad som ska avgöras. Ett beslut av Magnus skrivs som kommentar på issuen och förs samtidigt in i designdokumentet.
-- Etiketter: `bug`, `enhancement`, `question`, och `status: beslutad` när Magnus har beslutat men inget är byggt.
+- Ett nytt önskemål, en bugg eller en öppen fråga som inte löses i samma session blir en issue, med källan (provspel, ö, kontrollpunkt) och vad som ska avgöras. Ett beslut av Magnus skrivs som kommentar på issuen (se Plan och beslut ovan).
+- Etiketter: `bug`, `enhancement`, `question`, `beslut` på varje issue där Magnus har fattat ett beslut (stängda inräknade, så att `label:beslut` är beslutsloggen), och `status: beslutad` när Magnus har beslutat men inget är byggt.
 
 ## Spelet
 
