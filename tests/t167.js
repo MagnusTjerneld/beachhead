@@ -21,5 +21,10 @@ if(p){
 
   const g=put('gadda',p.x,p.y);g.orders=[{type:'move',x:p.x+10,y:p.y+10,post:'def'}];
   B.rtbSel([g]);
-  ok(g.orders[0]&&g.orders[0].type==='rtb'&&g.orders.length===2,'GÄDDA keeps her queue behind the service');}
+  ok(g.orders[0]&&g.orders[0].type==='rtb'&&g.orders.length===2,'GÄDDA keeps her queue behind the service');
+  /* Magnus 19 dec: the button passes over the crew and MUS, as the own menu does */
+  const c=put('crew',p.x+5,p.y),m=put('mus',p.x-5,p.y),w=put('tank',p.x,p.y+5);c.hp=c.maxhp*.5;m.hp=m.maxhp*.5;w.hp=w.maxhp*.5;
+  c.orders=[];m.orders=[];w.orders=[];B.rtbSel([c,m,w]);
+  ok(!c.rtb&&!c.orders.some(q=>q.type==='rtb'),'the crew is passed over');ok(!m.rtb&&!m.orders.some(q=>q.type==='rtb'),'MUS is passed over');
+  ok(w.orders[0]&&w.orders[0].type==='rtb','the VARG chosen with them goes');}
 console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);

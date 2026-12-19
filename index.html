@@ -11650,7 +11650,8 @@ $('bRearm').addEventListener('click',()=>{for(const u of selUnits())if(u.kind===
 $('bRtb').addEventListener('click',()=>{const sk=selKrok();if(sk){clearKrok(sk);if(sk.cargo){const p=sk.cargo.kind==='eng'?deckSpot(0):shipPos(0,75);sk.orders.push({type:'drop',x:p[0],y:p[1]});}sk.orders.push({type:'move',x:sk.pad.x,y:sk.pad.y});uiTick(true);return;}rtbSel(noContact(selUnits()));uiTick(true);});
 /* issue 275: the panel's Till service goes home the way the own menu does (goRtb): cut off behind a barrier, by the escape route, GÄDDA
    with her queue, and the queue kept for Fortsätt trots risk and after the service */
-function rtbSel(us){for(const u of us){if(G.ctrl===u.id)setCtrl(null);goRtb(u,'Återvänder till '+homeFor(u).name+'.',true);u.override=false;}}
+/* issue 275 (Magnus 19 dec): the crew and MUS are passed over, as in the own menu, which never offers them Till service */
+function rtbSel(us){for(const u of us){if(u.kind==='crew'||u.kind==='mus')continue;if(G.ctrl===u.id)setCtrl(null);goRtb(u,'Återvänder till '+homeFor(u).name+'.',true);u.override=false;}}
 $('bOverride').addEventListener('click',()=>{for(const u of noContact(selUnits())){if(!(u.hold||(u.rtb&&u.saved&&u.saved.length)))continue;if(u.rtb&&u.saved&&u.saved.length){u.orders=u.saved;u.saved=null;u.rtb=false;u.path=null;}u.override=true;u.hold=false;G.overrides++;say(u,'Uppfattat. Fortsätter trots risk.');}uiTick(true);});
 $('bPause').addEventListener('click',()=>{setPaused(!G.paused);uiTick(true);});
 function setAutoPause(on){AUTOPAUSE.on=on;try{localStorage.setItem('bh.autopause',on?'1':'0');}catch(_){}const b=$('bAutoPause');b.setAttribute('aria-pressed',String(on));b.textContent=on?'Autopaus på':'Autopaus av';}
