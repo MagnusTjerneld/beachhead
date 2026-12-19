@@ -9488,6 +9488,8 @@ function mkWreckMesh(w){
    under the surface (the other wrecks at sea lie on it, and one on the bottom could not be seen where the chart shows it). Its turning runs out as it comes down, so that it lands as it will lie. The place follows the game's clock, so it stands
    still in a pause */
 function wreckFall(m,w,dt){const F=w.fall,U=m.userData,t=G.time-F.t0,gy=groundY(w.x,w.y);
+  /* the contact shadow lies under the wreck on the ground, not with it in the air (issue 260) */
+  if(U.blob)U.blob.visible=t>=F.T;
   if(t<F.T){const p=hokFallAt(F,t),k=F.T-t,sg=Math.sin(w.rot*7)<0?-1:1;U.falls=true;m.rotation.order='YXZ';
     m.rotation.set(sg*2.6*k,w.rot+(angWrap(-F.hd-w.rot)+sg*TAU)*k/F.T,-sg*1.7*k);m.position.set(p.x,Math.max(gy,p.h),p.y);
     U.acc=(U.acc||0)+dt*26;while(U.acc>1){U.acc--;const j=()=>(Math.random()-.5)*1.6;
