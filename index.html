@@ -6473,7 +6473,7 @@ function updateKrok(k,dt){
   if(k.state==='idle'&&k.carry)k.state='back';
   /* a load on the hook and no order: KROK waits where it is when no known air threat reaches it, else over Birka (Magnus 21 okt, provspel
      ö 3019 kp03: it flew back to Birka after a lift and nobody knew why) */
-  if(k.cargo){k.low=false;if(k.holdAt===undefined||k.holdAt===null&&k.holdFor!==k.cargo)k.holdAt=!k.retreat&&!airDanger(k,k.x,k.y)?{x:k.x,y:k.y}:false;k.holdFor=k.cargo;
+  if(k.cargo){k.low=false;if(k.holdAt==null)/* every order sets holdAt null: after the order, KROK waits where it is, also with a load it has waited with before (issue 248: it flew home to Birka from the place it said it would wait at) */k.holdAt=!k.retreat&&!airDanger(k,k.x,k.y)?{x:k.x,y:k.y}:false;k.holdFor=k.cargo;
     if(k.holdAt&&airDanger(k,k.holdAt.x,k.holdAt.y))k.holdAt=false;const tp=k.holdAt||k.pad,d=fly(tp.x,tp.y);
     k.status=k.holdAt?'Väntar med '+k.cargo.name+' i kroken i ruta '+sq(tp.x,tp.y):d>6?'Väntar på order, återvänder med '+k.cargo.name:'Väntar med '+k.cargo.name+' i kroken';return;}
   k.holdAt=null;k.holdFor=null;
