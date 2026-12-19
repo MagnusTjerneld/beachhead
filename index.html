@@ -2934,7 +2934,7 @@ function updateUnit(u,dt){
     if(b&&u.hp<u.maxhp*repCap(b)-1&&dist(u,b)<dist(u,hm)*.8){/* issue 169: the cap of the BÄVER met, as the repair order itself */const sv=(u.saved||[]).filter(o=>o.type!=='rtb');u.rtb=false;u.saved=null;u.orders=[{type:'move',x:b.x,y:b.y,post:'def',toRep:b.id},...sv];u.path=null;say(u,'Ur elden. '+b.name+' är närmare än '+hm.name+', lagas i fält i stället.');}}
   {const o=u.orders[0];if(o&&o.toRep){const b=G.units.find(x=>x.id===o.toRep);
     if(!b||b.dead||b.carried||onDeck(b.x,b.y)){u.orders.shift();goRtb(u,'Ingen BÄVER att möta. Retirerar till '+hm.name+'.');return;}
-    o.x=b.x;o.y=b.y;if(dist(u,b)<35&&!(b.orders[0]&&b.orders[0].type==='repair')){u.orders.shift();u.path=null;
+    o.x=b.x;o.y=b.y;if(dist(u,b)<35&&!(b.orders[0]&&b.orders[0].type==='repair')){u.orders.shift();u.path=null;u.selfRep=true;/* issue 222: BÄVER's coupling keeps the queue the unit came with */
       /* the mending goes first in BÄVER's queue and the rest of the queue carries on after it (decided 25 okt, Magnus, provspel ö 7670 kp08:
          it dropped five demolitions to mend a VARG and then stood waiting) */
       if(b.orders.length&&!b.rtb&&!(b.mission&&b.orders[0]===b.mission)){if(G.ctrl===b.id)dropCtrl();b.orders.unshift({type:'repair',unit:u,post:'def'});b.path=null;resetFor(b);}
@@ -2943,7 +2943,7 @@ function updateUnit(u,dt){
     if(u.air&&!onPad&&u.fuel<Math.max(u.maxFuel*.15,homeDist(u,hm)/u.speed*1.2+8))goRtb(u,'Batteriet räcker precis. Återvänder till '+hm.name+' för laddning.');
     else if(u.kind==='tank'&&ENGAGE.calc&&!u.override&&engageHold(u)){}
     else if(u.kind==='tank'&&u.hp<u.maxhp*.3&&!sentBackIn(u)&&!u.awaitRep&&!(u.orders[0]&&u.orders[0].toRep)&&/* already on its way to BÄVER: not again every frame (issue 131) */!G.units.some(w=>!w.dead&&w.orders[0]&&w.orders[0].type==='repair'&&w.orders[0].unit===u)){const b=G.time-u.lastHit>4?fieldMedic(u):null;
-      if(b){u.orders=[{type:'move',x:b.x,y:b.y,post:'def',toRep:b.id}];u.path=null;say(u,'Svåra skador. Drar mig tillbaka till '+b.name+' för lagning i fält.');}
+      if(b){u.orders=[{type:'move',x:b.x,y:b.y,post:'def',toRep:b.id},...u.orders.filter(o=>o.type!=='rtb')];u.path=null;/* issue 222: the queue stays behind the repair, as through goRtb */say(u,'Svåra skador. Drar mig tillbaka till '+b.name+' för lagning i fält.');}
       else goRtb(u,'Svåra skador. Retirerar till '+hm.name+'.');}
     /* BÄVER hit with more than half its hull left gets out of the fire and waits for orders; to Birka or a field station only below half
        (decided 24 okt, Magnus, provspel ö 2915 kp16: with 60 % left it drove all the way to Birka and then back into the same fire).
@@ -4194,7 +4194,7 @@ function move(u,dt){
       if(o.post!=='off'&&airDanger(u,tx,ty)){const sp=safePoint(u,tx,ty);if(sp){tx=sp.x;ty=sp.y;}}}
     else{const sl=o.slot,bk=sl==null?20:18*(1+Math.floor(sl/2)),lt=sl==null?0:(sl%2?12:-12),h=t.heading;tx=t.x-Math.cos(h)*bk-Math.sin(h)*lt;ty=t.y-Math.sin(h)*bk+Math.cos(h)*lt;arr=sl==null?12:7;u.state=(o.escort?'Eskorterar ':'Följer ')+t.name;}}
   else if(o.type==='repair'){const t=o.unit;if(!t||t.dead||t.carried||t.hp>=t.maxhp*repCap(u)-.5){u.orders.shift();u.path=null;if(t&&!t.dead&&!t.carried&&o.started){say(u,t.name+' lagad så långt det går i fält ('+Math.round(t.hp/t.maxhp*100)+' %). Resten kräver verkstad eller fartyg.');if(!t.orders.length)rejoinWing(t,'Lagad. ');}return;}
-    if(!o.claim&&dist(u,t)<60){o.claim=1;if(t.id!==G.ctrl){t.orders=[];resetFor(t);t.awaitRep=u.id;}}
+    if(!o.claim&&dist(u,t)<60){o.claim=1;if(t.id!==G.ctrl){if(!t.selfRep)t.orders=[];t.selfRep=false;resetFor(t);t.awaitRep=u.id;}}/* issue 222: a unit that sought out BÄVER itself keeps its queue for after the repair (it waits while awaitRep holds) */
     if(dist(u,t)<REP.r){u.path=null;workRepair(t,u,o,dt);return;}tx=t.x;ty=t.y;arr=REP.r-6;u.state='På väg att laga '+t.name;}
   else{const h=svcHome(u),key=stKey(h);
     /* the place changed on the way: say where and why, at most once in 10 s (provspel ö 9163 kp03) */
@@ -6666,7 +6666,7 @@ function giveOrder(u,o,append,mode){append=append||WSHIFT;
   if((o.type==='raze'||o.type==='strike'||o.type==='demolish')&&mastKeep(o.s)){say(u,'Radiomasten '+o.s.id+' behövs för ledningsnätet och står kvar tills radarstationen är tagen.');return;}
   if(o.type==='mast'&&o.s&&!inNet(o.s.x,o.s.y)){say(u,'Radiomasten '+o.s.id+' ligger utanför ledningsnätet och kan inte kopplas in därifrån. Koppla in en mast närmare, eller ta en punkt eller hamnen, så att nätet når den.');return;}
   if(u.awaitKrok)cancelLift(u);/* issue 169: every new order lets go of a lift still waited for, not only the group click */
-  u.awaitRep=null;
+  u.awaitRep=null;u.selfRep=false;
   /* a field repair BÄVER set off for on its own is broken off when the unit gets an order before BÄVER is there, except under 30 %: at
      60 m BÄVER emptied the unit's orders and the new one was lost (issue 249; the group order did this only after the coupling, kp04) */
   if(!o.toRep&&u.hp>=u.maxhp*.3)for(const w of G.units){const wo=w.orders[0];if(w===u||w.dead||!wo||wo.type!=='repair'||wo.unit!==u)continue;w.orders.shift();w.path=null;w.repScan=G.time+30;say(w,'Lagningen av '+u.name+' avbryts: den fick en ny order.');}
