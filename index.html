@@ -12169,6 +12169,11 @@ function uiTick(force){
 const SND_FILES=[]; // e.g. 'cannon','boom' -> sfx/cannon.mp3 (added when recorded assets exist)
 const AUD={ctx:null,master:null,on:true,vol:.7,voices:new Map(),heard:new WeakSet(),logHeard:new WeakSet(),bufs:{},noise:null,lastSq:0,lastAsk:-99,prev:new Map(),L:{x:0,y:0,z:0,rx:1,rz:0}};
 try{const v=localStorage.getItem('brohuvud2:sound');if(v!==null)AUD.on=v==='1';}catch(_){}
+/* the tab in the background (issue 288): requestAnimationFrame stops and the game with it, so the sound is suspended too, or the engines,
+   the sea and the music went on as if the game did; the trailer's clock is the sound's (FILM.clock 'audio'), so the film waits as well
+   instead of jumping ahead. Only a context suspended here is resumed: one the browser holds before the first click is left to audInit */
+function audVis(){const c=AUD.ctx;if(!c)return;if(document.hidden){if(c.state==='running'){AUD.visSusp=true;c.suspend();}}else if(AUD.visSusp){AUD.visSusp=false;c.resume();}}
+document.addEventListener('visibilitychange',audVis);
 function audInit(){
   if(AUD.ctx){if(AUD.ctx.state==='suspended')AUD.ctx.resume();return;}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
