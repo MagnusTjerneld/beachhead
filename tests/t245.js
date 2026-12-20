@@ -39,4 +39,13 @@ ok(u.orders[0]!==o||d1<d0-5,'and it drives it: '+Math.round(d0)+' m to '+Math.ro
   B.krokOrder(k4,{type:'move',x:(k4.x+q.x)/2,y:(k4.y+q.y)/2+150},false);B.krokOrder(k4,{type:'lift',unit:v,keep:true},true);
   B.giveOrder(v,{type:'move',x:q.x-100,y:q.y,post:'def'},false);
   ok(hasLift(k4,v),'a lift that keeps the orders is not struck');}
+// issue 318 (Magnus 20 dec): Halt strikes a lift KROK has not begun to fetch, as a new order does; one that keeps the orders stays
+{const G5=fresh(2929),q=landPt(G5,300,900),v=B.makeUnit('tank',q.x,q.y);G5.units.push(v);const k5=G5.kroks[0];
+  B.krokOrder(k5,{type:'move',x:(k5.x+q.x)/2,y:(k5.y+q.y)/2+150},false);B.krokOrder(k5,{type:'lift',unit:v},true);B.krokOrder(k5,{type:'drop',x:q.x+120,y:q.y},true);
+  ok(hasLift(k5,v)&&!v.awaitKrok&&!v.orders.length,'a lift is queued for a unit with no orders');
+  G5.selK=null;G5.selIds=[v.id];B.haltSel();
+  ok(!hasLift(k5,v)&&!k5.orders.some(o=>o.type==='drop'),'Halt strikes the lift and its set-down');
+  const G6=fresh(2929),r=landPt(G6,300,900),w=B.makeUnit('tank',r.x,r.y);G6.units.push(w);const k6=G6.kroks[0];
+  B.krokOrder(k6,{type:'move',x:(k6.x+r.x)/2,y:(k6.y+r.y)/2+150},false);B.krokOrder(k6,{type:'lift',unit:w,keep:true},true);
+  G6.selK=null;G6.selIds=[w.id];B.haltSel();ok(hasLift(k6,w),'Halt leaves a lift that keeps the orders');}
 done();
