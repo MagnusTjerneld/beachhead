@@ -2089,7 +2089,7 @@ const COAST={n:2,apart:150};
    each end, the same way every lap. A patrol that is alarmed, chases or is sent by the captain goes back to its route when it is done
    (e.patR). The route is not drawn on the chart (Magnus): the player remembers it. footLen: the length in m of a foot patrol's way between two
    neighbouring posts; n: [fewest, most]. ?patrol=0 and BH_PATROL=0 turn it off; it acts on the island generator, so from the next island */
-const PATROL={on:true,n:[2,4],halt:20,footLen:[150,400],size:[4,7]/* zones: up to size[0] gives n[0], over size[1] gives n[1] */,back:15/* m: nearer than this to its route it walks straight back */};
+const PATROL={on:true,n:[2,4],halt:20,footLen:[150,400],size:[4,7]/* zones: up to size[0] gives n[0], over size[1] gives n[1] */,back:15/* m: nearer than this to its route it walks straight back */,bkT:5/* s a way back is kept for a patrol still in the same cell (issue 316) */};
 try{if(typeof process!=='undefined'&&process.env&&process.env.BH_PATROL!=null&&process.env.BH_PATROL!=='')PATROL.on=process.env.BH_PATROL!=='0';}catch(_){}
 const DOCTRINE={framskjutet:'framskjutet försvar vid stränderna',djup:'djupförsvar med två linjer',fastning:'en fästning kring ledningscentralen',rorligt:'rörligt försvar med stark reserv'};
 /* no income ticks (decided 19 okt, Magnus, issue 41: nothing turns up out of thin air, all material is salvaged); the balance is set
@@ -4793,7 +4793,11 @@ function shareHint(e){const S=ENEMY_SHARE;if(!S.on)return null;
    ground it walks; its leash home is the route's again */
 function patrolBack(e){const R=e.patR;let k=0,bd=1e9;for(let i=0;i<R.length;i++){const d=Math.hypot(R[i].x-e.x,R[i].y-e.y);if(d<bd){bd=d;k=i;}}
   e.route=R;e.ri=k;e.dir=k>=R.length/2?-1:1;if(e.patHome){e.hx=e.patHome.x;e.hy=e.patHome.y;}
-  if(bd>PATROL.back){const pth=astar(e.x,e.y,R[k].x,R[k].y,passLand,()=>1);if(pth&&pth.length){e.march=pth;e.mi=0;e.mBack=pth;/* issue 311 */}}}
+  /* issue 316: a patrol whose sight flickers (the target seen, lost, seen: issue 311) asks for its way back at every loss; from the same
+     cell to the same point of the same route within PATROL.bkT s the way is the one it had, so astar is not run again */
+  if(bd>PATROL.back){const c=cellIdx(e.x,e.y),b=e.bk;let pth;
+    if(b&&b.c===c&&b.k===k&&b.R===R&&G.time-b.t<PATROL.bkT)pth=b.p;else{pth=astar(e.x,e.y,R[k].x,R[k].y,passLand,()=>1);e.bk={c,k,R,p:pth,t:G.time};}
+    if(pth&&pth.length){e.march=pth;e.mi=0;e.mBack=pth;/* issue 311 */}}}
 function updateEnemy(e,dt){
   if(e.dead)return;
   e.cd-=dt;
