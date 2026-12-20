@@ -28,4 +28,15 @@ ok(u.orders[0]!==o||d1<d0-5,'and it drives it: '+Math.round(d0)+' m to '+Math.ro
   B.krokOrder(k2,{type:'lift',unit:v},false);B.krokOrder(k2,{type:'drop',x:q.x+120,y:q.y},true);
   v.orders=[{type:'move',x:q.x-200,y:q.y,post:'def'}];
   run(2000,()=>k2.orders[0]&&k2.orders[0].started);ok(!v.orders.length,'orders from before the lift are cleared when it begins, as before');}
+// issue 315 (Magnus 20 dec): a new order WITHOUT Shift strikes a lift KROK has not begun to fetch (and the set-down after it); a lift that keeps the orders stays
+{const G3=fresh(2929),q=landPt(G3,300,900),v=B.makeUnit('tank',q.x,q.y);G3.units.push(v);const k3=G3.kroks[0];
+  B.krokOrder(k3,{type:'move',x:(k3.x+q.x)/2,y:(k3.y+q.y)/2+150},false);B.krokOrder(k3,{type:'lift',unit:v},true);B.krokOrder(k3,{type:'drop',x:q.x+120,y:q.y},true);
+  ok(hasLift(k3,v)&&!v.awaitKrok,'a lift is queued, not begun');
+  const o3={type:'move',x:q.x-100,y:q.y,post:'def'};B.giveOrder(v,o3,false);
+  ok(!hasLift(k3,v)&&!k3.orders.some(o=>o.type==='drop'),'a new order without Shift strikes the lift and its set-down');
+  ok(v.orders[0]===o3,'and the new order is the unit order');}
+{const G4=fresh(2929),q=landPt(G4,300,900),v=B.makeUnit('tank',q.x,q.y);G4.units.push(v);const k4=G4.kroks[0];
+  B.krokOrder(k4,{type:'move',x:(k4.x+q.x)/2,y:(k4.y+q.y)/2+150},false);B.krokOrder(k4,{type:'lift',unit:v,keep:true},true);
+  B.giveOrder(v,{type:'move',x:q.x-100,y:q.y,post:'def'},false);
+  ok(hasLift(k4,v),'a lift that keeps the orders is not struck');}
 done();

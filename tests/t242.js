@@ -30,5 +30,5 @@ const lifted=(seed,n)=>{const G=fresh(seed),p=landPt(G,300,900),us=[];for(let i=
 {const src=L.source(),a=src.indexOf('\nfunction groupOrder('),body=src.slice(a,src.indexOf('\n}\n',a));
   ok(!/for\(const u of us\)if\(u\.awaitKrok\)cancelLift\(u\);/.test(body),'groupOrder no longer lets go of the lifts before its filters and questions');
   const s=src.indexOf('\nfunction giveOrder('),gb=src.slice(s,src.indexOf('\n}\n',s));
-  ok(/if\(u\.awaitKrok&&!append\)cancelLift\(u\);/.test(gb),'giveOrder lets go of a lift only without Shift');}
+  ok(/if\(!append\)\{if\(u\.awaitKrok\)cancelLift\(u\);else cancelPendLift\(u\);\}/.test(gb),'giveOrder lets go of a lift only without Shift');}
 done();
