@@ -44,3 +44,10 @@ Sessionen 19 dec nådde ett annat konto i Docs- och artefaktverktygen, så detta
 - Leaks after 317 built (0650f2d, t247): kSeen/kFoes. Target selection left as a question on 317.
 - 304 (c9bb134), 101 narrow layout (0dd0fa2), rest of 294 (b009ab8) built. New issues 321 (sandbox GETINGs stop at radio edge) and 322 (question: GÄDDA leaves after the first reloaded missile). Branch artifact at fe9373b.
 - Left before main: Magnus playtests (also the narrow layout on a phone), open questions 312, 313, 314, 317 (targeting), 322.
+
+## Night 20 to 21 Dec (branch claude/natt-21dec)
+
+- New branch from 576de46; the granskning-19dec artifact is untouched. Branch artifact "Uppdrag Arkipelag (gren natt-21dec)": https://claude.ai/artifact/KRq9TCFMzi63VtYB8pDKDH (slug 953c0468-0989-4d54-af14-82668134b580, downloads declared).
+- Built: 321 and 323 (d242278, t248), 320 per-pass GPU time and tests/bench.js (af4cf47, no baseline committed: the display slept), 173 GPU memory (af4cf47, 62b24fd, t249, tests/minne.js), 191 end screen alarm figures (493f258, t250), 206 first step (27f0bc2, bot aims at the centre in Halshuggning, still 0 of 10).
+- Read-only merge sweep of issues below 209: `.claude/natt-21dec/sweep.md`. Morning report: `.claude/natt-21dec/morgonrapport.md`.
+- Suggested: playtest and merge natt-21dec (it contains granskning-19dec).
