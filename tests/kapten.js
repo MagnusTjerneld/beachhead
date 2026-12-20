@@ -53,6 +53,13 @@ function knownShare(G,p,r){const g=B.W.baseGrid;let n=0,k=0;
 function lowShare(G,p,r){const W=B.W,c=10,g=W.baseGrid;let n=0,k=0;
   for(let y=p.y-r;y<=p.y+r;y+=c*2)for(let x=p.x-r;x<=p.x+r;x+=c*2){if(Math.hypot(x-p.x,y-p.y)>r||x<0||y<0||x>=2200||y>=2200)continue;const i=B.cellIdx(x,y);if(g[i]<=1)continue;n++;if(B.knownLo(i))k++;}
   return n?k/n:1;}
+/* issue 206 (Magnus 17 nov: the bot learns the missions, so their time limits can be measured): Halshuggning first. Only the command
+   centre counts ("Resten av ön behöver inte tas"), so the points the wing and the BÄVER go for are the centre alone once it is known
+   (seen, or never hidden), and until then the middle of the dashed search ring the chart draws (G.misRing). Barriers and mines on the
+   way are taken as before. The other missions are played as Frita ön for now */
+const HALS=G=>G.mission==='halshugg';
+const cenOf=G=>G.relays.find(r=>r.type==='central');
+const goalRel=(G,r)=>!HALS(G)||r.type==='central';
 return function tick(G){
   const K=G.kap||(G.kap={seenAt:{},done:{},scan:null,tgt:null,hTgt:null,bound:null});
   const alive=G.units.filter(u=>!u.dead&&u.kind!=='mus');
@@ -111,7 +118,7 @@ return function tick(G){
     const near=threatNear;
     const safe=p=>(d(p,L0)<250||(vc0&&d(p,vc0)<300))&&lowShare(G,p,100)>=.6;
     const covered=b=>tanks.filter(t=>!busySvc(t)&&b.sides.some(sd=>sd.z!==b.far&&d(t,sd)<300)).length>=2;
-    const job=[...G.relays.filter(r=>!r.captured&&(!r.hid||r.seen)&&!r.guards.some(id=>G.enemies.find(x=>x.id===id&&!x.dead))).map(r=>({type:'capture',relay:r,at:r})),
+    const job=[...G.relays.filter(r=>goalRel(G,r)&&!r.captured&&(!r.hid||r.seen)&&!r.guards.some(id=>G.enemies.find(x=>x.id===id&&!x.dead))).map(r=>({type:'capture',relay:r,at:r})),
       /* a barrier with the VARG beside it is blown under their cover (ö 1490: a stridsvagn seen behind S1 kept the BÄVER off it and the
          wing could not reach the stridsvagn, for 20 minutes) */
       ...G.barriers.filter(b=>!b.cleared&&((!near(b,5)&&!b.sides.some(sd=>sd.z!==b.far&&near(sd,5)))||covered(b))).map(b=>({type:'clear',barrier:b,at:b,cov:covered(b)})),
@@ -188,10 +195,12 @@ return function tick(G){
   if(K.bound&&G.time-K.bound.t<60&&ready.some(t=>d(t,K.bound)>40)){K.why='på väg';return;}
   /* issue 119: a point the wing stands beside is held until the BÄVER has taken it; before, the wing left it for the next objective (the
      nearest outside 80 m), came back to it and left again every 8 s for twenty minutes on 2718. With no BÄVER alive or built it moves on */
-  {const hold=G.relays.find(r=>!r.captured&&(!r.hid||r.seen)&&d(r,vc)<=80);
+  {const hold=G.relays.find(r=>goalRel(G,r)&&!r.captured&&(!r.hid||r.seen)&&d(r,vc)<=80);
    if(hold&&(en||cnt('eng')>0)){K.why='håller punkten';return;}}
-  const objs=[...G.relays.filter(r=>!r.captured&&(!r.hid||r.seen)).map(r=>({x:r.x,y:r.y})),...G.barriers.filter(b=>!b.cleared).flatMap(b=>b.sides.filter(s=>s.z!==b.far).map(s=>({x:s.x,y:s.y})))]
+  const cn=HALS(G)&&cenOf(G),ring=cn&&!cn.captured&&cn.hid&&!cn.seen&&G.misRing?[{x:G.misRing.x,y:G.misRing.y,goal:1}]:[];/* issue 206: the search ring while the centre is unknown */
+  let objs=[...ring,...G.relays.filter(r=>goalRel(G,r)&&!r.captured&&(!r.hid||r.seen)).map(r=>({x:r.x,y:r.y,goal:HALS(G)?1:0})),...G.barriers.filter(b=>!b.cleared).flatMap(b=>b.sides.filter(s=>s.z!==b.far).map(s=>({x:s.x,y:s.y})))]
     .filter(o=>d(o,vc)>80&&reach(vc.x,vc.y,o.x,o.y)).sort((a,b)=>d(a,vc)-d(b,vc));
+  if(objs.some(o=>o.goal))objs=objs.filter(o=>o.goal);/* issue 206: in Halshuggning the goal, when it can be reached; barriers only when it cannot */
   if(!objs.length){K.why='inget mål';return;}
   /* the first objective whose next bound is clear of seen ground weapons; a weapon the VARG cannot get at that closes every way on is
      left to the HÖK (ö 1490: bunker T6 behind barrier S2 held all four VARG still for 25 minutes) */
