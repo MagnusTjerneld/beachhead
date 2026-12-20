@@ -2519,7 +2519,7 @@ function beachState(){const B=WORLD.beach,H=G.harbor;
   if(H&&H.secured)return{ok:false,why:'Hamnen är tagen'};
   if(!B)return{ok:false,why:'Stranden är för brant och grund för HMS Birka'};
   const z=WORLD.zones.land,line=beachLine(B).concat([B.tip]);
-  for(const e of G.enemies){if(e.dead||!e.seen)continue;
+  for(const e of kFoes(()=>true)){/* issue 317 leaks */
     if(WORLD.zid[cellIdx(e.lx,e.ly)]===z)return{ok:false,why:ename(e)+' finns kvar i strandens sektor',e};
     const r=Math.max(e.range||0,airR(e)||0);if(routeD(line,e.lx,e.ly)<r+16)return{ok:false,why:ename(e)+' når Birkas väg in',e};}
   return{ok:true,why:'Stranden är säkrad'};}
@@ -2922,7 +2922,7 @@ function landScouted(x,y){const R=HOKLAND.scoutR,K=G.known,B=WORLD.baseGrid,cx=M
     if(K[i]||B[i]===DEEP||B[i]===SHAL)continue;if(Math.hypot(gx*CELL+5-x,gy*CELL+5-y)<=R)return false;}
   return true;}
 /* the known enemy whose weapon, against the ground or the air, reaches x,y with HOKLAND.threatM to spare, or null */
-function landThreat(x,y){for(const e of G.enemies){if(e.dead||!e.seen||e.kind==='kust')continue;
+function landThreat(x,y){for(const e of kFoes(f=>f.kind!=='kust')){/* issue 317 leaks */
   const r=Math.max(e.canGround?e.range||0:0,e.canAir?airR(e)||0:0);if(r&&Math.hypot(x-e.lx,y-e.ly)<r+HOKLAND.threatM)return e;}return null;}
 /* why HÖK u cannot set down at x,y, or null: open, firm and fairly level ground, scouted around, clear of buildings and of the reach of known enemies */
 function landWhy(u,x,y,terr){/* terr: the ground alone, without what is scouted and what is known (the crew's placement, issue 124) */
@@ -3074,7 +3074,7 @@ function vargFoam(u,x,y,v){const F=u.wf||(u.wf=[]);if(v<3)return;
   for(let i=0;i<n;i++){if(F.length>=24)F.shift();const R=k=>hash2(T,u.wfH+i*4+k,977),l=(R(0)-.5)*(2.4+f*2.2+rt*2),b=R(1)*1.4;
     F.push({x:x-c*b-s*l,y:y-s*b+c*l,t:G.time,o:.32+.28*f,g:1.7+f*1.5+R(2),r:R(3)*TAU});}}
 /* how far a known enemy reaches the boat: its reach, GADDA.threat m more, and GADDA.mob m more for troops and vehicles that move */
-const gaddaFoes=()=>G.enemies.filter(e=>!e.dead&&e.seen&&(e.canGround&&e.range||e.seaRange));/* the known guns GÄDDA must keep clear of, the coast artillery by its seaRange (issue 170) */
+const gaddaFoes=()=>kFoes(e=>e.canGround&&e.range||e.seaRange);/* issue 317 leaks *//* the known guns GÄDDA must keep clear of, the coast artillery by its seaRange (issue 170) */
 const gReach=e=>(e.seaRange||e.range)+GADDA.threat+(e.mobile?GADDA.mob:0);/* the coast artillery by its reach over the sea */
 /* issue 232: how far (x,y) lies outside a known enemy's reach, negative inside. The coast artillery fires only in its cone (kustSees, issue 172),
    which is set once when the island is made, so behind the cone the margin is the distance to the cone's edges less GADDA.threat; the bunker's
@@ -3968,7 +3968,7 @@ const pathPost=(u,p)=>u.kind==='eng'?'wary':p;
 function costFor(post,tgt,w,unk){
   const g=WORLD.grid,road=WORLD.road;
   let dz=null;
-  const av=G.enemies.filter(e=>!e.dead&&e.seen&&(post==='wary'||e.avoid||(tgt&&e!==tgt&&e.canGround)));
+  const av=kFoes(e=>post==='wary'||e.avoid||(tgt&&e!==tgt&&e.canGround));/* issue 317 leaks */
   if(av.length){
     dz=new Float32Array(GW*GH);
     for(const e of av){const r=e.range+15;const x0=Math.max(0,Math.floor((e.lx-r)/CELL)),x1=Math.min(GW-1,Math.floor((e.lx+r)/CELL)),y0=Math.max(0,Math.floor((e.ly-r)/CELL)),y1=Math.min(GH-1,Math.floor((e.ly+r)/CELL));
@@ -4403,7 +4403,7 @@ function move(u,dt){
            RTB_WAY.k times the plain way (and RTB_WAY.add m longer) is not driven, nor a way through a known gun's reach; the VARG waits out of reach and asks for BÄVER or the
            plain way. Driving home is the unit's own safety decision, on Offensiv too */
         if(home){const pl=astar(u.x,u.y,tx,ty,pass,costFor(pathPost(u,o.post))),L=p=>{let t=0,q=u;for(const r of p){t+=Math.hypot(r.x-q.x,r.y-q.y);q=r;}return t;};
-          const thru=p=>!!p&&G.enemies.some(f=>!f.dead&&f.seen&&f.canGround&&p.some(r=>Math.hypot(r.x-u.x,r.y-u.y)>35&&Math.hypot(r.x-f.lx,r.y-f.ly)<f.range));
+          const thru=p=>!!p&&kFoes(f=>f.canGround).some(f=>p.some(r=>Math.hypot(r.x-u.x,r.y-u.y)>35&&Math.hypot(r.x-f.lx,r.y-f.ly)<f.range));
           /* issue 310 (Magnus 20 dec): a VARG already in reach and under fire does not wait; it drives out at once, to the nearest spot
              out of reach (escapePt) and from there on home; with no such spot near, by the way round the threats (or the plain way) */
           const under=G.time-(u.lastHit??-99)<3;
@@ -4412,7 +4412,7 @@ function move(u,dt){
           else if(under&&pl&&(!pth||thru(pth)||L(pth)>Math.max(L(pl)*RTB_WAY.k,L(pl)+RTB_WAY.add))){const p=escapePt(u);u.unsafeWait=false;
             if(p){o.via=p;u.path=null;u.pathFor=null;return;}pth=pth||pl;}/* the way that keeps out of reach where it can, which leaves it soonest */
           else if(pl&&(!pth||thru(pth)||L(pth)>Math.max(L(pl)*RTB_WAY.k,L(pl)+RTB_WAY.add))){const lp=L(pl),lr=pth?L(pth):0,km=m=>(m/1000).toFixed(1).replace('.',',')+' km',hm=svcHome(u),b=fieldMedic(u),
-              by=G.enemies.filter(f=>!f.dead&&f.seen&&f.canGround&&pl.some(r=>Math.hypot(r.x-f.lx,r.y-f.ly)<f.range)).slice(0,3).map(ename);
+              by=kFoes(f=>f.canGround).filter(f=>pl.some(r=>Math.hypot(r.x-f.lx,r.y-f.ly)<f.range)).slice(0,3).map(ename);
             u.path=null;u.pathFor=null;u.waitT=0;u.unsafeWait=true;u.safeT=G.time+5;u.state=u.waitTxt='Väntar: raka vägen till '+(hm?hm.name:'HMS Birka')+' går genom '+(by.length?by.join(' och '):'kända hot');
             if(!o.wayTold){o.wayTold=1;say(u,'Raka vägen till '+(hm?hm.name:'HMS Birka')+' är '+km(lp)+' men går genom räckhåll för '+(by.length?by.join(' och '):'kända hot')+(pth&&!thru(pth)?', och vägen runt är '+km(lr)+', mest över ospanad mark':', och ingen väg runt håller sig utanför')+'. Väntar här.',
               [{l:'Kör raka vägen',f:()=>{o.direct=true;u.unsafeWait=false;u.path=null;}},...(b?[{l:'Möt '+b.name,f:()=>{u.orders[0]={type:'move',x:b.x,y:b.y,post:'def',toRep:b.id};u.rtb=false;u.unsafeWait=false;u.path=null;}}]:[])],false,()=>!u.dead&&u.unsafeWait&&u.orders[0]===o);}
@@ -4493,6 +4493,11 @@ const deadHid=e=>e.dead&&!e.knownDead&&!!e.ghost,deadQuiet=e=>e.dead&&!e.knownDe
 /* issue 317: the known air threats the flight paths of HÖK and KROK keep clear of are the ones the player knows: one that died unseen
    is avoided where the chart still has it (e.ghost) until its death is known; axk/ayk give the place to avoid */
 const airSeen=e=>e.seen&&e.canAir&&(!e.dead||deadHid(e)),axk=e=>e.dead?e.ghost.x:e.lx,ayk=e=>e.dead?e.ghost.y:e.ly;
+/* the same rule for every known threat the player's side plans around (the leaks listed on issue 317: KROK's manual warning, salvage,
+   ground routes, firing spots, HÖK's landing, GÄDDA, Birka's beach): kSeen is an enemy the player believes alive, kFoes the known threats
+   matching pred, one that died unseen as a view at the place the chart still has it (lx, ly) with its last reported hull (hp) */
+const kSeen=e=>e.seen&&(!e.dead||deadHid(e)),kView=e=>e.dead?Object.assign(Object.create(e),{lx:e.ghost.x,ly:e.ghost.y,hp:e.lhp??e.maxhp}):e,
+  kFoes=pred=>{const r=[];for(const e of G.enemies)if(kSeen(e)&&pred(e))r.push(kView(e));return r;},wreckHid=w=>!!(w.of&&deadQuiet(w.of));
 /* issue 256: an own unit in contact, or a taken point, sees the place an enemy died, or the place where the chart still has it */
 function deadSeen(e){const K=KNOW.on,ps=[{id:'D'+e.id,kind:e.kind,cls:e.cls,x:e.x,y:e.y}];if(e.ghost)ps.push({id:'G'+e.id,kind:e.kind,cls:e.cls,x:e.ghost.x,y:e.ghost.y});
   for(const P of ps){for(const u of G.units){if(u.dead||u.carried||!(K?contactOf(u):netOf(u)))continue;const r=Math.min(u.vision,u.air?HIDE_AIR*2:120)*.8;if(dist(u,P)<r&&sees(u,P))return true;}
@@ -5200,7 +5205,7 @@ const FIRE={cap:2,add:300,gap:25,unk:1.5,expW:300,slack:.5,thin:60};
 function wayCost(u,e,visit){const N=GW*GH,C=new Float32Array(N).fill(Infinity),L=new Float32Array(N),P=new Int32Array(N).fill(-1),c0=costFor('off'),dz=new Float32Array(N),s0=cellIdx(u.x,u.y),H=new Heap(),X0=s0%GW,Y0=(s0/GW)|0,
     cf=n=>c0(n)+dz[n],
     passTank=n=>PT(n)||Math.abs(n%GW-X0)<=2&&Math.abs(((n/GW)|0)-Y0)<=2;
-  for(const f of G.enemies){if(f===e||f.dead||!f.seen||!f.canGround)continue;const r=f.range+15,w=6*f.hp/f.maxhp,x0=Math.max(0,Math.floor((f.lx-r)/CELL)),x1=Math.min(GW-1,Math.floor((f.lx+r)/CELL)),y0=Math.max(0,Math.floor((f.ly-r)/CELL)),y1=Math.min(GH-1,Math.floor((f.ly+r)/CELL));
+  for(const f of kFoes(g=>g!==e&&g.canGround)){/* issue 317 leaks */const r=f.range+15,w=6*f.hp/f.maxhp,x0=Math.max(0,Math.floor((f.lx-r)/CELL)),x1=Math.min(GW-1,Math.floor((f.lx+r)/CELL)),y0=Math.max(0,Math.floor((f.ly-r)/CELL)),y1=Math.min(GH-1,Math.floor((f.ly+r)/CELL));
     for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++)if(Math.hypot(gx*CELL+5-f.lx,gy*CELL+5-f.ly)<r)dz[gy*GW+gx]+=w;}
   C[s0]=0;H.push(s0,0);
   /* the cost is rounded to C's 32 bits before it is compared (provspel ö 2929 kp04, Magnus 9 nov, issue 166): a cost compared in 64 bits
@@ -5216,7 +5221,7 @@ function wayCost(u,e,visit){const N=GW*GH,C=new Float32Array(N).fill(Infinity),L
    cells, the first VARG took one and the other three dropped the order). full: there were spots, but the others have them all */
 function fireSpot(u,o){const a=fireSpot1(u,o,FIRE.gap);if(!a.none||!a.crowd)return a;const b=fireSpot1(u,o,CELL*.7);if(b.none&&b.crowd)b.full=true;return b;}
 function fireSpot1(u,o,gap){const e=o.enemy;let crowd=0;
-  const R=Math.min(effRange(u)*.85,e.visibleNow?1e9:u.vision*.9),others=G.enemies.filter(f=>f!==e&&!f.dead&&f.seen&&f.canGround),
+  const R=Math.min(effRange(u)*.85,e.visibleNow?1e9:u.vision*.9),others=kFoes(f=>f!==e&&f.canGround),/* issue 317 leaks */
     reach=q=>others.filter(f=>Math.hypot(q.x-f.lx,q.y-f.ly)<f.range+20),
     taken=G.units.filter(v=>v!==u&&!v.dead&&v.orders[0]&&v.orders[0].type==='attack'&&v.orders[0].enemy===e&&v.orders[0].arc).map(v=>v.orders[0].arc);
   let best=null,bs=Infinity,far=0,W=null;
@@ -6467,9 +6472,9 @@ const ageTxt=a=>a<90?Math.max(1,Math.round(a))+' s':Math.round(a/60)+' min';
 /* where and when an enemy was last seen, for a line that names it: "sedd nu, 229 m bort" or "senast sedd för 4 min sedan i ruta E5, 229 m bort" */
 function seenWhere(e,p){const d=Math.round(Math.hypot(e.lx-p.x,e.ly-p.y))+' m bort';if(e.shown||e.visibleNow)return 'sedd nu, '+d;const a=G.time-(e.repT??e.seenT??G.time);
   return 'senast sedd för '+ageTxt(a)+' sedan i ruta '+sq(e.lx,e.ly)+', '+d;}
-function wreckWhy(k,w){const e=airDanger(k,w.x,w.y)||G.enemies.find(f=>!f.dead&&f.seen&&Math.hypot(f.lx-w.x,f.ly-w.y)<=(f.kRange||airR(f))+20);
+function wreckWhy(k,w){const e=airDanger(k,w.x,w.y)||G.enemies.find(f=>kSeen(f)&&Math.hypot(axk(f)-w.x,ayk(f)-w.y)<=(f.kRange||airR(f))+20);/* issue 317 leaks */
   return e?'Högen ligger inom räckhåll för '+ename(e):!isKnown(w.x,w.y)?'Okänt område':'Ingen spanad väg dit';}
-function wreckSafe(w){return isKnown(w.x,w.y)&&!!krokReach()[cellIdx(w.x,w.y)]&&G.enemies.every(e=>e.dead||!e.seen||Math.hypot(e.lx-w.x,e.ly-w.y)>(e.kRange||airR(e))+20);}
+function wreckSafe(w){return isKnown(w.x,w.y)&&!!krokReach()[cellIdx(w.x,w.y)]&&G.enemies.every(e=>!kSeen(e)||Math.hypot(axk(e)-w.x,ayk(e)-w.y)>(e.kRange||airR(e))+20);}/* issue 317 leaks */
 /* BÄVER tows scrap (issue 123, Magnus 3 nov): it drags a pile on land to where KROK can fetch it clear of air defence, at TOW.slow of
    its speed. Everything KROK lifts can be towed (the mission's vehicle too), but not the downed crew, who walk. Shot at, lifted or given
    another order, BÄVER lets go and the pile stays where it was left; the order, if kept for later (service), couples again */
@@ -6511,16 +6516,16 @@ function wreckScouted(w){if(w.scV===G.knownV&&w.scG===G)return w.scOK;let n=0,k=
    Magnus, bärga på Offensiv: an order given in the pile's menu waited for safety whatever the stance, and switching to Offensiv did
    nothing until the order was given again) */
 function krokPick(k){
-  const free=G.wrecks.filter(w=>!w.claimed&&w.kind!=='bjorn');/* a BJÖRN wreck is too heavy for KROK (issue 92) */
+  const free=G.wrecks.filter(w=>!w.claimed&&w.kind!=='bjorn'&&!wreckHid(w));/* issue 317 leaks: not a wreck the chart hides *//* a BJÖRN wreck is too heavy for KROK (issue 92) */
   for(const id of G.krokQ){const w=free.find(x=>x.id===id);if(w&&(wreckSafe(w)||k&&k.post==='off'))return w;}
   if(!G.krokAuto)return null;
   let best=null,bd=1e9;for(const w of free){if(!wreckSafe(w)||!wreckScouted(w))continue;const d=dist(w,CARRIER);if(d<bd){bd=d;best=w;}}return best;
 }
 function krokWait(k){
-  const free=G.wrecks.filter(w=>!w.claimed&&w.kind!=='bjorn');
+  const free=G.wrecks.filter(w=>!w.claimed&&w.kind!=='bjorn'&&!wreckHid(w));
   if(G.krokQ.some(id=>free.some(w=>w.id===id)))return{st:'Väntar: beställt vrak ligger i hotat eller ospanat område',key:'q',msg:'Beställningen ligger i ett område med kända hot eller utan spanad väg dit. Väntar.',acts:k?[{l:'Offensiv och hämta ändå',f:()=>{k.post='off';G.krokMsg=null;}}]:null};
   if(G.krokAuto&&free.length&&!free.some(w=>isKnown(w.x,w.y)))return{st:'Väntar: inget material i spanat område',key:'u',msg:'Väntar på spaning. Inget material i område vi har sett.'};
-  if(G.krokAuto&&free.length&&!free.some(w=>isKnown(w.x,w.y)&&G.enemies.every(e=>e.dead||!e.seen||Math.hypot(e.lx-w.x,e.ly-w.y)>(e.kRange||airR(e))+20)))return{st:'Väntar: vrak i områden med kända hot',key:'a',msg:'Det finns material att hämta, men inte i säkra områden. Väntar.'};
+  if(G.krokAuto&&free.length&&!free.some(w=>isKnown(w.x,w.y)&&G.enemies.every(e=>!kSeen(e)||Math.hypot(axk(e)-w.x,ayk(e)-w.y)>(e.kRange||airR(e))+20)))return{st:'Väntar: vrak i områden med kända hot',key:'a',msg:'Det finns material att hämta, men inte i säkra områden. Väntar.'};
   if(G.krokAuto&&free.some(w=>wreckSafe(w)))return{st:'Väntar: området runt materialet är inte spanat',key:'s',msg:'Material i sikte, men terrängen runt det är inte spanad. Spana runt högen eller beställ hämtningen själv.'};
   if(G.krokAuto&&free.length)return{st:'Väntar: ingen spanad väg till materialet',key:'r',msg:'Det finns material i spanat område, men ingen spanad och säker väg dit.'};
   if(false)return{st:'',key:'a',msg:'Det finns material att hämta, men inte i säkra områden. Väntar.'};
@@ -6736,8 +6741,8 @@ function krokManual(k,dt,sp){
   if(k.landed){k.landed=false;if(k.orders[0]&&k.orders[0].type==='crewland')k.orders.shift();}
   k.heading+=CTRL.steer*1.7*dt;const v=sp*CTRL.thr*(CTRL.thr<0?.4:1);
   k.x=clamp(k.x+Math.cos(k.heading)*v*dt,6,WW-6);k.y=clamp(k.y+Math.sin(k.heading)*v*dt,6,WH-6);k.path=null;
-  const th=G.enemies.find(e=>!e.dead&&e.seen&&e.canAir&&dist(e,k)<rVs(e,k));
-  if(th&&G.time-(k.warnT||0)>6){k.warnT=G.time;say(k,'Inom räckhåll för '+ename(th)+' i ruta '+sq(th.x,th.y)+'.');}
+  const th=G.enemies.find(e=>airSeen(e)&&Math.hypot(axk(e)-k.x,ayk(e)-k.y)<rVs(e,k));/* issue 317 leaks: where the player knows it, alive until its death is known */
+  if(th&&G.time-(k.warnT||0)>6){k.warnT=G.time;say(k,'Inom räckhåll för '+ename(th)+' i ruta '+sq(axk(th),ayk(th))+'.');}
   if(k.carry&&dist(k,k.pad)<10){k.dropT=(k.dropT||0)+dt;if(k.dropT>=KROK_DROP){const w=k.carry;G.res+=w.value;G.salvaged+=w.value;if(w.own)G.salvagedOwn+=w.value;say(k,'Bärgat: '+wlabel(w)+'. +'+w.value+' material.');misGot(w);k.carry=null;k.dropT=null;}}else if(k.carry)k.dropT=null;
   const a=k.mAct;k.low=!!a;
   if(!a){k.status='Manuell flygning'+(k.cargo?' med '+k.cargo.name:k.carry?' med last':'');return;}
@@ -6780,12 +6785,12 @@ function killKrok(k){
 }
 /* known ground threats as a cell mask, rebuilt when a contact is seen, dies or (mobile) moves on */
 let gtKey='',gtMask=null;
-function groundThreat(){const L=G.enemies.filter(e=>!e.dead&&e.seen&&e.canGround);const key=L.map(e=>e.id+(e.mobile?':'+Math.round(e.lx/20)+','+Math.round(e.ly/20):'')).join('|');
+function groundThreat(){const L=kFoes(e=>e.canGround);/* issue 317 leaks */const key=L.map(e=>e.id+(e.mobile?':'+Math.round(e.lx/20)+','+Math.round(e.ly/20):'')).join('|');
   if(key===gtKey&&gtMask)return gtMask;const m=new Uint8Array(GW*GH);
   for(const e of L){const r=e.range+15,r2=r*r,x0=Math.max(0,Math.floor((e.lx-r)/CELL)),x1=Math.min(GW-1,Math.floor((e.lx+r)/CELL)),y0=Math.max(0,Math.floor((e.ly-r)/CELL)),y1=Math.min(GH-1,Math.floor((e.ly+r)/CELL));
     for(let gy=y0;gy<=y1;gy++){const dy=gy*CELL+5-e.ly;for(let gx=x0;gx<=x1;gx++){const dx=gx*CELL+5-e.lx;if(dx*dx+dy*dy<r2)m[gy*GW+gx]=1;}}}
   gtKey=key;gtMask=m;return m;}
-const threatAt=(x,y)=>G.enemies.find(e=>!e.dead&&e.seen&&e.canGround&&Math.hypot(e.lx-x,e.ly-y)<e.range+15)||null;
+const threatAt=(x,y)=>kFoes(e=>e.canGround).find(e=>Math.hypot(e.lx-x,e.ly-y)<e.range+15)||null;/* issue 317 leaks */
 /* where KROK may set a ground vehicle down for that vehicle's own request: secured land (secureMask) the KROK can reach without a known air threat,
    outside the reach of known ground threats, from where the vehicle can drive to the target on safe ground. Nearest to the target first. */
 function safeLZ(u,tx,ty){
@@ -7395,7 +7400,7 @@ function testfall(id){const T=TESTFALL.find(t=>t.id===id);if(!T)return false;if(
     if(G.selIds.length)setSel(G.selIds);if(G.tfPing)ping(G.tfPing.x,G.tfPing.y);cardIds='';renderLog();uiTick(true);}
   say(null,'Testfall: '+T.t+'. '+T.note+' Spelet står pausat; mellanslag startar.');return true;}
 function testfallDialog(){recAsk('Testfall ur testplanen. Spelet du har på gång avbryts; ett testfall startar pausat med en rad i loggen om vad du ska pröva.',[...TESTFALL.map(T=>[T.t,()=>testfall(T.id)]),['Avbryt',null]]);}
-if(typeof globalThis!=='undefined')globalThis.__BH={haltSel,canSee,crewWay,missionOf,MIS_W,TLINE,tlBuild,tlAdd,KNOW,AIRSCOUT,contactOf,contactTick,contactFlush,dryFor,REC,recEv,MIS_CFG,crewPatT,gaddaExposed,gaddaHome,gaddaFoes,engageHold,resetFor,benchDone,BOOTQ,PHOTO,say,noContact,noNet,unscoutedNear,askText,askActs,wayCost,fireSpot,RTB_WAY,callHints,kustBoom,kustPortal,scenFit,krokPath,capPath,hullX,mastKeep,wreckWhy,spotFail,CAP,setCap,capTick,capRead,capUp,capLevel,capStation,capAlert,FERRY,FERRY_HULL,mkFerry,scenSitesF,scenFerryBerths,scenDrive,scenFerryLane,scenFerryRoad,scenFerryLand,scenFerryEta,scenFerryShut,scenOfKey,scenKeyOf,scenQuay,scenWet,BJORN,ENG2,isBj,armorF,buildLock,buildCost,startUpgrade,upgradable,applyV2,bjornSpot,krokPick,krokHookTarget,resolveShot,mineTick,unlocked,moveCarrier,updateEnemy,bargSpot,bargLine,setDefense,TANKER_HULL,OIL,scenBerths,mkCisternS,mkOilWorks,oilSegD,KUST_ISLE,KUST,kustIsle,kustShut,kustCone,inKustCone,kustSees,kustZero,kustIsleTick,misBrief,killEnemy,navHmap,depOK,shoot,mkKraftverk,mkCistern,mkPumphus,mkTanker,get WORLD(){return WORLD;},passTank,costFor,smooth,astarCells,lineOK,pathPost,snowFireK,FIRE_SNOW,birkaPatrol,BIRKA_PATROL,scenShipStart,scenShore,misCell,misOpen,misNear,SCEN,SCEN_CFG,scenTick,scenSites,scenTankerPlan,scenSetup,scenStepNow,scenFire,scenGoal,scenWin,selUnits,CREW,isCrew,crewCan,crewU,crewTick,crewBoard,crewOff,crewFetch,crewStill,crewTip,krokCrewLand,stowed,airR,RAMP,rampReach,onDeck,fetchTick,selfItems,playOn,gaddaGo,gaddaYield,gaddaBirkaMask,birkaSweep,unitById,gaddaFire,gaddaFirePt,musWait,ppLevels:n=>{if(EPP){EPP.N=n;EPP.w=0;}},banaHash,banaParse,banaWhen,gaddaRoute,gaddaPiece,drawDoctrine,MISSION,repairCand,fieldMedic,passLand,TOW,towOrder,towSafePt,towSet,towTick,towable,ENEMY_SHARE,shareTip,shareHint,get TF(){return TF;},CALLSIGN,callTag,nextCall,numberUnits,killUnit,BARG,bargLine,bargTime,misLimit,misSeen,misTick,landWhy,landSpot,landScouted,landThreat,HOKLAND,aloft,elevOK,goRtb,getingAim,getingStrike,rKnown,groupAll,asmtOf,newGrp,hokAim,HOK_AA,WRING,harborGo,misBriefText:F=>misBriefText(F),briefFacts:()=>briefFacts(),hides,airSeeR,resSave,resLoad,resultOf,finishResult,resBest,get R3(){return R3;},get EFTER(){return EFTER;},get EPP(){return EPP;},get BENCH(){return BENCH;},benchNext:()=>benchNext(),groundY:(x,z)=>groundY(x,z),get LANDING(){return WORLD.landing;},fxBoom:(...a)=>fxBoom(...a),fxFire:(...a)=>fxFire(...a),DECK_Y,CRANE,cranePose,gaddaShoal,krokDefault,haltSel,autoLift,damagedV,krokCanLift,repCap,cancelLift,launch,gaddaAt,gaddaBerth,gaddaNetPt,ROBOT,BOAT,gaddaPhys,WIN,COAST,checkWin,GADDA,gaddaFree,gaddaManual,CTRL,gaddaDown,gaddaTick,gaddaOrder,gaddaForm,gaddaRearm,gaddaSpot,seaPass,atBirkaSide,gaddaSeeR,get BENCH(){return BENCH;},get FEEDQ(){return FEEDQ;},get FEED(){return FEED;},benchStart,MINE_PLAN,setHigh,highG,moonVec,hiHit,hiReach,get GETING(){return GETING;},reachVs,knownLo,secureMask,airCover:(x,y)=>airCover(x,y),get GW(){return GW;},unitHOf:o=>hOf(o),FIRE,fireSpot,wayCost,coverCheck,krokLegsWant,get KROK_LEGS_R(){return KROK_LEGS_R;},wreckSafe,BIRKA_AIR,inBirka,BEACH_IN,beachBerth,birkaNav,navFree,navField,routeIn,routeOut,beachClear,routeArr,beachLine,NAV,beachState,beachGo,beached,berthed,birkaMoving,beachIcon:()=>beachIcon(),birkaR,knownSafe,enemyStep,KROK_BROKE,noRes,KROK_COST,heightAt,reedsOf,surroundData,sync3D,FOCUS,AREA,areaOK,areaKnown,MAST,mastFree,workMast,LOS,LOS_CALL,losCall,SUPPORT,HEIGHT_F,sees,losClear,RANGE_F,MOVE_DEF,WEAVE,saveState,applySave,graphEnc,graphDec,KAJ,isSecured,cellIdx,servicePads,moveCarrier:(x,y,a)=>moveCarrier(x,y,a),FOREST_HIDE,SHAPE_CFG,SCOOT,SIZE_ACC,startScoot,ENEMY,TYPES,ENGAGE,engageCalc,makeEnemy,counterattack,SHAPES,HARB,birkaClear,BIRKA_MOVE,harborTick,moveCarrier,validWorld,buildWorldTry,zoneAt,elevAt,titleRoute,titleDirector,taskMarks,setSel:ids=>setSel(ids),freePad,recycle,atBirka,recycleValue,START,sendToService,homeAt,ROVER,roverOut,roverBlast,roverKey:()=>roverKey(),CTRL,SUPPORT,coverAt,ENEMY_CFG,CARRIER,inNet,RADIO,linkAt,reachR,AUTOPAUSE,setPaused,callItems,canHit,dmgMult,requestSpot,spotPoint,spotterFor,testfall,get TESTFALL(){return TESTFALL;},islandName,cancelBuild,droneRocket,callIn,callCands,rtbSel,logRows,safeLZ,airDanger,krokHook,REP,computeLock,lockedAt,mineSide,queueBuild,obstacleFor,mineFound,winLevel,decorHit,startFire,setFollowMe,stopFollowMe,capturePoint,homeFor,makeUnit,krokOrder,addWreck,lookedEmpty,harborItem,airlift,killKrok,launchTest:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'cannon','f',true,0,'cannon');f.t=f.ttl*p;},launchTestE:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'e_shell','e',true,0);f.t=f.ttl*p;},orderKrok,killStruct,manualFire,aimTarget,airPath,makeKrok,INCOME,SVC_COST,SALVAGE,STRUCT,firingPoint:(u,e)=>firingPoint(u,e),buildWorld,astar,newGame,applySave,step,giveOrder,defaultOrder,shipPos,groupOrder,setSel,assignWing,selectWing,CTRL,eyesOn,sentBackIn,netReturnPt,airThreatR,rejoinWing,groupService,BEV_SPOT,shipLocal,deckSpot,get G(){return G;},get W(){return WORLD;},unitById,nearBirkaRamp,rampDown,clearBlocker,reachFrom,barrierSide,relayGuards,relayLocked,ENG_HOLD,CAP2,capHear,obsState,obsDelay,TURRET,ARMOR,inCone,turrCone,coneClamp,coneOf,armorSide,armorOf,armorWord,strikeSide,bunkerFaces,BUNK_AIM,PATROL,patrolBack,polyLen,RETAKE,RESERVE,capHeld,capRetake,capGather,shareNote,capHold,capRelease,varvLost,mineUnfind,marchStep,hullOf,capGatherStart,capSend};
+if(typeof globalThis!=='undefined')globalThis.__BH={kFoes,kSeen,wreckHid,groundThreat,canSee,crewWay,missionOf,MIS_W,TLINE,tlBuild,tlAdd,KNOW,AIRSCOUT,contactOf,contactTick,contactFlush,dryFor,REC,recEv,MIS_CFG,crewPatT,gaddaExposed,gaddaHome,gaddaFoes,engageHold,resetFor,benchDone,BOOTQ,PHOTO,say,noContact,noNet,unscoutedNear,askText,askActs,wayCost,fireSpot,RTB_WAY,callHints,kustBoom,kustPortal,scenFit,krokPath,capPath,hullX,mastKeep,wreckWhy,spotFail,CAP,setCap,capTick,capRead,capUp,capLevel,capStation,capAlert,FERRY,FERRY_HULL,mkFerry,scenSitesF,scenFerryBerths,scenDrive,scenFerryLane,scenFerryRoad,scenFerryLand,scenFerryEta,scenFerryShut,scenOfKey,scenKeyOf,scenQuay,scenWet,BJORN,ENG2,isBj,armorF,buildLock,buildCost,startUpgrade,upgradable,applyV2,bjornSpot,krokPick,krokHookTarget,resolveShot,mineTick,unlocked,moveCarrier,updateEnemy,bargSpot,bargLine,setDefense,TANKER_HULL,OIL,scenBerths,mkCisternS,mkOilWorks,oilSegD,KUST_ISLE,KUST,kustIsle,kustShut,kustCone,inKustCone,kustSees,kustZero,kustIsleTick,misBrief,killEnemy,navHmap,depOK,shoot,mkKraftverk,mkCistern,mkPumphus,mkTanker,get WORLD(){return WORLD;},passTank,costFor,smooth,astarCells,lineOK,pathPost,snowFireK,FIRE_SNOW,birkaPatrol,BIRKA_PATROL,scenShipStart,scenShore,misCell,misOpen,misNear,SCEN,SCEN_CFG,scenTick,scenSites,scenTankerPlan,scenSetup,scenStepNow,scenFire,scenGoal,scenWin,selUnits,CREW,isCrew,crewCan,crewU,crewTick,crewBoard,crewOff,crewFetch,crewStill,crewTip,krokCrewLand,stowed,airR,RAMP,rampReach,onDeck,fetchTick,selfItems,playOn,gaddaGo,gaddaYield,gaddaBirkaMask,birkaSweep,unitById,gaddaFire,gaddaFirePt,musWait,ppLevels:n=>{if(EPP){EPP.N=n;EPP.w=0;}},banaHash,banaParse,banaWhen,gaddaRoute,gaddaPiece,drawDoctrine,MISSION,repairCand,fieldMedic,passLand,TOW,towOrder,towSafePt,towSet,towTick,towable,ENEMY_SHARE,shareTip,shareHint,get TF(){return TF;},CALLSIGN,callTag,nextCall,numberUnits,killUnit,BARG,bargLine,bargTime,misLimit,misSeen,misTick,landWhy,landSpot,landScouted,landThreat,HOKLAND,aloft,elevOK,goRtb,getingAim,getingStrike,rKnown,groupAll,asmtOf,newGrp,hokAim,HOK_AA,WRING,harborGo,misBriefText:F=>misBriefText(F),briefFacts:()=>briefFacts(),hides,airSeeR,resSave,resLoad,resultOf,finishResult,resBest,get R3(){return R3;},get EFTER(){return EFTER;},get EPP(){return EPP;},get BENCH(){return BENCH;},benchNext:()=>benchNext(),groundY:(x,z)=>groundY(x,z),get LANDING(){return WORLD.landing;},fxBoom:(...a)=>fxBoom(...a),fxFire:(...a)=>fxFire(...a),DECK_Y,CRANE,cranePose,gaddaShoal,krokDefault,haltSel,autoLift,damagedV,krokCanLift,repCap,cancelLift,launch,gaddaAt,gaddaBerth,gaddaNetPt,ROBOT,BOAT,gaddaPhys,WIN,COAST,checkWin,GADDA,gaddaFree,gaddaManual,CTRL,gaddaDown,gaddaTick,gaddaOrder,gaddaForm,gaddaRearm,gaddaSpot,seaPass,atBirkaSide,gaddaSeeR,get BENCH(){return BENCH;},get FEEDQ(){return FEEDQ;},get FEED(){return FEED;},benchStart,MINE_PLAN,setHigh,highG,moonVec,hiHit,hiReach,get GETING(){return GETING;},reachVs,knownLo,secureMask,airCover:(x,y)=>airCover(x,y),get GW(){return GW;},unitHOf:o=>hOf(o),FIRE,fireSpot,wayCost,coverCheck,krokLegsWant,get KROK_LEGS_R(){return KROK_LEGS_R;},wreckSafe,BIRKA_AIR,inBirka,BEACH_IN,beachBerth,birkaNav,navFree,navField,routeIn,routeOut,beachClear,routeArr,beachLine,NAV,beachState,beachGo,beached,berthed,birkaMoving,beachIcon:()=>beachIcon(),birkaR,knownSafe,enemyStep,KROK_BROKE,noRes,KROK_COST,heightAt,reedsOf,surroundData,sync3D,FOCUS,AREA,areaOK,areaKnown,MAST,mastFree,workMast,LOS,LOS_CALL,losCall,SUPPORT,HEIGHT_F,sees,losClear,RANGE_F,MOVE_DEF,WEAVE,saveState,applySave,graphEnc,graphDec,KAJ,isSecured,cellIdx,servicePads,moveCarrier:(x,y,a)=>moveCarrier(x,y,a),FOREST_HIDE,SHAPE_CFG,SCOOT,SIZE_ACC,startScoot,ENEMY,TYPES,ENGAGE,engageCalc,makeEnemy,counterattack,SHAPES,HARB,birkaClear,BIRKA_MOVE,harborTick,moveCarrier,validWorld,buildWorldTry,zoneAt,elevAt,titleRoute,titleDirector,taskMarks,setSel:ids=>setSel(ids),freePad,recycle,atBirka,recycleValue,START,sendToService,homeAt,ROVER,roverOut,roverBlast,roverKey:()=>roverKey(),CTRL,SUPPORT,coverAt,ENEMY_CFG,CARRIER,inNet,RADIO,linkAt,reachR,AUTOPAUSE,setPaused,callItems,canHit,dmgMult,requestSpot,spotPoint,spotterFor,testfall,get TESTFALL(){return TESTFALL;},islandName,cancelBuild,droneRocket,callIn,callCands,rtbSel,logRows,safeLZ,airDanger,krokHook,REP,computeLock,lockedAt,mineSide,queueBuild,obstacleFor,mineFound,winLevel,decorHit,startFire,setFollowMe,stopFollowMe,capturePoint,homeFor,makeUnit,krokOrder,addWreck,lookedEmpty,harborItem,airlift,killKrok,launchTest:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'cannon','f',true,0,'cannon');f.t=f.ttl*p;},launchTestE:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'e_shell','e',true,0);f.t=f.ttl*p;},orderKrok,killStruct,manualFire,aimTarget,airPath,makeKrok,INCOME,SVC_COST,SALVAGE,STRUCT,firingPoint:(u,e)=>firingPoint(u,e),buildWorld,astar,newGame,applySave,step,giveOrder,defaultOrder,shipPos,groupOrder,setSel,assignWing,selectWing,CTRL,eyesOn,sentBackIn,netReturnPt,airThreatR,rejoinWing,groupService,BEV_SPOT,shipLocal,deckSpot,get G(){return G;},get W(){return WORLD;},unitById,nearBirkaRamp,rampDown,clearBlocker,reachFrom,barrierSide,relayGuards,relayLocked,ENG_HOLD,CAP2,capHear,obsState,obsDelay,TURRET,ARMOR,inCone,turrCone,coneClamp,coneOf,armorSide,armorOf,armorWord,strikeSide,bunkerFaces,BUNK_AIM,PATROL,patrolBack,polyLen,RETAKE,RESERVE,capHeld,capRetake,capGather,shareNote,capHold,capRelease,varvLost,mineUnfind,marchStep,hullOf,capGatherStart,capSend};
 if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,deadQuiet,deadKnown,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,logBtns,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,droneRocket,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
 
 function renderLog(){
@@ -11292,7 +11297,7 @@ function pick(kind,sx,sy){
     for(const m of G.mines||[]){if(!m.found||m.hidden||m.cleared)continue;const wd=res.world?Math.hypot(res.world.x-m.x,res.world.y-m.y):1e9;const d=Math.min(near(m.x,m.y,groundY(m.x,m.y)+1),wd<m.r?0:1e9);if(d<bd){bd=d;res.mine=m;res.barrier=null;res.relay=null;res.wp=null;res.enemy=null;}}
     if(!res.enemy&&!res.relay&&!res.barrier&&!res.mine){const t2=kind==='map'?12:22;let b2=Math.min(bd,t2);
       for(const st of G.structs){if(st.dead||!isKnown(st.x,st.y))continue;const d=near(st.x,st.y,groundY(st.x,st.y)+3);if(d<b2){b2=d;res.struct=st;res.wp=null;}}
-      for(const w of G.wrecks){if(!isKnown(w.x,w.y))continue;const d=near(w.x,w.y,groundY(w.x,w.y)+1);if(d<b2){b2=d;res.wreck=w;res.struct=null;res.wp=null;}}}
+      for(const w of G.wrecks){if(!isKnown(w.x,w.y)||wreckHid(w))continue;/* issue 317 leaks */const d=near(w.x,w.y,groundY(w.x,w.y)+1);if(d<b2){b2=d;res.wreck=w;res.struct=null;res.wp=null;}}}
     if(WORLD.beach&&!res.enemy&&!res.relay&&!res.barrier&&!res.mine&&!res.struct&&!res.wreck&&!res.wp){const q=beachIcon();if(near(q.x,q.y,groundY(q.x,q.y)+2)<thr*.8)res.beach=true;}
   }
   return res;
@@ -12310,7 +12315,7 @@ function uiTick(force){
     items.forEach((x,j)=>{const c=q.children[j];if(c)c.children[1].textContent=x.i===0?Math.ceil(x.b.t)+' s':'i kö';});}
    const fb=G.fbuild[0],fv=fb?' · Fältvarv: '+(fb.paused?'står still, fiende nära':bl(fb.kind)+' '+Math.ceil(fb.t)+' s')+(G.fbuild.length>1?', '+(G.fbuild.length-1)+' i kö':''):'';$('yardStatus').textContent=sh+fv;}
   const ba=$('bAuto');ba.setAttribute('aria-pressed',String(G.krokAuto));ba.textContent=G.krokAuto?'Hämtar automatiskt':'Bara beställt';
-  const nq=G.krokQ.length,nw=G.wrecks.length,sv=G.wrecks.filter(w=>!w.claimed&&wreckSafe(w)).length;$('krokInfo').textContent=nw+' högar · '+sv+' säkra'+(nq?' · '+nq+' beställda':'');
+  const vw=G.wrecks.filter(w=>!wreckHid(w)),nq=G.krokQ.length,nw=vw.length,sv=vw.filter(w=>!w.claimed&&wreckSafe(w)).length;$('krokInfo').textContent=nw+' högar · '+sv+' säkra'+(nq?' · '+nq+' beställda':'');
   const cu=unitById(G.cam);
   {const hh=Math.floor(G.tod),mm=Math.floor((G.tod-hh)*60);$('lblMap').textContent='SJÖKORT · T+'+fmt(G.time)+' · '+fmtDay(G.doy)+' KL '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');}
   $('lblCam').textContent='KAMERA'+(cu&&!cu.dead?' · '+cu.name:'');
