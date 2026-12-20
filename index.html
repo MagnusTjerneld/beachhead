@@ -3516,7 +3516,7 @@ function gaddaTick(u,dt){
       u.state=(u.lift||0)<1?'Reser robotlådan mot '+name:'Skjuter mot '+name;return;}
     if(!o.fp||G.time>=(o.fpT||0)||Math.hypot(o.fpE.x-tx,o.fpE.y-ty)>30){o.fpT=G.time+GADDA.spotT;o.fpE={x:tx,y:ty};const sp=gaddaSpot(u,tx,ty);
       if(!sp){u.orders.shift();u.path=null;say(u,'Når inte '+name+' från vattnet: det finns inget farbart vatten inom '+u.range+' m.');return;}
-      if(!o.fp||Math.hypot(sp.x-o.fp.x,sp.y-o.fp.y)>15){o.fp=sp;u.path=null;}
+      if(!o.fp||Math.hypot(sp.x-o.fp.x,sp.y-o.fp.y)>15||Math.hypot(o.fp.x-tx,o.fp.y-ty)>u.range-2){o.fp=sp;u.path=null;}/* issue 323: a spot the target has drifted out of reach of is given up, even when the new one is near it: the boat lay 263 m from an anti-tank team for 80 s and never fired (sandbox gkust, 21 Dec) */
       if(sp.exp&&!o.expTold){o.expTold=1;say(u,'Skjutplatsen mot '+name+' nås av '+sp.exp+'. Ingen säkrare plats inom räckhåll.');}}
     if(snap){gaddaPhys(u,clamp(-(u.vf||0)*.5,-1,1),-(u.rot||0)*.5,dt);gaddaMove(u,dt);gaddaTrain(u,tx,ty);u.state='Bromsar för skott mot '+name;return;}
     const at=gaddaGo(u,o.fp.x,o.fp.y,dt,8);

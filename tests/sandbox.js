@@ -85,6 +85,9 @@ const seaArena=()=>{if(SEA)return SEA;const W=B.W,c=W.grid,land=(x,y)=>{const v=
     if(okk)SEA={D,f,n};}
   if(!SEA){console.log('hittar ingen kust för GÄDDA');process.exit(1);}return SEA;};
 const KILLER={};
+/* issue 321: the whole island is in the command net (netAll), and Birka's radio reaches all of it too, so a GETING flies to the point the
+   scenario gives it instead of stopping at the edge of Birka's 550 m (GÄDDA is no relay); clamps counts the edge stops that remain */
+const RADIO_ALL=5000;if(!sets.some(q=>q.startsWith('RADIO.birka=')))B.RADIO.birka=RADIO_ALL;
 function play(name,rep){
   const S=SC[name];Math.random=rng(1000+rep*7919);B.newGame(SEED);const G=B.G;G.running=true;G.netAll=true;G.mines=[];
   for(const b of G.barriers)if(!b.cleared){b.cleared=true;for(const c of b.cells)B.W.grid[c]=B.W.baseGrid[c];}
@@ -128,7 +131,7 @@ function play(name,rep){
   return{res,t,tankLost:deaths.filter(d=>d.kind==='tank').length,hokLost:deaths.filter(d=>d.kind==='drone').length,getSpent:G.getingSpent||0,getLost:deaths.filter(d=>d.kind==='scout').length,rtbDeaths:deaths.filter(d=>d.rtb).length,
     retreats:rtbOnce.size,kills:G.enemies.filter(e=>e.dead).length,nDef:G.enemies.length,dealt:dmg0-G.enemies.reduce((s,e)=>s+(e.dead?0:Math.max(0,e.hp)),0),
     taken:hp0-own.reduce((s,u)=>s+(u.dead?0:Math.max(0,u.hp)),0),deaths,fired:G.gaddaFired||0,down:G.gaddaDown||0,boatLost:deaths.filter(d=>d.kind==='gadda').length,
-    boatHit:own.filter(u=>u.kind==='gadda').reduce((s2,u)=>s2+(u.maxhp-(u.dead?0:u.hp)),0)};
+    boatHit:own.filter(u=>u.kind==='gadda').reduce((s2,u)=>s2+(u.maxhp-(u.dead?0:u.hp)),0),clamps:G.log.filter(l=>/utanför radioräckvidd/.test(l.text)).length};
 }
 const RTBS=[];const avg=(a,k)=>a.reduce((s,r)=>s+r[k],0)/a.length,med=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:NaN;};
 const t0=Date.now();
@@ -137,5 +140,6 @@ for(const name of which){const R=[];for(let r=0;r<REPS;r++)R.push(play(name,r));
   console.log(name.padEnd(12)+(Math.round(W.length/REPS*100)+' %').padStart(7)+(W.length?Math.round(med(W.map(r=>r.t)))+' s':'-').padStart(10)+
     avg(R,'tankLost').toFixed(2).padStart(11)+avg(R,'hokLost').toFixed(2).padStart(10)+((dead?Math.round(rd/dead*100):0)+' %').padStart(15)+avg(R,'retreats').toFixed(2).padStart(11)+
     (avg(R,'kills').toFixed(1)+'/'+R[0].nDef).padStart(15)+(avg(R,'getSpent').toFixed(2)+'/'+avg(R,'getLost').toFixed(2)).padStart(20)+(R.some(r=>r.res==='tid')?'   ('+R.filter(r=>r.res==='tid').length+' på tid)':''));
+  {const c=R.reduce((s2,r)=>s2+r.clamps,0);if(c)console.log('            varning: '+c+' order stannade vid radions gräns (issue 321)');}
   if(SC[name].sea)console.log('            GÄDDA: robotar '+avg(R,'fired').toFixed(1)+', nedskjutna '+avg(R,'down').toFixed(2)+', robotar per vinst '+(W.length?(W.reduce((s2,r)=>s2+r.fired,0)/W.length).toFixed(1):'-')+', båten förlorad '+avg(R,'boatLost').toFixed(2)+', skrovskada '+avg(R,'boatHit').toFixed(1)+' av 60');}
 console.log((RTBS.length?'de som dog i reträtt dog i median '+med(RTBS).toFixed(1)+' s efter att de vänt\n':'')+'dödande vapen: '+Object.entries(KILLER).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(', ')+'   ('+((Date.now()-t0)/1000).toFixed(0)+' s)');
