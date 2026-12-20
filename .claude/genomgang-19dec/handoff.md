@@ -41,3 +41,6 @@ Sessionen 19 dec nådde ett annat konto i Docs- och artefaktverktygen, så detta
 - 318 built (7c7052a): Halt strikes a lift KROK has not begun to fetch. Branch artifact updated to 7c7052a.
 - CLAUDE.md is now in English; everything except player-facing game text is written in English (Magnus 20 Dec).
 - WebGPU research: report and notes in `.claude/webgpu-20dec/`. Decision in issue 319 (tabled, closed not planned, triggers listed). Stage 0 is issue 320 (bench baseline), stage 1 is commented on issue 180; both for a new branch after this one reaches main.
+- Leaks after 317 built (0650f2d, t247): kSeen/kFoes. Target selection left as a question on 317.
+- 304 (c9bb134), 101 narrow layout (0dd0fa2), rest of 294 (b009ab8) built. New issues 321 (sandbox GETINGs stop at radio edge) and 322 (question: GÄDDA leaves after the first reloaded missile). Branch artifact at fe9373b.
+- Left before main: Magnus playtests (also the narrow layout on a phone), open questions 312, 313, 314, 317 (targeting), 322.
