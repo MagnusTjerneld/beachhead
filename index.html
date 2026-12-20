@@ -9770,7 +9770,7 @@ function hallTex(){if(hallTex.t)return hallTex.t;const W=512,H=732,S=H/10,c=mkCa
    at the forward end, clear of the big crane. A KROK is built on its pad, so the bay only works for it. */
 function printTick(sh,now){const gan=sh.gantry;if(!gan)return;const hd=gan.userData,b=G.build[0],busy=!!b&&G.running&&!TITLE.on,dt=Math.min(.05,now-(R3.printT||now));R3.printT=now;
   const grow=busy&&b.kind!=='krok',p=busy?clamp(1-b.t/(b.total||1),0,1):0,pk=b&&b.kind+(b.v2?':v2':'');/* BÄVER v2 is printed as v2 (issue 265) */
-  if(grow&&R3.printKind!==pk){if(R3.printM){R3.ship.remove(R3.printM);R3.ship.remove(R3.printEdge);}
+  if(grow&&R3.printKind!==pk){if(R3.printM){R3.ship.remove(R3.printM);R3.ship.remove(R3.printEdge);R3.printM.traverse(o=>{if(o.isMesh)o.material.dispose();});/* issue 173: its clipped clones are its own */}
     const m=mkUnitMesh({kind:b.kind,v2:b.v2,color:'#9aa6ae'});R3.clip=R3.clip||new THREE.Plane(new THREE.Vector3(0,-1,0),0);
     m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.clippingPlanes=[R3.clip];o.castShadow=false;}});
     m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),y0=sh.DY+(b.kind==='tank'?HOVER_Y:b.kind==='drone'||b.kind==='scout'?.6:0);
@@ -11685,7 +11685,7 @@ function kitState(u){if(u.kind==='drone'||u.kind==='gadda'){/* GÄDDA's four as 
   return'';}/* GETING's charge is the unit itself, not something it uses up */
 function kitHtml(k){let h='';for(let i=0;i<k.length;i+=2)h+='<b class="k '+k[i+1]+'" title="'+(k[i]==='r'?'Robot':k[i]==='m'?(k[i+1]==='f'?'MUS ombord':k[i+1]==='o'?'MUS ute':'Ingen MUS'):'Sprängladdning')+'">'+KIT_SVG[k[i]]+'</b>';return h;}
 function buildRoster(){
-  rosterEl.innerHTML='';
+  rosterEl.innerHTML='';for(const k in cardRefs)delete cardRefs[k];/* issue 173: the cards of units gone held them and their elements */
   /* grouped by kind, in a fixed order, numbered within each (18 okt, issue 28: in build order the kinds lay mixed); a gap marks
      where a new kind starts */
   const KO={eng:0,tank:1,bjorn:1.5,drone:2,scout:3,gadda:4,mus:5,krok:6,crew:7},num=u=>+(String(u.id).match(/\d+/)||[0])[0];
