@@ -25,7 +25,6 @@ Sessionen 19 dec nådde ett annat konto i Docs- och artefaktverktygen, så detta
 
 ## Kvar
 
-- 318 beslutad, inte byggd: Halt ska stryka ett lyft som KROK ännu inte börjat hämta, som en ny order.
 - Läckor efter 317 som inte rättats (kommentar på 317): markenheternas vägval, KROK:s varning vid manuell styrning, vrakhämtningen.
 - 304 (sandlådans gkust vinner aldrig), resten av 294 (L.head(), GW, rutkoder, mk.py via lib.js), 101 (smal layout).
 - Öppna frågor: 312, 313, 314.
@@ -36,3 +35,9 @@ Sessionen 19 dec nådde ett annat konto i Docs- och artefaktverktygen, så detta
 - `r1.md` till `r12.md`: granskarnas rapporter (radnummer gäller 765c708). `brief.md`: granskningsuppdraget. `bygg.md`: uppdraget som byggagenterna följde.
 - `map.json`, `created.json`, `mkissues.js`: hur rapporterna blev issues (sammanslagningar, strukna fynd). `index.md`: indexet i issue 299.
 - `beslut.json`: Magnus beslut 19 dec.
+
+## 20 Dec, later (from here on in English)
+
+- 318 built (7c7052a): Halt strikes a lift KROK has not begun to fetch. Branch artifact updated to 7c7052a.
+- CLAUDE.md is now in English; everything except player-facing game text is written in English (Magnus 20 Dec).
+- WebGPU research: report and notes in `.claude/webgpu-20dec/`. Decision in issue 319 (tabled, closed not planned, triggers listed). Stage 0 is issue 320 (bench baseline), stage 1 is commented on issue 180; both for a new branch after this one reaches main.
