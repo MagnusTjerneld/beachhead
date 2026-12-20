@@ -21,7 +21,7 @@ Issue 186 håller arbetsordningen (sju paket, vart och ett med egen issue: 187, 
 
 ## Språk och stil
 
-- Svara på svenska.
+- Language (Magnus 20 Dec): the game is in Swedish for the player for now (in-game text, help text, unit names). Everything else is in English: replies, code, comments, commits, issues and issue comments, documents and test output. Existing Swedish comments and docs are not translated just for the sake of it; new text is written in English.
 - Använd aldrig tankstreck eller pratstreck (U+2013 och U+2014), varken i svar, kod, commits eller dokument.
 - Säg emot när något verkar fel. Bästa möjliga resultat går före att hålla med.
 
