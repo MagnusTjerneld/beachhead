@@ -13633,17 +13633,17 @@ function loadGame(sv){if(!sv)return false;if(sv.ver!==GAME_VER){say(null,'Sparni
 /* a save picked in a list or a checkpoint (issue 287): the version is looked at before the title's island is started, or one in an older
    format left the player in the middle of the title's island with the game running; on the title screen a box says why */
 function loadPick(sv){if(sv&&sv.ver!==GAME_VER&&TITLE.on){recAsk('Sparningen är gjord i ett äldre sparformat och kan inte laddas.',[['Stäng',null]]);return;}if(sv&&TITLE.on)startGame();loadGame(sv);}
-/* the list in Inställningar: each slot with its island and time, Ladda on those of this version */
-function saveDialog(){const rows=[...SAVE.auto,SAVE.man].map(k=>({k,m:saveMeta(saveRead(k))})).filter(x=>x.m).sort((a,b)=>a.m.saved<b.m.saved?1:-1);
-  if(!rows.length){recAsk('Det finns inga sparade spel i den här webbläsaren än. Spelet sparar av sig självt varje minut.',[['Stäng',null]]);return;}
-  recAsk('Sparade spel, senaste först. Ett spel i ett äldre sparformat kan inte laddas.',[...rows.map(x=>[(x.k===SAVE.man?'Ditt: ':'Auto: ')+x.m.island+' '+fmtT(x.m.t)+', sparat '+new Date(x.m.saved).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+(x.m.ok?'':' (äldre format)'),()=>loadPick(saveRead(x.k))]),['Avbryt',null]]);}
+/* the list in Inställningar: each slot with its island and time; only those of this version, which can be loaded (issue 287, Magnus 20 dec) */
+function saveDialog(){const all=[...SAVE.auto,SAVE.man].map(k=>({k,m:saveMeta(saveRead(k))})).filter(x=>x.m),rows=all.filter(x=>x.m.ok).sort((a,b)=>a.m.saved<b.m.saved?1:-1);
+  if(!rows.length){recAsk((all.length?'De sparade spelen i den här webbläsaren är gjorda i ett äldre sparformat och kan inte laddas.':'Det finns inga sparade spel i den här webbläsaren än.')+' Spelet sparar av sig självt varje minut.',[['Stäng',null]]);return;}
+  recAsk('Sparade spel, senaste först.',[...rows.map(x=>[(x.k===SAVE.man?'Ditt: ':'Auto: ')+x.m.island+' '+fmtT(x.m.t)+', sparat '+new Date(x.m.saved).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}),()=>loadPick(saveRead(x.k))]),['Avbryt',null]]);}
 /* a link that ends in #tf-<id> puts the case first on the title screen */
 /* a link that ends in #bana-... puts that map first on the title screen (issue 145) */
 const BANA_BOOT=(()=>{try{return banaParse(location.hash);}catch(_){return null;}})();
 const TF_BOOT=(()=>{try{const m=/^#tf-([a-z0-9]+)$/.exec(location.hash||'');return m?TESTFALL.find(t=>t.id===m[1])||null:null;}catch(_){return null;}})();
 /* a checkpoint of a recording as a starting point (22 okt): each checkpoint holds the whole state as a save, and this loads it */
-function loadCheckpoints(text){let r=null;try{r=JSON.parse(text);}catch(_){}const cps=r&&Array.isArray(r.events)?r.events.filter(e=>e.type==='kontrollpunkt'&&e.save):[];
-  if(!cps.length){recAsk(r&&r.events?'Inspelningen har inga kontrollpunkter med spelläge. Inspelningar gjorda före 22 oktober saknar det.':'Filen är inte en inspelning från spelet.',[['Stäng',null]]);return;}
+function loadCheckpoints(text){let r=null;try{r=JSON.parse(text);}catch(_){}const cp0=r&&Array.isArray(r.events)?r.events.filter(e=>e.type==='kontrollpunkt'&&e.save):[],cps=cp0.filter(e=>e.save.ver===GAME_VER);/* issue 287: only those that can be loaded */
+  if(!cps.length){recAsk(cp0.length?'Inspelningens kontrollpunkter är sparade i ett äldre sparformat och kan inte laddas.':r&&r.events?'Inspelningen har inga kontrollpunkter med spelläge. Inspelningar gjorda före 22 oktober saknar det.':'Filen är inte en inspelning från spelet.',[['Stäng',null]]);return;}
   recAsk('Kontrollpunkter i inspelningen från '+(r.island||('ö '+r.seed))+'. Spelet startar pausat där läget var.',[...cps.map((e,i)=>[(i+1)+'. '+fmtT(e.save.t)+(e.note?' · '+e.note.slice(0,48):''),()=>loadPick(e.save)]),['Avbryt',null]]);}
 if(hasDOM){$('bTest').addEventListener('click',()=>{setMenu(false);testfallDialog();});
 /* the trials in a box of their own (Magnus 19 nov: the list in Settings grew long): one row per flag with what it does, read

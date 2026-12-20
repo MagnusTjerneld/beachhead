@@ -392,7 +392,7 @@ node tests/poster.js ut.jpg --scener egna.js       egna scener, ut_<namn>.jpg
 | `t206.js` | Code review 19 dec, issue 278: frågerutans knappar (svar och Vänta) släpper det andra klicket i ett dubbelklick, som annars hamnade på nästa frågas knapp. |
 | `t207.js` | Code review 19 dec, issue 277: frågerutan och påminnelsen (askOpen) får rutans fråga ur samma funktion, askBox; påminnelsen gäller fortfarande bara KROK. |
 | `t208.js` | Code review 19 dec, issue 288: ljudet stängs av (suspend) när fliken döljs och fortsätter (resume) när den syns igen, bara om det var igång. |
-| `t209.js` | Code review 19 dec, issue 287: en sparning eller kontrollpunkt i äldre format startar inte titelns ö; loadPick prövar versionen före startGame och säger varför på titelskärmen. |
+| `t209.js` | Code review 19 dec, issue 287: en sparning eller kontrollpunkt i äldre format startar inte titelns ö; loadPick prövar versionen före startGame och säger varför på titelskärmen; sedan 20 dec (Magnus) visar listan över sparade spel och kontrollpunkternas lista bara det som går att ladda, utan raderna "(äldre format)". |
 | `t210.js` | Code review 19 dec, issue 259: sjökortets bakgrund ritas om när andra villor, bryggor eller stugor är förstörda, inte bara när antalet ändras. |
 | `t217.js` | Code review 19 dec, issue 235: GETING:s laddning skadar bunker, stridsvagn och robotskytt lika mycket på samma avstånd (ingen klassfaktor). |
 | `t218.js` | Code review 19 dec, issue 230: eld för hand kräver fri sikt; siktet i VARG och HÖK tar inte ett mål bakom en ås, inget skott går och loggen säger Inget fritt skottfält en gång så länge föraren försöker. |
