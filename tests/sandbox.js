@@ -47,9 +47,15 @@ const SC={
   /* GÄDDA (26 okt): the robot boat out at sea and a high GETING spotting, against defenders on the coast; forward is inland from the
      waterline. The boat is told the targets in order; at Birka the reload is approved at once, as a captain would */
   gbunker:{txt:'GÄDDA och en hög GETING mot en bunker 80 m upp från stranden',sea:1,own:{gadda:1,get:['def']},def:[['turret',80,0]],plan:'gadda'},
-  gkust:{txt:'GÄDDA och en hög GETING mot två bunkrar och ett pansarvärnslag vid kusten',sea:1,own:{gadda:1,get:['def']},def:[['turret',60,-60],['turret',90,50],['at',40,0]],plan:'gadda'},
+  /* gkust: a high GETING sees no troops (issue 304: 0 % in 40 rounds, the boat lay waiting for someone to paint the anti-tank team), so a
+     second GETING stays low (getLo) and is sent to loAt, by default 60 m out over the water; like the high one it stops where the radio
+     ends, here 120 to 150 m from the team, out of its hearing and about at the edge of its sight */
+  gkust:{txt:'GÄDDA, en hög och en låg GETING mot två bunkrar och ett pansarvärnslag vid kusten',sea:1,own:{gadda:1,get:['def','def']},getLo:[1],def:[['turret',60,-60],['turret',90,50],['at',40,0]],plan:'gadda'},
   glv:{txt:'GÄDDA och en hög GETING mot en bunker under ett luftvärn 70 m bakom den',sea:1,own:{gadda:1,get:['def']},def:[['turret',80,0],['aa',150,20]],plan:'gadda',order:[0,1]},
   gdjup:{txt:'GÄDDA och en hög GETING mot en bunker 200 m upp från stranden',sea:1,own:{gadda:1,get:['def']},def:[['turret',200,0]],plan:'gadda'},
+  /* issue 304: the battery's cone points along the coast, away from the water GÄDDA fires the bunker from; GÄDDA counts the battery
+     only in its cone (issue 232), so that water is free; before 232 the battery's whole circle of 295 m covered it. Win: the bunker */
+  gkon:{txt:'GÄDDA och en hög GETING mot en bunker 80 m upp från stranden, och kustartilleriet 80 m från den, med konen bort längs kusten (issue 304)',sea:1,own:{gadda:1,get:['def']},def:[['turret',80,-40],['kust',60,40]],plan:'gadda',order:[0],need:[0],kon:[-1.2,1.4]},
   /* Kustbatteriet (issue 73, 29 okt): the coast artillery only falls silent to fire, so a win is GÄDDA silencing it */
   gka:{txt:'GÄDDA och en hög GETING mot kustartilleriet 80 m upp från stranden (vinst: tystat)',sea:1,own:{gadda:1,get:['def']},def:[['kust',80,0]],plan:'gadda',tyst:true}
 };
@@ -85,7 +91,7 @@ function play(name,rep){
   {const{D,f,n}=S.sea?seaArena():arena();for(let s=S.sea?0:-480;s<=(S.sea?240:160);s+=5)for(let l=-150;l<=150;l+=5){const i=Math.floor((D.y+f.y*s+n.y*l)/10)*220+Math.floor((D.x+f.x*s+n.x*l)/10);if(B.W.grid[i]>=4)B.W.grid[i]=B.W.baseGrid[i]=3;}}
   G.reachAll=null;B.computeLock();
   const{D,f,n}=S.sea?seaArena():arena(),at=(fw,la)=>({x:D.x+f.x*fw+n.x*la,y:D.y+f.y*fw+n.y*la});
-  G.enemies=S.def.map(([kind,fw,la,hf],i)=>{const p=at(fw,la),e=B.makeEnemy({id:'X'+(i+1),kind,x:p.x,y:p.y});if(hf)e.hp=Math.round(e.maxhp*hf);e.aim=Math.atan2(-f.y,-f.x)+(Math.random()-.5)*.6;if(kind==='kust'){e.face=Math.atan2(-f.y,-f.x);e.cone=B.kustCone(e);}/* issue 172: its cone, as in the game */if(SBF!=null){const fa=Math.atan2(-f.y,-f.x)+SBF;if(kind==='turret'){e.face=fa;e.cone=B.coneOf(fa,B.TURRET.arc);e.aim=fa;}if(kind==='tank'||kind==='light')e.hd=fa;}/* issue 190: SB_FACE=front|side|back turns each bunker's glugg and each vehicle's hull that way to the attackers (unset: no face, as before) */if(!UNSEEN)e.seen=true;return e;});
+  G.enemies=S.def.map(([kind,fw,la,hf],i)=>{const p=at(fw,la),e=B.makeEnemy({id:'X'+(i+1),kind,x:p.x,y:p.y});if(hf)e.hp=Math.round(e.maxhp*hf);e.aim=Math.atan2(-f.y,-f.x)+(Math.random()-.5)*.6;if(kind==='kust'){e.face=Math.atan2(-f.y,-f.x);e.cone=B.kustCone(e);if(S.kon){e.face+=S.kon[0];e.cone=B.coneOf(e.face,S.kon[1]);}}/* issue 172: its cone, as in the game; kon: [turn from seaward, arc] in radians, a cone set by hand (issue 304) */if(SBF!=null){const fa=Math.atan2(-f.y,-f.x)+SBF;if(kind==='turret'){e.face=fa;e.cone=B.coneOf(fa,B.TURRET.arc);e.aim=fa;}if(kind==='tank'||kind==='light')e.hd=fa;}/* issue 190: SB_FACE=front|side|back turns each bunker's glugg and each vehicle's hull that way to the attackers (unset: no face, as before) */if(!UNSEEN)e.seen=true;return e;});
   if(!UNSEEN){G.known.fill(1);G.knownV++;}
   /* cover: troops hidden from the air as in buildings; moved: they moved this far since they were seen, so the known place is stale;
      hide: defenders nobody has seen yet; need: the ones that must fall for a win (default all) */
@@ -98,14 +104,14 @@ function play(name,rep){
   hk.forEach((post,i)=>{const p=at(back-30,(i-(hk.length-1)/2)*30),u=B.makeUnit('drone',p.x,p.y);u.post=post;u.heading=Math.atan2(f.y,f.x);G.units.push(u);own.push(u);});
   (S.own.get||[]).forEach((post,i)=>{const p=at(back-50,(i-((S.own.get.length-1)/2))*30),u=B.makeUnit('scout',p.x,p.y);u.post=post;u.heading=Math.atan2(f.y,f.x);G.units.push(u);own.push(u);});
   if(S.own.gadda){const p=at(-380,0),u=B.makeUnit('gadda',p.x,p.y);u.heading=Math.atan2(f.y,f.x);G.units.push(u);own.push(u);
-    for(const g of own.filter(v=>v.kind==='scout')){const q=at(-260,30);g.x=q.x;g.y=q.y;B.setHigh(g,true,true);}}
+    own.filter(v=>v.kind==='scout').forEach((g,i)=>{const q=at(-260,30+i*30);g.x=q.x;g.y=q.y;B.setHigh(g,!(S.getLo||[]).includes(i),true);});}
   G.wings={'1':own.map(u=>u.id)};G.selIds=own.map(u=>u.id);G.sel=own[0].id;
   const plan=UNSEEN&&S.plan==='chain'?'advance':S.plan;/* unknown defenders cannot be pointed out: the wing advances on the centre */
   if(plan==='chain')(S.order||S.def.map((_,i)=>i)).forEach((k,j)=>B.groupOrder({enemy:G.enemies[k]},j>0));
   else if(plan==='advance')B.groupOrder({world:at(0,0)},false,'off');
   else if(plan==='point')B.groupOrder({world:at(S.to,0)},false,'off');/* to a point short of the defence */
   else if(plan==='gadda'){const bt=own.find(u=>u.kind==='gadda');(S.order||S.def.map((_,i)=>i)).forEach((k,j)=>B.giveOrder(bt,{type:'attack',enemy:G.enemies[k],post:'off'},j>0));
-    for(const g of own.filter(u=>u.kind==='scout'))B.giveOrder(g,{type:'obs',x:at(40,0).x,y:at(40,0).y,post:'def'},false);}
+    own.filter(u=>u.kind==='scout').forEach((g,i)=>{const lo=(S.getLo||[]).includes(i),q=lo?at(...(S.loAt||[-60,0])):at(40,0);B.giveOrder(g,{type:'obs',x:q.x,y:q.y,post:'def'},false);});}
   else if(plan==='hold'){const c=at(back,0);B.counterattack({id:'sandlådan',x:c.x,y:c.y});G.log=G.log.filter(l=>!/fältvarvet/.test(l.text));}
   if(S.getOn){const gs=own.filter(u=>u.kind==='scout');S.getOn.forEach((k,i)=>{if(gs[i])B.giveOrder(gs[i],{type:'attack',enemy:G.enemies[k],post:'off'},false);});}/* the captain sends a GETING at each */
   const hp0=own.reduce((s,u)=>s+u.hp,0),dmg0=G.enemies.reduce((s,e)=>s+e.hp,0),deaths=[],seenDead=new Set(),rtbOnce=new Set(),rtbT={};let t=0,res='tid',outT=null;
