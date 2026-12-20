@@ -18,22 +18,18 @@ Sessionen 19 dec nådde ett annat konto i Docs- och artefaktverktygen, så detta
 2. **Grenartefakten** "Uppdrag Arkipelag (gren granskning-19dec)": skapad 20 dec från 6412c57, https://claude.ai/artifact/UrcHaexBZGmEm7q47TFD56 (slug e193ef2a-2fbc-4678-8cba-4c1696b96eed), med downloads. Uppdatera den vid varje push. Publicera från en kopia av index.html i scratchpad med egen `<title>`, aldrig från `D:\Dev\beachhead\index.html` utan url (se Fällor i CLAUDE.md), och med `music/theme.mp3` bredvid. Kontrollera först med get_artifact på huvudartefakten (FW4tJouRfh7tvCG1j6wCEc) att verktyget når rätt konto.
 3. **Enhetsgalleriet**: `proto/enhetsgalleri.html` byggdes om i issue 264 och 266 men artefakten "Enhetsgalleri" (KGtiQZtGf2S3ZR2hnHtfXS) är inte publicerad på nytt. Publicera den när grenen går till main.
 
-## Öppna frågor till Magnus
+## Läget 20 dec
 
-- 216: patrullernas budget.
-- 253: Shift och lyft.
-- 236: GÄDDA:s kö utan material.
-- 287: ska raderna "(äldre format)" bort?
-- 301: delad syn vänder aldrig en bunker. Får ett färskt tips vända den en kort stund?
-- 231: en bunker som beskjuts vänder sig mot skyttens exakta plats. Ska det bli ungefärligt?
-- 256: en osedd död ligger kvar på sjökortet, men 3D visar sprängningen, loggen skriver "utslagen" och fältvarvet (220) slutar stå still. Ska de också vänta tills döden setts?
-- 310: reträtten (issue 166) väntar 5 s på stället fast enheten redan står inom räckhåll och beskjuts. Ska den köra ut direkt?
+- Magnus besvarade de åtta frågorna 20 dec (kommentarer och etiketten `beslut` på varje issue). Byggt: 310, 256, 216 (som extra patrull utöver budgeten, godkänt av Magnus), 253, 287 och 311, sedan följdissues 317, 315 (med Magnus beslut att en order utan Shift stryker ett väntande lyft) och 316. 236, 301 och 231 lämnas som nu. Grenen står på 9be9a40, test t240 till t246, run.js grön.
+- Grenartefakten är uppdaterad till 9be9a40. Designdokumentet: Designen nu rev 283 (216, 256, 317).
 
-## Kvar att bygga
+## Kvar
 
-- 311 (verifiera först med ett test).
+- 318 beslutad, inte byggd: Halt ska stryka ett lyft som KROK ännu inte börjat hämta, som en ny order.
+- Läckor efter 317 som inte rättats (kommentar på 317): markenheternas vägval, KROK:s varning vid manuell styrning, vrakhämtningen.
 - 304 (sandlådans gkust vinner aldrig), resten av 294 (L.head(), GW, rutkoder, mk.py via lib.js), 101 (smal layout).
-- Därefter: Magnus provspelar grenartefakten, sedan main med `node tests/version.js` och genomgång av öppna issues enligt CLAUDE.md.
+- Öppna frågor: 312, 313, 314.
+- Därefter: Magnus provspelar grenartefakten, sedan main med `node tests/version.js`, genomgång och stängning av öppna issues enligt CLAUDE.md, huvudartefakten och Enhetsgalleriet (punkt 3 ovan) publiceras.
 
 ## Filerna här
 
