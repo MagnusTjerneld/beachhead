@@ -4788,7 +4788,7 @@ function shareHint(e){const S=ENEMY_SHARE;if(!S.on)return null;
    ground it walks; its leash home is the route's again */
 function patrolBack(e){const R=e.patR;let k=0,bd=1e9;for(let i=0;i<R.length;i++){const d=Math.hypot(R[i].x-e.x,R[i].y-e.y);if(d<bd){bd=d;k=i;}}
   e.route=R;e.ri=k;e.dir=k>=R.length/2?-1:1;if(e.patHome){e.hx=e.patHome.x;e.hy=e.patHome.y;}
-  if(bd>PATROL.back){const pth=astar(e.x,e.y,R[k].x,R[k].y,passLand,()=>1);if(pth&&pth.length){e.march=pth;e.mi=0;}}}
+  if(bd>PATROL.back){const pth=astar(e.x,e.y,R[k].x,R[k].y,passLand,()=>1);if(pth&&pth.length){e.march=pth;e.mi=0;e.mBack=pth;/* issue 311 */}}}
 function updateEnemy(e,dt){
   if(e.dead)return;
   e.cd-=dt;
@@ -4820,6 +4820,9 @@ function updateEnemy(e,dt){
       e.firedHere=true;e.lastFire=G.time;e.firedT=G.time;e.fireX=e.x;e.fireY=e.y;if(e.suppT>G.time)e.cd*=AREA.supCd;
       if(!tgt.dead&&G.time-tgt.lastHitMsg>7){tgt.lastHitMsg=G.time;const ee=e;say(tgt,'Beskjuts av '+(e.seen?ename(e):'dold fiende')+', ruta '+sq(e.x,e.y)+'.',tgt.kind==='krok'?null:[{l:'Luftstöd',f:()=>callIn('air',ee.seen?{enemy:ee}:{world:{x:ee.x,y:ee.y}})},{l:'Visa',f:()=>focusUnit(tgt)}],1);}
     }
+    /* issue 311: a target seen again breaks the march back to the route (patrolBack), which before took the patrol back to its route with the
+       target in sight; the captain's march goes on as before */
+    if(e.march&&e.march===e.mBack){e.march=null;e.mBack=null;e.offR=true;}
     if(e.march&&bd>rVs(e,tgt)*.85){marchStep(e,dt);return;}
     if(e.mobile&&bd>rVs(e,tgt)*.85&&home<e.leash){enemyStep(e,tgt.x,tgt.y,dt);if(e.patR)e.offR=true;}/* issue 244: off its route */
     return;
