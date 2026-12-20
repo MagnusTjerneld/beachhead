@@ -2,7 +2,7 @@
 // (SCEN, scenTick), the island, the dark and the power, the power station and the oil depot with four cisterns, the counterattack and
 // the tanker. Headless: the points are set taken and the steps stepped.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;B.PATROL.on=false;/* issue 189: this test is about the island as it was */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.PATROL.on=false;/* issue 189: this test is about the island as it was */const {ok,done}=require('./lib.js').head();
 const crypto=require('crypto');
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 const sigOf=seed=>{B.newGame(seed,'djup',{});const G=B.G;
@@ -118,4 +118,4 @@ B.newGame(1,'auto',{scen:'stroemmen'});G=B.G;G.running=true;
 {const c=G.structs.find(q=>q.kind==='cistern'),u=B.makeUnit('eng',c.x,c.y+15);G.units.push(u);u.orders=[{type:'demolish',s:c,post:'def'}];run(60);ok(!c.dead&&c.prog===0&&!u.orders.length,'BÄVER\'s order to demolish a cistern is refused');}
 // the hash of the scenario game
 {const q=B.banaParse(B.banaHash(B.resultOf()));ok(!q||q.m==='scen','the result of a scenario game carries the mission scen');}
-console.log(fail?'FAILED '+fail:'ALL OK');process.exit(fail?1:0);
+done();

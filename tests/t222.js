@@ -1,7 +1,7 @@
 // Issue 267 (Magnus 19 dec): 3D shows a known enemy that no one sees as it was last seen: the gun's bearing, the hull and the air defence's
 // stowed gun, legs and beams. The pose is kept in e.lpose wherever e.lx is set (poseSet), and sync3D draws it when the enemy is not shown.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=sec=>{const n=Math.round(sec/.05);for(let i=0;i<n;i++)B.step(.05);};
 B.newGame(5756);const G=B.G;G.running=true;G.netAll=true;G.mines=[];G.units=[];G.enemies=[];G.krokAuto=false;B.LOS.on=false;
 for(const r of G.relays)r.captured=false;
@@ -22,4 +22,4 @@ const i0=src.indexOf('function sync3D('),body=src.slice(i0,src.indexOf('\nfuncti
 ok(/const lp=!e\.shown&&e\.lpose,aim=lp\?lp\.aim:e\.aim,hd=lp\?lp\.hd:e\.hd;/.test(body),'sync3D takes aim and hull from the kept pose when the enemy is not shown');
 ok(/const st=lp\?lp\.st:/.test(body)&&/const sd=lp\?lp\.sd:aaStay\(e\)/.test(body),'and the air defence\'s stowing and legs');
 ok(!/head\.rotation\.y=-e\.aim;|head\.rotation\.y=-\(e\.aim-/.test(body),'no turret in sync3D reads the true bearing any more');
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

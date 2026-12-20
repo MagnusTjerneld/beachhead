@@ -1,7 +1,7 @@
 // Code review 19 dec. Issue 238: a troop the captain sent stands RETAKE.hold s from its arrival, not from the send; after a march
 // longer than the hold it was released the frame it arrived, and the station was never taken back.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 let G;
 function fresh(seed){B.newGame(seed||1264);G=B.G;G.running=true;G.netAll=true;G.mines=G.mines||[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;B.setCap(true);}
 fresh();B.step(.05);
@@ -15,4 +15,4 @@ fresh();B.step(.05);
   const f=B.makeEnemy({id:'RT2',kind:'inf',x:r.x+10,y:r.y});f.patR=e.patR;f.hx=f.x;f.hy=f.y;f.route=null;f.march=null;G.enemies=[f];
   f.capTo=i;f.capT=G.time-10;f.capArr=G.time-10-B.RETAKE.hold;f.capKeep=false;
   B.updateEnemy(f,.1);ok(f.capTo==null,'one that has stood the whole hold since it arrived is released');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

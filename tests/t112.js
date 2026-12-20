@@ -2,7 +2,7 @@
 // and BÄVER does not chase a unit bound for Birka (issue 131), a mast outside the net is refused at the order (issue 132), Auto never draws
 // the fortress for Bärgningen or Nedskjuten besättning (issue 133), and the flight pads work on under way (issue 134)
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(){B.newGame(7341);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.enemies=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;}
@@ -36,4 +36,4 @@ fresh();{const h=put('drone',B.CARRIER.x,B.CARRIER.y);h.hp=h.maxhp*.5;h.fuel=h.m
   run(1200,()=>h.onPad&&h.pad&&h.pad.key==='ship');const ready=h.onPad;G.beach=G.beach||{};const hb=G.harbor;
   if(hb){hb.secured=true;hb.docked=false;hb.wait=false;}ok(ready&&B.birkaMoving(),'a HÖK down on the ship\'s pad, Birka under way');
   const f0=h.fuel,h0=h.hp;run(100);ok(h.fuel>f0||h.hp>h0,'it is charged or mended under way');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

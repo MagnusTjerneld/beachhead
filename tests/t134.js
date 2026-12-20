@@ -2,7 +2,7 @@
 // gaddaHome); kustartilleriet räknas som hot i GÄDDA:s hotlista (gaddaExposed, som de andra tre); strandmenyns Till hamnen vägras som
 // harborGo när farleden är stängd; och reträttmeddelandet i engageHold nämner det ställe enheten faktiskt åker till.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 B.KUST_ISLE.on=1;let seed=0;for(let s=1000;s<1100&&!seed;s++){B.newGame(s);if(B.G.kustIsle)seed=s;}
 ok(!!seed,'an island with a coast battery: ö '+seed);
@@ -43,4 +43,4 @@ B.newGame(9052);{const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemi
       B.engageHold(u);m=G.log.find(l=>l.uid===u.id&&/Drar mig tillbaka/.test(l.text))||null;if(m){tried++;if(/HMS Birka/.test(m.text)){m=null;u.dead=true;}}else u.dead=true;}
     ok(!!m&&/verkstad|fältvarv/.test(m.text)&&!/HMS Birka/.test(m.text),'the retreat message names the field yard it goes to, not Birka: '+(m&&m.text)+' ('+tried+' retreats tried)');}
   else ok(false,'a field workshop on the island');}
-process.exit(fail?1:0);
+done(null,null);

@@ -1,9 +1,9 @@
 // MUS: carried by every VARG, remote-controlled only, reach 200 m from its VARG, sees hidden troops, finds mines without
 // setting them off, its charge kills a tank, enemies see it only close, replaced at Birka
 global.performance={now:()=>0};
-process.env.BH_TURRET='0';/* issue 190: this test is not about the bunker's embrasure; it fires all round as before */require('./lib.js').game();const B=globalThis.__BH;B.COAST.n=0;B.PATROL.on=false;/* issue 189: these islands were picked on the old layout *//* the defence before the coast's bunkers (26 okt), which this test's islands were picked on */B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+process.env.BH_TURRET='0';/* issue 190: this test is not about the bunker's embrasure; it fires all round as before */require('./lib.js').game();const B=globalThis.__BH;B.COAST.n=0;B.PATROL.on=false;/* issue 189: these islands were picked on the old layout *//* the defence before the coast's bunkers (26 okt), which this test's islands were picked on */B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */const {ok,done}=require('./lib.js').head();
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
-const land=(W,x,y)=>{const t=W.grid[Math.floor(y/10)*220+Math.floor(x/10)];return t===2||t===3;};
+const land=(W,x,y)=>{const t=W.grid[Math.floor(y/10)*B.GW+Math.floor(x/10)];return t===B.BEACH||t===B.LAND;};
 // open land around a point, for placing things
 function openSpot(W,x,y,r){for(let k=0;k<72;k++){const b=k*Math.PI/36;let okL=true;for(let d=0;d<=r;d+=5)if(!land(W,x+Math.cos(b)*d,y+Math.sin(b)*d)){okL=false;break;}if(okL)return b;}return null;}
 {B.newGame(1234);const G=B.G;G.running=true;G.netAll=true;G.known.fill(1);G.knownV++;for(const e of G.enemies)e.dead=true;G.mines=[];
@@ -21,7 +21,7 @@ function openSpot(W,x,y,r){for(let k=0;k<72;k++){const b=k*Math.PI/36;let okL=tr
  G.ctrl=null;run(3);ok(Math.hypot(m.x-v.x,m.y-v.y)===d,'let go, it stands still (no autonomy)');
  // mines: found, never set off
  const mn={x:m.x+Math.cos(a)*-10,y:m.y+Math.sin(a)*-10,r:9,cleared:false,found:false,cells:[],walled:[]};G.mines=[mn];
-const hp0=m.hp;m.x=mn.x;m.y=mn.y;mn.cells=[];{const gx=Math.floor(mn.x/10),gy=Math.floor(mn.y/10);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)mn.cells.push((gy+dy)*220+gx+dx);}
+const hp0=m.hp;m.x=mn.x;m.y=mn.y;mn.cells=[];{const gx=Math.floor(mn.x/10),gy=Math.floor(mn.y/10);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)mn.cells.push((gy+dy)*B.GW+gx+dx);}
  G.ctrl=m.id;run(1);ok(mn.found&&!m.dead&&m.hp===hp0,'a MUS on a mine finds it and does not set it off');
  ok(mn.walled.length>0,'the found field closes the ground');{const x0=m.x,y0=m.y;m.heading=a+Math.PI;B.CTRL.thr=1;run(2);B.CTRL.thr=0;ok(Math.hypot(m.x-x0,m.y-y0)>15,'a MUS drives on through the closed ground ('+Math.round(Math.hypot(m.x-x0,m.y-y0))+' m)');}
  G.ctrl=null;
@@ -60,7 +60,7 @@ const hp0=m.hp;m.x=mn.x;m.y=mn.y;mn.cells=[];{const gx=Math.floor(mn.x/10),gy=Ma
   for(const b of G.barriers)if(t.kind!=='clear'){b.cleared=true;for(const c of b.cells)B.W.grid[c]=B.W.baseGrid[c];}
   const e=G.units.find(u=>u.kind==='eng');e.orders=[];let tg,o,go;
   if(t.kind==='clear'){tg=G.barriers.find(x=>x.id===t.id);const sd=tg.sides.find(x=>x.z!==tg.far)||tg.sides[0];e.x=sd.x;e.y=sd.y;o={type:'clear',barrier:tg,post:'def'};}
-  else{tg=G.structs.find(x=>x.id===t.id);let p=null;for(let k=0;k<64&&!p;k++){const a=k/64*6.283,x=tg.x+Math.cos(a)*90,y=tg.y+Math.sin(a)*90,c=Math.floor(y/10)*220+Math.floor(x/10);if(land(B.W,x,y)&&B.W.zid[c]===B.W.zid[tg.cell])p={x,y};}if(!p)continue;e.x=p.x;e.y=p.y;o={type:'demolish',s:tg,post:'def'};}
+  else{tg=G.structs.find(x=>x.id===t.id);let p=null;for(let k=0;k<64&&!p;k++){const a=k/64*6.283,x=tg.x+Math.cos(a)*90,y=tg.y+Math.sin(a)*90,c=Math.floor(y/10)*B.GW+Math.floor(x/10);if(land(B.W,x,y)&&B.W.zid[c]===B.W.zid[tg.cell])p={x,y};}if(!p)continue;e.x=p.x;e.y=p.y;o={type:'demolish',s:tg,post:'def'};}
   B.giveOrder(e,o,false);let i=0;for(;i<20*60;i++){B.step(.05);if(tg.prog>0||tg.cleared||tg.dead)break;}if(i>=20*60)bad.push(t.sd0+' '+t.id+' ('+e.state+')');}
  ok(!bad.length,'BÄVER starts blowing the barrier or pulling down the building once there ('+tries.length+' tries'+(bad.length?'; stuck: '+bad.join(', '):'')+')');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

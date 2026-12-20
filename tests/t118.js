@@ -3,7 +3,7 @@
 // none where it does not; Birka is denied the harbour while a shut fairway lives, goes round it outside its reach where there is a way
 // round, and may go when it is blown up; the briefing names the fairway.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const K=B.KUST_ISLE;
 ok(K.on===0,'the flag is off by default');
 // off: nothing is added to the world
@@ -46,4 +46,4 @@ if(withB){B.newGame(withB);const G=B.G,W=B.WORLD,I=G.kustIsle,e=G.enemies.find(q
 // the mission Kustbatteriet is as before: one battery, and no second one
 {K.on=1;B.newGame(2024,'auto',{uppdrag:'kust'});const n=B.G.enemies.filter(e=>e.kind==='kust').length;ok(n<=1,'mission kust: at most one battery ('+n+')');K.on=0;}
 function CARRIER(){return B.CARRIER;}
-console.log(fail?'FAILED '+fail:'ALL OK');process.exit(fail?1:0);
+done();

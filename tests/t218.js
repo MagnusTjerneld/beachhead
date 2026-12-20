@@ -1,7 +1,7 @@
 // Issue 230 (Magnus 19 dec): manual fire needs a free line of sight too. aimTarget (and so manualFire and HÖK's droneRocket) does not take a
 // target behind a ridge; no shot goes, and the driver is told "Inget fritt skottfält", once as long as he keeps trying (hysteresis).
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 let G;
 /* a unit of the kind and an enemy within its range with the ground between them */
 function find(kind,dmin,dmax){
@@ -29,4 +29,4 @@ const blocked=n=>G.log.filter(l=>l.uid==='U1'&&/Inget fritt skottfält/.test(l.t
   if(p){const {u,e}=p;u.ammo=u.maxAmmo;u.cd=0;const a0=u.ammo;B.droneRocket(u);
     ok(u.ammo===a0,'no robot goes');ok(blocked()===1,'the pilot is told why');
     B.LOS.on=false;B.droneRocket(u);ok(u.ammo===a0-1,'(with the line of sight off it fires)');B.LOS.on=true;}}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

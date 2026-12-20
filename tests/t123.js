@@ -5,7 +5,7 @@
 // generator moves a mast the chain does not reach, gives it a bridge mast, or drops it where no mast can reach it.
 // `node tests/t123.js list` prints the table, `node tests/t123.js pos` prints enemy and structure positions per seed (to compare before/after).
 global.performance={now:()=>0};
-const L=require('./lib.js'),B=L.game();let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+const L=require('./lib.js'),B=L.game();const {ok,done}=require('./lib.js').head();
 const LIST=process.argv[2]==='list',POS=process.argv[2]==='pos';
 function reach(G,pts){G.netAll=false;G.masts=[];
   for(const r of G.relays)r.captured=false;
@@ -32,4 +32,4 @@ ok(a0===0,'from Birka alone (nothing taken) every mast on every island can be co
 ok(a2===0,'with R1 and the harbour taken every mast on every island can be coupled in, in a chain');
 ok(a1<=tot*.05,'with R1 alone (no harbour) at most 5 % of the masts are stranded: '+a1+' of '+tot);
 ok(r2547.s1.length===0,'island 2547: no mast out of reach with R1 alone (B16 was 369 m off until the harbour was taken)');
-process.exit(fail?1:0);
+done(null,null);

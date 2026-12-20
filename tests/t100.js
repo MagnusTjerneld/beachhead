@@ -2,7 +2,7 @@
 // when a ground unit comes within 60 m (or an aircraft flying low within its sight), and a high GETING never spots them; the radar and the harbour
 // are known from the start. In Halshuggning the chart gives a ring round the command centre and the briefing names the ring, not the place
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const put=(k,x,y)=>{const u=B.makeUnit(k,x,y);B.G.units.push(u);return u;};
 const run=n=>{for(let i=0;i<n;i++)B.step(.05);};
 for(const s of [2024,9052,3402]){
@@ -27,4 +27,4 @@ for(const s of [2024,9052,3402]){
   const l=put('scout',y.x,y.y);l.high=false;run(40);
   ok(y.seen,'ö '+s+': a low GETING spots the yard');
 }
-console.log(fail?'FAILED':'all ok');process.exit(fail?1:0);
+done('all ok','FAILED');

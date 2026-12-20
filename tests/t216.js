@@ -2,7 +2,7 @@
 // unit; it still counts in his alert level and his alarm (the guns turn to it), but no longer as a threat to a zone (reinforcement) or as seen
 // strength by a taken point (the counterattack's weighing and what it was built on).
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 let G,S,P;
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 const run=sec=>{const n=Math.round(sec/.05);for(let i=0;i<n;i++)B.step(.05);};
@@ -23,4 +23,4 @@ fix(true);
 {run(40);const C=G.eCap,d=C.log.filter(x=>['counter','gather','wait'].includes(x.type)&&x.z===G.relays.indexOf(S));
   ok(C.seen.has('K9'),'the KROK has reached the captain\'s picture');
   ok(d.length>=1&&!d.some(x=>x.type==='wait')&&!d.some(x=>(x.refs||[]).includes('K9')),'the counterattack goes and is not built on it ('+d.map(x=>x.type+':'+(x.refs||[]).join('/')).join(', ')+')');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

@@ -2,7 +2,7 @@
 // when.isle and the date are his, the hour the scenario's unless he chose one; scenFit tells whether an island holds the scenario's places,
 // and gives the world in play back untouched; the start keeps the island, so Spela igen plays the same one.
 global.performance={now:()=>0};
-let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+const {ok,done}=require('./lib.js').head();
 require('./lib.js').game();const B=globalThis.__BH,S=B.SCEN.stroemmen,F=B.SCEN.farjelaget;
 B.newGame(3100,'auto',{uppdrag:'scen'});let G=B.G;
 ok(G.seed===3100&&G.doy===S.when.doy&&Math.abs(G.tod-S.when.tod)<1e-6&&!!G.scen,'with nothing chosen Strömmen is its own island, date and hour ('+G.seed+', '+G.doy+', '+G.tod+')');
@@ -22,4 +22,4 @@ ok(G.start.uppdrag==='scenfarjelaget','the start keeps the scenario\'s key ('+G.
 B.newGame(G.seed,G.doc,G.start);G=B.G;ok(G.seed===8080&&!!G.scen&&G.scen.id==='farjelaget'&&+B.W.cfgKey.split('|')[0]===F.budget,'Spela igen plays Färjeläget again, with its budget ('+(G.scen&&G.scen.id)+', '+B.W.cfgKey.split('|')[0]+')');
 {const sv=B.saveState();B.newGame(sv.seed,sv.doc,sv.when);G=B.G;ok(!!G.scen&&G.scen.id==='farjelaget'&&+B.W.cfgKey.split('|')[0]===F.budget,'a save of Färjeläget restarts as Färjeläget ('+(G.scen&&G.scen.id)+')');}
 B.newGame(3100,'auto',{uppdrag:'scen'});G=B.G;ok(G.start.uppdrag==='scen'&&(B.newGame(G.seed,G.doc,G.start),B.G.scen.id==='stroemmen'),'Strömmen still restarts as Strömmen');
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

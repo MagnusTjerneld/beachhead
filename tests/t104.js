@@ -2,7 +2,7 @@
 // vertex at the ground's height plus a small lift, a ring at the edge and diagonal stripes in the texture) and not a ring in the air; the
 // lighthouse's two spotlights reach 350 m (650 before), so the cone fades out before the backdrop. mineDecal is cut out of g2.js by name.
 const fs=require('fs'),path=require('path');global.performance={now:()=>0};
-const THREE=require('three');let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+const THREE=require('three');const {ok,done}=require('./lib.js').head();
 const src=fs.readFileSync(path.join(__dirname,'g2.js'),'utf8').split('\r').join('');
 const a=src.indexOf('\nfunction mineDecal(');ok(a>0,'mineDecal is in the game script');
 const fn=src.slice(a,src.indexOf('\n',src.indexOf('return m;}',a))+1);
@@ -32,4 +32,4 @@ ok(/o0=mineDecal\(w\.x,w\.y,w\.ring,groundY\)/.test(src),'syncTags builds the de
 ok(/if\(o\.dc\)\{o\.dc\.geometry\.dispose\(\)/.test(src),'the decal is disposed with its tag');
 // the lighthouse
 const sp=src.match(/new THREE\.SpotLight\(0xfff2d8,0,(\d+),/);ok(sp&&+sp[1]===350,'the lighthouse spotlights reach 350 m ('+(sp&&sp[1])+')');
-console.log(fail?'FAILED':'all passed');process.exit(fail?1:0);
+done('all passed','FAILED');

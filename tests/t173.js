@@ -1,7 +1,7 @@
 // Code review 19 dec. Issue 230: two of tankCombat's fire paths did not ask for a free line of sight: a VARG on its way back (u.rtb) and the
 // wing firing on the target the driver marked (markOf). Both shot through a ridge as soon as someone else saw the target. Now both ask sees().
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 let G,pair=null;
 for(const seed of [3402,1264,6795,9052]){B.newGame(seed);G=B.G;G.running=true;G.units=[];B.LOS.on=true;
   const land=(x,y)=>B.passLand(B.cellIdx(x,y));
@@ -18,4 +18,4 @@ if(pair){const {u,e}=pair;G.units=[u];G.enemies=[e];e.visibleNow=true;e.seen=tru
   u.rtb=false;u.orders=[{type:'move',x:u.x,y:u.y,me:1}];G.ctrlMark={e,t:G.time};
   ok(run()!==e,'the wing does not fire at the driver\'s mark through the ridge');
   B.LOS.on=false;ok(run()===e,'(with the line of sight off it does)');B.LOS.on=true;}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

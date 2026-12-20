@@ -1,7 +1,7 @@
 // no clear line of fire (19 okt, issue 38, Magnus): a waiting VARG hit by an enemy behind the ground finds a firing spot instead of
 // standing there, and a VARG with no spot calls in a HÖK of its wing, unless known air defence covers the target, and says so
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(7341);const G=B.G,W=B.W;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;
 const g=W.grid,land=(x,y)=>{const c=g[B.cellIdx(x,y)];return c===2||c===3;},hv=(x,y)=>Math.max(0,B.elevAt(x,y,W.seed,W.V));
 // a pair 90 to 120 m apart with the ground between, and on the line from the low one a spot where the bunker can be seen
@@ -32,4 +32,4 @@ if(P){const e=B.makeEnemy({id:'QS',kind:'tank',x:T.x,y:T.y});e.seen=true;e.lx=T.
   ok(c,'hit by a tank it neither sees nor may go round to, the waiting VARG calls in the HÖK');
   // 5: no wing, no HÖK: the captain is told
   G.wings={};h.orders=[];v.losAsk=null;const n2=said(/Skicka HÖK/);B.losCall(v,e);ok(!h.orders.length&&said(/Skicka HÖK/)===n2+1,'without a HÖK in the wing the VARG asks the captain for one');}
-console.log(fail?fail+' FAILED':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' FAILED');

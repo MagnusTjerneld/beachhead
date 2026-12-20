@@ -2,7 +2,7 @@
 // A new order to KROK, a cleared queue, the retreat or flying it by hand ended the landing and left the crew walking after KROK.
 // Now crewTick lets go of a board order on a KROK whose order is no longer the landing for this crew.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(sd){B.newGame(sd,null,{uppdrag:'crew'});G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;return G.mission==='crew';}
@@ -25,4 +25,4 @@ if(SD!=null){
     ok(Math.hypot(c.x-x0,c.y-y0)<1,how+': and stays where it was ('+Math.hypot(c.x-x0,c.y-y0).toFixed(1)+' m)');}
   // the landing itself still takes it aboard
   {const{k,c}=landed();run(6000,()=>!!k.crew);ok(k.crew===c.id,'with the landing on, the crew goes aboard as before');}}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

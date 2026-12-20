@@ -1,7 +1,7 @@
 // Issue 258: a minefield found out of contact (issue 98) closes the ground for every unit's way, but is not reported until the finder is back in
 // contact. A refusal it causes named nothing ("En spärr eller klippa blockerar", or a barrier near by): now the line says "okänt hinder".
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 seedRand(11);B.newGame(1264);const G=B.G;G.running=true;G.mines=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;G.netAll=false;G.log.length=0;
 for(const e of G.enemies)e.dead=true;
@@ -28,4 +28,4 @@ const said=G.log.filter(l=>l.uid==='V1').map(l=>l.text);
 ok(m.hidden,'the field is still not reported');
 ok(said.some(t=>/okänt hinder/.test(t)),'the refusal says "okänt hinder" ('+(said.find(t=>/framkomlig/.test(t))||said[0]||'nothing')+')');
 ok(!said.some(t=>/minfält|M9/i.test(t)),'and names no minefield');
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

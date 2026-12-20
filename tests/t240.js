@@ -1,7 +1,7 @@
 // Issue 310 (Magnus 20 dec): en VARG på väg hem som redan står inom räckhåll för det hot raka vägen går genom, och som beskjuts,
 // väntar inte 5 s på stället utan kör ut direkt ur räckhållet. Utan beskjutning väntar den som förut (t132).
 global.performance={now:()=>Date.now()};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 const Lp=p=>{let t=0;for(let i=1;i<p.length;i++)t+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);return t;};
 function setup(){B.newGame(2929);const G=B.G;G.running=true;G.known.fill(0);G.knownV++;G.mines=[];
@@ -24,4 +24,4 @@ function setup(){B.newGame(2929);const G=B.G;G.running=true;G.known.fill(0);G.kn
     const mv=Math.hypot(u.x-x0,u.y-y0);ok(mv>40,'it drives on: '+Math.round(mv)+' m in 10 s');}}
 {const s=setup();if(s){const {G,u,f}=s;u.lastHit=-99;f.cd=1e9;/* the gun holds its fire */B.goRtb(u,'Svåra skador.');const o=u.orders[0];o.via=null;
   run(100);ok(/^Väntar: raka vägen till/.test(u.state||''),'not under fire, it still waits and asks: '+u.state);}}
-console.log(fail?fail+' FAIL':'all ok');process.exit(fail?1:0);
+done('all ok',n=>n+' FAIL');

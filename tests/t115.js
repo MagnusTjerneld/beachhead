@@ -1,7 +1,7 @@
 // Issue 136 (Magnus 3 nov, provspel ö 2547 kp13): GÄDDA's way keeps clear of Birka while she moves, is renewed when she has moved,
 // and close in the boat gives way to her
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(){B.newGame(2547);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.enemies=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;}
@@ -45,4 +45,4 @@ fresh();{const C=B.CARRIER;let c=null;
     ok(yielded>0,'with Birka ahead and closing the boat gives way ('+yielded+' steps)');
     ok(inside===0,'and does not get into the hull box ('+inside+' steps, closest '+minD.toFixed(1)+' m)');}
   else ok(true,'(no open water ahead of Birka: skipped)');}
-console.log(fail?'FAILED':'ALL OK');process.exit(fail?1:0);
+done('ALL OK','FAILED');

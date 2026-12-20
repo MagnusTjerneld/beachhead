@@ -2,7 +2,7 @@
 // GÄDDA breaks off when fired on by something other than its target (issue 142), finds a way from Birka's side and picks firing spots only
 // in water it can reach (issue 143), and a HÖK on service that is fit to fight takes a group order (issue 144)
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(){B.newGame(1264);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.enemies=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;}
@@ -43,4 +43,4 @@ fresh();{const L=B.LANDING,v=put('tank',L.x,L.y-40),h=put('drone',L.x+5,L.y-30),
   B.playOn();ok(!G.over&&G.running&&G.cont,'Spela vidare: the game runs again');run(20);B.checkWin();ok(!G.over,'and the time out does not end it again');
   const nRes=(B.resLoad?B.resLoad().length:null);for(const r of G.relays)r.captured=true;B.checkWin();ok(G.over&&G.late&&G.log.some(l=>/räknas inte/.test(l.text)),'the goal reached after it ends the map but does not count (ö 9163 kp06)');
   if(nRes!=null)ok(B.resLoad().length===nRes,'and saves no new result');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

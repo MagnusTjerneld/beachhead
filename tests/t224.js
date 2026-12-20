@@ -3,7 +3,7 @@
 // captain's picture, not from every unit; and the countdown at a taken station is broken only by a ground unit an arrived team sees, not by
 // an aircraft over it or a unit behind the ground.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 B.newGame(4711);const G=B.G;G.running=true;G.netAll=true;G.mines=[];G.krokAuto=false;
 const aa=G.enemies.find(e=>e.kind==='aa');G.enemies=[aa];G.units=[];if(G.eCap)G.eCap.seen=new Map();
@@ -37,4 +37,4 @@ r.captured=true;r.rt=0;G.units=[];
 const hidR=spot(f,40,140,false);ok(!!hidR&&D(hidR,r)<=B.CAP.nearR,'a spot near the station the team does not see');
 if(hidR){const w=B.makeUnit('tank',hidR.x,hidR.y);w.id='V2';G.units.push(w);tick(B.RETAKE.t+1);ok(!r.captured,'nor a VARG the team does not see ('+Math.round(D(w,r))+' m from it)');
   r.captured=true;r.rt=0;B.LOS.on=false;tick(B.RETAKE.t+1);ok(r.captured,'a VARG it sees holds the station');B.LOS.on=true;}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

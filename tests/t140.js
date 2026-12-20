@@ -4,7 +4,7 @@
 // the land is scouted meanwhile the order is carried out. Automation, with nobody to ask, keeps the old rules.
 // Issue 203: a unit outside the command net is flagged for the chart, the card and the panel, and an order does not reach it.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;for(let i=0;i<40;i++)B.step(.05);return G;};
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const hook=(G,x,y,post)=>{const k=G.kroks[0],u=G.units.find(v=>v.kind==='eng');k.x=x+40;k.y=y;k.orders=[];k.cargo=u;u.carried=k.id;u.post=post;return{k,u};};
@@ -59,4 +59,4 @@ const patchCase=()=>{const G=setup(1490),Wd=B.W;G.known.fill(1);G.knownV++;
     G.selIds=[v.id];G.sel=v.id;B.groupOrder({world:{x:p.x+60,y:p.y}});ok(JSON.stringify(v.orders)===o0&&!v.orders.some(o=>o.type==='move'&&Math.abs(o.x-p.x-60)<1),'a move order from the chart does not reach it');
     G.netAll=true;run(1.5);ok(!v.offNet&&!B.noNet(v),'inside the net again the flag is gone');
     const o1=JSON.stringify(v.orders);G.selIds=[v.id];G.sel=v.id;B.groupOrder({world:{x:v.x+60,y:v.y}});ok(JSON.stringify(v.orders)!==o1&&v.orders.length>0,'and the same order reaches it ('+(v.orders[0]&&v.orders[0].type)+')');}}
-console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' failed');

@@ -3,7 +3,7 @@
 // contact (markKnown's rflash, which shows it at the next look); the flash carries its shooter (f.a). Out of sight the hull bar shows the hull
 // as last reported (e.lhp).
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(1264);const G=B.G;G.running=true;B.KNOW.on=true;B.LOS.on=false;
 const r0=G.relays[0],u=B.makeUnit('tank',r0.x+300,r0.y);G.units=[u];
 const e=B.makeEnemy({id:'T1',kind:'turret',x:u.x+100,y:u.y});G.enemies=[e];e.seen=false;e.shown=false;
@@ -22,4 +22,4 @@ ok(B.fxSeen({k:'shot',side:'f',a:u}),'our own shots are always drawn');
 // the hull as last reported
 {const s=B.makeEnemy({id:'T3',kind:'turret',x:u.x+50,y:u.y});G.enemies=[s];u.cont=true;s.hp=80;for(let i=0;i<6;i++)B.step(.05);
   ok(s.shown&&s.lhp===80,'seen in contact, the reported hull is kept ('+s.lhp+')');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

@@ -3,7 +3,7 @@
 // when the unit is built (the starting units too), saved, given to the units of an older save when it is loaded, and on the model as flat letters that bake
 // into the hull's draw call (no extra call; a few triangles). The model half builds the models headless the way t99 does.
 const fs=require('fs'),path=require('path');global.performance={now:()=>0};
-let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+const {ok,done}=require('./lib.js').head();
 /* ---- the game: numbers, names, lowest free, saves ---- */
 require('./lib.js').game();const B=globalThis.__BH;
 B.newGame(7341);let G=B.G;G.running=true;
@@ -64,4 +64,4 @@ for(const kind of kinds){
   M.setR3({lampMat:lamp,season:{brown:1,snow:0}});const w=mk1(1),w0=meas(M.mkUnitMesh({kind,color:'#3aa0c8',ammo:4}));
   ok(w.tri>w0.tri&&w.tri===b.tri,kind+': a model rebuilt for the autumn keeps its number');}
 ok(M.svCall({kind:'tank',num:1})==='V01'&&M.svCall({kind:'krok',num:12})==='K12'&&M.svCall({kind:'gadda'})==='','svCall gives the number as the model shows it, or nothing without one');
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

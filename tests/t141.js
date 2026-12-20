@@ -4,7 +4,7 @@
 // Also 15 nov: the radar station is moved off the shore where its mast's stays would stand in the water (block 5).
 // And a mine costs twice what it did: a VARG 110 of 150, a BÄVER its life.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;G.mines=[];for(let i=0;i<40;i++)B.step(.05);return G;};
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const fly=(G,x,y)=>{const h=B.makeUnit('drone',x,y);G.units.push(h);B.giveOrder(h,{type:'move',x:x+400,y,post:'def'});run(4);return h;};
@@ -47,4 +47,4 @@ const kill=(G,h)=>{const n=G.wrecks.length,f0=G.fires.length,x=h.x,y=h.y,t=G.tim
 {B.newGame(4787);const W=B.WORLD,r=B.G.relays.find(q=>q.type==='radar');let dry=true;for(let k=0;k<8;k++)if(B.heightAt(r.x+Math.cos(k*Math.PI/4)*28,r.y+Math.sin(k*Math.PI/4)*28)<.5)dry=false;
   ok(W.r2dry&&dry,'on ö 4787 the radar station is moved off the shore ('+Math.round(r.x)+','+Math.round(r.y)+'), with dry ground 28 m round it');
   B.newGame(1490);ok(!B.WORLD.r2dry,'on ö 1490 it stays where it was');}
-console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' failed');

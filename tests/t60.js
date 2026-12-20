@@ -1,6 +1,6 @@
 // air defence by target size, manual KROK flight with the hook, BÄVER field repair, the planner's gaps and air pockets
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */const {ok,done}=require('./lib.js').head();
 const run=(s)=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const kill=G=>{for(const e of G.enemies)e.dead=true;};
 // 1. AA engages KROK at 240 m but not a HÖK at the same distance
@@ -101,4 +101,4 @@ const kill=G=>{for(const e of G.enemies)e.dead=true;};
  for(const e of G.enemies)if(e!==aa)e.dead=true;let n=0;const N=4000;for(let i=0;i<N;i++){const f={x2:aa.x+20,y2:aa.y,down:null};B.hokAim(f);if(f.down)n++;}
  ok(Math.abs(n/N-.05)<.02,'one air defence downs '+(n/N*100).toFixed(1)+' % of the robots');
  aa.dead=true;let m=0;for(let i=0;i<500;i++){const f={x2:aa.x+20,y2:aa.y,down:null};B.hokAim(f);if(f.down)m++;}ok(m===0,'a dead air defence downs none');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

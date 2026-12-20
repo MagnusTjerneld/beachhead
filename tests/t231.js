@@ -2,7 +2,7 @@
 // capReadV2 and capRead), so obsState ran on it every second; and the window for how long a sent troop counts was 120 s from the send in two
 // places, where capHold keeps it RETAKE.hold s from its arrival.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(1264);const G=B.G;G.running=true;B.step(.05);const C=G.eCap;C.hist.clear();
 ok(!!C&&B.CAP.on,'the captain is on');
 const post=G.enemies.find(e=>!e.dead&&!e.mobile);
@@ -16,4 +16,4 @@ ok(!C.hist.has('X9'),'and its history is let go when it has aged out, as for a l
 const src=require('fs').readFileSync(__dirname+'/../index.html','utf8');
 ok(!/G\.time-e\.capT<120/.test(src),'no window of 120 s from the send for the sent troops');
 ok((src.match(/e\.capTo===(m\.z|z\.i)&&G\.time-\(e\.capArr\?\?e\.capT\)<RETAKE\.hold/g)||[]).length===2,'both counts use capHold\'s window, RETAKE.hold s from the arrival');
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

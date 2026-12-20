@@ -3,7 +3,7 @@
 // said once, not each minute, and again only after one has gone through. saveAuto and loadGame sit in the part of the page that is not
 // exported, so they are cut out of the source and run with stand-ins.
 global.performance={now:()=>0};
-const L=require('./lib.js'),B=L.game();let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+const L=require('./lib.js'),B=L.game();const {ok,done}=require('./lib.js').head();
 const src=L.source();
 const cut=n=>{const a=src.indexOf('\nfunction '+n+'(');if(a<0)throw new Error(n+' not found');const m=/\n(?![ \t])/g;m.lastIndex=a+1;m.exec(src);return src.slice(a,m.lastIndex);};/* the function and its indented lines */
 ok(/const SAVE=\{ver:10,/.test(src),'SAVE.ver is 10');
@@ -23,4 +23,4 @@ ok(typeof sv.cfg==='string'&&sv.cfg===B.W.cfgKey,'and carries the island\'s sett
   ok(!run('A').some(t=>/Varning/.test(t)),'a save with the same settings loads without a warning');
   ok(run('B').some(t=>/Varning: sparningen gjordes med andra inställningar/.test(t)),'a save with other settings warns');
   ok(!run(undefined).some(t=>/Varning/.test(t)),'a save without settings (none of s10 lacks them) does not');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

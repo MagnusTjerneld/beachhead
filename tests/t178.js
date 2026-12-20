@@ -2,7 +2,7 @@
 // error thrown every frame wrote sixty 'fel' events a second into the recording. Now the wrapper writes an error the first time only. The wrapper
 // sits in the part of the page that is not exported, so its statement is cut out of the source and run with stand-ins.
 global.performance={now:()=>0};
-const L=require('./lib.js');let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+const L=require('./lib.js');const {ok,done}=require('./lib.js').head();
 const src=L.source(),i=src.indexOf("\n  {const de=diagErr;diagErr=function(where,err){");
 ok(i>=0,'the wrapper is where the recording wraps the game\'s functions');
 if(i>=0){const st=src.slice(i,src.indexOf('\n',i+1));
@@ -14,4 +14,4 @@ if(i>=0){const st=src.slice(i,src.indexOf('\n',i+1));
   ok(ev.length===1&&ev[0].type==='fel'&&ev[0].msg==='x is undefined','ten seconds of the same error every frame: one event in the recording ('+ev.length+')');
   diagErr('frame',new Error('another'));ok(ev.length===2,'a new error is written too ('+ev.length+')');
   ok(shown===2,'and diagErr itself still runs ('+shown+')');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

@@ -2,7 +2,7 @@
 // on the plan's own objects, where it comes first with makeEnemy, so every enemy's place was a post, the reserve's and those of the units
 // put out on patrol too. And an observation post that walks got the vehicles' 1.3 times longer round.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 const SEEDS=[1264,2024,3402,5555,9052,4787,7968,6795,3410,1490,1234,4711,8080,6586,1231/* an observation post walks */];
 let bad=0,n=0,longFoot=0,nFoot=0;const where=[];
@@ -18,4 +18,4 @@ for(const sd of SEEDS){B.PATROL.on=false;seedRand(5);B.newGame(sd);const infOff=
 ok(n>0,'patrol ends checked: '+n);
 ok(bad===0,'every patrol ends at a post (a relay, a fixed defender or an observation post)'+(bad?': '+bad+' do not ('+where.slice(0,6).join(', ')+')':''));
 ok(longFoot===0,'a walking observation post keeps to the foot length ('+nFoot+' walking posts)');
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

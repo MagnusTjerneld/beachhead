@@ -2,7 +2,7 @@
 // units, enemies, orders pointing at the same enemies and points, an order that is also a unit's mission still one object, the
 // island's grid as it stood, and the game goes on from there
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(7341);let G=B.G;G.running=true;G.netAll=true;
 const L=G.relays[0],t=B.makeUnit('tank',G.units[0].x+30,G.units[0].y),e=G.units.find(u=>u.kind==='eng');G.units.push(t);
 const foe=G.enemies.filter(x=>!x.dead).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))[0];
@@ -35,4 +35,4 @@ const GFIELDS={ver:10,names:'activeView assault barriers beach box briefFirst br
   const diff=[...nw].filter(n=>!was.has(n)).map(n=>'+'+n).concat([...was].filter(n=>!nw.has(n)).map(n=>'-'+n)).join(' ');
   ok(ver===GFIELDS.ver&&!diff,ver!==GFIELDS.ver?'SAVE.ver is '+ver+' but the list of G\'s fields is for '+GFIELDS.ver+': write the version and these names into GFIELDS: '+now
     :diff?'G\'s fields changed ('+diff+') with SAVE.ver still '+ver+': raise SAVE.ver and write these names into GFIELDS: '+now:'G\'s fields are those of SAVE.ver '+ver+' ('+nw.size+' names)');}
-console.log(fail?fail+' FAILED':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' FAILED');

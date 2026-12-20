@@ -2,7 +2,7 @@
 // on the sand; vehicles, BÄVER too, drive ashore and back to service over it; service stands still while she moves; back out to the
 // anchorage on an order; the harbour waits for her there
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return G().time;B.step(.05);}return f()?G().time:null;};const G=()=>B.G;
 // 1. the berth is planned with the island: on 9949 by the landing, afloat all the way in
@@ -68,4 +68,4 @@ for(const sd of[2718,6263,9033]){B.newGame(sd);G().running=true;G().netAll=true;
 // 8. turned back half way in she backs out along her way
 {B.newGame(9033);G().running=true;G().netAll=true;for(const e of G().enemies)e.dead=true;B.beachGo(true);until(()=>G().beach.ph==='run'&&G().beach.i>3,200);B.beachGo(false);
   const b=B.W.beach;ok(until(()=>G().beach.st==='anchor',400)!=null&&Math.hypot(B.CARRIER.x-b.ax,B.CARRIER.y-b.ay)<.5,'turned back on her way in, she is back at the anchorage');}
-console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' failed');

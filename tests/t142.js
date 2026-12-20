@@ -4,7 +4,7 @@
 // CAP.findR or at the roll call every CAP.roll s, and gives alarm and reinforcement; the radio lines say no number of units; with CAP2 off nothing of
 // this applies and the captain is the one of issue 187.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 let G,S,P,lines,seen;
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 /* one player tank that cannot fire and cannot die, a station held by the player at S, and the posts near the other point P */
@@ -140,4 +140,4 @@ fix([['turret',-20,0],['turret',20,0]],{res:4});
   const ev=B.REC.ev.filter(e=>e.type==='kapten');B.REC.on=false;
   ok(ev.some(e=>e.d==='hear'&&e.at)&&ev.some(e=>e.d==='mute'&&e.at&&e.why&&e.why.post==='Z1'),'the recording has hear and mute events with the place');}
 
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

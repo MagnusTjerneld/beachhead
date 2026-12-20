@@ -2,7 +2,7 @@
 // decision refers only to units in that picture, a taken command centre silences it, the same seed gives the same decisions, and off (an
 // explicit choice since issue 187, when on became the default) changes nothing. Decisions 1 (alarm), 2 (reinforce) and 3 (counterattack with the strength condition).
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;B.CAP2.on=false;B.RETAKE.on=false;B.RESERVE.on=false;/* issues 188, 167, 194: these tests are about the captain as it was; t142 and t148 test the new rules */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.CAP2.on=false;B.RETAKE.on=false;B.RESERVE.on=false;/* issues 188, 167, 194: these tests are about the captain as it was; t142 and t148 test the new rules */const {ok,done}=require('./lib.js').head();
 let G;const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 function fresh(cap,n){seedRand(7);B.newGame(1264);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;
   B.setCap(!!cap);if(!cap)B.ENEMY_SHARE.on=false;const r=G.relays[0];
@@ -51,4 +51,4 @@ fresh(true,1);{const r=G.relays.find(r=>r.type==='verkstad')||G.relays[0];G.rela
   ok(c.some(d=>d.type==='counter')&&G.enemies.some(e=>e.march&&e.capTo===0),'weak opposition: a counterattack marches');}
 fresh(true,14);run(600);{G.relays[0].captured=true;G.relays[0].capT=G.time;const n0=G.eCap.log.length;run(1000);const c=G.eCap.log.slice(n0).filter(d=>d.type==='counter'||d.type==='wait');
   ok(c.length>0&&c[0].type==='wait','strong opposition at the point: it waits and raises the alarm instead ('+(c[0]?c[0].type:'none')+')');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

@@ -2,7 +2,7 @@
 // berth at the quay and it turns back, the enemy goes for the quay, and the rest of the island is taken. A quay lost lets the ferry in again. Headless.
 // The model of the ferry (mkFerry) is cut out of g2.js the way t120 does.
 const fs=require('fs'),path=require('path');global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const SC=B.SCEN.farjelaget;
 const stepN=(n,dt,f)=>{for(let i=0;i<n;i++){B.step(dt||.2);if(f&&f())return i;if(B.G.over)return i;}return n;};
 const fresh=()=>{B.newGame(1,'auto',{scen:'farjelaget'});const G=B.G;G.running=true;G.known.fill(1);G.knownV++;B.LOS.on=false;return G;};
@@ -66,5 +66,5 @@ for(const r of G.relays)r.captured=true;for(const e of G.enemies)e.dead=true;ste
   ok(Math.abs(bb.min.y+2.2)<.1&&sz.y>10&&sz.y<22,'it floats at its waterline ('+bb.min.y.toFixed(2)+' to '+bb.max.y.toFixed(1)+')');
   ok(bad===0&&tri<6000&&calls<=60,'no NaN, '+Math.round(tri)+' triangles in '+calls+' meshes');
   ok(win>0&&lamp>0,'the glass is R3.winMat and the lamps R3.lampMat');}
-console.log(fail?'FAILED '+fail:'ALL OK');process.exit(fail?1:0);
+done();
 

@@ -2,7 +2,7 @@
 // enemy's strength as before), a fixed route from the island's seed, even speed and a halt at each end, a route on ground that can be walked and
 // outside Birka's air for what can fire on aircraft, back on the route after an alarm or the captain's send, and the flag off gives the old island
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 const SEEDS=[1264,2024,3402,5555,9052,4787,7968,6795,3410,1490];
 const COST={turret:5,aa:5,rb:1.5,inf:1,at:2,light:3,tank:5};
@@ -72,4 +72,4 @@ for(const m of['send','alarm']){const r=back(m);ok(r.restored&&r.rt!=null&&r.rt<
 {BP.on=false;seedRand(5);B.newGame(6795);const G=B.G;G.units=[];G.kroks=[];const e=G.enemies.find(q=>q.route);ok(e&&!e.patR&&!e.pat,'with the flag off no patrol has a saved route or the urverk flag');
   BP.on=true;}
 
-console.log(fail?'FAILED '+fail:'ALL OK');process.exit(fail?1:0);
+done();

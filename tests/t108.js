@@ -4,7 +4,7 @@
 // triangles and the same box, and the update that hides a destroyed jetty's deck and posts finds them by handles, not by shapes.
 // The 3D code is cut out of g2.js by its text (the game script stops at "if(!hasDOM)return;" headless), as t99 does.
 const fs=require('fs'),path=require('path');global.performance={now:()=>0};
-const THREE=require('three');let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+const THREE=require('three');const {ok,done}=require('./lib.js').head();
 const src=fs.readFileSync(path.join(__dirname,'g2.js'),'utf8').split('\r').join('');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a);if(i<0)throw new Error('missing '+a);const j=src.indexOf(b,i);if(j<0)throw new Error('missing '+b);return src.slice(i,j);};
@@ -52,11 +52,11 @@ global.document={createElement:()=>({width:0,height:0,getContext:()=>new Proxy({
     +cut('const _bm=','const drawCalls')+src.slice(src.indexOf('function hedgehog('),src.indexOf('/* old wrecks go to rust'))+src.slice(src.indexOf('function rusted('),src.indexOf('\n',src.indexOf('function rusted(')))+'\n'
     +src.slice(src.indexOf('function sh(g)'),src.indexOf('\n',src.indexOf('function sh(g)')))+'\n'+cut('function mkWreckMesh(w){','const FXM=new Map();')
     +'\nconst contactShadow=()=>{},WRECK_KINDS={own:new Set(),enemy:new Set()},mkUnitMesh=()=>new THREE.Group(),mkEnemyMesh=()=>new THREE.Group(),headOf=()=>null,charred=g=>g,krokDefault=0,groundY=()=>0,TAU=Math.PI*2,PI=Math.PI;\nreturn mkWreckMesh;';
-  let mk;try{mk=new Function('THREE',body.replace(/^function sh\(g\)/m,'function sh(g)'))(THREE);}catch(e){console.log('FAIL building the wreck code: '+e.message);fail++;}
+  let mk;try{mk=new Function('THREE',body.replace(/^function sh\(g\)/m,'function sh(g)'))(THREE);}catch(e){ok(false,'building the wreck code: '+e.message);}
   if(mk){const count=g=>{let n=0,tri=0;g.traverse(o=>{if(o.isMesh){n++;tri+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;}});return{n,tri};};
     for(const kind of['rubble','crate','turret']){const w=mk({kind,rot:.37,id:kind,x:0,y:0,big:false}),c=count(w);ok(c.n===1,kind+' wreck: one mesh ('+c.n+'; limit 1)');
       let all=true;w.traverse(o=>{if(o.isMesh&&!(o.castShadow&&o.receiveShadow))all=false;});ok(all,kind+' wreck: the merged mesh casts and receives shadows');}
     let hed=null;for(let r=0;r<40&&!hed;r++){const w=mk({kind:'hulk',rot:r*.173,id:'h'+r,x:0,y:0}),c=count(w);if(c.n===1&&c.tri>=3*12*3)hed=c;}
     ok(!!hed,'a hedgehog wreck (hulk) is one mesh with all its girders'+(hed?' ('+hed.tri+' triangles)':''));}}
 
-console.log(fail?'FAILED':'PASSED');process.exit(fail?1:0);
+done('PASSED','FAILED');

@@ -5,7 +5,7 @@
 //  4. issue 162: every radio mast can be reached from Birka alone through the chain of masts.
 //  5. issue 200: the harbour does not stand against a cliff.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const PI=Math.PI,near=(a,b,e)=>Math.abs(a-b)<=(e==null?1e-6:e);
 
 // ---- 1. the lean from four corners
@@ -95,4 +95,4 @@ const PI=Math.PI,near=(a,b,e)=>Math.abs(a-b)<=(e==null?1e-6:e);
   ok(res.every(([sd,r])=>r.e<=Wl.h+.6),'the ground within '+Wl.li[Wl.li.length-1]+' m of the quay and '+Wl.past[Wl.past.length-1]+' m past its ends is at most '+Wl.h+' m on 3410, 1684, 8604, 40300 and 2024 ('+res.map(([sd,r])=>sd+': '+r.e.toFixed(1)).join(', ')+'; before 16.3, 17.5, 19.5, 11.7, 4.9)');
   ok(res.every(([,r])=>r.valid!==false),'and all five islands are still valid worlds');}
 
-console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' failed');

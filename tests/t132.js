@@ -3,11 +3,11 @@
 // alla är tagna, i stället för att släppa ordern; och på väg hem kör en VARG inte runt ön över ospanad mark eller genom känd räckvidd utan
 // väntar och frågar.
 global.performance={now:()=>Date.now()};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 B.newGame(2929);let G=B.G;G.running=true;
 /* ---- every cell is seen at most a few times ---- */
-{const N=220*220,e=G.enemies.find(q=>q.kind==='turret');let worst=0,ms=0;
+{const N=B.GW*B.GH,e=G.enemies.find(q=>q.kind==='turret');let worst=0,ms=0;
   for(const known of [0,1]){G.known.fill(known);G.knownV++;
     for(let k=0;k<12;k++){const x=300+(k*517)%1600,y=300+(k*311)%1600;if(!B.passTank(B.cellIdx(x,y)))continue;let n=0;const t=Date.now();
       B.wayCost({x,y},e,()=>{n++;return false;});ms=Math.max(ms,Date.now()-t);worst=Math.max(worst,n);}}
@@ -38,4 +38,4 @@ B.newGame(2929);let G=B.G;G.running=true;
     ok(/^Väntar: raka vägen till/.test(u.state||'')&&Math.hypot(u.x-x0,u.y-y0)<20,'it waits instead of driving through or round: '+u.state);
     const m=G.log.find(q=>q.uid===u.id&&/Raka vägen till/.test(q.text));ok(!!m&&m.acts&&m.acts.some(a=>a.l==='Kör raka vägen'),'and says why, with Kör raka vägen: '+(m&&m.text));
     if(m){m.acts.find(a=>a.l==='Kör raka vägen').f();f.dead=true;run(60);ok(Math.hypot(u.x-x0,u.y-y0)>20,'Kör raka vägen sends it home');}}}
-console.log(fail?fail+' FAIL':'all ok');process.exit(fail?1:0);
+done('all ok',n=>n+' FAIL');

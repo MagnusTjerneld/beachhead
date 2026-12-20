@@ -2,7 +2,7 @@
 // keeps its heading and fires as soon as the box is up and on the target, the robot leaves in the box's direction; astern, past the arc,
 // it turns the bow as before; the box comes home to the bow before it lies down
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const G=()=>B.G,deg=a=>Math.round(a*180/Math.PI),aw=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function setup(off){B.newGame(9052,'fastning');G().running=true;G().netAll=true;
   const T=G().enemies.find(e=>e.kind==='turret'&&B.gaddaSpot({x:B.CARRIER.x,y:B.CARRIER.y,range:260},e.x,e.y));for(const e of G().enemies)if(e!==T)e.dead=true;
@@ -28,4 +28,4 @@ function run(S,s){const{u,T,v}=S,h0=u.heading,a0=u.ammo,t0=G().time;let turned=f
   ok(r.maxTr<=B.GADDA.arc+1e-6,'the box never past its arc ('+deg(r.maxTr)+' degrees)');}
 /* the model trains its box */
 {const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');ok(/setTrain=t=>\{TT\.rotation\.y=-t;\}/.test(src)&&/U\.setTrain\(u\.train\|\|0\)/.test(src),'the 3D box follows u.train');}
-console.log(fail?fail+' FAILED':'all ok');process.exit(fail?1:0);
+done('all ok',n=>n+' FAILED');

@@ -2,7 +2,7 @@
 // for itself SPOT_WAIT s after the spotter is there. Before, spotterFor zeroed the wait as long as the spotting order stood, and the VARG
 // stood "I position, väntar på spaning" for ever (also the deadlock in the comment on issue 229).
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(G,sec)=>{const n=Math.round(sec/.05);for(let i=0;i<n;i++)B.step(.05);};
 B.newGame(5756);const G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;G.units=[];G.enemies=[];
 let L=null;for(let i=0;i<5000&&!L;i++){const x=600+Math.random()*1800,y=600+Math.random()*1800,land=(a,b)=>B.passLand(B.cellIdx(a,b));
@@ -18,4 +18,4 @@ ok(!G.log.some(l=>l.uid==='V1'&&/Går närmare/.test(l.text)),'the VARG waits at
 run(G,10);ok(!G.log.some(l=>l.uid==='V1'&&/Går närmare/.test(l.text)),'and still 10 s later');
 run(G,(B.SPOT_WAIT??20)+5);
 ok(G.log.some(l=>l.uid==='V1'&&/Går närmare för att se själv/.test(l.text)),'then it goes closer to see for itself ('+v.state+')');
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

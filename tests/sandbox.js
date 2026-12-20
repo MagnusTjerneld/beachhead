@@ -69,7 +69,7 @@ const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.i
 // an arena: land near the middle of the island with room for the approach and the defence; rocks and walls in it are levelled so the
 // ground is the same open field every time, and barriers are cleared so nothing blocks the way in or the way back to Birka
 let ARENA=null;
-const arena=()=>{if(ARENA)return ARENA;const W=B.W,c=W.grid,land=(x,y)=>{const v=c[Math.floor(y/10)*220+Math.floor(x/10)];return v>=2&&B.elevAt(x,y,W.seed,W.V)>1.5;};
+const arena=()=>{if(ARENA)return ARENA;const W=B.W,c=W.grid,land=(x,y)=>{const v=c[Math.floor(y/10)*B.GW+Math.floor(x/10)];return v>=B.BEACH&&B.elevAt(x,y,W.seed,W.V)>1.5;};
   let best=null;for(let r=0;r<=700&&!best;r+=30)for(let b=0;b<6.28&&!best;b+=.3){const D={x:1100+Math.cos(b)*r,y:1100+Math.sin(b)*r};
     const a0=Math.atan2(D.y-B.CARRIER.y,D.x-B.CARRIER.x);/* attack from Birka's side, so the way back runs away from the defence */
     for(const da of[0,.4,-.4,.8,-.8]){if(best)break;const a=a0+da,f={x:Math.cos(a),y:Math.sin(a)},n={x:-f.y,y:f.x};let okk=true;
@@ -77,7 +77,7 @@ const arena=()=>{if(ARENA)return ARENA;const W=B.W,c=W.grid,land=(x,y)=>{const v
   if(!best){console.log('hittar ingen öppen plats på ön');process.exit(1);}return ARENA=best;};
 /* the coast: a waterline with open land 220 m inland and navigable water 420 m out, forward pointing inland */
 let SEA=null;
-const seaArena=()=>{if(SEA)return SEA;const W=B.W,c=W.grid,land=(x,y)=>{const v=c[Math.floor(y/10)*220+Math.floor(x/10)];return v>=2&&B.elevAt(x,y,W.seed,W.V)>1.5;},sea=(x,y)=>B.seaPass(B.cellIdx(x,y));
+const seaArena=()=>{if(SEA)return SEA;const W=B.W,c=W.grid,land=(x,y)=>{const v=c[Math.floor(y/10)*B.GW+Math.floor(x/10)];return v>=B.BEACH&&B.elevAt(x,y,W.seed,W.V)>1.5;},sea=(x,y)=>B.seaPass(B.cellIdx(x,y));
   for(let b=0;b<6.28&&!SEA;b+=.05){const o={x:Math.cos(b),y:Math.sin(b)};let D=null;for(let r=1050;r>200;r-=5){const x=1100+o.x*r,y=1100+o.y*r;if(land(x,y)){D={x,y};break;}}if(!D)continue;
     const f={x:-o.x,y:-o.y},n={x:-f.y,y:f.x};let okk=true;
     for(let s2=20;s2<=220&&okk;s2+=20)for(let l=-90;l<=90&&okk;l+=30)if(!land(D.x+f.x*s2+n.x*l,D.y+f.y*s2+n.y*l))okk=false;
@@ -88,7 +88,7 @@ const KILLER={};
 function play(name,rep){
   const S=SC[name];Math.random=rng(1000+rep*7919);B.newGame(SEED);const G=B.G;G.running=true;G.netAll=true;G.mines=[];
   for(const b of G.barriers)if(!b.cleared){b.cleared=true;for(const c of b.cells)B.W.grid[c]=B.W.baseGrid[c];}
-  {const{D,f,n}=S.sea?seaArena():arena();for(let s=S.sea?0:-480;s<=(S.sea?240:160);s+=5)for(let l=-150;l<=150;l+=5){const i=Math.floor((D.y+f.y*s+n.y*l)/10)*220+Math.floor((D.x+f.x*s+n.x*l)/10);if(B.W.grid[i]>=4)B.W.grid[i]=B.W.baseGrid[i]=3;}}
+  {const{D,f,n}=S.sea?seaArena():arena();for(let s=S.sea?0:-480;s<=(S.sea?240:160);s+=5)for(let l=-150;l<=150;l+=5){const i=Math.floor((D.y+f.y*s+n.y*l)/10)*B.GW+Math.floor((D.x+f.x*s+n.x*l)/10);if(B.W.grid[i]>=B.ROCK)B.W.grid[i]=B.W.baseGrid[i]=B.LAND;}}
   G.reachAll=null;B.computeLock();
   const{D,f,n}=S.sea?seaArena():arena(),at=(fw,la)=>({x:D.x+f.x*fw+n.x*la,y:D.y+f.y*fw+n.y*la});
   G.enemies=S.def.map(([kind,fw,la,hf],i)=>{const p=at(fw,la),e=B.makeEnemy({id:'X'+(i+1),kind,x:p.x,y:p.y});if(hf)e.hp=Math.round(e.maxhp*hf);e.aim=Math.atan2(-f.y,-f.x)+(Math.random()-.5)*.6;if(kind==='kust'){e.face=Math.atan2(-f.y,-f.x);e.cone=B.kustCone(e);if(S.kon){e.face+=S.kon[0];e.cone=B.coneOf(e.face,S.kon[1]);}}/* issue 172: its cone, as in the game; kon: [turn from seaward, arc] in radians, a cone set by hand (issue 304) */if(SBF!=null){const fa=Math.atan2(-f.y,-f.x)+SBF;if(kind==='turret'){e.face=fa;e.cone=B.coneOf(fa,B.TURRET.arc);e.aim=fa;}if(kind==='tank'||kind==='light')e.hd=fa;}/* issue 190: SB_FACE=front|side|back turns each bunker's glugg and each vehicle's hull that way to the attackers (unset: no face, as before) */if(!UNSEEN)e.seen=true;return e;});

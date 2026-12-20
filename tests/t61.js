@@ -1,6 +1,6 @@
 // missions and temporary orders: a call-in is done, then the unit goes back to its mission; Shift makes a new mission
 global.performance={now:()=>0};
-process.env.BH_TURRET='0';/* issue 190: this test is not about the bunker's embrasure; it fires all round as before */require('./lib.js').game();const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+process.env.BH_TURRET='0';/* issue 190: this test is not about the bunker's embrasure; it fires all round as before */require('./lib.js').game();const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */const {ok,done}=require('./lib.js').head();
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const bigRadio=()=>{const o=[B.RADIO.r,B.RADIO.birka];B.RADIO.r=B.RADIO.birka=5000;return()=>{B.RADIO.r=o[0];B.RADIO.birka=o[1];};};
 const quiet=G=>{for(const e of G.enemies)e.dead=true;G.known.fill(1);G.knownV++;};
@@ -68,12 +68,12 @@ const quiet=G=>{for(const e of G.enemies)e.dead=true;G.known.fill(1);G.knownV++;
  B.requestSpot(v,t);ok(sc.orders[0]&&sc.orders[0].spotFor===t,'the SPARV is sent to spot, not the HÖK');}
 // SPARV explores one zone when told to, reports when it is done and waits for orders
 {B.newGame(7341);const G=B.G;G.running=true;for(const e of G.enemies)e.dead=true;const sc=B.makeUnit('scout',B.W.landing.x,B.W.landing.y);G.units.push(sc);
- const z=B.W.zid[Math.floor(B.W.landing.y/10)*220+Math.floor(B.W.landing.x/10)];ok(z>=0,'landing zone '+z);
+ const z=B.W.zid[Math.floor(B.W.landing.y/10)*B.GW+Math.floor(B.W.landing.x/10)];ok(z>=0,'landing zone '+z);
  const v=G.units.find(u=>u.kind==='tank');v.x=B.W.landing.x;v.y=B.W.landing.y;v.orders=[];const back=bigRadio();
  B.giveOrder(sc,{type:'explore',zone:z,post:'def'},false,'mission');let out=0;
- for(let i=0;i<20*240&&sc.mission;i++){B.step(.05);const zz=B.W.zid[Math.floor(sc.y/10)*220+Math.floor(sc.x/10)];if(i%20===0&&zz!==z&&zz>=0)out++;}
+ for(let i=0;i<20*240&&sc.mission;i++){B.step(.05);const zz=B.W.zid[Math.floor(sc.y/10)*B.GW+Math.floor(sc.x/10)];if(i%20===0&&zz!==z&&zz>=0)out++;}
  ok(!sc.mission&&G.log.some(l=>/Zonen vid .* är spanad/.test(l.text)),'zone done and reported, SPARV waits');
- back();let unk=0,tot=0;for(let gy=1;gy<220;gy+=3)for(let gx=1;gx<220;gx+=3){const i=gy*220+gx;if(B.W.zid[i]===z){tot++;if(!G.known[i])unk++;}}ok(unk===0,'nothing left unknown in the zone ('+tot+' sample cells)');}
+ back();let unk=0,tot=0;for(let gy=1;gy<B.GH;gy+=3)for(let gx=1;gx<B.GW;gx+=3){const i=gy*B.GW+gx;if(B.W.zid[i]===z){tot++;if(!G.known[i])unk++;}}ok(unk===0,'nothing left unknown in the zone ('+tot+' sample cells)');}
 // SPARV radio link: only within reach of Birka or a heavy unit; it stays inside the net while exploring and turns back when the link is lost
 {B.newGame(7341);const G=B.G;G.running=true;for(const e of G.enemies)e.dead=true;const sc=B.makeUnit('scout',B.W.landing.x,B.W.landing.y);G.units.push(sc);
  const v=G.units.find(u=>u.kind==='tank');v.x=B.W.landing.x;v.y=B.W.landing.y;v.orders=[];for(const u of G.units)if(u!==sc&&u!==v&&u.kind!=='eng'){u.x=1100;u.y=1950;u.orders=[];}
@@ -107,7 +107,7 @@ const quiet=G=>{for(const e of G.enemies)e.dead=true;G.known.fill(1);G.knownV++;
 // wing support: when the lead VARG is hit, the rest of the wing closes in and fires on the shooter; off = the old behaviour
 {const rnd=Math.random,seeded=k=>{let x=k;return()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648;};};/* both trials meet the same dice */
  const trial=on=>{B.SUPPORT.on=on;Math.random=seeded(4242);B.newGame(1234);const G=B.G;G.running=true;G.netAll=true;G.known.fill(1);G.knownV++;G.mines=[];
-  const W=B.W,land=(x,y)=>{const gx=Math.floor(x/10),gy=Math.floor(y/10),t=W.grid[gy*220+gx];return t===2||t===3;};
+  const W=B.W,land=(x,y)=>{const gx=Math.floor(x/10),gy=Math.floor(y/10),t=W.grid[gy*B.GW+gx];return t===B.BEACH||t===B.LAND;};
   const L=G.relays[0],e=G.enemies.find(x=>x.kind==='tank');for(const x of G.enemies)if(x!==e)x.dead=true;
   let a=null;for(let k=0;k<72&&a==null;k++){const b=k*Math.PI/36;let okL=true;for(let r=80;r<=270;r+=5)if(!land(L.x+Math.cos(b)*r,L.y+Math.sin(b)*r)){okL=false;break;}if(okL)a=b;}
   if(a==null)return null;e.x=e.hx=e.lx=L.x;e.y=e.hy=e.ly=L.y;e.leash=0;e.seen=true;
@@ -139,4 +139,4 @@ const quiet=G=>{for(const e of G.enemies)e.dead=true;G.known.fill(1);G.knownV++;
 {B.START.units=['eng'];B.newGame(1234);const G=B.G;G.running=true;const e=G.units.find(u=>u.kind==='eng'),k=G.kroks[0];const e0={x:e.x,y:e.y};run(15);
  ok(Math.hypot(e.x-k.pad.x,e.y-k.pad.y)>6&&B.freePad(e)!==null,'the BÄVER is not on the KROK spot and leaves the pads free');ok(Math.hypot(e.x-e0.x,e.y-e0.y)<1&&e.state==='Väntar på order','it waits in the bay ('+e.state+')');
  B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

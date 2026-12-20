@@ -1,7 +1,7 @@
 // BÄVER tows scrap (issue 123, Magnus 3 nov): it drags a pile on land, at TOW.slow of its speed, to where KROK can fetch it clear of air
 // defence; Dra till säker plats picks the nearest such place and orders KROK there. A new order lets go, and the pile stays where it was left
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(){B.newGame(7341);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.enemies=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;}
@@ -53,4 +53,4 @@ B.towSet(b3,b3.orders[0],{x:P.x+120,y:P.y});ok(b3.orders[0].x!=null,'the click s
 const cw=B.addWreck(P.x+50,P.y,0,false,'crew');ok(!B.towable(cw),'the downed crew is not towed');
 // in the water: the place is moved to land (BÄVER does not drive in water)
 {const sea={x:B.CARRIER.x,y:B.CARRIER.y};B.towSet(b3,b3.orders[0],sea);const o=b3.orders[0];ok(o.x==null||B.passLand(B.cellIdx(o.x,o.y)),'a place in the sea is not taken as it is');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

@@ -1,7 +1,7 @@
 // Provspel ö 5756 (Magnus 23 nov): när ingen säker spaningspunkt finns namnger raden en GETING som kunde spana och har Skicka GETING ändå,
 // den närmaste först; och flaggan Kameran följer valet finns och är av som standard.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n)=>{for(let i=0;i<n;i++)B.step(.05);};
 let G;
 function fresh(sd){B.newGame(sd);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;G.units=[];G.enemies=[];return G;}
@@ -22,4 +22,4 @@ fresh(5756);
     const acts=(line.acts||[]).map(a=>a.l);ok(acts[0]==='Skicka '+g.name+' ändå'&&acts.some(l=>l.startsWith('Skicka '+h.name)),'GETING first, HÖK too: '+acts.join(' | '));
     line.acts[0].f();ok(g.orders[0]&&g.orders[0].spotFor===e,'the button sends the GETING');}
 }
-if(fail){console.log(fail+' FAIL');process.exit(1);}console.log('alla ok');
+done('alla ok',n=>n+' FAIL');

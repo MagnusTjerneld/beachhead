@@ -2,7 +2,7 @@
 // stands on the ground, the battery runs down at HOKLAND.drain of the flying rate, it is no aircraft for the enemy (no air reach, no elevation
 // limit) but can be seen and shot at, and it lifts by itself when an enemy comes within sight, when hit, and at every new order
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=n=>{for(let i=0;i<n;i++)B.step(.05);};
 B.newGame(7341);let G=B.G;G.running=true;G.netAll=true;G.mines=[];
 function fresh(){B.newGame(7341);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.enemies=[];G.units=[];G.known.fill(1);G.knownV++;LOS();}
@@ -97,4 +97,4 @@ fresh();{const h1=put('drone',P.x,P.y),h2=put('drone',P.x+12,P.y),v=put('tank',P
   ok([h1,h2].every(h=>h.orders[0]&&h.orders[0].type==='follow'&&h.orders[0].unit===v),'and both rejoin the wing by its VARG ('+[h1,h2].map(h=>h.orders[0]&&h.orders[0].type).join(', ')+')');}
 // the kaptenbot and the test bot never give it: no order type of theirs is Landa
 {const fs=require('fs'),path=require('path');let n=0;for(const f of['kapten.js','t45.js'])n+=(fs.readFileSync(path.join(__dirname,f),'utf8').match(/type:'land'/g)||[]).length;ok(n===0,'the bots do not use Landa');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

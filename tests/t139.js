@@ -3,7 +3,7 @@
 // when the command centre is taken ("Fiendens ledning har tystnat." once); with the captain off nothing is shown and nothing changes.
 // The level is not shown to the player (Magnus 12 nov); it is the captain's state, and a recording keeps it and every decision (issue 194).
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;B.CAP2.on=false;B.RETAKE.on=false;B.RESERVE.on=false;/* issues 188, 167, 194: these tests are about the captain as it was; t142 and t148 test the new rules */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.CAP2.on=false;B.RETAKE.on=false;B.RESERVE.on=false;/* issues 188, 167, 194: these tests are about the captain as it was; t142 and t148 test the new rules */const {ok,done}=require('./lib.js').head();
 let G,lines,seenLog,unk=[];const leak=[];
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 function fresh(cap,station,n){seedRand(7);B.newGame(1264);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;
@@ -98,4 +98,4 @@ fresh(true,true);B.REC.ev=[];B.REC.cap=null;B.REC.on=true;run(1200);B.REC.on=fal
   ok(ev2.filter(e=>e.d==='lost').length===by('seen').length,'each unit that entered the picture is written as lost when it falls out ('+ev2.filter(e=>e.d==='lost').length+')');
   ok(ev2[ev2.length-1].d==='level'&&ev2[ev2.length-1].lvl==='calm','and the last event is the level back at calm');
   const c=G.relays.find(r=>r.type==='central');c.captured=true;B.REC.on=true;run(40);B.REC.on=false;ok(B.REC.ev.filter(e=>e.d==='silent').length===1,'the command centre taken is written once');B.REC.ev=[];}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

@@ -2,7 +2,7 @@
 // chance; on Defensiv it breaks off as before; a HOK whose target is gone circles where it is; a firing spot with room to spare is taken before one
 // where the line only just passes.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(){B.newGame(1264);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.enemies=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;}
@@ -44,4 +44,4 @@ fresh();{const L=B.LANDING,a=put('tank',L.x-20,L.y-60),b=put('tank',L.x+20,L.y-6
   ok(a.orders[0]&&a.orders[0].go,'a VARG within the target\'s reach goes straight in');ok(far<d0+5,'and does not back out ('+Math.round(d0)+' m, at most '+Math.round(far)+' m)');}
 fresh();{const L=B.LANDING,a=put('tank',L.x-20,L.y-60),b=put('tank',L.x+20,L.y-60);a.post=b.post='off';const t=foe('XT','turret',L.x,L.y-60-260);t.canGround=true;t.range=140;
   const g=B.newGrp?B.newGrp():7;for(const v of[a,b])B.giveOrder(v,{type:'attack',enemy:t,post:'off',grp:g},false);run(10);ok(a.orders[0]&&!a.orders[0].go,'from outside its reach the group still staging');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

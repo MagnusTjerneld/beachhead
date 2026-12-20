@@ -2,7 +2,7 @@
 // and waits where it lifted when nothing is said; a new order cancels a lift that waits; a HÖK striking a target is not taken off to
 // spot it but counts as the spotter while it strikes; the wing does not wait for a VARG far from its staging point; and every mast stands where the net can reach it
 global.performance={now:()=>0};
-process.env.BH_TURRET='0';/* issue 190: a bunker now rests aimed at the way in, so one near the beach fires at once; this test is about KROK and not the embrasure */require('./lib.js').game();const B=globalThis.__BH;B.COAST.n=0;/* the defence before the coast's bunkers (26 okt), which this test's islands were picked on */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+process.env.BH_TURRET='0';/* issue 190: a bunker now rests aimed at the way in, so one near the beach fires at once; this test is about KROK and not the embrasure */require('./lib.js').game();const B=globalThis.__BH;B.COAST.n=0;/* the defence before the coast's bunkers (26 okt), which this test's islands were picked on */const {ok,done}=require('./lib.js').head();
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};const said=(G,re)=>G.log.find(l=>re.test(l.text));
 // 1. KROK and BÄVER on ö 3019
 {B.newGame(3019);const G=B.G;G.running=true;G.netAll=true;const k=G.kroks[0],u=G.units.find(v=>v.kind==='eng');
@@ -42,4 +42,4 @@ const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};const said=(G,re)=>G.log.find
     const src=[{x:C.x,y:C.y,r:850},...G.relays.filter(r=>r.type!=='radar'&&r.type!=='central').map(r=>({x:r.x,y:r.y,r:500}))];
     for(const m of ms)if(!src.some(q=>Math.hypot(m.x-q.x,m.y-q.y)<=q.r)&&!ms.some(o=>o!==m&&Math.hypot(o.x-m.x,o.y-m.y)<=250))bad.push(sd+' '+m.id);}
   ok(!bad.length,n+' masts on eleven islands, every one within reach of the net'+(bad.length?' ('+bad.join(', ')+')':''));}
-console.log(fail?'FAILED '+fail:'all passed');if(fail)process.exit(1);
+done('all passed',n=>'FAILED '+n);

@@ -2,7 +2,7 @@
 // in reach, several VARG on one target take firing positions clear of other known weapons (since 21 okt the best spots, kept 25 m
 // apart and gladly on the same safe side, no longer spread round an arc), and stand with their front to it while they fire
 global.performance={now:()=>0};
-process.env.BH_TURRET='0';/* issue 190: this test is not about the bunker's embrasure; it fires all round as before */require('./lib.js').game();const B=globalThis.__BH;B.LOS.on=false;/* laid out before the line of sight (issue 38), which t76 tries */B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+process.env.BH_TURRET='0';/* issue 190: this test is not about the bunker's embrasure; it fires all round as before */require('./lib.js').game();const B=globalThis.__BH;B.LOS.on=false;/* laid out before the line of sight (issue 38), which t76 tries */B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;const {ok,done}=require('./lib.js').head();
 /* the scenarios were laid out round R1 as it stood before 19 okt (issue 57 moved it into its yard), so they keep that spot */
 const OLD_R1={x:1175,y:1405};
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
@@ -74,4 +74,4 @@ const live=(G,kind,x,y)=>{const e=G.enemies.find(q=>q.dead&&q.kind===kind);e.dea
   const e=live(G,'at',v1.x+165,v1.y);e.mobile=false;e.speed=0;e.aim=Math.PI;e.cd=0;e.seen=false;let seenAt=null;
   for(let i=0;i<120&&seenAt==null;i++){B.step(.05);if(e.visibleNow)seenAt=G.time;}
   ok(v1.hitBy[e.id]!=null,'the anti-tank team fires on VARG-1 from 165 m');ok(seenAt!=null,'and VARG-1 sees it when it fires');}
-console.log(fail?'FAILED '+fail:'all passed');if(fail)process.exit(1);
+done('all passed',n=>'FAILED '+n);

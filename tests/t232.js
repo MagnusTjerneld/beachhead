@@ -2,7 +2,7 @@
 // ever, since o.close is set only once. Now, SPOT_WAIT s later with nothing seen, it says the target is not where it was last seen and
 // the order goes. The set-up is t223's: a lone VARG at a robot team last seen 220 m from where it stands now.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(sec,f)=>{const n=Math.round(sec/.05);for(let i=0;i<n;i++){B.step(.05);if(f&&f())return true;}return false;};
 B.newGame(5756);const G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;G.units=[];G.enemies=[];
 let L=null;for(let i=0;i<5000&&!L;i++){const x=600+Math.random()*1800,y=600+Math.random()*1800,land=(a,b)=>B.passLand(B.cellIdx(a,b));
@@ -19,4 +19,4 @@ run(150,gone);
 ok(gone(),'with nothing seen there either it says the target is not where it was last seen ('+v.state+')');
 ok(!v.orders.includes(o),'and the attack order is gone');
 ok(!e.dead&&!e.visibleNow,'(the robot team was never seen)');
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

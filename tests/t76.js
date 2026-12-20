@@ -1,7 +1,7 @@
 // line of sight against the ground (19 okt, issue 38): a bunker and a VARG with a ridge between them do not see or fire on each
 // other; at a spot on the edge with a clear line they do, whatever the difference in height
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(7341);const G=B.G,W=B.W;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;
 const g=W.grid,land=(x,y)=>{const c=g[B.cellIdx(x,y)];return c===2||c===3;},hv=(x,y)=>Math.max(0,B.elevAt(x,y,W.seed,W.V));
 // a pair 90 to 120 m apart with the ground between, and on the line from the low one a spot where the bunker can be seen
@@ -18,4 +18,4 @@ if(P){const e=B.makeEnemy({id:'QL',kind:'turret',x:T.x,y:T.y});e.seen=true;e.lx=
   ok(v.fighting&&e.tgtU===v,'at the edge they see each other and fight ('+t.toFixed(1)+' s, '+v.state+')');
   B.LOS.on=false;v.x=A.x;v.y=A.y;v.target=null;e.tgtU=null;let s=0;for(;s<10&&!v.fighting;s+=.05)B.step(.05);B.LOS.on=true;
   ok(v.fighting,'(without the line of sight they fought through the ground: '+s.toFixed(1)+' s)');}
-console.log(fail?fail+' FAILED':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' FAILED');

@@ -1,7 +1,7 @@
 // Issue 96 (Magnus 30 okt and 3 nov): the height bonus is on for both sides, and a gun cannot point down further than its depression:
 // a tank on a height cannot fire on a target close below it but can at a distance, infantry can, and so for the VARG
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 let G;
 function fresh(){B.newGame(1264);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.enemies=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;}
 fresh();B.RANGE_F.on=false;
@@ -37,4 +37,4 @@ if(hi){
   ok(rE>rE0*1.05,'and so does the enemy tank on the height');
   ok(rHigh<=.5*1.15+.03,'the bonus has its cap of 15 %');
 }
-console.log(fail?'FAILED '+fail:'all ok');process.exit(fail?1:0);
+done('all ok',n=>'FAILED '+n);

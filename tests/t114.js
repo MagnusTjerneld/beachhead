@@ -1,7 +1,7 @@
 // issue 148 (Magnus 4 nov, provspel ö 2169): a VARG that has lost its MUS stays on its service pad until the new one is aboard, but never
 // sets out for it; issue 149: GÄDDA fires only with the robot box raised (u.lift 1), which takes 1.25 s
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;for(let i=0;i<40;i++)B.step(.05);G.known.fill(1);G.knownV++;return G;};
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const vargAt=G=>{const C=B.CARRIER,f={x:Math.cos(C.a),y:Math.sin(C.a)},v=B.makeUnit('tank',C.x+f.x*90,C.y+f.y*90);v.musGiven=true;v.musId=null;G.units.push(v);return v;};
@@ -32,4 +32,4 @@ const timeOnPad=(v,max)=>{let on=0,left=-1;for(let i=0;i<20*max&&left<0;i++){B.s
   console.log('   lift started at '+t0+' s, first shot at '+t1+' s, state '+u2.state);
   ok(t0>=0&&t1>=0&&t1-t0>=1.15,'the first shot comes about 1.25 s after the box starts rising ('+(t1-t0).toFixed(2)+' s)');
   u2.orders=[];run(3);ok((u2.lift||0)<=.01,'with no target the box is lowered again ('+(u2.lift||0).toFixed(2)+')');}
-console.log(fail?fail+' FAIL':'alla ok');process.exit(fail?1:0);
+done('alla ok',n=>n+' FAIL');

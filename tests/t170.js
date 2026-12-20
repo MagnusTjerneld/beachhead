@@ -2,7 +2,7 @@
 // the landing zone), and KROK struck the lift every time (krokOrders: "står inom räckhåll för kända hot"), three lines in the log each time.
 // Now autoLift checks the pickup too and waits quietly, as without a landing zone: one line per 25 s and no lift for KROK to strike.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(1185);const G=B.G;G.running=true;G.netAll=true;G.mines=[];G.units=[];G.enemies=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;
 for(const b of G.barriers)b.cleared=true;B.computeLock();
 const k=G.kroks[0];k.orders=[];
@@ -27,4 +27,4 @@ if(P&&T){
   // out of reach it is lifted as before
   e.dead=true;u.hold=false;u.unsafeWait=false;
   ok(B.autoLift(u,T.x,T.y)===true&&k.orders.some(o=>o.type==='lift'&&o.unit===u),'with the threat gone KROK is sent');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

@@ -2,7 +2,7 @@
 // och har Hämta ändå, HÖK-raden säger varför ingen är ledig, GÄDDA:s väg in i nätet räknas mot hamnen Birka går till, en torr HÖK
 // säger samma vägran högst en gång på 10 s, och besättningens klocka är 1,5 s per meter.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(sd){B.newGame(sd);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;G.units=[];G.enemies=[];return G;}
@@ -77,4 +77,4 @@ fresh(1185);
   if(btn){G.log.length=0;btn.f();run(10);}
   ok(k.target===w&&G.log.some(l=>/Hämtar ändå på din order/.test(l.text)),'Hämta ändå sends KROK with a notice ('+G.log.map(l=>l.text).join(' | ')+')');
 }
-if(fail){console.log(fail+' FAIL');process.exit(1);}console.log('alla ok');
+done('alla ok',n=>n+' FAIL');

@@ -3,7 +3,7 @@
 // group. The wheel's Observera, Hämta besättningen, Lämna lasten här and the × in the order list go through noContact too, but they live in
 // the DOM part of the game and are not reached headless.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(1185);const G=B.G;G.running=true;G.netAll=false;G.mines=[];G.units=[];G.enemies=[];G.krokAuto=false;
 const put=(k,x,y)=>{const u=B.makeUnit(k,x,y);G.units.push(u);return u;};
 // a point on land in the net and one on land well outside it
@@ -38,4 +38,4 @@ if(pin&&pout){
   // a group all outside the net: no order, and no follow-me state left on
   G.ctrlSel=[v1.id,v2.id];G.followMe=false;B.setFollowMe(true);
   ok(!G.followMe&&!v2.orders.length,'with only units outside the net nothing follows');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

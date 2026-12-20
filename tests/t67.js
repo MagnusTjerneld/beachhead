@@ -2,7 +2,7 @@
 // against a SPARV that has not seen it, packs up and moves after a fight or when our vehicles come close, cannot fire meanwhile, and
 // what we knew fades and is forgotten; the MANPADS team fires its magazine, then moves while it reloads
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;const {ok,done}=require('./lib.js').head();
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const setup=()=>{B.newGame(7341);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;
   for(const u of G.units)if(u.kind!=='eng'){u.x=G.relays[0].x-700;u.y=G.relays[0].y;u.orders=[];u.hold=true;}return G;};
@@ -35,4 +35,4 @@ ok(B.SIZE_ACC.scout<B.SIZE_ACC.drone&&B.SIZE_ACC.drone<B.SIZE_ACC.krok,'small ai
   let shots=0,lastHp=h.hp;for(let i=0;i<8*20&&!r.sc;i++){B.step(.05);if(r.ammo<B.ENEMY.rb.mag-shots)shots=B.ENEMY.rb.mag-r.ammo;}
   ok(r.ammo===0&&!!r.sc,'the team fired its '+B.ENEMY.rb.mag+' robots and moves off');ok(r.cd>B.ENEMY.rb.reload-8,'with a long reload ('+r.cd.toFixed(0)+' s left)');
   G.units=G.units.filter(u=>u!==h);run(45);ok(r.ammo===B.ENEMY.rb.mag&&!r.sc,'and is ready again once it has reloaded and set up (ammo '+r.ammo+', cd '+r.cd.toFixed(1)+', '+(r.sc?r.sc.ph:'set up')+')');}
-console.log(fail?'FAILED '+fail:'all passed');if(fail)process.exit(1);
+done('all passed',n=>'FAILED '+n);

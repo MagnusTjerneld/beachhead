@@ -2,7 +2,7 @@
 // shot, follows no group order; KROK lands for it on HÖK's terms (landWhy, landSpot), KROK, VARG and BÄVER take it aboard but not HÖK, GETING,
 // MUS or GÄDDA; the icon over the vehicle; the mission is done when it is aboard Birka and fails when it or its vehicle is lost
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(sd){B.newGame(sd,null,{uppdrag:'crew'});G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;return G.mission==='crew';}
@@ -202,4 +202,4 @@ fresh(SD);G.enemies=[];
 // the briefing and the goal say how
 fresh(SD);
 {const t=B.misBriefText();ok(/ombord på Birka/.test(t)&&/luftvärn/.test(t)&&!/med KROK innan/.test(t),'the briefing: aboard Birka, shot down by air defence');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

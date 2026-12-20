@@ -2,7 +2,7 @@
 // get it only when the unit is back in contact; a minefield found out of contact is reported then; a HÖK takes scouted ground when the detour is
 // reasonable and the straight way otherwise, with the line in the log; with KNOW off the game is as before.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 let G;
 const texts=()=>G.log.map(l=>l.text);
@@ -81,4 +81,4 @@ for(const on of [true,false]){
   fresh(true);G.enemies.length=0;corridor(200);{const g=B.makeUnit('scout',A.x,A.y);G.units.push(g);const o={type:'move',x:Bp.x,y:Bp.y,post:'def'};const p=B.airPath(g,Bp.x,Bp.y,o);ok(p.length===1,'a GETING is not steered over scouted ground');}
   fresh(true);G.enemies.length=0;corridor(200);{const h=B.makeUnit('drone',A.x,A.y);G.units.push(h);G.ctrl=h.id;const o={type:'move',x:Bp.x,y:Bp.y,post:'def'};const p=B.airPath(h,Bp.x,Bp.y,o);ok(p.length===1,'a HÖK flown by hand is not steered');}
 }
-process.exit(fail?1:0);
+done(null,null);

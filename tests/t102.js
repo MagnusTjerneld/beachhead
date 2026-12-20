@@ -2,7 +2,7 @@
 // functions are cut out of g2.js by name and run here with stubs: (1) a click on the downward picture in KAMERA 2's corner toggles u.down for
 // that GETING (and G.camDown when camera 1 shows it too), a click elsewhere in KAMERA 2 does not; (2) Q (swapViews) still swaps the views in the
 // standard layout (G.activeView: cam and map) and in the wide layout; (3) the old word huvudkamera/huvudvy and G.mainMode are gone.
-const fs=require('fs'),path=require('path');let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+const fs=require('fs'),path=require('path');const {ok,done}=require('./lib.js').head();
 const src=fs.readFileSync(path.join(__dirname,'g2.js'),'utf8').split('\r').join('');
 const fn=n=>{const a=src.indexOf('\nfunction '+n+'(');if(a<0)throw new Error('function '+n+' not found');let d=0,i=src.indexOf('{',a);for(;;i++){if(src[i]==='{')d++;else if(src[i]==='}'&&!--d)break;}return src.slice(a,i+1);};
 ok(/const VW=\{main:'cam',sub:'map',small:'cam2',act:'sub'\}/.test(src),'the view table VW is where this test looks for it');
@@ -29,4 +29,4 @@ const F={isBig:true,r:{},uid:'u1'};
 ok(!/mainMode/.test(src.split("G.activeView=G.mainMode||'map';delete G.mainMode;").join('')),'G.mainMode is gone (but for reading an old save)');
 ok(!/huvudkamera|huvudvy|huvudbild/i.test(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8')+fs.readFileSync(path.join(__dirname,'..','README.md'),'utf8')),'no huvudkamera/huvudvy/huvudbild in the game text or README');
 {const src=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');ok(/G=graphDec(sv.g);if(G.activeView==null){G.activeView=G.mainMode||'map'/.test(src),'a save from before 2 nov gets its view mode as G.activeView');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

@@ -2,7 +2,7 @@
 // fixed positions near the line to it (or fewer where the island has no such place), the time follows from the distance and the positions,
 // and the vehicle is drawn in 3D only once an own unit has had it within its sight
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 let full=0,n=0;const lims=[];
 for(const sd of[5555,1012,2024,3402,4741,6531,7670,9052]){
   B.newGame(sd,null,{uppdrag:'barg'});const G=B.G,L=B.LANDING;if(G.mission!=='barg'){console.log('     ö '+sd+': no place, played as '+G.mission);continue;}n++;
@@ -23,4 +23,4 @@ ok(Math.min(...lims)<Math.max(...lims),'the time differs between islands ('+lims
   B.misTick(.05);ok(mob()===0,'nobody marches before it is seen');
   w.seen=true;B.misTick(.05);const n1=mob();ok(n1>=1&&n1<=B.BARG.react[0],'seen: '+n1+' mobile enemies march on it');
   w.tow='x';B.misTick(.05);const n2=mob();w.tow=null;ok(n2>n1,'coupled: more follow ('+n2+')');B.setCap(true);}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

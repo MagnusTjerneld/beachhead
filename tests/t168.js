@@ -2,7 +2,7 @@
 // newest lines and only within 90 s, and G.log was cut at 40 lines. Now a line whose ask still holds stays in G.log and in the rows shown
 // (logRows) with its buttons; renderLog itself, which draws them, is in the DOM part and is not reached headless.
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(1185);const G=B.G;G.running=true;G.units=[];G.log.length=0;
 const u=B.makeUnit('eng',1000,1000);G.units.push(u);
 let waits=true;const Q=B.say(u,'Ingen landväg. Begär lufttransport?',[{l:'Begär lufttransport',f:()=>{}}],false,()=>waits);
@@ -18,4 +18,4 @@ ok(rows.length===13,'and only it beside them ('+rows.length+')');
 waits=false;
 ok(!B.logRows().includes(Q),'when the wait is over it is no longer shown');
 B.say(null,'En till.');ok(!G.log.includes(Q),'and it leaves the log with the next line');
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

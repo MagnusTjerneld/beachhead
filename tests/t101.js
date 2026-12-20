@@ -2,8 +2,8 @@
 // share a stamp (grp) and go in together; the HÖK holds outside the target's reach and waits for the VARG however long it takes (Magnus 30 okt; 20 s at the longest only without VARG); a
 // unit sent at the same target later is not in the group and is not waited for
 global.performance={now:()=>0};
-require('./lib.js').game();const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
-B.newGame(7341);const W=B.W,c=W.grid,land=(x,y)=>{const v=c[Math.floor(y/10)*220+Math.floor(x/10)];return v>=2&&B.elevAt(x,y,W.seed,W.V)>1.5;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
+B.newGame(7341);const W=B.W,c=W.grid,land=(x,y)=>{const v=c[Math.floor(y/10)*B.GW+Math.floor(x/10)];return v>=B.BEACH&&B.elevAt(x,y,W.seed,W.V)>1.5;};
 function arena(){for(let r=0;r<=700;r+=30)for(let b=0;b<6.28;b+=.3){const D={x:1100+Math.cos(b)*r,y:1100+Math.sin(b)*r};
   const a=Math.atan2(D.y-B.CARRIER.y,D.x-B.CARRIER.x),f={x:Math.cos(a),y:Math.sin(a)},n={x:-f.y,y:f.x};let k=true;
   for(let s=-460;s<=140&&k;s+=20)for(let l=-130;l<=130&&k;l+=26)if(!land(D.x+f.x*s+n.x*l,D.y+f.y*s+n.y*l))k=false;if(k)return{D,f,n};}
@@ -11,7 +11,7 @@ function arena(){for(let r=0;r<=700;r+=30)for(let b=0;b<6.28;b+=.3){const D={x:1
 function run(){Math.random=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;})(77);
   B.newGame(7341);const G=B.G;G.running=true;G.netAll=true;G.mines=[];
   for(const b of G.barriers)if(!b.cleared){b.cleared=true;for(const q of b.cells)W.grid[q]=W.baseGrid[q];}
-  const{D,f,n}=arena();for(let s=-480;s<=160;s+=5)for(let l=-150;l<=150;l+=5){const i=Math.floor((D.y+f.y*s+n.y*l)/10)*220+Math.floor((D.x+f.x*s+n.x*l)/10);if(W.grid[i]>=4)W.grid[i]=W.baseGrid[i]=3;}
+  const{D,f,n}=arena();for(let s=-480;s<=160;s+=5)for(let l=-150;l<=150;l+=5){const i=Math.floor((D.y+f.y*s+n.y*l)/10)*B.GW+Math.floor((D.x+f.x*s+n.x*l)/10);if(W.grid[i]>=B.ROCK)W.grid[i]=W.baseGrid[i]=B.LAND;}
   G.reachAll=null;B.computeLock();const at=(fw,la)=>({x:D.x+f.x*fw+n.x*la,y:D.y+f.y*fw+n.y*la});
   G.enemies=[['turret',0,0],['aa',90,0]].map(([kind,fw,la],i)=>{const p=at(fw,la),e=B.makeEnemy({id:'X'+(i+1),kind,x:p.x,y:p.y});e.aim=Math.atan2(-f.y,-f.x);e.seen=true;return e;});
   G.known.fill(1);G.knownV++;G.units=[];const own=[];
@@ -44,4 +44,4 @@ function run(){Math.random=(s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>
   const{G,own,e}=run();const[v1,v2,h]=own;v1.speed=v2.speed=6;let hold0=null,hit=null,vgo=null;
   for(let t=0;t<300&&hit==null;t+=.05){B.step(.05);const o=h.orders[0];if(o&&o.holdT0!=null&&hold0==null)hold0=G.time;if(vgo==null&&v1.orders[0]&&v1.orders[0].go)vgo=G.time;if(hold0!=null&&/^(Anfaller|Bekämpar)/.test(h.state))hit=G.time;}
   ok(hit!=null&&vgo!=null&&hit-hold0>22&&Math.abs(hit-vgo)<=1.5,'with slow VARG the HÖK waits past 20 s ('+(hit!=null?(hit-hold0).toFixed(1):'-')+' s) and goes in with them ('+(hit!=null&&vgo!=null?(hit-vgo).toFixed(1):'-')+' s after)');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);
