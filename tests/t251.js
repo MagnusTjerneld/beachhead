@@ -34,4 +34,6 @@ ok(ring.raycast()===undefined&&!ring.frustumCulled,'never picked by a ray and ne
 // in the game
 ok(/R3\.rings=quadMesh\(ringTex\(\),WRING\.pool,\{flat:true,offset:true\}\)/.test(src)&&/quadFill\(R3\.foam,LF,/.test(src),'the wake rings and the foam are one quad mesh each');
 ok(!/new THREE\.Sprite\(new THREE\.SpriteMaterial\(\{map:filmTex\(\)/.test(src)&&!/q\.sp\.material/.test(src),'no Sprite per particle left');
+// the enemy's target search tests the range before the line of sight (losClear was a tenth of a bot game's CPU)
+ok(/\*\/if\(d>Math\.max\(lim,look\)\)continue;\/\* issue 180: the range first[^*]*\*\/if\(!sees\(e,u\)\)continue;/.test(src),'updateEnemy skips a unit past every limit before it asks for the line of sight');
 done();
