@@ -5240,12 +5240,16 @@ const FIRE={cap:2,add:300,gap:25,unk:1.5,expW:300,slack:.5,thin:60};
 /* a VARG standing in the cells of a wreck that just fell beside it, or on a cell counted as rock, may drive out of them: within 20 m of
    where it stands any cell will do */
 /* the reach of the other known guns costs as on the way to an attack, in proportion to the hull each has left */
-function wayCost(u,e,visit){const N=GW*GH,C=new Float32Array(N).fill(Infinity),L=new Float32Array(N),P=new Int32Array(N).fill(-1),c0=costFor('off'),dz=new Float32Array(N),s0=cellIdx(u.x,u.y),H=new Heap(),X0=s0%GW,Y0=(s0/GW)|0,
+/* issue 180: the five fields are kept between calls and cleared, not made anew (a VARG asks every second); the one caller reads the
+   answer before the next call */
+let WAYB=null;
+function wayCost(u,e,visit){const N=GW*GH;if(!WAYB||WAYB.N!==N)WAYB={N,C:new Float32Array(N),L:new Float32Array(N),P:new Int32Array(N),dz:new Float32Array(N)};
+  const C=WAYB.C.fill(Infinity),L=WAYB.L,P=WAYB.P.fill(-1),c0=costFor('off'),dz=WAYB.dz.fill(0),s0=cellIdx(u.x,u.y),H=new Heap(),X0=s0%GW,Y0=(s0/GW)|0,
     cf=n=>c0(n)+dz[n],
     passTank=n=>PT(n)||Math.abs(n%GW-X0)<=2&&Math.abs(((n/GW)|0)-Y0)<=2;
   for(const f of kFoes(g=>g!==e&&g.canGround)){/* issue 317 leaks */const r=f.range+15,w=6*f.hp/f.maxhp,x0=Math.max(0,Math.floor((f.lx-r)/CELL)),x1=Math.min(GW-1,Math.floor((f.lx+r)/CELL)),y0=Math.max(0,Math.floor((f.ly-r)/CELL)),y1=Math.min(GH-1,Math.floor((f.ly+r)/CELL));
     for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++)if(Math.hypot(gx*CELL+5-f.lx,gy*CELL+5-f.ly)<r)dz[gy*GW+gx]+=w;}
-  C[s0]=0;H.push(s0,0);
+  C[s0]=0;L[s0]=0;H.push(s0,0);
   /* the cost is rounded to C's 32 bits before it is compared (provspel ö 2929 kp04, Magnus 9 nov, issue 166): a cost compared in 64 bits
      against one stored rounded up looked cheaper every time a neighbour came off the heap, so the cell went back on it, and its own
      neighbours after it; along the road from V02 that was 36 million visits and an 8 s frame at a group attack order */
@@ -5264,8 +5268,9 @@ function fireSpot1(u,o,gap){const e=o.enemy;let crowd=0;
     taken=G.units.filter(v=>v!==u&&!v.dead&&v.orders[0]&&v.orders[0].type==='attack'&&v.orders[0].enemy===e&&v.orders[0].arc).map(v=>v.orders[0].arc);
   let best=null,bs=Infinity,far=0,W=null;
   /* the score is the way's cost and more, so once the cells come dearer than the best spot found the search can end */
-  W=wayCost(u,e,(i,ci,WL)=>{if(ci>=bs)return true;const c=cellCenter(i),d=Math.hypot(c.x-e.lx,c.y-e.ly);if(d<Math.min(40,R*.5)||d>R)return false;
-    const cr=Math.hypot(c.x-u.x,c.y-u.y);if(WL[i]>Math.max(FIRE.cap*cr,cr+FIRE.add)){far++;return false;}
+  const rMin=Math.min(40,R*.5),H2=CELL/2;/* issue 180: the ring test on numbers, the cell's object only for a cell in the ring */
+  W=wayCost(u,e,(i,ci,WL)=>{if(ci>=bs)return true;const cx=(i%GW)*CELL+H2,cy=((i/GW)|0)*CELL+H2,d=Math.hypot(cx-e.lx,cy-e.ly);if(d<rMin||d>R)return false;
+    const c={x:cx,y:cy},cr=Math.hypot(c.x-u.x,c.y-u.y);if(WL[i]>Math.max(FIRE.cap*cr,cr+FIRE.add)){far++;return false;}
     if(taken.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<gap)){crowd++;return false;}
     const rc=reach(c),ex=rc.length;let sc=ci+rc.reduce((a,f)=>a+FIRE.expW*f.hp/f.maxhp,0)+(R-d)*.5;if(sc>=bs)return false;/* a little further off is better, at the same cost */
     if(LOS.on){const eh=Math.max(0,heightAt(c.x,c.y))+2.7,th=hOf(e);if(!losClear(c.x,c.y,eh,e.lx,e.ly,th))return false;/* only where the target can be seen from (issue 38) */
