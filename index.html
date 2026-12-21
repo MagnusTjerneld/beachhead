@@ -9300,14 +9300,14 @@ function foamTex(){if(R3.foamTex)return R3.foamTex;const c=mkCanvas(64,64),x=c.g
 function wakeRingsDraw(){const L=[],LF=[];for(const u of G.units){if(u.wk)for(const q of u.wk)L.push(q);if(u.wf)for(const q of u.wf)LF.push(q);}
   /* the intro's VARG and GÄDDA (Magnus 1 nov: our own wake in the intro too), kept on the decoration clock and moved onto the game's here */
   if(R3.titleWk&&TITLE.on){const dT=G.time-(R3.decoT||0);for(const u of R3.titleWk){for(const q of u.wk)L.push(Object.assign({},q,{t:q.t+dT}));for(const q of u.wf||[])LF.push(Object.assign({},q,{t:q.t+dT}));}}
-  if(LF.length||R3.foam){if(!R3.foam)R3.foam=[];if(!R3.ringGeo){R3.ringGeo=new THREE.PlaneGeometry(2,2);R3.ringGeo.rotateX(-PI/2);}
-    while(R3.foam.length<Math.min(LF.length,WRING.foamPool)){const m=new THREE.Mesh(R3.ringGeo,new THREE.MeshBasicMaterial({map:foamTex(),color:0xffffff,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.renderOrder=2;R3.dyn.add(m);R3.foam.push(m);}
-    const kf=1-.72*(R3.night||0);R3.foam.forEach((m,i)=>{const q=LF[i];if(!q){m.visible=false;return;}const t=G.time-q.t,k=clamp(t/WRING.foamTtl,0,1);m.visible=true;m.position.set(q.x,.07,q.y);m.rotation.y=q.r;m.scale.setScalar(q.g*(.8+.5*k));
-      m.material.opacity=q.o*Math.pow(1-k,1.2)*clamp(t/.15,0,1);m.material.color.setScalar(kf);});}
-  if(!R3.rings){if(!L.length)return;R3.rings=[];R3.ringGeo=new THREE.PlaneGeometry(2,2);R3.ringGeo.rotateX(-PI/2);}
-  while(R3.rings.length<Math.min(L.length,WRING.pool)){const m=new THREE.Mesh(R3.ringGeo,new THREE.MeshBasicMaterial({map:ringTex(),color:0xffffff,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.renderOrder=2;R3.dyn.add(m);R3.rings.push(m);}
-  const k=1-.72*(R3.night||0);R3.rings.forEach((m,i)=>{const q=L[i];if(!q){m.visible=false;return;}const t=G.time-q.t,sc=(WRING.r0+q.g*t)*(q.z||1);m.visible=true;m.position.set(q.x,.06,q.y);m.scale.set(sc,1,sc);
-    m.material.opacity=q.o*Math.pow(clamp(1-t/WRING.ttl,0,1),1.3)*clamp(t/.25,0,1);m.material.color.setScalar(k);});}
+  /* issue 180: one instanced quad each for the foam and the rings (quadMesh), not a Mesh and a material per ring */
+  if(!LF.length&&!L.length&&!R3.rings)return;
+  if(!R3.rings){R3.rings=quadMesh(ringTex(),WRING.pool,{flat:true,offset:true});R3.foam=quadMesh(foamTex(),WRING.foamPool,{flat:true,offset:true});R3.rings.renderOrder=R3.foam.renderOrder=2;R3.dyn.add(R3.foam);R3.dyn.add(R3.rings);}
+  const kf=1-.72*(R3.night||0),k=kf;
+  quadFill(R3.foam,LF,(q,P,C,R,i)=>{const t=G.time-q.t,kk=clamp(t/WRING.foamTtl,0,1),sc=2*q.g*(.8+.5*kk),a=i*4;P[a]=q.x;P[a+1]=.07;P[a+2]=q.y;P[a+3]=sc;R[i*2]=q.r;R[i*2+1]=sc;
+    C[a]=C[a+1]=C[a+2]=kf;C[a+3]=q.o*Math.pow(1-kk,1.2)*clamp(t/.15,0,1);});
+  quadFill(R3.rings,L,(q,P,C,R,i)=>{const t=G.time-q.t,sc=2*(WRING.r0+q.g*t)*(q.z||1),a=i*4;P[a]=q.x;P[a+1]=.06;P[a+2]=q.y;P[a+3]=sc;R[i*2]=0;R[i*2+1]=sc;
+    C[a]=C[a+1]=C[a+2]=k;C[a+3]=q.o*Math.pow(clamp(1-t/WRING.ttl,0,1),1.3)*clamp(t/.25,0,1);});}
 /* and its spray (omprov 26 okt, Magnus: no spray at all): a rooster tail thrown up and back from the jets that grows with speed, and a
    little thrown out to the sides from the bow while it runs on the plane */
 function gaddaSpray(u,sp,dt){if(!(dt>0)||sp<2)return;const k=1-.7*(R3.night||0),col=new THREE.Color(.92*k,.92*k,.9*k).getHex(),c=Math.cos(u.heading),s=Math.sin(u.heading),f=Math.min(1,sp/u.speed);
@@ -13064,7 +13064,7 @@ function filmClick(){if(FILM.state!=='idle'&&FILM.state!=='done')return;audInit(
 function filmWarm(){const keep=FILM.t;for(let i=0;i<FILM_SHOTS.length;i++){filmSeek(filmShotT(i)+.6);filmCam(.05);filmCam(.05);updateSky();filmLight();R3.renderer.compile(R3.scene,R3.cam);R3.renderer.render(R3.scene,R3.cam);}
   filmClear();FILM.t=keep;FILM.i=-1;}
 function filmSeek(t){FILM.t=t;FILM.i=-1;filmClear();}
-function filmClear(){debClear('film');for(const q of FX.parts){R3.scene.remove(q.sp);q.sp.material.dispose();}FX.parts.length=0;for(const q of FX.tr){R3.scene.remove(q.m);q.m.material.dispose();}FX.tr.length=0;
+function filmClear(){debClear('film');FX.parts.length=0;for(const q of FX.tr){R3.scene.remove(q.m);q.m.material.dispose();}FX.tr.length=0;
   for(const q of FX.ms)R3.scene.remove(q.m);FX.ms.length=0;FX.lts.length=0;FILM.fires.length=0;}
 const filmShotT=i=>FILM_SHOTS[i].k!=null?fk(FILM_SHOTS[i].k):0;
 /* every frame: the clock, the shot, the actors, the effects */
@@ -13217,12 +13217,57 @@ const fDir=(a,b)=>{const dx=b.x-a.x,dz=b.y-a.y,l=Math.hypot(dx,dz)||1;return{x:d
 function filmBirka(p){const b=p||FILM.b0;if(Math.abs(CARRIER.x-b.x)>.01||Math.abs(CARRIER.y-b.y)>.01||Math.abs(CARRIER.a-b.a)>1e-4)moveCarrier(b.x,b.y,b.a);}
 /* the beaver on deck is hidden once the KROK has taken it ashore (the game's own mesh stays on deck otherwise) */
 
+/* issue 180: the particles are drawn as one instanced quad instead of a Sprite with its own SpriteMaterial each (up to 900 draws a
+   frame, and a material made and freed for every puff). The quad is the Sprite's: centred on the particle, its size in metres, turned to
+   the camera, with the same fog, tone mapping and output encoding. It blends premultiplied (one, one minus source alpha): a normal
+   particle gives (rgb*a, a), which is the old normal blending, and an additive one (rgb*a, 0), which is the old additive blending, so
+   smoke and fire stay in one list sorted far to near as three sorted the sprites (two meshes, normal then additive, washed the fire over
+   smoke in front of it). The buffer is filled in the scene's onBeforeRender, so every view (main, PiP, the feeds) gets its own order.
+   The wake rings and the foam use the same quad laid flat on the water (FLAT), one draw each instead of one per ring */
+const QUAD_V=`attribute vec4 iP;attribute vec4 iC;
+#ifdef FLAT
+attribute vec2 iR;
+#endif
+varying vec2 vUv;varying vec4 vC;varying float vAdd;
+#include <fog_pars_vertex>
+void main(){vUv=uv;vC=iC;vAdd=iP.w<0.0?1.0:0.0;float sz=abs(iP.w);
+#ifdef FLAT
+float c=cos(iR.x),s=sin(iR.x),lx=position.x*sz,lz=-position.y*iR.y;vec4 mvPosition=modelViewMatrix*vec4(iP.x+lx*c+lz*s,iP.y,iP.z-lx*s+lz*c,1.0);
+#else
+vec4 mvPosition=modelViewMatrix*vec4(iP.xyz,1.0);mvPosition.xy+=position.xy*sz;
+#endif
+gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,QUAD_F=`uniform sampler2D tMap;varying vec2 vUv;varying vec4 vC;varying float vAdd;
+#include <fog_pars_fragment>
+void main(){vec4 t=texture2D(tMap,vUv);gl_FragColor=vec4(vC.rgb*t.rgb,vC.a*t.a);
+#include <tonemapping_fragment>
+#include <encodings_fragment>
+#include <fog_fragment>
+gl_FragColor.rgb*=gl_FragColor.a;if(vAdd>0.5)gl_FragColor.a=0.0;
+}`;
+/* a quad mesh for cap instances: iP centre and size (FLAT: width; below zero: additive), iC colour and opacity, iR (FLAT) turn about y and depth; o: flat, offset */
+function quadMesh(tex,cap,o){const b=new THREE.PlaneGeometry(1,1),g=new THREE.InstancedBufferGeometry(),D=THREE.DynamicDrawUsage;
+  g.setIndex(b.index);g.setAttribute('position',b.getAttribute('position'));g.setAttribute('uv',b.getAttribute('uv'));
+  g.setAttribute('iP',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4).setUsage(D));g.setAttribute('iC',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4).setUsage(D));
+  if(o.flat)g.setAttribute('iR',new THREE.InstancedBufferAttribute(new Float32Array(cap*2),2).setUsage(D));g.instanceCount=0;
+  const mt=new THREE.ShaderMaterial({uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{tMap:{value:null}}]),vertexShader:QUAD_V,fragmentShader:QUAD_F,defines:o.flat?{FLAT:''}:{},
+    transparent:true,depthWrite:false,fog:true,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor});
+  if(o.offset){mt.polygonOffset=true;mt.polygonOffsetFactor=mt.polygonOffsetUnits=-2;}
+  mt.uniforms.tMap.value=tex;const m=new THREE.Mesh(g,mt);m.frustumCulled=false;m.raycast=()=>{};m.visible=false;m.userData.cap=cap;return m;}
+/* n instances from the list L, each written by put(q, P, C, R, i*4); the mesh hidden when there are none */
+function quadFill(m,L,put){const g=m.geometry,P=g.attributes.iP,C=g.attributes.iC,R=g.attributes.iR,n=Math.min(L.length,m.userData.cap);
+  for(let i=0;i<n;i++)put(L[i],P.array,C.array,R&&R.array,i);g.instanceCount=n;m.visible=n>0;if(n){P.needsUpdate=C.needsUpdate=true;if(R)R.needsUpdate=true;}}
+const _prtL=[],_prtPut=(q,Pa,Ca,R,i)=>{const k=i*4;Pa[k]=q.x;Pa[k+1]=q.y;Pa[k+2]=q.z;Pa[k+3]=q.add?-q.sz:q.sz;Ca[k]=q.r;Ca[k+1]=q.g2;Ca[k+2]=q.b;Ca[k+3]=q.op;};
+function prtPack(r,sc,cam){if(!FX.mP)return;const P=FX.parts,L=_prtL,e=cam.matrixWorldInverse.elements;L.length=0;
+  for(const q of P){q.vz=e[2]*q.x+e[6]*q.y+e[10]*q.z;L.push(q);}L.sort((a,b)=>a.vz-b.vz);/* far (most negative view z) first */quadFill(FX.mP,L,_prtPut);}
+function prtMesh(){if(!FX.mP)FX.mP=quadMesh(filmTex(),1024,{});if(FX.mP.parent!==R3.scene)R3.scene.add(FX.mP);if(R3.scene.onBeforeRender!==prtPack)R3.scene.onBeforeRender=prtPack;}
 /* ---- effects: soft sprites, flashes and light, tracers, missiles, fire ---- */
 function filmTex(){if(FX.tex)return FX.tex;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);
   gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.6)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return FX.tex=new THREE.CanvasTexture(c);}
 /* o: v velocity [x,y,z], g gravity, s0 s1 size, a opacity, ttl, c colour, add additive, drag */
-function fP(x,y,z,o){const P=FX.parts;if(P.length>900)return;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:filmTex(),color:o.c??0xffffff,transparent:true,depthWrite:false,opacity:o.a??1,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending}));
-  sp.position.set(x,y,z);sp.scale.setScalar(o.s0??1);R3.scene.add(sp);const v=o.v||[0,0,0];P.push({sp,vx:v[0],vy:v[1],vz:v[2],g:o.g||0,s0:o.s0??1,s1:o.s1??1,o:o.a??1,ttl:o.ttl??1,t:0,drag:o.drag||0,fade:o.fade||0});}
+function fP(x,y,z,o){const P=FX.parts;if(P.length>900)return;prtMesh();cA.setHex(o.c??0xffffff);const v=o.v||[0,0,0];/* issue 180: an entry in the instanced quads, not a Sprite */
+  P.push({x,y,z,sz:o.s0??1,op:o.a??1,r:cA.r,g2:cA.g,b:cA.b,add:!!o.add,vx:v[0],vy:v[1],vz0:v[2],g:o.g||0,s0:o.s0??1,s1:o.s1??1,o:o.a??1,ttl:o.ttl??1,t:0,drag:o.drag||0,fade:o.fade||0,vz:0});}
 function fLight(x,y,z,c,i,d,ttl){FX.lts.push({x,y,z,c,i,d,ttl,t:0});}
 /* the fire's own shadow (decided 16 okt): a burning wreck lit the ground all round it, under and behind the hull too, so it seemed
    to float. The light sits 5.5 m up in the flames: just over a roof it threw shadows in long hard wedges across the meadow. In the trailer the first point light casts a shadow while it is a fire, and the nearest fire takes it. The layer
@@ -13269,9 +13314,9 @@ function filmFx(dtr){debrisTick(dtr,'film');fxTick(dtr);
   for(const f of FILM.fires){fireEmit(f,dtr,f.x,f.y,f.z,f.s);fLight(f.x,f.y+5.5,f.z,0xff6a1a,(1.4+Math.sin(FILM.t*13+f.x)*.4+Math.sin(FILM.t*29)*.25)*f.s,50,0);}}
 function fxTick(dtr){const P=FX.parts;
   for(let i=FX.lts.length-1;i>=0;i--){const q=FX.lts[i];q.t+=dtr;if(!q.ttl||q.t>q.ttl)FX.lts.splice(i,1);}
-  for(let i=P.length-1;i>=0;i--){const q=P[i];q.t+=dtr;const k=q.t/q.ttl;if(k>=1||q.sp.position.y<-.6){R3.scene.remove(q.sp);q.sp.material.dispose();P.splice(i,1);continue;}
-    const dr=Math.exp(-q.drag*dtr);q.vx*=dr;q.vz*=dr;q.vy=q.vy*dr-q.g*dtr;q.sp.position.x+=q.vx*dtr;q.sp.position.y+=q.vy*dtr;q.sp.position.z+=q.vz*dtr;
-    q.sp.scale.setScalar(lerp(q.s0,q.s1,Math.sqrt(k)));q.sp.material.opacity=q.o*(1-k)*(1-k*.3);}
+  for(let i=P.length-1;i>=0;i--){const q=P[i];q.t+=dtr;const k=q.t/q.ttl;if(k>=1||q.y<-.6){P.splice(i,1);continue;}
+    const dr=Math.exp(-q.drag*dtr);q.vx*=dr;q.vz0*=dr;q.vy=q.vy*dr-q.g*dtr;q.x+=q.vx*dtr;q.y+=q.vy*dtr;q.z+=q.vz0*dtr;
+    q.sz=lerp(q.s0,q.s1,Math.sqrt(k));q.op=q.o*(1-k)*(1-k*.3);}
   for(let i=FX.tr.length-1;i>=0;i--){const q=FX.tr[i];q.s+=q.v*dtr;if(q.s>=q.L){R3.scene.remove(q.m);q.m.material.dispose();FX.tr.splice(i,1);
       const e=q.a.clone().addScaledVector(q.d,q.L);if(q.hit!==false){for(let k=0;k<5;k++)fP(e.x,e.y,e.z,{v:[fr()*14,4+Math.random()*8,fr()*14],g:18,s0:.3,s1:.15,a:1,ttl:.35,c:0xffd080,add:true});if(e.y<fGround(e.x,e.z)+2){fxDust(e.x,e.y,e.z,1.4);fxDust(e.x,e.y,e.z,1.8);}}continue;}
     q.m.position.copy(q.a).addScaledVector(q.d,q.s);}
