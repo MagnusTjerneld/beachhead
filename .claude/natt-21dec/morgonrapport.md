@@ -42,3 +42,26 @@ Branch `claude/natt-21dec`, made from `claude/granskning-19dec` (576de46). The p
 ## Noticed
 
 On a phone-width window, the title screen shows a horizontal scrollbar (seen in the end screen screenshot). It may be one more gap for 101.
+
+## After the report: backlog work (21 to 22 Dec)
+
+You said to work freely on the backlog. Everything is in claude/natt-21dec and on the branch artifact (version 1797895434-4fb2). run.js passes.
+
+- **180, speed:**
+  - Particles and wake rings are drawn as one instanced mesh each. With ten blasts that is 780 draw calls instead of 1767, and stills match the old ones.
+  - The enemy checks range before line of sight.
+  - fireSpot is four times faster.
+  - Elevation is checked only within the enemy's look.
+  - The sea chart is not drawn under the title or the briefing.
+  - In a seeded game: losClear went from 908 to 2 ms, fireSpot1 from 4364 to 1024 ms, and the step from 9.7 to 6.6 s.
+  - The range-first change gives slightly different games, because of the line-of-sight cache. The other changes give identical games. Details are on 180.
+- **179, dead code, part one:**
+  - Removed: unused particle lists, fallback models and old CSS.
+  - t126 and t130 now test what they claim. t126's sea check had never run.
+  - Left alone, with reasons on 179: the save migrations in applySave, which old checkpoints still use. Question 7 below.
+- **206, the bot:**
+  - Four stalls fixed: the search ring, the barrier cover, nothing being reachable from Birka's deck, and a VARG left waiting on the pad.
+  - Frita ön got better (seed 12345: 23 kills instead of 18).
+  - Halshuggning is still 0/10. It now stops on the bot's economy (empty store, nothing to salvage), so the bot can't judge the mission yet.
+
+7. **179:** does "no code for old saves" also cover old checkpoints in recordings? If yes, the migrations in applySave and crewOld can go.
