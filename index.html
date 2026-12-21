@@ -13962,7 +13962,7 @@ function frameBody(now,P){
   for(const u of[...G.units,...G.kroks]){const aimCam=G.ctrl===u.id&&u.kind==='tank',fast=G.ctrl===u.id&&G.mlook;u.camH+=angWrap((aimCam?u.turret:u.heading+(G.ctrl===u.id&&freeLook(u)?G.gyaw||0:0))-u.camH)*Math.min(1,(fast?20:3.5)*dtr);}
   const cu=unitById(G.cam);
   if(!cu||cu.dead){if(G.camDeadT<0)G.camDeadT=2;else{G.camDeadT-=dtr;if(G.camDeadT<=0){const n=selUnit()||G.units.find(u=>!u.dead)||G.kroks.find(k=>!k.dead);setCam(n?n.id:'K');/* a living KROK, not always KROK 1 which may be dead (issue 171) */G.camDeadT=-1;}}}
-  if(!FILM.on||FILM.map){mctx.setTransform(dpr,0,0,dpr,0,0);drawMap(mctx,size.map.w,size.map.h,FILM.map?false:G.activeView!=='map');}P.push(performance.now());/* the trailer draws the chart only in its chart shots */
+  if(FILM.on?FILM.map:!(TITLE.on||OP.on)/* issue 180: not under the title and the briefing, which cover it */){mctx.setTransform(dpr,0,0,dpr,0,0);drawMap(mctx,size.map.w,size.map.h,FILM.map?false:G.activeView!=='map');}P.push(performance.now());/* the trailer draws the chart only in its chart shots */
   if(R3){sync3D(dtr);if(R3.chP&&(FILM.on||TITLE.on||OP.on||BENCH.v))camRestore();if(FILM.on)filmCam(dtr);else if(TITLE.on)titleCam(dtr);else if(OP.on)opCam(dtr);else if(BENCH.v)benchCam();else if(G.camDeadT<0)updateCam(dtr);updateSky();cloudTick();if(FILM.on)filmLight();treeCull(R3.cam,true);gpuBegin();if(FILM.on)drawMain(R3.scene,R3.cam);else renderMain();if(!FILM.on)renderPip();gpuEnd();if(!FILM.on)feedTick(now);}
   P.push(performance.now());updAudio(dtr);P.push(performance.now());
   hctx.setTransform(dpr,0,0,dpr,0,0);if(TITLE.on||OP.on){hctx.clearRect(0,0,size.cam.w,size.cam.h);if(TITLE.on)titleTick(dtr);}else drawHud(hctx,size.cam.w,size.cam.h);
