@@ -41,8 +41,8 @@ const H=G().harbor;
   const sx=u.x,sy=u.y;const t2=until(()=>Math.hypot(u.x-q.x,u.y-q.y)<14,120);if(t2==null)console.log('  at',u.x.toFixed(0),u.y.toFixed(0),'from',sx.toFixed(0),sy.toFixed(0),'to',q.x.toFixed(0),q.y.toFixed(0),'onDeck',B.onDeck&&B.onDeck(u.x,u.y),u.orders.length);ok(t2!=null,'it drives off by the side ramp to the quay ('+u.state+')');
   ok(B.passLand(B.cellIdx(u.x,u.y)),'and stands on land');
   // water: an order across the sea gives no way
-  const w=B.W;let sea=null;for(let i=0;i<w.grid.length&&!sea;i+=97)if(w.grid[i]<=1)sea=B.cellCenter?B.cellCenter(i):null;
-  u.orders=[];u.path=null;const L=B.W.landing;B.giveOrder(u,{type:'move',x:L.x,y:L.y,post:'def'},false);run(5);
+  const w=B.W;let sea=null;for(let i=0;i<w.grid.length&&!sea;i+=97)if(w.grid[i]<=1)sea={x:(i%B.GW)*B.CELL+B.CELL/2,y:((i/B.GW)|0)*B.CELL+B.CELL/2};/* issue 179: B.cellCenter was never exported, so sea stayed null and the order below went to the landing */
+  ok(!!sea,'a sea cell to order it to');u.orders=[];u.path=null;B.giveOrder(u,{type:'move',x:sea.x,y:sea.y,post:'def'},false);run(5);
   ok(B.passLand(B.cellIdx(u.x,u.y)),'after 5 s of driving it is still on land');
   // not lifted by KROK
   ok(B.krokDefault(G().kroks[0],{unit:u})===null,'KROK has no order for a BJÖRN (krokDefault)');

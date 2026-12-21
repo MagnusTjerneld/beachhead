@@ -162,21 +162,12 @@ button:disabled{opacity:.45;cursor:default}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .card{display:flex;border:1px solid var(--line);border-radius:3px;background:var(--panel);min-width:0}
 .card.sel{border-color:var(--signal);box-shadow:inset 0 0 0 1px var(--signal)}
-.card.alert .cstate{color:var(--mag)}
 .card.dead{opacity:.5}
 .card.service{border-style:dashed}
-.cbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left;background:none;border:0;padding:7px 8px}
-.cname{display:flex;align-items:center;gap:6px;font-weight:700;letter-spacing:.06em;font-size:13px}
-.cname i{width:8px;height:8px;border-radius:50%;flex:none}
-.cname span{white-space:nowrap}
-.cname em{font-style:normal;font-weight:500;color:var(--dim);font-size:11px;margin-left:auto;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.cstate{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bars{display:flex;flex-direction:column;gap:2px}
 .bars .b{height:4px;background:#0e151b;border-radius:1px;overflow:hidden}
 .bars .b > b{display:block;height:100%;background:var(--ok)}
 .bars .b.fu > b{background:#5fb6cc}
-.ccam{background:none;border:0;border-left:1px solid var(--line);font-family:var(--f-mono);font-size:11px;padding:0 9px;color:var(--dim);flex:none}
-.card.cam .ccam{background:var(--ink);color:#111a22}
 .panelbox{display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--line);padding-top:9px}
 .who{font-size:12px;color:var(--dim)}
 .olist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:12.5px}
@@ -305,7 +296,6 @@ body.selcam .ru.nocam .rn span::after{content:' ⊘';opacity:.75;font-weight:400
   .btn,.chip{min-width:44px;justify-content:center}
   .zoom button{min-width:44px;height:44px}
   .olist li button{min-width:44px;min-height:40px}
-  .ccam{min-width:44px}
   .ru{padding-block:8px}
   .wi{min-height:44px;display:flex;align-items:center}
   .dlg .box,.dlg .box.wide{max-height:calc(100svh - 24px);overflow:auto}
@@ -6319,12 +6309,7 @@ function scenLights(){const S=G.scen;if(!S||!R3||!R3.stat)return;
 /* the share of the window light the island has: none without power, then up over four seconds */
 const scenWin=()=>{const S=G.scen;if(!S)return 1;if(G.power===false)return 0;return clamp((G.time-S.powerT)/4,0,1);};
 /* the tanker and the broken cisterns in 3D */
-function mkTankerMesh(){if(typeof mkTanker==='function')return mkTanker();
-  const g=new THREE.Group(),HU=mat(0x7a2a22),WH=mat(0xe6e6de),DK=mat(0x3a3d40);
-  g.add(mesh(box(150,12,24),HU,0,2,0));g.add(mesh(box(148,.6,23),DK,0,8.3,0));g.add(mesh(box(22,16,20),WH,-52,16,0));g.add(mesh(box(18,3,21),WH,-52,25.5,0));
-  g.add(mesh(cyl(2,2.4,8,8),mat(0xb83a2a),-58,28,0));g.add(mesh(box(.3,1.4,18),R3.winMat,-41,18,0));g.add(mesh(box(.3,1.4,18),R3.winMat,-41,22,0));
-  for(let x=-25;x<=55;x+=8)g.add(mesh(box(1,1,16),mat(0x8a8d8f),x,9.4,0));g.add(mesh(cyl(.3,.3,14,6),mat(0x8a8d8f),60,15,0));g.add(mesh(box(.5,.5,.5),R3.lampMat,60,22.5,0));
-  return g;}
+function mkTankerMesh(){return mkTanker();}
 function scenView(){if(!R3||!R3.dyn)return;const S=G.scen;
   if(R3.scenOwn&&R3.scenOwn!==S){for(const o of R3.scenObjs||[])R3.dyn.remove(o);R3.scenObjs=[];R3.scenOwn=null;R3.oilWorks=null;R3.oilFlag=null;R3.ferryWorks=null;}/* the last game's tanker, ruins and depot */
   if(!S)return;R3.scenOwn=S;const add=o=>{R3.dyn.add(o);(R3.scenObjs||(R3.scenObjs=[])).push(o);};
@@ -6337,7 +6322,7 @@ function scenView(){if(!R3||!R3.dyn)return;const S=G.scen;
   for(const sh of S.ships){let m=sh.mesh;if(sh.dead||sh.gone){if(m){R3.dyn.remove(m);sh.mesh=null;}continue;}
     if(!m){m=sh.mesh=sh.ferry?mkFerry():mkTankerMesh();add(m);}
     m.position.set(sh.x,0,sh.y);m.rotation.y=-(sh.a+PI);}
-  for(const st of G.structs)if(st.dead&&st.kind==='cistern'&&!st.stub){st.stub=true;const g=st.big===false?mkCisternS(true):typeof mkCistern==='function'?mkCistern(true):new THREE.Group();
+  for(const st of G.structs)if(st.dead&&st.kind==='cistern'&&!st.stub){st.stub=true;const g=st.big===false?mkCisternS(true):mkCistern(true);
     if(!g.children.length)g.add(mesh(cyl(11,11,3,14),mat(0x2a2a2a),0,1.5,0));g.position.set(st.x,groundY(st.x,st.y),st.y);add(g);}}
 /* the chart: the marks, the tanker's way and the tanker */
 function scenChart(ctx,k){const S=G.scen;if(!S)return;ctx.save();
@@ -6359,9 +6344,7 @@ function scenChart(ctx,k){const S=G.scen;if(!S)return;ctx.save();
   ctx.restore();}
 /* the power station and the oil depot as points: the models if they exist (mkKraftverk), else a hall and a chimney; a post with the point's light */
 function scenPointMesh(g,r){
-  if(r.type==='kraft'){if(typeof mkKraftverk==='function')g.add(mkKraftverk());
-    else{g.add(mesh(box(36,9,18),mat(0x8a8f8c),0,4.5,0));g.add(mesh(box(36.6,.8,18.6),mat(0x4a5058),0,9.4,0));g.add(mesh(cyl(1.2,1.5,18,8),mat(0x9aa0a4),-12,9,-12));g.add(mesh(cyl(1,1.3,14,8),mat(0x9aa0a4),-7,7,-12));
-      for(const x of[-6,0,6])g.add(mesh(box(2.4,2.4,2.4),mat(0x5d625f),x+30,1.2,0));g.add(mesh(box(30,1.4,.3),R3.winMat,0,5.4,9.1));g.add(mesh(box(.8,.5,.5),R3.lampMat,18.2,5,0));}}
+  if(r.type==='kraft')g.add(mkKraftverk());
   else{g.add(mesh(box(6,3.5,5),mat(0x7c8173),0,1.75,0));g.add(mesh(box(6.6,.5,5.6),mat(0x4a5058),0,3.7,0));g.add(mesh(box(.8,.5,.5),R3.lampMat,3.1,3,0));}
   g.add(mesh(cyl(.12,.16,r.type==='kraft'?22:9,6),mat(0x9aa0a4),r.type==='kraft'?24:5,r.type==='kraft'?11:4.5,r.type==='kraft'?10:4));
   const top=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),new THREE.MeshBasicMaterial({color:0xe0283a}));top.position.set(r.type==='kraft'?24:5,r.type==='kraft'?22.5:9.2,r.type==='kraft'?10:4);g.add(top);g.userData.top=top;}
@@ -6571,7 +6554,6 @@ function krokWait(k){
   if(G.krokAuto&&free.length&&!free.some(w=>isKnown(w.x,w.y)&&G.enemies.every(e=>!kSeen(e)||Math.hypot(axk(e)-w.x,ayk(e)-w.y)>(e.kRange||airR(e))+20)))return{st:'Väntar: vrak i områden med kända hot',key:'a',msg:'Det finns material att hämta, men inte i säkra områden. Väntar.'};
   if(G.krokAuto&&free.some(w=>wreckSafe(w)))return{st:'Väntar: området runt materialet är inte spanat',key:'s',msg:'Material i sikte, men terrängen runt det är inte spanad. Spana runt högen eller beställ hämtningen själv.'};
   if(G.krokAuto&&free.length)return{st:'Väntar: ingen spanad väg till materialet',key:'r',msg:'Det finns material i spanat område, men ingen spanad och säker väg dit.'};
-  if(false)return{st:'',key:'a',msg:'Det finns material att hämta, men inte i säkra områden. Väntar.'};
   return{st:G.krokAuto?'Väntar vid fartyget':'Väntar på beställning',key:null};
 }
 /* KROK: an order queue (move, lift a vehicle, drop it, salvage a pile) runs first; with nothing queued it salvages on its own */
@@ -7443,7 +7425,7 @@ function testfall(id){const T=TESTFALL.find(t=>t.id===id);if(!T)return false;if(
     if(G.selIds.length)setSel(G.selIds);if(G.tfPing)ping(G.tfPing.x,G.tfPing.y);cardIds='';renderLog();uiTick(true);}
   say(null,'Testfall: '+T.t+'. '+T.note+' Spelet står pausat; mellanslag startar.');return true;}
 function testfallDialog(){recAsk('Testfall ur testplanen. Spelet du har på gång avbryts; ett testfall startar pausat med en rad i loggen om vad du ska pröva.',[...TESTFALL.map(T=>[T.t,()=>testfall(T.id)]),['Avbryt',null]]);}
-if(typeof globalThis!=='undefined')globalThis.__BH={kFoes,kSeen,wreckHid,groundThreat,canSee,crewWay,missionOf,MIS_W,TLINE,tlBuild,tlAdd,KNOW,AIRSCOUT,contactOf,contactTick,contactFlush,dryFor,REC,recEv,MIS_CFG,crewPatT,gaddaExposed,gaddaHome,gaddaFoes,engageHold,resetFor,benchDone,BOOTQ,PHOTO,say,noContact,noNet,unscoutedNear,askText,askActs,wayCost,fireSpot,RTB_WAY,callHints,kustBoom,kustPortal,scenFit,krokPath,capPath,hullX,mastKeep,wreckWhy,spotFail,CAP,setCap,capTick,capRead,capUp,capLevel,capStation,capAlert,FERRY,FERRY_HULL,mkFerry,scenSitesF,scenFerryBerths,scenDrive,scenFerryLane,scenFerryRoad,scenFerryLand,scenFerryEta,scenFerryShut,scenOfKey,scenKeyOf,scenQuay,scenWet,BJORN,ENG2,isBj,armorF,buildLock,buildCost,startUpgrade,upgradable,applyV2,bjornSpot,krokPick,krokHookTarget,resolveShot,mineTick,unlocked,moveCarrier,updateEnemy,bargSpot,bargLine,setDefense,TANKER_HULL,OIL,scenBerths,mkCisternS,mkOilWorks,oilSegD,KUST_ISLE,KUST,kustIsle,kustShut,kustCone,inKustCone,kustSees,kustZero,kustIsleTick,misBrief,killEnemy,navHmap,depOK,shoot,mkKraftverk,mkCistern,mkPumphus,mkTanker,get WORLD(){return WORLD;},passTank,costFor,smooth,astarCells,lineOK,pathPost,snowFireK,FIRE_SNOW,birkaPatrol,BIRKA_PATROL,scenShipStart,scenShore,misCell,misOpen,misNear,SCEN,SCEN_CFG,scenTick,scenSites,scenTankerPlan,scenSetup,scenStepNow,scenFire,scenGoal,scenWin,selUnits,CREW,isCrew,crewCan,crewU,crewTick,crewBoard,crewOff,crewFetch,crewStill,crewTip,krokCrewLand,stowed,airR,RAMP,rampReach,onDeck,fetchTick,selfItems,playOn,gaddaGo,gaddaYield,gaddaBirkaMask,birkaSweep,unitById,gaddaFire,gaddaFirePt,musWait,ppLevels:n=>{if(EPP){EPP.N=n;EPP.w=0;}},banaHash,banaParse,banaWhen,gaddaRoute,gaddaPiece,drawDoctrine,MISSION,repairCand,fieldMedic,passLand,TOW,towOrder,towSafePt,towSet,towTick,towable,ENEMY_SHARE,shareTip,shareHint,get TF(){return TF;},CALLSIGN,callTag,nextCall,numberUnits,killUnit,BARG,bargLine,bargTime,misLimit,misSeen,misTick,landWhy,landSpot,landScouted,landThreat,HOKLAND,aloft,elevOK,goRtb,getingAim,getingStrike,rKnown,groupAll,asmtOf,newGrp,hokAim,HOK_AA,WRING,harborGo,misBriefText:F=>misBriefText(F),briefFacts:()=>briefFacts(),hides,airSeeR,resSave,resLoad,resultOf,finishResult,resBest,get R3(){return R3;},get EFTER(){return EFTER;},get EPP(){return EPP;},get BENCH(){return BENCH;},benchNext:()=>benchNext(),endStealth:()=>endStealth(),showEnd:()=>showEnd(),capLog,capMute,restart3D:(...a)=>{restart(...a);startGame();},/* issue 173: tests/minne.js builds island after island */groundY:(x,z)=>groundY(x,z),get LANDING(){return WORLD.landing;},fxBoom:(...a)=>fxBoom(...a),fxFire:(...a)=>fxFire(...a),DECK_Y,CRANE,cranePose,gaddaShoal,krokDefault,haltSel,autoLift,damagedV,krokCanLift,repCap,cancelLift,launch,gaddaAt,gaddaBerth,gaddaNetPt,ROBOT,BOAT,gaddaPhys,WIN,COAST,checkWin,GADDA,gaddaFree,gaddaManual,CTRL,gaddaDown,gaddaTick,gaddaOrder,gaddaForm,gaddaRearm,gaddaSpot,seaPass,atBirkaSide,gaddaSeeR,get BENCH(){return BENCH;},get FEEDQ(){return FEEDQ;},get FEED(){return FEED;},benchStart,MINE_PLAN,setHigh,highG,moonVec,hiHit,hiReach,get GETING(){return GETING;},reachVs,knownLo,secureMask,airCover:(x,y)=>airCover(x,y),get GW(){return GW;},unitHOf:o=>hOf(o),FIRE,fireSpot,wayCost,coverCheck,krokLegsWant,get KROK_LEGS_R(){return KROK_LEGS_R;},wreckSafe,BIRKA_AIR,inBirka,BEACH_IN,beachBerth,birkaNav,navFree,navField,routeIn,routeOut,beachClear,routeArr,beachLine,NAV,beachState,beachGo,beached,berthed,birkaMoving,beachIcon:()=>beachIcon(),birkaR,knownSafe,enemyStep,KROK_BROKE,noRes,KROK_COST,heightAt,reedsOf,surroundData,sync3D,FOCUS,AREA,areaOK,areaKnown,MAST,mastFree,workMast,LOS,LOS_CALL,losCall,SUPPORT,HEIGHT_F,sees,losClear,RANGE_F,MOVE_DEF,WEAVE,saveState,applySave,graphEnc,graphDec,KAJ,isSecured,cellIdx,servicePads,moveCarrier:(x,y,a)=>moveCarrier(x,y,a),FOREST_HIDE,SHAPE_CFG,SCOOT,SIZE_ACC,startScoot,ENEMY,TYPES,ENGAGE,engageCalc,makeEnemy,counterattack,SHAPES,HARB,birkaClear,BIRKA_MOVE,harborTick,moveCarrier,validWorld,buildWorldTry,zoneAt,elevAt,titleRoute,titleDirector,taskMarks,setSel:ids=>setSel(ids),freePad,recycle,atBirka,recycleValue,START,sendToService,homeAt,ROVER,roverOut,roverBlast,roverKey:()=>roverKey(),CTRL,SUPPORT,coverAt,ENEMY_CFG,CARRIER,inNet,RADIO,linkAt,reachR,AUTOPAUSE,setPaused,callItems,canHit,dmgMult,requestSpot,spotPoint,spotterFor,testfall,get TESTFALL(){return TESTFALL;},islandName,cancelBuild,droneRocket,callIn,callCands,rtbSel,logRows,safeLZ,airDanger,krokHook,REP,computeLock,lockedAt,mineSide,queueBuild,obstacleFor,mineFound,winLevel,decorHit,startFire,setFollowMe,stopFollowMe,capturePoint,homeFor,makeUnit,krokOrder,addWreck,lookedEmpty,harborItem,airlift,killKrok,launchTest:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'cannon','f',true,0,'cannon');f.t=f.ttl*p;},launchTestE:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'e_shell','e',true,0);f.t=f.ttl*p;},orderKrok,killStruct,manualFire,aimTarget,airPath,makeKrok,INCOME,SVC_COST,SALVAGE,STRUCT,firingPoint:(u,e)=>firingPoint(u,e),buildWorld,astar,newGame,applySave,step,giveOrder,defaultOrder,shipPos,groupOrder,setSel,assignWing,selectWing,CTRL,eyesOn,sentBackIn,netReturnPt,airThreatR,rejoinWing,groupService,BEV_SPOT,shipLocal,deckSpot,get G(){return G;},get W(){return WORLD;},unitById,nearBirkaRamp,rampDown,clearBlocker,reachFrom,barrierSide,relayGuards,relayLocked,ENG_HOLD,CAP2,capHear,obsState,obsDelay,TURRET,ARMOR,inCone,turrCone,coneClamp,coneOf,armorSide,armorOf,armorWord,strikeSide,bunkerFaces,BUNK_AIM,PATROL,patrolBack,polyLen,RETAKE,RESERVE,capHeld,capRetake,capGather,shareNote,capHold,capRelease,varvLost,mineUnfind,marchStep,hullOf,capGatherStart,capSend};
+if(typeof globalThis!=='undefined')globalThis.__BH={kFoes,kSeen,wreckHid,groundThreat,canSee,crewWay,missionOf,MIS_W,TLINE,tlBuild,tlAdd,KNOW,AIRSCOUT,contactOf,contactTick,contactFlush,dryFor,REC,recEv,MIS_CFG,crewPatT,gaddaExposed,gaddaHome,gaddaFoes,engageHold,resetFor,benchDone,BOOTQ,PHOTO,say,noContact,noNet,unscoutedNear,askText,askActs,wayCost,fireSpot,RTB_WAY,callHints,kustBoom,kustPortal,scenFit,krokPath,capPath,hullX,mastKeep,wreckWhy,spotFail,CAP,setCap,capTick,capRead,capUp,capLevel,capStation,capAlert,FERRY,FERRY_HULL,mkFerry,scenSitesF,scenFerryBerths,scenDrive,scenFerryLane,scenFerryRoad,scenFerryLand,scenFerryEta,scenFerryShut,scenOfKey,scenKeyOf,scenQuay,scenWet,BJORN,ENG2,isBj,armorF,buildLock,buildCost,startUpgrade,upgradable,applyV2,bjornSpot,krokPick,krokHookTarget,resolveShot,mineTick,unlocked,moveCarrier,updateEnemy,bargSpot,bargLine,setDefense,TANKER_HULL,OIL,scenBerths,mkCisternS,mkOilWorks,oilSegD,KUST_ISLE,KUST,kustIsle,kustShut,kustCone,inKustCone,kustSees,kustZero,kustIsleTick,misBrief,killEnemy,navHmap,depOK,shoot,mkKraftverk,mkCistern,mkPumphus,mkTanker,get WORLD(){return WORLD;},passTank,costFor,smooth,astarCells,lineOK,pathPost,snowFireK,FIRE_SNOW,birkaPatrol,BIRKA_PATROL,scenShipStart,scenShore,misCell,misOpen,misNear,SCEN,SCEN_CFG,scenTick,scenSites,scenTankerPlan,scenSetup,scenStepNow,scenFire,scenGoal,scenWin,selUnits,CREW,isCrew,crewCan,crewU,crewTick,crewBoard,crewOff,crewFetch,crewStill,crewTip,krokCrewLand,stowed,airR,RAMP,rampReach,onDeck,fetchTick,selfItems,playOn,gaddaGo,gaddaYield,gaddaBirkaMask,birkaSweep,unitById,gaddaFire,gaddaFirePt,musWait,ppLevels:n=>{if(EPP){EPP.N=n;EPP.w=0;}},banaHash,banaParse,banaWhen,gaddaRoute,gaddaPiece,drawDoctrine,MISSION,repairCand,fieldMedic,passLand,TOW,towOrder,towSafePt,towSet,towTick,towable,ENEMY_SHARE,shareTip,shareHint,get TF(){return TF;},CALLSIGN,callTag,nextCall,numberUnits,killUnit,BARG,bargLine,bargTime,misLimit,misSeen,misTick,landWhy,landSpot,landScouted,landThreat,HOKLAND,aloft,elevOK,goRtb,getingAim,getingStrike,rKnown,groupAll,asmtOf,newGrp,hokAim,HOK_AA,WRING,harborGo,misBriefText:F=>misBriefText(F),briefFacts:()=>briefFacts(),hides,airSeeR,resSave,resLoad,resultOf,finishResult,resBest,get R3(){return R3;},get EFTER(){return EFTER;},get EPP(){return EPP;},get BENCH(){return BENCH;},benchNext:()=>benchNext(),endStealth:()=>endStealth(),showEnd:()=>showEnd(),capLog,capMute,restart3D:(...a)=>{restart(...a);startGame();},/* issue 173: tests/minne.js builds island after island */groundY:(x,z)=>groundY(x,z),get LANDING(){return WORLD.landing;},fxBoom:(...a)=>fxBoom(...a),fxFire:(...a)=>fxFire(...a),DECK_Y,CRANE,cranePose,gaddaShoal,krokDefault,haltSel,autoLift,damagedV,krokCanLift,repCap,cancelLift,launch,gaddaAt,gaddaBerth,gaddaNetPt,ROBOT,BOAT,gaddaPhys,WIN,COAST,checkWin,GADDA,gaddaFree,gaddaManual,CTRL,gaddaDown,gaddaTick,gaddaOrder,gaddaForm,gaddaRearm,gaddaSpot,seaPass,atBirkaSide,gaddaSeeR,get BENCH(){return BENCH;},get FEEDQ(){return FEEDQ;},get FEED(){return FEED;},benchStart,MINE_PLAN,setHigh,highG,moonVec,hiHit,hiReach,get GETING(){return GETING;},reachVs,knownLo,secureMask,airCover:(x,y)=>airCover(x,y),get GW(){return GW;},unitHOf:o=>hOf(o),FIRE,fireSpot,wayCost,coverCheck,krokLegsWant,get KROK_LEGS_R(){return KROK_LEGS_R;},wreckSafe,BIRKA_AIR,inBirka,BEACH_IN,beachBerth,birkaNav,navFree,navField,routeIn,routeOut,beachClear,routeArr,beachLine,NAV,beachState,beachGo,beached,berthed,birkaMoving,beachIcon:()=>beachIcon(),birkaR,knownSafe,enemyStep,KROK_BROKE,noRes,KROK_COST,heightAt,reedsOf,surroundData,sync3D,FOCUS,AREA,areaOK,areaKnown,MAST,mastFree,workMast,LOS,LOS_CALL,losCall,SUPPORT,HEIGHT_F,sees,losClear,hOf,RANGE_F,MOVE_DEF,WEAVE,saveState,applySave,graphEnc,graphDec,KAJ,isSecured,cellIdx,servicePads,moveCarrier:(x,y,a)=>moveCarrier(x,y,a),FOREST_HIDE,SHAPE_CFG,SCOOT,SIZE_ACC,startScoot,ENEMY,TYPES,ENGAGE,engageCalc,makeEnemy,counterattack,SHAPES,HARB,birkaClear,BIRKA_MOVE,harborTick,moveCarrier,validWorld,buildWorldTry,zoneAt,elevAt,titleRoute,titleDirector,taskMarks,setSel:ids=>setSel(ids),freePad,recycle,atBirka,recycleValue,START,sendToService,homeAt,ROVER,roverOut,roverBlast,roverKey:()=>roverKey(),CTRL,SUPPORT,coverAt,ENEMY_CFG,CARRIER,inNet,RADIO,linkAt,reachR,AUTOPAUSE,setPaused,callItems,canHit,dmgMult,requestSpot,spotPoint,spotterFor,testfall,get TESTFALL(){return TESTFALL;},islandName,cancelBuild,droneRocket,callIn,callCands,rtbSel,logRows,safeLZ,airDanger,krokHook,REP,computeLock,lockedAt,mineSide,queueBuild,obstacleFor,mineFound,winLevel,decorHit,startFire,setFollowMe,stopFollowMe,capturePoint,homeFor,makeUnit,krokOrder,addWreck,lookedEmpty,harborItem,airlift,killKrok,launchTest:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'cannon','f',true,0,'cannon');f.t=f.ttl*p;},launchTestE:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'e_shell','e',true,0);f.t=f.ttl*p;},orderKrok,killStruct,manualFire,aimTarget,airPath,makeKrok,INCOME,SVC_COST,SALVAGE,STRUCT,firingPoint:(u,e)=>firingPoint(u,e),buildWorld,astar,newGame,applySave,step,giveOrder,defaultOrder,shipPos,groupOrder,setSel,assignWing,selectWing,CTRL,eyesOn,sentBackIn,netReturnPt,airThreatR,rejoinWing,groupService,BEV_SPOT,shipLocal,deckSpot,get G(){return G;},get W(){return WORLD;},unitById,nearBirkaRamp,rampDown,clearBlocker,reachFrom,barrierSide,relayGuards,relayLocked,ENG_HOLD,CAP2,capHear,obsState,obsDelay,TURRET,ARMOR,inCone,turrCone,coneClamp,coneOf,armorSide,armorOf,armorWord,strikeSide,bunkerFaces,BUNK_AIM,PATROL,patrolBack,polyLen,RETAKE,RESERVE,capHeld,capRetake,capGather,shareNote,capHold,capRelease,varvLost,mineUnfind,marchStep,hullOf,capGatherStart,capSend};
 if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{GH,CELL,DEEP,SHAL,BEACH,LAND,ROCK,WALL,/* the grid and its cell codes for the tests (issue 294) */vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,deadQuiet,deadKnown,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,logBtns,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,droneRocket,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
 
 function renderLog(){
@@ -7956,7 +7938,6 @@ function bake(root,vc,X){
   const under=k=>{for(let q=k.parent;q;q=q.parent)if(q===root)return true;return false;};
   pass(root);for(const k of keep)if(!k.isMesh&&under(k))pass(k);
   return root;}
-const drawCalls=g=>{let n=0;g.traverse(o=>{if(o.isMesh&&o.visible)n++;});return n;};
 /* strategic buildings; each keeps a beacon (magenta held by the enemy, blue once taken) */
 // the building stands beside the capture point, on the side facing away from the enemy positions guarding it,
 // so fire at the guards never appears to land on the building
@@ -8710,7 +8691,7 @@ function prof(pts,w,taper){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.line
   if(taper){const[y0,y1,k]=taper,P=g.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>y0)P.setZ(i,P.getZ(i)*(1-(1-k)*Math.min(1,(y-y0)/(y1-y0))));}g.computeVertexNormals();}
   return g;}
 /* ---- issue 129 models (Magnus 4 nov): the campaign's first scenario, Strömmen och cisternerna. Four buildings and a ship, all in metres, origin on the
-   ground (the ship at its waterline), +x forward (the front of a building, the bow of the ship). The game builds none of them yet; the scenario calls them.
+   ground (the ship at its waterline), +x forward (the front of a building, the bow of the ship). The game builds them for the scenario.
    Fixed parts are baked (bake) and the glass and lamps use R3.winMat and R3.lampMat so that pointLit works unchanged. The measured parts hang in
    userData (hall, body, house, hull, ...) so that t120 can check the sizes. No two faces share a plane: parts that meet overlap or sit a few
    centimetres inside each other. ---- */
@@ -8872,7 +8853,7 @@ function mkOilWorks(sit){const g=new THREE.Group(),lamps=[],PIPE=mat(0xb4bab2),P
       const l=mesh(box(1.2,.2,1.2),R3.lampMat,c.x,hc+5.3,c.y);g.add(l);lamps.push(l);}}
   g.userData.lamps=lamps;const out=sh(bake(g,true,{strict:true,keep:lamps}));
   /* the pump house, part of the scenery since 4 nov; added after the bake so that its lamp stays its own */
-  if(sit.pump&&typeof mkPumphus==='function'){const ph=mkPumphus();ph.position.set(sit.pump.x,groundY(sit.pump.x,sit.pump.y),sit.pump.y);out.add(ph);}
+  if(sit.pump){const ph=mkPumphus();ph.position.set(sit.pump.x,groundY(sit.pump.x,sit.pump.y),sit.pump.y);out.add(ph);}
   return out;}
 /* oil tanker (issue 129): 150 m long, 24 m wide, 8 m of freeboard, black below the waterline and red above, a white four-deck superstructure aft with
    windows in R3.winMat, a funnel, the cargo deck with pipes and manifold, two cranes, a foremast, and position and deck lights in R3.lampMat.
@@ -9574,7 +9555,7 @@ function mkStructMesh(st){
   else if(st.kind==='depot'){g.add(mesh(box(15,5,9),mat(0x7a837e),0,2.5,0));g.add(mesh(box(15.4,.4,9.4),mat(0x4f5753),0,5.2,0));g.add(mesh(box(.2,3.6,4.5),mat(0x3c4440),7.6,1.8,0));for(const x of[-4,0,4])g.add(mesh(box(2,.7,.12),WM,x,3.9,4.52));for(const z of[-3,3])g.add(mesh(box(2,1.4,1.4),mat(0x6b6a3a),9.2,.7,z));}
   else if(st.kind==='fuel'){for(const x of[-4,4]){g.add(mesh(cyl(3.3,3.3,4.6,14),mat(0xcfc6b2),x,2.3,0));g.add(mesh(cyl(3.35,3.35,.6,14),mat(0xc27a2c),x,3.4,0));}const pp=mesh(cyl(.25,.25,8,6),mat(0x555555),0,.6,2.6);pp.rotation.z=PI/2;g.add(pp);}
   else if(st.kind==='cistern'&&st.big===false)g.add(mkCisternS(false));
-  else if(st.kind==='cistern'){if(typeof mkCistern==='function')g.add(mkCistern(false));else{g.add(mesh(cyl(11,11,14,20),mat(0xc9ccca),0,7,0));g.add(mesh(cyl(11.1,11.1,1.6,20),mat(0xb03a2c),0,9,0));g.add(mesh(cyl(.5,11,1.6,20),mat(0xaeb2b0),0,14.8,0));}}
+  else if(st.kind==='cistern')g.add(mkCistern(false));
   else{g.add(mesh(box(3,.6,3),mat(0x6b6f72),0,.3,0));g.add(mesh(cyl(.25,.7,22,4),mat(0xa8adb0),0,11,0));for(const y of[6,12,18]){const c=mesh(box(2.4-y*.06,.15,.15),mat(0xa8adb0),0,y,0);g.add(c);}/* the dish sits on the pole (issue 205, Magnus 14 nov, island 6795, checkpoint 8: "det hänger något i luften"; it was a hemisphere 0.6 m off the pole with nothing between, its round side out): a shallow dish with the open side out, on an arm from a clamp round the pole, and a feed on a strut in front of it */
     const d=mesh(new THREE.SphereGeometry(1.7,12,3,0,TAU,0,.7),MAT_D(0xe0e2e0),0,19,2.3);d.rotation.x=-PI/2;g.add(d);g.add(mesh(cyl(.4,.4,.34,8),mat(0x6b6f72),0,19,0));g.add(mesh(box(.16,.16,.5),mat(0x6b6f72),0,19,.38));
     const fs=mesh(cyl(.03,.03,.9,5),mat(0x6b6f72),0,19,1.05);fs.rotation.x=PI/2;g.add(fs);g.add(mesh(box(.18,.18,.22),mat(0x8f9498),0,19,1.5));g.add(mesh(new THREE.SphereGeometry(.3,6,4),mat(0xd8d8d0),0,22.2,0));}
@@ -9980,7 +9961,7 @@ function init3D(){
   const clouds=mkClouds();scene.add(clouds.g);
   const ship=mkCarrier(lampMat,winMat);ship.traverse(o=>{if(o.isMesh&&!o.userData.noShadow){o.castShadow=true;o.receiveShadow=true;}});scene.add(ship);
   const dyn=new THREE.Group();scene.add(dyn);
-  R3={sky,clouds,fxSeen:new WeakSet(),parts:[],sphere:new THREE.SphereGeometry(1,10,8),hemi,sun,spots,lhSpots,spotGroup:spots.concat(lhSpots),points,lampMat,winMat,night:0,renderer,scene,cam,dyn,water,ship,bars:new Map(),stat:null,terrain:null,ray:new THREE.Raycaster(),units:new Map(),enemies:new Map(),wrecks:new Map(),relays:new Map(),fx:new Map(),kroks:new Map(),structs:new Map(),route:null,lookAt:new THREE.Vector3(),snap:true,seed:null};
+  R3={sky,clouds,fxSeen:new WeakSet(),sphere:new THREE.SphereGeometry(1,10,8),hemi,sun,spots,lhSpots,spotGroup:spots.concat(lhSpots),points,lampMat,winMat,night:0,renderer,scene,cam,dyn,water,ship,bars:new Map(),stat:null,terrain:null,ray:new THREE.Raycaster(),units:new Map(),enemies:new Map(),wrecks:new Map(),relays:new Map(),fx:new Map(),kroks:new Map(),structs:new Map(),route:null,lookAt:new THREE.Vector3(),snap:true,seed:null};
   applyShadow();
   return true;
 }
@@ -10148,7 +10129,7 @@ function buildStatic(){
      Magnus 1 nov: Ny ö in the intro kept the old colours), and the next frame applies the new season in full */
   R3.season=null;R3.seasonDoy=null;
   if(R3.stat){R3.scene.remove(R3.stat);R3.stat.traverse(o=>{if(o.geometry&&!o.userData.shared)o.geometry.dispose();});}
-  for(const m of[R3.units,R3.enemies,R3.wrecks,R3.relays,R3.fx,R3.kroks,R3.structs])m.clear();R3.parts.length=0;
+  for(const m of[R3.units,R3.enemies,R3.wrecks,R3.relays,R3.fx,R3.kroks,R3.structs])m.clear();
   while(R3.dyn.children.length)R3.dyn.remove(R3.dyn.children[0]);R3.rings=null;R3.foam=null;/* the foam pool pointed at removed meshes (issue 171) */
   if(R3.ropes){for(const L of R3.ropes.values()){L.geometry.dispose();L.material.dispose();}R3.ropes=null;}/* so do the tow ropes: towRopes found the old line in the map and never put it back in the scene (issue 263) */
   R3.route=null;if(R3.tags)for(const o of R3.tags.values()){o.sp.material.map.dispose();o.sp.material.dispose();if(o.dc){o.dc.geometry.dispose();o.dc.material.map.dispose();o.dc.material.dispose();}}R3.tags=new Map();R3.marks=new Map();R3.looseM=[];
@@ -11048,7 +11029,7 @@ function sync3D(dtr){r3SweepTick();
     {const v=!((TITLE.on&&!FILM.on||OP.on)&&!rKnown(r));g.visible=v;for(const o of g.userData.also||[])o.visible=v;}
     if(g.userData.hid||g.userData.pads){const c=!!r.captured;/* lamp, flag and the plates' H only once taken (issue 106) */if(g.userData.hid){t.visible=c;g.userData.flag.visible=c;if(c)g.userData.flag.rotation.y=Math.sin(now*2.3)*.14;}for(const q of g.userData.pads||[])q.visible=c;}
     if(r.hid)pointLit(g,rKnown(r));}}
-  // fx: tracer projectiles with muzzle flash, impacts, smoke; transient particles live in R3.parts
+  // fx: tracer projectiles with muzzle flash, impacts, smoke; transient particles live in FX.parts (fP)
   const live=new Set(G.fx);
   for(const f of G.fx){
     if(f.k==='ping')continue;
@@ -11076,7 +11057,6 @@ function sync3D(dtr){r3SweepTick();
   }
   for(const[f,m]of R3.fx)if(!live.has(f)){D.remove(m);if(m.userData.own||!m.material.userData.shared)m.material.dispose();R3.fx.delete(f);}
   // particles (smoke trails, muzzle smoke, explosion smoke)
-  for(let i=R3.parts.length-1;i>=0;i--){const q=R3.parts[i];q.t+=dtr;const k2=q.t/q.ttl;if(k2>=1){D.remove(q.m);q.m.material.dispose();R3.parts.splice(i,1);continue;}const sc=lerp(q.s0,q.s1,Math.sqrt(k2));q.m.scale.set(sc,sc,sc);q.m.material.opacity=q.o*(1-k2);q.m.position.y+=q.rise*dtr;}
   // route of selected unit
   if(R3.route){D.remove(R3.route);R3.route.geometry.dispose();R3.route=null;}
   const su=selUnit();
@@ -11906,7 +11886,7 @@ $('tPlay').addEventListener('click',ev=>{ev.stopPropagation();startGame();opStar
 $('tHow').addEventListener('click',ev=>{ev.stopPropagation();$('intro').hidden=false;$('bStart').textContent='Starta';});
 $('tNew').addEventListener('click',ev=>{ev.stopPropagation();const sd=1000+Math.floor(Math.random()*9000);newGame(sd,'auto');if(R3)buildStatic();cardIds='';TITLE.route=null;TITLE.dir=null;TITLE.alt=null;TITLE.cam=null;TITLE.sp=null;TITLE.savedTod=G.tod;$('tSeed').textContent=titleSeedText(sd);renderLog();uiTick(true);});
 /* doc: the enemy's doctrine; 'auto' lets it choose by the island (a new game), undefined is the island's base defence */
-function restart(seed,doc,when){if(R3){debClear(null);filmClear();R3.fxSeen=new WeakSet();if(R3.uwake)R3.uwake.clear();}/* the last island's debris */if(AUD.ctx){for(const V of AUD.voices.values())killVoice(V);}AUD.voices.clear();AUD.prev.clear();newGame(seed,doc,when);if(R3&&R3.seed!==WORLD.seed+':'+WORLD.doc){const t=performance.now();buildStatic();if(globalThis.__boot){__boot.rb=performance.now()-t;__boot.rbT=performance.now();__boot.rbF=0;}}else if(R3){for(const m of[R3.units,R3.enemies,R3.wrecks,R3.fx,R3.kroks,R3.structs]){for(const o of m.values())R3.dyn.remove(o);m.clear();}for(const q of R3.parts)R3.dyn.remove(q.m);R3.parts.length=0;if(R3.route){R3.dyn.remove(R3.route);R3.route=null;}R3.snap=true;}cardIds='';$('end').hidden=true;G.running=true;placePanes();renderLog();uiTick(true);}
+function restart(seed,doc,when){if(R3){debClear(null);filmClear();R3.fxSeen=new WeakSet();if(R3.uwake)R3.uwake.clear();}/* the last island's debris */if(AUD.ctx){for(const V of AUD.voices.values())killVoice(V);}AUD.voices.clear();AUD.prev.clear();newGame(seed,doc,when);if(R3&&R3.seed!==WORLD.seed+':'+WORLD.doc){const t=performance.now();buildStatic();if(globalThis.__boot){__boot.rb=performance.now()-t;__boot.rbT=performance.now();__boot.rbF=0;}}else if(R3){for(const m of[R3.units,R3.enemies,R3.wrecks,R3.fx,R3.kroks,R3.structs]){for(const o of m.values())R3.dyn.remove(o);m.clear();}if(R3.route){R3.dyn.remove(R3.route);R3.route=null;}R3.snap=true;}cardIds='';$('end').hidden=true;G.running=true;placePanes();renderLog();uiTick(true);}
 $('bAgain').addEventListener('click',()=>{restart(G.seed,G.doc,G.start);opStart(false);});/* the same island, doctrine, date and starting hour */
 $('bNew').addEventListener('click',()=>{restart(1000+Math.floor(Math.random()*9000),'auto');opStart(true);});
 const DRIVE=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
@@ -13025,7 +13005,7 @@ function filmMusic(c,dest,t0,vol,buf,xf){xf=xf||FILM_XF;const L=xf.len,n=64,ep=f
 /* the effects, shared by the game and the trailer (decided 16 okt, Magnus: the trailer shows nothing the game does not): soft
    sprite particles, tracers, missiles and the point lights they ask for */
 const FX={parts:[],tr:[],ms:[],lts:[],tex:null};
-const FILM={on:false,t:-1,i:-1,state:'idle',clock:'audio',fov:40,pre:.4,act:{},parts:[],lts:[],tr:[],ms:[],fires:[],seed:7341,S:null,useMovers:false,map:false};
+const FILM={on:false,t:-1,i:-1,state:'idle',clock:'audio',fov:40,pre:.4,act:{},fires:[],seed:7341,S:null,useMovers:false,map:false};
 /* the light over the film: hour of the day at each point (golden hour, sunset, dusk during the firefight, night for the logo) */
 const FILM_TOD=[[0,17.72],[fk(13),17.92],[fk(20),18.1],[fk(26),18.32],[fk(31),18.75],[fk(33),19.15],[fk(36),19.5],[fk(40),20.25],[999,20.6]];
 /* FILM.tod holds the hour for the poster tool (tests/poster.js) */
@@ -13614,7 +13594,7 @@ function diagTick(now,P){
   L.push('cpu  '+f(DIAG.cpu)+' ms\n     '+DIAG_PH.map((n,i)=>n+' '+DIAG.ph[i].toFixed(1)).join('  '));
   if(R3){const i=R3.renderer.info;L.push('3D   anrop '+i.render.calls+'  tri '+Math.round(i.render.triangles/1000)+'k  geo '+i.memory.geometries+'  tex '+i.memory.textures+'  prog '+(i.programs?i.programs.length:0));L.push('     träd '+(R3.treeVis??'?')+' av '+((R3.treeTiles||[]).length)+' rutor  sikt '+SIKT_N[SIKT.k]);L.push('     upplösning '+(DYNRES.on?Math.round(DYNRES.scale*100)+' %':'full (dynamisk av)')+'  '+R3.renderer.domElement.width+'x'+R3.renderer.domElement.height+' px');
     L.push('     livebilder '+(!FEED.on?'av':'nivå '+FEEDQ.lv+' av '+feedQMax()+' ('+FEEDQ.L[FEEDQ.lv].far+' m, '+(FEEDQ.L[FEEDQ.lv].hz>=999?'varje bild':FEEDQ.L[FEEDQ.lv].hz+'/s')+')')+'  mål '+FEEDQ.ref.toFixed(1)+' ms');
-    L.push('     effekter '+R3.fx.size+'  partiklar '+R3.parts.length+'  dyn '+R3.dyn.children.length+(R3.renderer.getContext().isContextLost()?'  KONTEXT FÖRLORAD':''));}
+    L.push('     effekter '+R3.fx.size+'  partiklar '+FX.parts.length+'  dyn '+R3.dyn.children.length+(R3.renderer.getContext().isContextLost()?'  KONTEXT FÖRLORAD':''));}
   else L.push('3D  av (ingen WebGL)');
   const pm=performance.memory;L.push('minne '+(pm?Math.round(pm.usedJSHeapSize/1048576)+' / '+Math.round(pm.jsHeapSizeLimit/1048576)+' MB':'okänt i denna webbläsare')+'  DOM '+document.getElementsByTagName('*').length);
   L.push('ljud '+(AUD.ctx?AUD.ctx.state+'  klocka '+DIAG.audRate.toFixed(2)+'x'+(AUD.ctx.baseLatency!=null?'  lat '+Math.round(AUD.ctx.baseLatency*1000)+' ms':'')+(AUD.on?'':'  (avstängt)')+'\n     motorer '+AUD.voices.size+'  ljud/s '+DIAG.playsShow:'ej startat'+(AUD.on?'':'  (avstängt)')));

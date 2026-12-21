@@ -30,7 +30,7 @@ global.document={createElement:()=>({width:0,height:0,getContext:()=>new Proxy({
 {const i=src.indexOf('  R3.jetM=[];R3.boatM=[];'),jEnd='g.rotation.y=-j.a;g.position.set(j.x,0,j.y);st.add(g);}',j=src.indexOf(jEnd,i)+jEnd.length;ok(i>0&&j>i,'the jetty loop is where this test looks for it');
   const loop=src.slice(i,j);
   const helpers=cut('const MATS=new Map()','function cyl(').replace(/\n$/,'')+'\n'+src.slice(src.indexOf('function cyl('),src.indexOf('function mesh(')).trim()+'\n'+src.slice(src.indexOf('function mesh('),src.indexOf('\n',src.indexOf('function mesh(')))+'\n'
-    +cut('const _bm=','const drawCalls');
+    +cut('const _bm=','function inYard(');
   const run=(real)=>{const body=helpers.replace('function bake(root,vc,X){','function bake(root,vc,X){if(!REAL)return root;')+'\nconst wood=mat(0x8a7356),post=mat(0x5e4e3a),heightAt=(x,y)=>Math.max(0,3-Math.hypot(x-100,y)*.05),R3={};const D={jetties:[{x:100,y:0,a:Math.PI,len:24},{x:300,y:50,a:1,len:12}]};const st=new THREE.Group();\n'+loop+'\nreturn{R3,st};';
     return new Function('THREE','REAL',body)(THREE,real);};
   const stat=g=>{g.updateMatrixWorld(true);let n=0,tri=0;const bb=new THREE.Box3();g.traverse(o=>{if(o.isMesh){n++;tri+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;bb.expandByObject(o);}});return{n,tri,bb};};
@@ -49,7 +49,7 @@ global.document={createElement:()=>({width:0,height:0,getContext:()=>new Proxy({
 
 // (b) the wrecks built from loose pieces
 {const body=cut('const MATS=new Map()','function cyl(')+src.slice(src.indexOf('function cyl('),src.indexOf('function mesh(')).trim()+'\n'+src.slice(src.indexOf('function mesh('),src.indexOf('\n',src.indexOf('function mesh(')))+'\n'
-    +cut('const _bm=','const drawCalls')+src.slice(src.indexOf('function hedgehog('),src.indexOf('/* old wrecks go to rust'))+src.slice(src.indexOf('function rusted('),src.indexOf('\n',src.indexOf('function rusted(')))+'\n'
+    +cut('const _bm=','function inYard(')+src.slice(src.indexOf('function hedgehog('),src.indexOf('/* old wrecks go to rust'))+src.slice(src.indexOf('function rusted('),src.indexOf('\n',src.indexOf('function rusted(')))+'\n'
     +src.slice(src.indexOf('function sh(g)'),src.indexOf('\n',src.indexOf('function sh(g)')))+'\n'+cut('function mkWreckMesh(w){','const FXM=new Map();')
     +'\nconst contactShadow=()=>{},WRECK_KINDS={own:new Set(),enemy:new Set()},mkUnitMesh=()=>new THREE.Group(),mkEnemyMesh=()=>new THREE.Group(),headOf=()=>null,charred=g=>g,krokDefault=0,groundY=()=>0,TAU=Math.PI*2,PI=Math.PI;\nreturn mkWreckMesh;';
   let mk;try{mk=new Function('THREE',body.replace(/^function sh\(g\)/m,'function sh(g)'))(THREE);}catch(e){ok(false,'building the wreck code: '+e.message);}

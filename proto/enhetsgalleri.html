@@ -672,7 +672,7 @@ function prof(pts,w,taper){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.line
   if(taper){const[y0,y1,k]=taper,P=g.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>y0)P.setZ(i,P.getZ(i)*(1-(1-k)*Math.min(1,(y-y0)/(y1-y0))));}g.computeVertexNormals();}
   return g;}
 /* ---- issue 129 models (Magnus 4 nov): the campaign's first scenario, Strömmen och cisternerna. Four buildings and a ship, all in metres, origin on the
-   ground (the ship at its waterline), +x forward (the front of a building, the bow of the ship). The game builds none of them yet; the scenario calls them.
+   ground (the ship at its waterline), +x forward (the front of a building, the bow of the ship). The game builds them for the scenario.
    Fixed parts are baked (bake) and the glass and lamps use R3.winMat and R3.lampMat so that pointLit works unchanged. The measured parts hang in
    userData (hall, body, house, hull, ...) so that t120 can check the sizes. No two faces share a plane: parts that meet overlap or sit a few
    centimetres inside each other. ---- */
@@ -834,7 +834,7 @@ function mkOilWorks(sit){const g=new THREE.Group(),lamps=[],PIPE=mat(0xb4bab2),P
       const l=mesh(box(1.2,.2,1.2),R3.lampMat,c.x,hc+5.3,c.y);g.add(l);lamps.push(l);}}
   g.userData.lamps=lamps;const out=sh(bake(g,true,{strict:true,keep:lamps}));
   /* the pump house, part of the scenery since 4 nov; added after the bake so that its lamp stays its own */
-  if(sit.pump&&typeof mkPumphus==='function'){const ph=mkPumphus();ph.position.set(sit.pump.x,groundY(sit.pump.x,sit.pump.y),sit.pump.y);out.add(ph);}
+  if(sit.pump){const ph=mkPumphus();ph.position.set(sit.pump.x,groundY(sit.pump.x,sit.pump.y),sit.pump.y);out.add(ph);}
   return out;}
 /* oil tanker (issue 129): 150 m long, 24 m wide, 8 m of freeboard, black below the waterline and red above, a white four-deck superstructure aft with
    windows in R3.winMat, a funnel, the cargo deck with pipes and manifold, two cranes, a foremast, and position and deck lights in R3.lampMat.

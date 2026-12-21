@@ -27,7 +27,7 @@ fresh();{const L=B.LANDING,h=put('drone',L.x,L.y-60);h.orbit={x:L.x-300,y:L.y-30
 /* ---- the firing spot's margin ---- */
 {B.newGame(7341);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=true;
   const T=G.enemies.filter(e=>e.kind==='turret'||e.kind==='aa'||e.kind==='at').slice(0,24),L=B.LANDING;let n=0,thin0=0,thin1=0;const keep=B.FIRE.thin;
-  const eh=(q)=>Math.max(0,B.heightAt(q.x,q.y))+2.7,tight=(q,e)=>!B.losClear(q.x,q.y,eh(q),e.lx,e.ly,B.hOf?B.hOf(e):B.heightAt(e.x,e.y)+2.7,B.LOS.margin+B.FIRE.slack);
+  const eh=(q)=>Math.max(0,B.heightAt(q.x,q.y))+2.7,tight=(q,e)=>!B.losClear(q.x,q.y,eh(q),e.lx,e.ly,B.hOf(e),B.LOS.margin+B.FIRE.slack);
   for(const e of T){e.seen=true;e.lx=e.x;e.ly=e.y;const a=Math.atan2(L.y-e.y,L.x-e.x);let p=null;for(let r=240;r<420&&!p;r+=20){const x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(B.passLand(B.cellIdx(x,y)))p={x,y};}if(!p)continue;
     const u=B.makeUnit('tank',p.x,p.y),o={type:'attack',enemy:e};G.units=[u];
     B.FIRE.thin=0;const a0=B.fireSpot(u,o);B.FIRE.thin=keep;const a1=B.fireSpot(u,o);if(!a0||a0.none||!a1||a1.none)continue;n++;if(tight(a0,e))thin0++;if(tight(a1,e))thin1++;}
