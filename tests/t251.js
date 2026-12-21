@@ -36,4 +36,5 @@ ok(/R3\.rings=quadMesh\(ringTex\(\),WRING\.pool,\{flat:true,offset:true\}\)/.tes
 ok(!/new THREE\.Sprite\(new THREE\.SpriteMaterial\(\{map:filmTex\(\)/.test(src)&&!/q\.sp\.material/.test(src),'no Sprite per particle left');
 // the enemy's target search tests the range before the line of sight (losClear was a tenth of a bot game's CPU)
 ok(/\*\/if\(d>Math\.max\(lim,look\)\)continue;\/\* issue 180: the range first[^*]*\*\/if\(!sees\(e,u\)\)continue;/.test(src),'updateEnemy skips a unit past every limit before it asks for the line of sight');
+ok(/if\(flying\(u\)\?!e\.canAir\|\|dist\(u,e\)>look\/\*[^*]*\*\/\|\|!elevOK\(e,u\)/.test(src),'an aircraft past the enemy\'s look is skipped before its elevation is worked out');
 done();
