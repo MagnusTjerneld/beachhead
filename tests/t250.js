@@ -19,4 +19,19 @@ ok(q.mute===2,'two posts put out of action before they reported, each once ('+q.
 const html=require('fs').readFileSync(require('path').join(L.ROOT,'index.html'),'utf8');
 ok(/id="rStealth" hidden/.test(html)&&/id="rLarm"/.test(html)&&/id="rFirst"/.test(html)&&/id="rMute"/.test(html)&&/id="rNever" class="hint" hidden>Fienden upptäckte dig aldrig\./.test(html),'the end screen has the three figures and the line for never');
 ok(/const q=endStealth\(\);\$\('rStealth'\)\.hidden=!q;\$\('rNever'\)\.hidden=!q\|\|!q\.never;/.test(src),'showEnd shows them only with the captain, and the line only without alarms');
+// the fewest alarms as a record per island, mission and doctrine (Magnus 22 Dec): the result keeps the count, a won map with fewer alarms
+// beats the record, a failed map never does, a map without the captain's count neither, and a trim keeps the alarm record
+{const store={};global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}};
+ const r0={s:2024,m:'frita',o:'djup',w:true,t:900,l:100};
+ let q=B.resSave({...r0,a:3});ok(q.larm&&!q.prevLarm,'the first won map with a count sets the record');
+ q=B.resSave({...r0,a:5,l:0});ok(!q.larm&&q.prevLarm.a===3&&q.isle,'more alarms is no alarm record, though a better result');
+ q=B.resSave({...r0,a:1,l:400});ok(q.larm&&q.prevLarm.a===3,'fewer alarms is a new record, also with a worse result');
+ q=B.resSave({...r0,a:0,w:false});ok(!q.larm,'a failed map never sets it');
+ q=B.resSave({...r0,a:null});ok(!q.larm,'nor a map without the captain');
+ q=B.resSave({...r0,s:5555,a:2});ok(q.larm&&!q.prevLarm,'another island has its own record');
+ for(let i=0;i<300;i++)B.resSave({...r0,s:9000+i,w:false,a:0});
+ const kept=B.resLoad();ok(kept.length===300&&kept.some(r=>r.s===2024&&r.a===1)&&kept.some(r=>r.s===2024&&r.l===0),'the trim keeps the alarm record beside the best result');
+ delete global.localStorage;}
+G.time=600;ok('a' in B.resultOf(),'a finished map saves its alarm count');
+ok(/id="rLarmBest" class="hint" hidden/.test(html)&&/Minst larm/.test(html),'the end screen has a line for the record, and the results a column');
 B.setCap(true);done();

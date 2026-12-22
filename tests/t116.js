@@ -194,10 +194,6 @@ fresh(SD);G.enemies=[];
 {const{v,c}=found();v.x-=400;const e=B.makeEnemy({id:'XT',kind:'turret',x:c.x+60,y:c.y});G.enemies.push(e);B.G.known.fill(1);
   run(400,()=>c.dead);ok(c.dead,'a bunker kills it');run(2);ok(G.over&&G.failed,'and the mission fails');}
 
-// an old save: the crew as a wreck becomes the unit
-fresh(SD);G.enemies=[];
-{const q=G.misCrew;q.found=true;const w=B.addWreck(q.x,q.y,0,false,'crew');w.mis=true;w.seen=true;G.misW=w;const k=G.kroks[0];k.carry=w;
-  B.misTick(.05);const c=B.crewU();ok(c&&c.kind==='crew'&&!G.wrecks.includes(w)&&!G.misW&&!k.carry,'a save with the crew as a wreck on KROK\'s hook: it becomes the unit');}
 
 // the briefing and the goal say how
 fresh(SD);

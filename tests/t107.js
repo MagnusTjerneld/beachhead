@@ -1,6 +1,6 @@
 // Call numbers (issue 114, Magnus 2 nov): every own unit has a letter for its kind (V VARG, H HOK, X GETING, G GADDA, B BAVER, M MUS, K KROK) and the
 // lowest free number among the living of that kind, V01 for the first VARG, so that a replacement can take the number of one that was lost. The number is set
-// when the unit is built (the starting units too), saved, given to the units of an older save when it is loaded, and on the model as flat letters that bake
+// when the unit is built (the starting units too), saved, and on the model as flat letters that bake
 // into the hull's draw call (no extra call; a few triangles). The model half builds the models headless the way t99 does.
 const fs=require('fs'),path=require('path');global.performance={now:()=>0};
 const {ok,done}=require('./lib.js').head();
@@ -27,20 +27,11 @@ const mk=(kind)=>{const u=B.makeUnit(kind,G.units[0].x+5,G.units[0].y);G.units.p
   const m=mk('mus');ok(m.tag==='M02','another MUS is M02 ('+m.tag+')');
   ok(Object.values(B.CALLSIGN).join('')==='VJHXGBMKC','one letter per kind: V H X G B M K, C for the downed crew (issue 124) and J for BJÖRN (issue 92) ('+Object.values(B.CALLSIGN).join('')+')');
   ok(G.units.every(u=>u.tag.length===3&&u.tag[0]===B.CALLSIGN[u.kind]),'every tag is a letter and two digits (the chart marks and the panel fit three characters)');}
-/* a save keeps the numbers; an older save without them gets them when it is loaded */
+/* a save keeps the numbers (older saves are not converted, issue 179) */
 {G.paused=true;const sv=JSON.parse(JSON.stringify(B.saveState())),before=G.units.map(u=>u.id+':'+u.tag+':'+u.name).join('|'),kb=G.kroks.map(k=>k.id+':'+k.tag).join('|');
   B.newGame(1490);B.newGame(7341);B.applySave(sv);G=B.G;
   ok(G.units.map(u=>u.id+':'+u.tag+':'+u.name).join('|')===before,'a save brings the numbers, tags and names back');ok(G.kroks.map(k=>k.id+':'+k.tag).join('|')===kb,'and the KROK numbers');
-  /* an old save: the numbers taken out, the names as they were (VARG-1 ...) */
-  let n=0;for(const u of G.units){delete u.num;u.tag='V'+(++n);u.name='VARG-'+n;}for(const k of G.kroks){delete k.num;k.tag='K';k.name='KROK';}
-  const dead=G.units.find(u=>u.dead);const old=JSON.parse(JSON.stringify(B.saveState()));B.newGame(1490);B.newGame(7341);B.applySave(old);G=B.G;
-  const live=G.units.filter(u=>!u.dead),LB={tank:'VARG',drone:'HÖK',scout:'GETING',gadda:'GÄDDA',eng:'BÄVER',mus:'MUS'};
-  ok(live.every(u=>u.num>0&&u.tag===B.callTag(u.kind,u.num)),'an older save gets a number for every unit that is alive');
-  ok(live.every(u=>u.name===LB[u.kind]+' '+u.tag),'with the kind and the number as its name');
-  ok(Object.keys(LB).every(k=>{const a=live.filter(u=>u.kind===k).map(u=>u.num).sort((x,y)=>x-y);return a.every((x,i)=>x===i+1);}),'numbered from 01 in the order of the units, with no gaps');
-  ok(G.kroks.filter(k=>!k.dead).every(k=>k.num>0&&k.tag===B.callTag('krok',k.num)),'and for the KROK');
-  ok(!dead||!dead.num,'a unit that was already lost gets none');
-  const keep=G.units[0].num;B.numberUnits();ok(G.units[0].num===keep,'numbering again changes nothing');}
+}
 /* ---- the models ---- */
 const THREE=require('three');
 const M=require('./lib.js').models(THREE,'mkUnitMesh,svNum,svCall,SV_FONT',{extra:['krokLegs'],consts:['HOVER_Y','_lgI']});
