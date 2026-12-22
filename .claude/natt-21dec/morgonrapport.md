@@ -1,5 +1,7 @@
 # Morning report, night 20 to 21 Dec
 
+The report itself is the artifact "Morning report 22 Dec" (https://claude.ai/artifact/6Qfg8WtLFSCeey3eX3ZHqd), with answer fields saved in its db collection `answers`. This file is a copy.
+
 Branch `claude/natt-21dec`, made from `claude/granskning-19dec` (576de46). The playtest build of granskning-19dec was not touched. Six commits, all quick tests green (`node tests/run.js`, t23 through t250). Branch artifact: https://claude.ai/artifact/KRq9TCFMzi63VtYB8pDKDH (has everything from granskning-19dec plus tonight).
 
 ## Built
