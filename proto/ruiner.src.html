@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Burnt cottages</title>
-<meta name="claude:search" content="A 3D test bench for a game: five kinds of small Swedish cottage burn down to charred ruins. Scrub or play the fire, orbit the camera, pick a cottage and compare the new ruin with how the game squashes the house today.">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Burnt houses</title>
+<meta name="claude:search" content="A 3D test bench for a game: small Swedish cottages, four kinds of villa and a boathouse burn down to charred ruins. Scrub or play the fire, orbit the camera, pick a house and compare the new ruin with how the game squashes the house today.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#12161a;overflow:hidden;font:15px/1.4 system-ui,sans-serif;color:#eef1f0}
@@ -10,16 +10,18 @@ button{font:inherit;color:inherit;background:#2a3236;border:0;border-radius:4px;
 button:hover{background:#39444a}button[aria-pressed=true]{background:#d8541c;color:#fff}button:focus-visible,input:focus-visible{outline:2px solid #ffb030;outline-offset:2px}
 input{flex:1;min-width:80px;accent-color:#d8541c;height:40px}#t{width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
 #msg{position:fixed;left:16px;top:12px;margin:0;max-width:34em;text-shadow:0 1px 3px #000}
+@media(max-width:700px){#bar #who{flex-wrap:nowrap;overflow-x:auto;max-width:100%}#who button{flex:none}}
 .still #bar,.still #msg{display:none}
 </style></head><body>
-<p id="msg">Burnt cottages. Drag to turn, scroll or pinch to zoom.</p>
-<div id="bar"><div id="time"><button id="play">Pause</button><input id="s" type="range" min="0" max="130" step="0.1" value="0" aria-label="Seconds since the hit"><span id="t"></span></div>
+<p id="msg">Burnt houses. Drag to turn, scroll or pinch to zoom.</p>
+<div id="bar"><div id="time"><button id="play">Pause</button><input id="s" type="range" min="0" max="160" step="0.1" value="0" aria-label="Seconds since the hit"><span id="t"></span></div>
 <div id="mode"></div><div id="who"></div><div id="look"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// Test bench for burnt cottages (issue 325): the five kinds of cottage burn down to a charred ruin instead of being squashed.
-// Built by node proto/ruiner.js from this file and the game's own cottage code (CABIN, cabinParts, the gables) in ../index.html.
+// Test bench for burnt houses (issue 325): the cottages, the villas and the boathouse burn down to a charred ruin instead of being squashed.
+// Built by node proto/ruiner.js from this file and the game's own house code (CABIN, cabinParts, mkVilla, the boathouse, the gables) in ../index.html.
 const PI=Math.PI,GEOS=new Map(),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+let GLOW=null;const winMatFor=()=>GLOW||(GLOW=new THREE.MeshLambertMaterial()),sh=g=>g;
 /*GAME*/
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 
@@ -65,7 +67,7 @@ function burnParts(c){const T=CABIN[c.type],L=T.L,W=T.W,H=T.H,pal=T.pal[c.pal%T.
     for(const s of[-1,1]){wall(L-.1,(u,y,w,h,d,tl)=>[u,y,s*(W/2-.12),w,h,d,tl||0,0,0],holes[s]);wall(W-.4,(u,y,w,h,d,tl)=>[s*(L/2-.12),y,u,d,h,w,0,tl||0,0],[]);}
     still([0,.1,0,L+.16,.2,W+.16,0,0,0],STONE,{from:r0,b2:1});
     /* beams that came down with the roof, one end on the floor and the other against a wall */
-    for(let i=0;i<6;i++){const len=1.8+R()*1.6,x=(R()-.5)*(L-1.6),z=(R()-.5)*(W-2.4),up=.25+R()*.5,ry=R()*PI;add('p',[x,H*.8,z,len,.13,.13,0,0,ry],[x,.32+Math.sin(up)*len/2,z,len,.13,.13,0,up,ry],CHAR[0],ch(),r0,r1+R()*1.5);}
+    for(let i=0;i<6;i++){const len=1.8+R()*1.6,x=(R()-.5)*(L-1.6),z=(R()-.5)*(W-2.4),up=.25+R()*.5,ry=R()*PI,ix=L/2-.3-Math.abs(Math.cos(ry))*len/2,iz=W/2-.3-Math.sin(ry)*len/2;add('p',[clamp(x,-ix,ix),H*.8,clamp(z,-iz,iz),len,.13,.13,0,0,ry],[x,.32+Math.sin(up)*len/2,z,len,.13,.13,0,up,ry],CHAR[0],ch(),r0,r1+R()*1.5);}
     if(c.type!=='torp'){const x=L*.24,z=W*.14;still([x,.62,z,.55,.75,.5,0,0,.2],0x33302f);still([x+.12,1.5,z,.13,1.25,.13,.05,-.12,.2],0x3b3634);}/* the iron stove and its pipe */
   }else{/* the A-frame: its rafters stand like ribs, some to the ridge */
     const th=1.05,C=Math.cos(th),S=Math.sin(th),bx=3.38-.24*S/1,n=6;for(let i=0;i<n;i++){const z=-W/2+.35+i*(W-.7)/(n-1),whole=i===1||i===4;
@@ -76,60 +78,129 @@ function burnParts(c){const T=CABIN[c.type],L=T.L,W=T.W,H=T.H,pal=T.pal[c.pal%T.
   for(let i=0;i<20;i++){const s=.18+R()*R()*.55;still([(R()-.5)*(L-1.2),.27+s*.12,(R()-.5)*(W-1.2),s*(1+R()),s*.5,s,(R()-.5)*.6,(R()-.5)*.6,R()*PI],R()<.2?mix(SOOT,0x1b1917,.4):R()<.4?ASH:ch());}/* rubble on the floor */
   return out;}
 
+/* VILLAS AND BOATHOUSES (Magnus 23 Dec, issue 325). The house is read from the game's own model (mkVilla and the boathouse), one part per
+   mesh, and burns by the same rules as the cottages, on a longer clock for a villa and a shorter one for a boathouse. What stands at the
+   end follows what the house is built of: the wooden villas keep their foundation and a tall chimney, the modern one its masonry ground
+   floor with a piece of the slab, the black one the steel round its glass front, and the boathouse the ribs of the boat inside. */
+const VT={roof:[30,38],crumble:[39,85],black:[1,24]},ST={roof:[13,18],crumble:[18,40],black:[1,11]};
+const VILLA={klassisk:{L:12,W:9,y0:.4,H:7},rod:{L:11,W:8,y0:.4,H:5.6},modern:{L:14,W:9,y0:.4,H:3.6},svart:{L:13,W:8,y0:.4,H:5},bod:{L:5,W:4,y0:0,H:3.2}};
+function flat(g){return g.children.map(o=>{const q=o.geometry,P=q.parameters,s=o.scale,r=o.rotation,t=q.type;
+  const[m,S]=q===gableGeo()?['g',[1,1,1]]:q===gableGeo(true)?['h',[1,1,1]]:t==='ConeGeometry'?['c',[P.radius,P.height,P.radius]]:t==='CylinderGeometry'?['y',[P.radiusTop,P.height,P.radiusTop]]:[o.material===GLOW?'w':o.material.transparent?'q':'p',[P.width,P.height,P.depth]];
+  return{m,a:o.material.color.getHex(),A:[o.position.x,o.position.y,o.position.z,S[0]*s.x,S[1]*s.y,S[2]*s.z,r.x,r.z,r.y]};});}
+const houseParts=c=>flat(c.type==='bod'?mkShed():mkVilla({x:0,y:0,a:0,h:0,style:c.type,col:c.pal}));
+function burnVilla(c){const V=VILLA[c.type],{L,W,y0,H}=V,F=c.type==='bod'?ST:VT,src=houseParts(c),R=rng(c.seed||7),out=[],[r0,r1]=F.roof,[k0,k1]=F.crumble,ch=()=>CHAR[Math.floor(R()*3)],wood=c.type==='klassisk'||c.type==='rod',bod=c.type==='bod',mas=c.type==='modern';
+  const add=(m,A,B,a,b,t0,t1,o)=>out.push({m,A,B,a,b,t0,t1,c0:F.black[0],c1:F.black[1],...o}),still=(A,a,o)=>add('p',A,A,a,a,0,0,o);
+  const body=src[0].a,tower=src.some(q=>q.m==='c'),fl=bod?.26:mas||c.type==='svart'?.62:.7/* the ash floor's top */,holes={x1:[],'x-1':[],z1:[],'z-1':[]};let nr=0;
+  for(const{m,A,a}of src){const[x,y,z,sx,sy,sz]=A,deck=x-sx/2>L/2-.2&&sx>1,gone=[x*.72,fl-.1,z*.72,sx*.75,.05,sz*.75,0,0,0];
+    if(m==='w'){const fx=sx<sz,at=fx?x:z;if(Math.abs(at)>(fx?L:W)/2-.2&&y<y0+H)holes[(fx?'x':'z')+Math.sign(at)].push({x:fx?z:x,w:fx?sz:sx,y:y-sy/2,top:y+sy/2});
+      add('w',A,A,0,0,0,0,{until:0});add('p',[x,y,z,sx+.01,sy+.01,sz+.01,0,0,0],gone,0x161616,0x161616,r0,r1,{from:0});continue;}
+    if(m==='q'){const s=F.black[1]*(.35+R()*.3);add('q',A,[x,y-sy/2,z,sx,.02,sz,0,0,0],a,a,s,s+.5,{until:s+.5});continue;}/* the glass falls out */
+    if(m==='g'||m==='h'){add(m,A,[x,fl-.12,z,sx*.85,.05,sz*.85,0,0,A[8]],a,CHAR[1],r0,r1);continue;}
+    if(m==='c'){add('c',A,[-L/2+2.3,fl+.55,W/2-2.5,sx*.8,1.5,sz*.8,.35,.3,A[8]],a,mix(a,0x1d1b19,.75),r0+3,r1+3);continue;}/* the tower's spire */
+    if(m==='y'){add('y',A,[x+1.2,fl+.3,z-1.6,sx,sy,sz,1.5,.2,.6],a,0x3b3634,r0,r1);const h=4.3;add('y',[x,fl+h/2,z,sx*.9,h,sz*.9,0,0,0],[x,fl+h/2,z,sx*.9,h,sz*.9,.05,-.05,0],0x3b3634,0x453a33,r1,k1);still([x,fl+.4,z,.8,.9,.7,0,0,.2],0x33302f);continue;}/* the stove pipe */
+    if(deck){if(y<1)add('p',A,[x,y-.12,z,sx*.98,sy*.8,sz*.97,0,-.02,0],a,CHAR[2],r0,k1);
+      else add('p',A,[x-.2,1.25,z+.2,sx*.9,.16,sz*.7,.12,-.22,.1],a,mix(a,0x1d1b19,.8),r0-4,r0-2);continue;}/* the terrace, and the glazed veranda's roof on it */
+    if(x>L/2&&sy===2.8){const h=.5+R()*1.7;add('p',A,[x,.8+h/2,z,.14,h,.14,(R()-.5)*.2,(R()-.5)*.2,0],a,ch(),k0,k1);continue;}
+    if(sx===L&&sz===W||sx===3&&sz===3||mas&&sx===10){const tw=sx===3,up=mas&&sx===10;add('p',A,tw||up?[x,fl-.2,z,sx-.4,.2,sz-.4,0,0,0]:[0,fl/2+.02,0,L-.3,fl-.04,W-.3,0,0,0],a,ASH,r0,r1);continue;}/* the walls' box sinks to the ash floor */
+    if(wood&&sy===.6){add('p',A,A,a,mix(a,0x1b1917,.25),0,0);continue;}
+    if(wood&&sx===1&&sz===1){/* the chimney stands the whole way up */
+      const lo=y-sy/2;add('p',A,A,a,mix(a,0x2a2220,.45),0,0);still([x,lo/2,z,.94,lo+.1,.94,0,0,0],mix(a,0x2a2220,.55));still([x-.1,1.3,z,1.8,1.7,1.4,0,0,0],mix(a,0x2a2220,.65));still([x-1.02,1.15,z,.06,.8,.8,0,0,0],0x0c0b0b);continue;}
+    if(sy>=H&&sx<.4&&sz<.4){const h=H*(.3+R()*.5);add('p',A,[x*.985,y0+h/2,z*.98,.2,h,.2,(R()-.5)*.08,(R()-.5)*.08,0],a,ch(),k0,k1);continue;}/* corner boards */
+    if(c.type==='svart'&&sx===.24){add('p',A,[x-.02,y,z,.14,sy,.12,0,(R()-.5)*.05,0],a,0x4a3a30,r1,k1);continue;}/* the steel between the panes */
+    if(sx>L*.7&&sy<=.41){const n=nr++,rust=0x4a3d36;let B;
+      if(mas)B=n?[1.2,1.75,.5,8.6,.2,6.8,.06,.2,.05]:[1.6,1.55,.2,9,.3,7.6,0,-.2,0];/* the slab and the flat roof on top of it, down at the glass front */
+      else if(c.type==='svart')B=[-1.6,2.15,0,9.4,.16,6.6,.05,-.27,.04];
+      else if(bod)B=n?[-1.45,fl+.75,.75,1.7,.2,1.9,-.72,.12,.06]:[-1.5,fl+.3,-.6,1.6,.2,1.8,.2,.12,-.2];/* behind the boat */
+      else B=n?[L*.1,fl+1.5,W*.2,L*.5,sy*.6,W*.5,-.72,.12,.06]:[-L*.13,fl+.4,-W*.12,L*.52,sy*.6,W*.5,.16,.08,-.12];
+      add('p',A,B,a,c.type==='svart'?rust:mix(a,0x1d1b19,.7),mas&&!n?r0+3:r0+n*.8,mas&&!n?r1+2:r1+n*.8);continue;}
+    add('p',A,gone,a,CHAR[1],r0,r1);}
+  /* the walls in boards or masonry between the openings, storey by storey: what is left of a column is cut at a height of its own */
+  const wall=(len,at,hs,top,keep)=>{const cut=[-len/2,len/2];for(const h of hs)cut.push(h.x-h.w/2,h.x+h.w/2);const C=[...new Set(cut.map(q=>+q.toFixed(3)))].sort((p,q)=>p-q);
+    for(let i=0;i+1<C.length;i++){const a=C[i],b=C[i+1];if(b-a<.05)continue;const mid=(a+b)/2,o=hs.filter(h=>Math.abs(h.x-mid)<h.w/2).sort((p,q)=>p.y-q.y),n=Math.max(1,Math.round((b-a)/(bod?.45:.8)));
+      const sill=o.length?o[0].y-y0:9;if(!mas&&sill>.3){const lh=Math.min(sill,.5+R()*.4);still(at(mid,y0+lh/2,b-a-.02,lh,.2),mix(body,0x1b1917,.68));}
+      for(let j=0;j<n;j++){const w=(b-a)/n,u=a+(j+.5)*w,T=top(u),cr=Math.pow(Math.abs(u)/(len/2),2.2),e=y0+(T-y0)*Math.min(1,keep?keep(u):mas?.66+.3*cr+R()*.3:T>y0+H?.5+R()*.35:.16+.5*cr+R()*R()*.42);
+        let lo=y0;for(const h of[...o,null]){const hi=h?Math.min(h.y,T):T;if(hi-lo>.08){const k=Math.min(hi,e),over=lo>y0,wide=over&&e<T/* nothing hangs over an opening */,c1=mas?mix(body,0x2a2523,over?.72:.34+R()*.22):ch(),d=mas?.2:.14,A=at(u,(lo+hi)/2,w,hi-lo,d);
+            if(k-lo<.15||wide)add('p',A,[A[0]*.85,fl+.05,A[2]*.85,A[3],.12,A[5]*1.2,0,0,(R()-.5)*.8],mas?mix(body,0x2a2523,.3):CHAR[0],c1,wide?r0+3:k0+R()*6,wide?r1+1:k0+9+R()*12);
+            else add('p',A,at(u,(lo+k)/2,w,k-lo,mas?d:d-R()*.05,mas?0:(R()-.5)*.04),mas?mix(body,0x2a2523,.3):CHAR[0],c1,k0+R()*14,k1-R()*16);}
+          if(!h)break;lo=h.top;if(lo>=T)break;}}}};
+  const tz=z=>tower&&z>W/2-3,tx=x=>tower&&x<-L/2+3,tall=y0+H+3,ro=y0+H,slab=mas?(s,ax)=>u=>ax==='x'?s<0&&u<-W/2+4.6?1:.62+R()*.34:s<0&&u<-L/2+5.2?1:.62+R()*.34:()=>null;
+  for(const s of[-1,1]){wall(L-.1,(u,y,w,h,d,t)=>[u,y,s*(W/2-.12),w,h,d,t||0,0,0],holes['z'+s],u=>s>0&&tx(u)?tall:ro-.03,slab(s,'z'));
+    const xs=bod&&s>0?[{x:0,w:1.8,y:0,top:2.2}]:holes['x'+s];wall(W-.4,(u,y,w,h,d,t)=>[s*(L/2-.12),y,u,d,h,w,0,t||0,0],xs,u=>s<0&&tz(u)?tall:ro-.03,slab(s,'x'));}
+  if(tower){wall(2.7,(u,y,w,h,d,t)=>[-L/2+1.5+u,y,W/2-2.86,w,h,d,t||0,0,0],[],()=>tall);wall(2.7,(u,y,w,h,d,t)=>[-L/2+2.86,y,W/2-1.5+u,d,h,w,0,t||0,0],[],()=>tall);}
+  if(!wood)still([0,bod?.1:.25,0,L+.16,bod?.2:.5,W+.16,0,0,0],STONE,{from:bod?r0:r0});
+  if(mas){still([-4.35,3.99,-2.3,5,.28,4.2,0,0,0],0x3d3a38);/* the piece of the slab that holds, with what is left of the wooden storey on it */
+    for(let i=0;i<9;i++){const h=.3+R()*R()*2.4,x=i<6?-6.2+i*.8:-6.35,z=i<6?-4.3:-3.6+(i-6)*.9;add('p',[x,5.6,z,.5,2.9,.12,0,0,i<6?0:PI/2],[x,4.13+h/2,z,.5,h,.12,(R()-.5)*.1,0,i<6?0:PI/2],CHAR[0],ch(),r0,r1+R()*20);}
+    for(let i=0;i<7;i++)still([(R()-.5)*1+.2,3.7-i*.12,-4+i*.55,.05,.05,1.2,.3,0,R()],0x54453c,{from:r1});}/* bent reinforcement bars */
+  if(c.type==='svart'){still([6.3,5.28,0,.16,.18,7.5,0,0,0],0x4a3a30);for(const z of[-3.7,3.7])still([6.3,2.85,z,.16,4.9,.16,0,0,0],0x4a3a30);}
+  if(bod){/* the boat: a keel, a stem and pairs of ribs */
+    const b=(x,y,z,sx,sy,sz,rx,rz)=>still([x+.45,y,z-.1,sx,sy,sz,rx||0,rz||0,0],mix(ch(),0x5a4c40,.45));b(-.1,.36,0,3.1,.14,.12);b(1.58,.8,0,.12,1.05,.12,0,-.4);
+    for(let i=0;i<7;i++){const x=-1.6+i*.48,q=i<5?1:1-(i-4)*.28;for(const s of[-1,1]){const l=(.75+R()*.35)*(i===2&&s>0?.45:1);b(x,.38+l*.4,s*(.06+l*.31)*q,.09,l,.09,s*.68*q);}}
+    still([-1.35,.65,-.1,.3,.8,.3,.1,.25,0],0x2f2f31);}
+  else if(!mas)for(let i=0;i<(wood?11:7);i++){/* the floor beams and rafters that came down */
+    const len=2.4+R()*2.6,up=.2+R()*.7,ry=R()*PI,ix=L/2-.4-Math.abs(Math.cos(ry))*len/2,iz=W/2-.4-Math.sin(ry)*len/2,x=(R()*2-1)*ix,z=(R()*2-1)*iz;add('p',[x,H*.8,z,len,.18,.18,0,0,ry],[x,fl+Math.sin(up)*len/2,z,len,.18,.18,0,up,ry],CHAR[0],ch(),r0,r1+R()*2);}
+  if(wood){still([L*.24,fl+.4,-W*.2,.6,.9,.6,0,0,.3],0x33302f);still([L*.3,fl+.25,W*.24,1.7,.5,.75,0,.05,.5],0x8d8a84);}/* the iron stove and the bathtub */
+  for(let i=0;i<(bod?10:mas?30:26);i++){const s=(bod?.12:.22)+R()*R()*(bod?.3:.75);still([(R()-.5)*(L-1.4),fl+s*.12,(R()-.5)*(W-1.4),s*(1+R()),s*.5,s,(R()-.5)*.6,(R()-.5)*.6,R()*PI],mas&&R()<.5?mix(body,0x2a2523,.5):R()<.25?mix(SOOT,0x1b1917,.4):R()<.45?ASH:ch());}
+  return out;}
+
 /* the drawing, as in the game's mkCabins and cabinAt: one instanced mesh per kind of part */
-let ren,scene,cam,sun,hemi,ground,houses=[],K,scorch=[];const st={t:0,mode:'ruin',who:'all',play:true,snow:false,dusk:false};
-const TYPES=[['torp','Torp'],['sextio','Sextio'],['ahus','A-hus'],['modern','Modern'],['veranda','Veranda']],GAP=17;
+let ren,scene,cam,sun,hemi,ground,houses=[],K,scorch=[];const st={t:0,mode:'ruin',who:'cottages',play:true,snow:false,dusk:false};
+/* id, name, set, the game's type, x, turned, the colour, seconds and size of the game's fire, how the game squashes it today (least height, seconds) */
+const SETS=[['cottages','Cottages'],['villas','Villas, boathouse']];
+const HOUSES=[...[['torp','Torp',0],['sextio','Sextio',2],['ahus','A-hus',0],['modern','Modern',2],['veranda','Veranda',2]].map(([id,name,pal],i)=>({id,name,set:'cottages',type:id,x:(i-2)*17,ry:0,pal,seed:11+i*7,dur:110,size:1,min:.12,sq:60,r:9.5,d:18,F:FIRE,H:CABIN[id].H||3})),
+  ...[['v-klassisk','Classic villa','klassisk',0,-40],['v-rod','Red villa','rod',0,-18],['v-modern','Modern villa','modern',0,4],['v-svart','Black villa','svart',0,27],['bod','Boathouse','bod',0,42]].map(([id,name,type,pal,x],i)=>{const b=type==='bod',V=VILLA[type];return{id,name,set:'villas',type,x,ry:1.15,pal,seed:23+i*9,dur:b?90:150,size:b?.8:1.5,min:b?.15:.12,sq:b?40:70,r:b?6:14,d:b?14:32,F:b?ST:VT,H:V.y0+V.H};})];
+const HOUSE=id=>HOUSES.find(h=>h.id===id),shown=h=>st.who===h.set||st.who===h.id;
 const euler=(d,p)=>{d.position.set(p[0],p[1],p[2]);d.rotation.set(p[6],p[8],p[7]);d.scale.set(p[3],p[4],p[5]);d.updateMatrix();};
-function build(){for(const k in K||{})scene.remove(K[k]);houses=TYPES.map(([type],i)=>{const c={type,pal:[0,2,0,2,2][i],seed:11+i*7,x:(i-2)*GAP};return{c,P:burnParts(c),old:cabinParts(c).map(q=>({m:q[0]==='d'?'p':q[0],A:q.slice(2),a:q[0]==='d'?0x3a3430:q[1]===3?0x8a7356:CABIN[type].pal[c.pal%CABIN[type].pal.length][q[1]]}))};});
-  const n={p:0,g:0,w:0};for(const h of houses)for(const l of[h.P,h.old])for(const q of l)n[q.m]++;
-  const im=(g,m,n)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=o.receiveShadow=true;scene.add(o);return o;},B=new THREE.BoxGeometry(1,1,1);
-  K={p:im(B,new THREE.MeshLambertMaterial({color:0xffffff}),n.p),g:im(gableGeo(),new THREE.MeshLambertMaterial({color:0xffffff}),n.g),w:im(B,new THREE.MeshLambertMaterial({color:0x3a4650,emissive:0xffc060,emissiveIntensity:.12}),n.w)};}
+function build(){for(const k in K||{})scene.remove(K[k]);houses=HOUSES.map(c=>c.set==='villas'?{c,P:burnVilla(c),old:houseParts(c)}:{c,P:burnParts(c),old:cabinParts(c).map(q=>({m:q[0]==='d'?'p':q[0],A:q.slice(2),a:q[0]==='d'?0x3a3430:q[1]===3?0x8a7356:CABIN[c.type].pal[c.pal%CABIN[c.type].pal.length][q[1]]}))});
+  const n={p:0,g:0,w:0,h:0,c:0,y:0,q:0};for(const h of houses)for(const l of[h.P,h.old])for(const q of l)n[q.m]++;
+  const im=(g,m,n)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=o.receiveShadow=true;if(n){o.setColorAt(0,CO);o.instanceColor.array.fill(1);}scene.add(o);return o;},B=new THREE.BoxGeometry(1,1,1);
+  K={p:im(B,new THREE.MeshLambertMaterial({color:0xffffff}),n.p),g:im(gableGeo(),new THREE.MeshLambertMaterial({color:0xffffff}),n.g),w:im(B,new THREE.MeshLambertMaterial({color:0x3a4650,emissive:0xffc060,emissiveIntensity:.12}),n.w),h:im(gableGeo(true),new THREE.MeshLambertMaterial({color:0xffffff}),n.h),c:im(new THREE.ConeGeometry(1,1,4),new THREE.MeshLambertMaterial({color:0xffffff}),n.c),y:im(new THREE.CylinderGeometry(1,1,1,8),new THREE.MeshLambertMaterial({color:0xffffff}),n.y),q:im(B,new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.42}),n.q)};K.q.castShadow=false;}
 const D=typeof THREE==='undefined'?null:new THREE.Object3D(),E=D&&new THREE.Object3D(),M=D&&new THREE.Matrix4(),CO=D&&new THREE.Color(),CB=D&&new THREE.Color();
-function pose(){const t=st.t,n={p:0,g:0,w:0},put=(q,h,col,p,f)=>{E.position.set(h.c.x,0,0);E.rotation.set(0,0,0);E.scale.set(1,f,1);E.updateMatrix();euler(D,p);M.multiplyMatrices(E.matrix,D.matrix);const i=n[q.m]++;K[q.m].setMatrixAt(i,M);if(q.m!=='w')K[q.m].setColorAt(i,col);},P=new Array(9);
-  for(const h of houses){if(st.who!=='all'&&h.c.type!==st.who)continue;
-    if(st.mode==='today'){const f=Math.max(.12,1-Math.floor(t*2)/120);for(const q of h.old)put(q,h,CO.set(q.a),q.A,f);}
+function pose(){const t=st.t,n={p:0,g:0,w:0,h:0,c:0,y:0,q:0},put=(q,h,col,p,f)=>{E.position.set(h.c.x,h.c.set==='villas'?-.1:0,0);E.rotation.set(0,h.c.ry,0);E.scale.set(1,f,1);E.updateMatrix();euler(D,p);M.multiplyMatrices(E.matrix,D.matrix);const i=n[q.m]++;K[q.m].setMatrixAt(i,M);if(q.m!=='w')K[q.m].setColorAt(i,col);},P=new Array(9);
+  for(const h of houses){if(!shown(h.c))continue;
+    if(st.mode==='today'){const f=Math.max(h.c.min,1-Math.floor(t*2)/2/h.c.sq);for(const q of h.old)put(q,h,CO.set(q.a),q.A,f);}
     else for(const q of h.P){if(q.until!=null&&t>q.until||q.from!=null&&t<=q.from)continue;
       let k=q.t1>q.t0?clamp((t-q.t0)/(q.t1-q.t0),0,1):1;if(q.t1-q.t0<12)k*=k;/* what falls gathers speed, what crumbles does not */
       for(let i=0;i<9;i++)P[i]=lerp(q.A[i],q.B[i],k);CO.set(q.a).lerp(CB.set(q.b),clamp((t-q.c0)/(q.c1-q.c0),0,1));put(q,h,CO,P,1);}}
   for(const m in K){K[m].count=n[m];K[m].instanceMatrix.needsUpdate=true;if(K[m].instanceColor)K[m].instanceColor.needsUpdate=true;}
-  scorch.forEach((s,i)=>{s.visible=st.mode==='ruin'&&(st.who==='all'||st.who===TYPES[i][0]);s.material.opacity=.85*clamp((t-4)/40,0,1);});fire();}
-/* the game's fire (fireEmit, size 1, 110 s): the same number of flames and puffs, sizes, speeds and lives, but computed from the time so that
+  scorch.forEach((s,i)=>{s.visible=st.mode==='ruin'&&shown(HOUSES[i]);s.material.opacity=.85*clamp((t-4)/40,0,1);});fire();}
+/* the game's fire (fireEmit, with each house's size and time): the same number of flames and puffs, sizes, speeds and lives, but computed from the time so that
    the slider can go both ways */
 let FL,SM;const NF=18,NS=52;
 function sprites(n,add){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('q',new THREE.BufferAttribute(new Float32Array(n*4),4));g.setAttribute('sz',new THREE.BufferAttribute(new Float32Array(n),1));
   const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{k:{value:800}},vertexShader:'attribute vec4 q;attribute float sz;uniform float k;varying vec4 v;void main(){v=q;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=sz*k/-p.z;}',
     fragmentShader:'varying vec4 v;void main(){float r=length(gl_PointCoord-.5)*2.;float a=v.a*smoothstep(1.,.1,r);if(a<.004)discard;gl_FragColor=vec4(v.rgb,a);}'});const p=new THREE.Points(g,m);p.frustumCulled=false;p.renderOrder=add?3:2;scene.add(p);return p;}
-function fire(){const t=st.t,life=1-t/110,sz=t<=0||life<=0?0:Math.min(1,t/4)*Math.min(1,life*5);let a=0,b=0;const F=FL.geometry.attributes,S=SM.geometry.attributes,h2=(i,j,k)=>{let x=Math.imul(i+1,0x9E3779B1)^Math.imul(j+7,0x85EBCA6B)^Math.imul(k+13,0xC2B2AE35);x=Math.imul(x^x>>>15,0x2C1B3C6D);x=Math.imul(x^x>>>12,0x297A2D39);return((x^x>>>15)>>>0)/4294967296;};
-  for(let hi=0;hi<houses.length;hi++){const h=houses[hi];if(sz<=0||st.who!=='all'&&h.c.type!==st.who)continue;
+function fire(){const t=st.t;let a=0,b=0;const F=FL.geometry.attributes,S=SM.geometry.attributes,h2=(i,j,k)=>{let x=Math.imul(i+1,0x9E3779B1)^Math.imul(j+7,0x85EBCA6B)^Math.imul(k+13,0xC2B2AE35);x=Math.imul(x^x>>>15,0x2C1B3C6D);x=Math.imul(x^x>>>12,0x297A2D39);return((x^x>>>15)>>>0)/4294967296;};
+  for(let hi=0;hi<houses.length;hi++){const h=houses[hi],life=1-t/h.c.dur,sz=t<=0||life<=0?0:h.c.size*Math.min(1,t/4)*Math.min(1,life*5),roof=h.c.F.roof;if(sz<=0||!shown(h.c))continue;
     /* in the new ruin the fire breaks out through the roof and sinks with it; at the ground it would burn unseen inside the whole house */
-    const base=st.mode==='today'?0:(CABIN[h.c.type].H||3)*(1-clamp((t-FIRE.roof[0])/(FIRE.roof[1]-FIRE.roof[0]),0,1)**2);
+    const base=st.mode==='today'?0:h.c.H*(1-clamp((t-roof[0])/(roof[1]-roof[0]),0,1)**2);
     const one=(i,ttl,s)=>{const q=(t+50)/ttl+h2(i,hi,s),c=Math.floor(q),u=q-c,age=u*ttl;if(t-age<0)return null;return{u,age,r:j=>h2(i+c*61,hi,s+j)-.5};};
-    for(let i=0;i<NF;i++){const p=one(i,.7,1);if(!p)continue;const j=a++;F.position.setXYZ(j,h.c.x+p.r(1)*2.4*sz+p.r(4)*p.age,.5+base+(p.r(2)+.5)*sz+(4.5+p.r(5)*3)*p.age,p.r(3)*2.4*sz+p.r(6)*p.age);const y=p.r(7)>0;F.q.setXYZW(j,1,y?.42:.69,y?.1:.19,.9*(1-p.u)*Math.min(1,sz*2));F.sz.setX(j,lerp(1.4,.4,p.u)*sz);}
-    for(let i=0;i<NS;i++){const p=one(i,4.5,20);if(!p)continue;const j=b++;S.position.setXYZ(j,h.c.x+p.r(1)*1.2*sz+(p.r(4)+.6)*p.age,2.5*sz+base+(4.5+p.r(5)*2)*p.age,p.r(3)*1.2*sz+(p.r(6)+.3)*p.age);S.q.setXYZW(j,.15,.14,.13,.5*(1-p.u)*Math.min(1,sz*2));S.sz.setX(j,lerp(1.6,7,p.u)*sz);}}
+    for(let i=0;i<Math.ceil(NF*h.c.size);i++){const p=one(i,.7,1);if(!p)continue;const j=a++;F.position.setXYZ(j,h.c.x+p.r(1)*2.4*sz+p.r(4)*p.age,.5+base+(p.r(2)+.5)*sz+(4.5+p.r(5)*3)*p.age,p.r(3)*2.4*sz+p.r(6)*p.age);const y=p.r(7)>0;F.q.setXYZW(j,1,y?.42:.69,y?.1:.19,.9*(1-p.u)*Math.min(1,sz*2));F.sz.setX(j,lerp(1.4,.4,p.u)*sz);}
+    for(let i=0;i<Math.ceil(NS*h.c.size);i++){const p=one(i,4.5,20);if(!p)continue;const j=b++;S.position.setXYZ(j,h.c.x+p.r(1)*1.2*sz+(p.r(4)+.6)*p.age,2.5*sz+base+(4.5+p.r(5)*2)*p.age,p.r(3)*1.2*sz+(p.r(6)+.3)*p.age);S.q.setXYZW(j,.15,.14,.13,.5*(1-p.u)*Math.min(1,sz*2));S.sz.setX(j,lerp(1.6,7,p.u)*sz);}}
   FL.geometry.setDrawRange(0,a);SM.geometry.setDrawRange(0,b);for(const o of[F,S])for(const k in o)o[k].needsUpdate=true;}
 function look(){const dk=st.dusk,sky=dk?0x59566b:0xa9bbc4;scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(sky,120,520);hemi.intensity=dk?.42:.85;sun.intensity=dk?.3:.75;sun.color.set(dk?0xff9a70:0xfff0d4);ground.material.color.set(st.snow?0xe4e9ee:0x7d8c4d);K.w.material.emissiveIntensity=dk?1:.12;}
 function init(){ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(ren.domElement);scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(40,1,.3,1500);
-  hemi=new THREE.HemisphereLight(0xe4edf2,0x4b4a3c,.85);sun=new THREE.DirectionalLight(0xfff0d4,.75);sun.position.set(-60,80,-70);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:260});scene.add(hemi,sun);
+  hemi=new THREE.HemisphereLight(0xe4edf2,0x4b4a3c,.85);sun=new THREE.DirectionalLight(0xfff0d4,.75);sun.position.set(-60,80,-70);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;Object.assign(sun.shadow.camera,{left:-66,right:66,top:50,bottom:-50,near:1,far:260});scene.add(hemi,sun);
   ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshLambertMaterial({color:0x7d8c4d}));ground.rotation.x=-PI/2;ground.receiveShadow=true;scene.add(ground);
   const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),r=rng(5);for(let i=0;i<70;i++){const a=r()*6.283,d=Math.sqrt(r())*74,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d,s=20+r()*30,q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,'rgba(24,21,19,.42)');q.addColorStop(1,'rgba(24,21,19,0)');g.fillStyle=q;g.fillRect(0,0,256,256);}
-  const tx=new THREE.CanvasTexture(cv);TYPES.forEach((_,i)=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(19,17),new THREE.MeshLambertMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));s.rotation.x=-PI/2;s.rotation.z=i*1.9;s.position.set((i-2)*GAP,.02,0);s.receiveShadow=true;scene.add(s);scorch.push(s);});
-  FL=sprites(NF*5,true);SM=sprites(NS*5,false);build();look();}
-const orb={a:-1.95,e:.36,d:74,x:0};
-function draw(w,h){cam.position.set(orb.x+Math.cos(orb.a)*Math.cos(orb.e)*orb.d,1.6+Math.sin(orb.e)*orb.d,Math.sin(orb.a)*Math.cos(orb.e)*orb.d);cam.lookAt(orb.x,1.6,0);cam.aspect=w/h;cam.updateProjectionMatrix();const k=h*ren.getPixelRatio()/2/Math.tan(cam.fov*PI/360);FL.material.uniforms.k.value=SM.material.uniforms.k.value=k;pose();ren.render(scene,cam);}
-/* a still for proto/ruiner.js: one kind of cottage at time t */
-window.counts=()=>houses.map(h=>h.c.type+' '+h.P.length+' parts, '+h.old.length+' today').join('; ');
-window.still=(who,t,mode,o)=>{Object.assign(st,{who,t,mode,play:false,snow:false,dusk:false},o);orb.x=(TYPES.findIndex(q=>q[0]===who)-2)*GAP;if(who==='all')orb.x=0;Object.assign(orb,{a:-1.95,e:.42,d:who==='all'?78:18},o&&o.orb);look();ren.setPixelRatio(1);ren.setSize(innerWidth,innerHeight);draw(innerWidth,innerHeight);return ren.domElement.toDataURL('image/png');};
+  const tx=new THREE.CanvasTexture(cv);HOUSES.forEach((h,i)=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(h.r*2,h.r*1.8),new THREE.MeshLambertMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));s.rotation.x=-PI/2;s.rotation.z=i*1.9;s.position.set(h.x,.02,0);s.receiveShadow=true;scene.add(s);scorch.push(s);});
+  FL=sprites(NF*8,true);SM=sprites(NS*8,false);build();look();}
+const orb={a:-1.95,e:.36,d:74,x:0,y:1.6};
+function draw(w,h){cam.position.set(orb.x+Math.cos(orb.a)*Math.cos(orb.e)*orb.d,orb.y+Math.sin(orb.e)*orb.d,Math.sin(orb.a)*Math.cos(orb.e)*orb.d);cam.lookAt(orb.x,orb.y,0);cam.aspect=w/h;cam.updateProjectionMatrix();const k=h*ren.getPixelRatio()/2/Math.tan(cam.fov*PI/360);FL.material.uniforms.k.value=SM.material.uniforms.k.value=k;pose();ren.render(scene,cam);}
+/* for proto/ruiner.js: the times worth a picture, and a still of one house at time t */
+window.shots=()=>HOUSES.map(({id,F,min,sq})=>({id,black:F.black[1]*.66,fall:(F.roof[0]+F.roof[1])/2+.5,crumble:(F.crumble[0]+F.crumble[1])/2,today:sq*(1-min)*.8}));
+window.counts=()=>houses.map(h=>h.c.id+' '+h.P.length+' parts, '+h.old.length+' today').join('; ');
+window.still=(who,t,mode,o)=>{Object.assign(st,{who,t,mode,play:false,snow:false,dusk:false},o);const h=HOUSE(who);Object.assign(orb,{a:who==='villas'?-1.7:-1.95,e:.42,d:h?h.d:who==='villas'?100:78,x:h?h.x:0,y:h&&h.d>20?2.6:1.6},o&&o.orb);look();ren.setPixelRatio(1);ren.setSize(innerWidth,innerHeight);draw(innerWidth,innerHeight);return ren.domElement.toDataURL('image/png');};
 {const $=i=>document.getElementById(i);
   if(typeof THREE==='undefined')$('msg').textContent='The 3D library did not load. Check the connection and reload.';
   else{init();const q=new URLSearchParams(location.search);if(q.has('still')){document.body.className='still';window.ready=true;}else{
     const size=()=>{ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setSize(innerWidth,innerHeight);};addEventListener('resize',size);size();
-    const fit=()=>{orb.d=st.who==='all'?clamp(74*1.7/(innerWidth/innerHeight),60,190):clamp(24*1.2/(innerWidth/innerHeight),24,52);orb.x=st.who==='all'?0:(TYPES.findIndex(q=>q[0]===st.who)-2)*GAP;};
+    const fit=()=>{const h=HOUSE(st.who),as=innerWidth/innerHeight,q=st.who==='villas'?1.5:1;orb.d=h?h.d/18*clamp(24*1.2/as,24,52):q*clamp(74*1.7/as,60,190);orb.x=h?h.x:0;orb.y=h&&h.d>20?2.6:1.6;orb.a=st.who==='villas'?-1.7:-1.95;};
     const btn=(box,L,on,go)=>{const B=L.map(([v,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{go(v);up();};$(box).append(b);return[v,b];}),up=()=>B.forEach(([v,b])=>b.setAttribute('aria-pressed',on(v)));up();};
     btn('mode',[['ruin','New ruin'],['today','As in the game today']],v=>st.mode===v,v=>st.mode=v);
-    btn('who',[['all','All'],...TYPES],v=>st.who===v,v=>{st.who=v;fit();});btn('look',[['snow','Snow'],['dusk','Dusk']],v=>st[v],v=>{st[v]=!st[v];look();});
-    const play=v=>{st.play=v;$('play').textContent=v?'Pause':'Play';};$('play').onclick=()=>{if(!st.play&&st.t>=130)st.t=0;play(!st.play);};$('s').oninput=e=>{st.t=+e.target.value;play(false);};
+    btn('who',[...SETS,...HOUSES.map(h=>[h.id,h.name])],v=>st.who===v,v=>{st.who=v;fit();});btn('look',[['snow','Snow'],['dusk','Dusk']],v=>st[v],v=>{st[v]=!st[v];look();});
+    const play=v=>{st.play=v;$('play').textContent=v?'Pause':'Play';};$('play').onclick=()=>{if(!st.play&&st.t>=160)st.t=0;play(!st.play);};$('s').oninput=e=>{st.t=+e.target.value;play(false);};
     const pt=new Map(),cv=ren.domElement;let pin=0;cv.onpointerdown=e=>{pt.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);pin=0;};cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pin=0;};
-    cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;pt.set(e.pointerId,e);if(pt.size>1){const[a,b]=[...pt.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pin)orb.d=clamp(orb.d*pin/d,8,200);pin=d;return;}orb.a+=(e.clientX-o.clientX)*.006;orb.e=clamp(orb.e+(e.clientY-o.clientY)*.005,.04,1.5);};
-    cv.addEventListener('wheel',e=>{e.preventDefault();orb.d=clamp(orb.d*Math.exp(e.deltaY*.001),8,200);},{passive:false});fit();
-    let last=0;const frame=n=>{const dt=Math.min(.1,(n-last)/1000);last=n;if(st.play){st.t=Math.min(130,st.t+dt*2);if(st.t>=130)play(false);}$('s').value=st.t;$('t').textContent=Math.round(st.t)+' s';draw(innerWidth,innerHeight);requestAnimationFrame(frame);};requestAnimationFrame(frame);}}}
+    cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;pt.set(e.pointerId,e);if(pt.size>1){const[a,b]=[...pt.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pin)orb.d=clamp(orb.d*pin/d,8,260);pin=d;return;}orb.a+=(e.clientX-o.clientX)*.006;orb.e=clamp(orb.e+(e.clientY-o.clientY)*.005,.04,1.5);};
+    cv.addEventListener('wheel',e=>{e.preventDefault();orb.d=clamp(orb.d*Math.exp(e.deltaY*.001),8,260);},{passive:false});fit();
+    let last=0;const frame=n=>{const dt=Math.min(.1,(n-last)/1000);last=n;if(st.play){st.t=Math.min(160,st.t+dt*2);if(st.t>=160)play(false);}$('s').value=st.t;$('t').textContent=Math.round(st.t)+' s';draw(innerWidth,innerHeight);requestAnimationFrame(frame);};requestAnimationFrame(frame);}}}
 </script></body></html>
