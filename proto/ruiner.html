@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Burnt cottages</title>
+<meta name="claude:search" content="A 3D test bench for a game: five kinds of small Swedish cottage burn down to charred ruins. Scrub or play the fire, orbit the camera, pick a cottage and compare the new ruin with how the game squashes the house today.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#12161a;overflow:hidden;font:15px/1.4 system-ui,sans-serif;color:#eef1f0}
+canvas{position:fixed;inset:0;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:rgba(14,18,20,.88);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#bar div{display:flex;flex-wrap:wrap;gap:4px}#time{flex:1 1 220px;flex-wrap:nowrap!important;align-items:center;gap:10px!important}
+button{font:inherit;color:inherit;background:#2a3236;border:0;border-radius:4px;min-height:40px;padding:0 13px;cursor:pointer}
+button:hover{background:#39444a}button[aria-pressed=true]{background:#d8541c;color:#fff}button:focus-visible,input:focus-visible{outline:2px solid #ffb030;outline-offset:2px}
+input{flex:1;min-width:80px;accent-color:#d8541c;height:40px}#t{width:4.2em;text-align:right;font-variant-numeric:tabular-nums}
+#msg{position:fixed;left:16px;top:12px;margin:0;max-width:34em;text-shadow:0 1px 3px #000}
+.still #bar,.still #msg{display:none}
+</style></head><body>
+<p id="msg">Burnt cottages. Drag to turn, scroll or pinch to zoom.</p>
+<div id="bar"><div id="time"><button id="play">Pause</button><input id="s" type="range" min="0" max="130" step="0.1" value="0" aria-label="Seconds since the hit"><span id="t"></span></div>
+<div id="mode"></div><div id="who"></div><div id="look"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Test bench for burnt cottages (issue 325): the five kinds of cottage burn down to a charred ruin instead of being squashed.
+// Built by node proto/ruiner.js from this file and the game's own cottage code (CABIN, cabinParts, the gables) in ../index.html.
+const PI=Math.PI,GEOS=new Map(),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+const FALU=0x8e2b1f,TRIM=0xf0ece0;
+function gableGeo(right){const k=right?'gabR':'gab';if(!GEOS.has(k)){const s=new THREE.Shape();s.moveTo(-.5,0);s.lineTo(.5,0);s.lineTo(right?.5:0,1);s.closePath();
+  const ge=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});ge.translate(0,0,-.5);ge.rotateY(PI/2);ge.clearGroups();GEOS.set(k,ge);}return GEOS.get(k);}
+function gableSize(w,top,yc,zc,t,p){const z=Math.min(w/2,zc+(yc-t/2/Math.cos(p)-top)/Math.tan(p));return{w:2*z,h:Math.tan(p)*z-.02};}
+const CABIN={
+  torp:{L:7,W:5,H:2.8,pal:[[FALU,TRIM,0x38383c],[0xc8963e,TRIM,0x6e3a2e],[0xa9a59a,TRIM,0x38383c],[FALU,0x34342f,0x6e3a2e]]},
+  sextio:{L:8,W:5.5,H:2.4,pal:[[0x6b4a32,TRIM,0x2e2e30],[0x3f5a3a,TRIM,0x4a4038],[0xc9a24a,0x2e2e30,0x2e2e30],[0x8a8f8c,TRIM,0x4a4038]]},
+  ahus:{L:6,W:7,H:0,pal:[[0xb08a5a,TRIM,0x2e2e30],[TRIM,0x2e2e30,0x6e3a2e],[0x6b4a32,TRIM,0x3f4a3a]]},
+  modern:{L:9,W:5,H:3.1,pal:[[0x2a2a2c,0x2a2a2c,0x2a2a2c],[0x55585a,0x2a2a2c,0x3a3a3c],[0xa8885e,0x2a2a2c,0x2a2a2c]]},
+  veranda:{L:7,W:5.5,H:3.6,pal:[[0x9ec4d8,TRIM,0x8a4a3a],[0xb8cfa0,TRIM,0x38383c],[0xe6cf7a,TRIM,0x8a4a3a],[0xefece4,0x3f5a3a,0x38383c]]}};
+function cabinParts(c){const T=CABIN[c.type]||CABIN.torp,L=T.L,W=T.W,H=T.H,o=[],P=(m,k,x,y,z,sx,sy,sz,rx,rz,ry)=>o.push([m,k,x,y,z,sx,sy,sz,rx||0,rz||0,ry||0]);
+  const gable=(pitch,over)=>{const yc=H+W*Math.tan(pitch)*.22+.15,q=gableSize(W,H,yc,W*.24,.32,pitch);for(const sz of[-1,1])P('p',2,0,yc,sz*W*.24,L+over,.32,W*.6,sz*pitch,0);if(q.h>0)P('g',0,0,H,0,L,q.h,q.w);};
+  const corners=()=>{for(const sx of[-1,1])for(const sz of[-1,1])P('p',1,sx*L/2,H/2,sz*W/2,.2,H,.2);};
+  const win=(x,y,z,w,h)=>{P('p',1,x,y,z,w+.3,h+.3,.1);P('w',0,x,y,z+Math.sign(z)*.05,w,h,.12);};
+  if(c.type==='ahus'){const th=1.05,a=6.8;for(const sx of[-1,1])P('p',2,sx*a/2*Math.cos(th),a/2*Math.sin(th),0,a,.32,W+.4,0,-sx*th);
+    P('g',0,0,0,0,W-.3,5.55,6.44,0,0,PI/2);/* the A-frame's end walls, one triangle up under the planes (were three stepped boxes) */
+    P('w',0,0,2.4,-W/2+.1,2,2.6,.12);P('d',0,-1.6,.95,-W/2+.1,.9,1.9,.12);P('p',3,0,.15,-W/2-1,L*.8,.3,2);return o;}
+  P('p',0,0,H/2,0,L,H,W);
+  if(c.type==='torp'){gable(.55,.6);corners();win(-L*.2,H*.55,-W/2-.04,.9,.9);win(0,H*.55,W/2+.04,.9,.9);P('d',0,L*.25,.95,-W/2-.03,.9,1.9,.12);P('p',2,L*.2,H+W*.3,W*.12,.6,1.4,.6);}
+  else if(c.type==='sextio'){gable(.22,1.2);P('p',1,0,H-.1,-W/2-.08,L+.2,.25,.1);P('w',0,-L*.12,H*.52,-W/2-.05,2.6,1.2,.12);win(L*.32,H*.55,W/2+.04,.9,.8);P('d',0,L*.3,.95,-W/2-.03,.9,1.9,.12);P('p',3,-L*.1,.18,-W/2-1.1,L*.6,.3,2.2);}
+  else if(c.type==='modern'){P('p',2,0,H+.15,0,L+.6,.3,W+.8,.07,0);P('w',0,-L*.12,1.35,-W/2-.05,L*.55,2.2,.12);P('d',0,L*.32,1.05,-W/2-.03,1,2.1,.12);P('w',0,L*.2,H*.6,W/2+.05,1.6,.6,.12);P('p',3,-L*.12,.15,-W/2-1.2,L*.7,.3,2.4);}
+  else{gable(.7,.5);corners();win(-L*.25,H*.6,-W/2-.04,.9,1.2);win(L*.05,H*.6,-W/2-.04,.9,1.2);win(0,H*.6,W/2+.04,.9,1.2);P('d',0,L*.3,1.05,-W/2-.03,.9,2,.12);
+    P('p',3,0,.4,-W/2-1.2,L*.75,.25,2.4);for(const sx of[-1,1])P('p',1,sx*L*.36,1.4,-W/2-2.3,.18,2.2,.18);P('p',2,0,2.6,-W/2-1.25,L*.8,.15,2.7,-.18,0);}
+  return o;}
+
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* THE MODEL, meant to move into the game. Everything is a box or a gable from the same instanced meshes as the cottages. A part has a
+   pose A (the house) and a pose B (the ruin), each [x,y,z,sx,sy,sz,rx,rz,ry], and colours a and b; it moves between t0 and t1 and blackens
+   between c0 and c1 (seconds after the hit). The ruin's walls stand inside the house's wall box from the start, so nothing is swapped:
+   the roof falls in and becomes the fallen roof, the wall box sinks to a floor of ash and uncovers the burnt walls, which crumble. */
+const FIRE={roof:[22,28],crumble:[29,62],black:[1,18]};
+const CHAR=[0x1b1917,0x24201d,0x2e2925],ASH=0x3b3835,SOOT=0x6a5a50,STONE=0x77736b;
+const mix=(a,b,t)=>{let o=0;for(const s of[16,8,0])o|=Math.round(lerp(a>>s&255,b>>s&255,t))<<s;return o;};
+function burnParts(c){const T=CABIN[c.type],L=T.L,W=T.W,H=T.H,pal=T.pal[c.pal%T.pal.length],R=rng(c.seed||7),out=[],[r0,r1]=FIRE.roof,[k0,k1]=FIRE.crumble,ch=()=>CHAR[Math.floor(R()*3)];
+  const add=(m,A,B,a,b,t0,t1,o)=>out.push({m,A,B,a,b,t0,t1,c0:FIRE.black[0],c1:FIRE.black[1],...o});
+  const burntRoof=mix(pal[2],0x1d1b19,.72);let nr=0;const holes={'-1':[],'1':[]};
+  for(const q of cabinParts(c)){const[m,k,...A]=q,[x,y,z,sx,sy,sz]=A,col=k===3?0x8a7356:pal[k],gone=[x*.8,.1,z*.7,sx*.8,.04,sz*.8,0,0,A[8]]/* in under the ash */;
+    if(m==='w'||m==='d'){if(Math.abs(z)>W/2-.2&&c.type!=='ahus')holes[Math.sign(z)].push({x,w:sx,y:m==='d'?.1:y-sy/2,top:y+sy/2});
+      if(m==='w')add('w',A,A,0,0,0,0,{until:0});/* the lit pane goes out when the house is hit, and a dark one takes its place */
+      add('p',m==='w'?[x,y,z,sx+.01,sy+.01,sz+.01,0,0,0]:A,gone,m==='w'?0x161616:0x3a3430,0x161616,r0,r1,m==='w'?{from:0}:{});continue;}
+    if(m==='g'){/* a gable goes with the roof; the A-frame's one prism sinks to the ash floor */
+      const B=c.type==='ahus'?[x,.05,z,sx*.94,.22,sz*.94,0,0,A[8]]:[x,.2,z,sx*.9,.05,sz*.8,0,0,0];add('g',A,B,pal[0],c.type==='ahus'?ASH:CHAR[1],r0,r1);continue;}
+    if(k===0){add('p',A,[0,.13,0,L-.3,.26,W-.3,0,0,0],pal[0],ASH,r0,r1);continue;}
+    if(c.type==='torp'&&k===2&&sx===.6){/* the chimney is brick right through and stands when the rest is gone */
+      const top=y+sy/2;add('p',A,A,pal[2],SOOT,0,0);add('p',[x,top/2-.05,z,.54,top-.1,.54,0,0,0],[x,top/2-.05,z,.54,top-.1,.54,0,0,0],SOOT,SOOT,0,0);
+      add('p',[x-.1,.65,z,1.25,1.3,1,0,0,0],[x-.1,.65,z,1.25,1.3,1,0,0,0],SOOT,mix(SOOT,0,.2),0,0);
+      add('p',[x-.74,.6,z,.06,.6,.55,0,0,0],[x-.74,.6,z,.06,.6,.55,0,0,0],0x0c0b0b,0x0c0b0b,0,0);continue;}
+    if(k===2){const n=nr++,ja=(R()-.5)*.1;let B;
+      if(c.type==='modern')B=[L*.07,H*.4,.1,L*.8,.2,W*.8,ja,.27,0];
+      else if(c.type==='ahus')B=n?[3.38-1.25*Math.cos(1.05),1.25*Math.sin(1.05),.9,2.5,.18,W*.5,0,-1.05,0]:[-.4,.6,-.3,4,.2,W*.62,.1,.13,.2];
+      else if(n===2)B=[-L*.06,.78,-W/2-1.15,L*.55,.13,2,-.13,.05,.08];/* the veranda's roof lies on its deck */
+      else B=n?[L*.12,H*.3+.2,W*.22,L*.5,.18,W*.52,-.72,ja,.06]:[-L*.14,.62,-W*.1,L*.52,.18,W*.5,.2,.1,-.12];
+      add('p',A,B,pal[2],burntRoof,n===2?r0+4:r0+n*.8,n===2?r1+5:r1+n*.8);continue;}
+    if(k===3){add('p',A,[x,y-.02,z,sx*.98,sy,sz*.94,0,0,0],col,CHAR[2],r0,k1);continue;}
+    if(sx===.2&&sy===H){const h=H*(.4+R()*.45);add('p',A,[x*.985,h/2,z*.98,.16,h,.16,(R()-.5)*.1,(R()-.5)*.1,0],col,ch(),k0,k1);continue;}
+    if(sx===.18){const h=.5+R()*1.1;add('p',A,[x,.5+h/2,z,.14,h,.14,(R()-.5)*.2,(R()-.5)*.2,0],col,ch(),k0,k1);continue;}/* the veranda's posts */
+    add('p',A,gone,col,CHAR[1],r0,r1);}
+  const still=(A,a,o)=>add('p',A,A,a,a,0,0,o);
+  if(c.type!=='ahus'){
+    /* the walls: boards between the openings, high at the corners and worn down in between, a scorched rest of the paint at the foot */
+    const wall=(len,at,hs)=>{const cut=[-len/2,len/2];for(const h of hs)cut.push(h.x-h.w/2,h.x+h.w/2);cut.sort((p,q)=>p-q);
+      for(let i=0;i+1<cut.length;i++){const a=cut[i],b=cut[i+1];if(b-a<.05)continue;const mid=(a+b)/2,o=hs.find(h=>Math.abs(h.x-mid)<h.w/2),n=Math.max(1,Math.round((b-a)/.5));
+        if(!o||o.y>.4){const lh=o?Math.min(o.y,.4):.34+R()*.25;still(at(mid,lh/2,b-a-.02,lh,.2),mix(pal[0],0x1b1917,.62));}
+        for(let j=0;j<n;j++){const w=(b-a)/n,u=a+(j+.5)*w,cr=Math.pow(Math.abs(u)/(len/2),2.2),full=o?o.y-.02:H*.97;if(full<.2)continue;
+          const e=Math.min(full,H*(.2+.5*cr+R()*R()*.4));add('p',at(u,full/2,w,full,.14),at(u,e/2,w,e,.14-R()*.05,(R()-.5)*.05),ch(),ch(),k0+R()*12,k1-R()*14);}}};
+    for(const s of[-1,1]){wall(L-.1,(u,y,w,h,d,tl)=>[u,y,s*(W/2-.12),w,h,d,tl||0,0,0],holes[s]);wall(W-.4,(u,y,w,h,d,tl)=>[s*(L/2-.12),y,u,d,h,w,0,tl||0,0],[]);}
+    still([0,.1,0,L+.16,.2,W+.16,0,0,0],STONE,{from:r0,b2:1});
+    /* beams that came down with the roof, one end on the floor and the other against a wall */
+    for(let i=0;i<6;i++){const len=1.8+R()*1.6,x=(R()-.5)*(L-1.6),z=(R()-.5)*(W-2.4),up=.25+R()*.5,ry=R()*PI;add('p',[x,H*.8,z,len,.13,.13,0,0,ry],[x,.32+Math.sin(up)*len/2,z,len,.13,.13,0,up,ry],CHAR[0],ch(),r0,r1+R()*1.5);}
+    if(c.type!=='torp'){const x=L*.24,z=W*.14;still([x,.62,z,.55,.75,.5,0,0,.2],0x33302f);still([x+.12,1.5,z,.13,1.25,.13,.05,-.12,.2],0x3b3634);}/* the iron stove and its pipe */
+  }else{/* the A-frame: its rafters stand like ribs, some to the ridge */
+    const th=1.05,C=Math.cos(th),S=Math.sin(th),bx=3.38-.24*S/1,n=6;for(let i=0;i<n;i++){const z=-W/2+.35+i*(W-.7)/(n-1),whole=i===1||i===4;
+      for(const s of[-1,1]){const rib=l=>[s*(bx-l/2*C),l/2*S,z,l,.16,.16,0,-s*th,0],e=whole?6.1:1.2+R()*3;add('p',rib(6.1),rib(e),CHAR[0],ch(),k0+R()*10,k1-R()*10);}
+      if(whole)still([0,2.7,z+.12,3.2,.14,.1,0,0,0],CHAR[1]);}
+    for(let i=0;i<4;i++){const h=.6+R()*1.5,x=-1.5+i;add('p',[x,1.2,W/2-.3,.5,2.4,.1,0,0,0],[x,h/2,W/2-.3,.5,h,.1,(R()-.5)*.1,0,0],CHAR[0],ch(),k0,k1);}
+    still([1,.6,.8,.55,.75,.5,0,0,.2],0x33302f);still([1.1,1.6,.8,.13,1.5,.13,.05,-.1,.2],0x3b3634);}
+  for(let i=0;i<20;i++){const s=.18+R()*R()*.55;still([(R()-.5)*(L-1.2),.27+s*.12,(R()-.5)*(W-1.2),s*(1+R()),s*.5,s,(R()-.5)*.6,(R()-.5)*.6,R()*PI],R()<.2?mix(SOOT,0x1b1917,.4):R()<.4?ASH:ch());}/* rubble on the floor */
+  return out;}
+
+/* the drawing, as in the game's mkCabins and cabinAt: one instanced mesh per kind of part */
+let ren,scene,cam,sun,hemi,ground,houses=[],K,scorch=[];const st={t:0,mode:'ruin',who:'all',play:true,snow:false,dusk:false};
+const TYPES=[['torp','Torp'],['sextio','Sextio'],['ahus','A-hus'],['modern','Modern'],['veranda','Veranda']],GAP=17;
+const euler=(d,p)=>{d.position.set(p[0],p[1],p[2]);d.rotation.set(p[6],p[8],p[7]);d.scale.set(p[3],p[4],p[5]);d.updateMatrix();};
+function build(){for(const k in K||{})scene.remove(K[k]);houses=TYPES.map(([type],i)=>{const c={type,pal:[0,2,0,2,2][i],seed:11+i*7,x:(i-2)*GAP};return{c,P:burnParts(c),old:cabinParts(c).map(q=>({m:q[0]==='d'?'p':q[0],A:q.slice(2),a:q[0]==='d'?0x3a3430:q[1]===3?0x8a7356:CABIN[type].pal[c.pal%CABIN[type].pal.length][q[1]]}))};});
+  const n={p:0,g:0,w:0};for(const h of houses)for(const l of[h.P,h.old])for(const q of l)n[q.m]++;
+  const im=(g,m,n)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=o.receiveShadow=true;scene.add(o);return o;},B=new THREE.BoxGeometry(1,1,1);
+  K={p:im(B,new THREE.MeshLambertMaterial({color:0xffffff}),n.p),g:im(gableGeo(),new THREE.MeshLambertMaterial({color:0xffffff}),n.g),w:im(B,new THREE.MeshLambertMaterial({color:0x3a4650,emissive:0xffc060,emissiveIntensity:.12}),n.w)};}
+const D=typeof THREE==='undefined'?null:new THREE.Object3D(),E=D&&new THREE.Object3D(),M=D&&new THREE.Matrix4(),CO=D&&new THREE.Color(),CB=D&&new THREE.Color();
+function pose(){const t=st.t,n={p:0,g:0,w:0},put=(q,h,col,p,f)=>{E.position.set(h.c.x,0,0);E.rotation.set(0,0,0);E.scale.set(1,f,1);E.updateMatrix();euler(D,p);M.multiplyMatrices(E.matrix,D.matrix);const i=n[q.m]++;K[q.m].setMatrixAt(i,M);if(q.m!=='w')K[q.m].setColorAt(i,col);},P=new Array(9);
+  for(const h of houses){if(st.who!=='all'&&h.c.type!==st.who)continue;
+    if(st.mode==='today'){const f=Math.max(.12,1-Math.floor(t*2)/120);for(const q of h.old)put(q,h,CO.set(q.a),q.A,f);}
+    else for(const q of h.P){if(q.until!=null&&t>q.until||q.from!=null&&t<=q.from)continue;
+      let k=q.t1>q.t0?clamp((t-q.t0)/(q.t1-q.t0),0,1):1;if(q.t1-q.t0<12)k*=k;/* what falls gathers speed, what crumbles does not */
+      for(let i=0;i<9;i++)P[i]=lerp(q.A[i],q.B[i],k);CO.set(q.a).lerp(CB.set(q.b),clamp((t-q.c0)/(q.c1-q.c0),0,1));put(q,h,CO,P,1);}}
+  for(const m in K){K[m].count=n[m];K[m].instanceMatrix.needsUpdate=true;if(K[m].instanceColor)K[m].instanceColor.needsUpdate=true;}
+  scorch.forEach((s,i)=>{s.visible=st.mode==='ruin'&&(st.who==='all'||st.who===TYPES[i][0]);s.material.opacity=.85*clamp((t-4)/40,0,1);});fire();}
+/* the game's fire (fireEmit, size 1, 110 s): the same number of flames and puffs, sizes, speeds and lives, but computed from the time so that
+   the slider can go both ways */
+let FL,SM;const NF=18,NS=52;
+function sprites(n,add){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setAttribute('q',new THREE.BufferAttribute(new Float32Array(n*4),4));g.setAttribute('sz',new THREE.BufferAttribute(new Float32Array(n),1));
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{k:{value:800}},vertexShader:'attribute vec4 q;attribute float sz;uniform float k;varying vec4 v;void main(){v=q;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=sz*k/-p.z;}',
+    fragmentShader:'varying vec4 v;void main(){float r=length(gl_PointCoord-.5)*2.;float a=v.a*smoothstep(1.,.1,r);if(a<.004)discard;gl_FragColor=vec4(v.rgb,a);}'});const p=new THREE.Points(g,m);p.frustumCulled=false;p.renderOrder=add?3:2;scene.add(p);return p;}
+function fire(){const t=st.t,life=1-t/110,sz=t<=0||life<=0?0:Math.min(1,t/4)*Math.min(1,life*5);let a=0,b=0;const F=FL.geometry.attributes,S=SM.geometry.attributes,h2=(i,j,k)=>{let x=Math.imul(i+1,0x9E3779B1)^Math.imul(j+7,0x85EBCA6B)^Math.imul(k+13,0xC2B2AE35);x=Math.imul(x^x>>>15,0x2C1B3C6D);x=Math.imul(x^x>>>12,0x297A2D39);return((x^x>>>15)>>>0)/4294967296;};
+  for(let hi=0;hi<houses.length;hi++){const h=houses[hi];if(sz<=0||st.who!=='all'&&h.c.type!==st.who)continue;
+    /* in the new ruin the fire breaks out through the roof and sinks with it; at the ground it would burn unseen inside the whole house */
+    const base=st.mode==='today'?0:(CABIN[h.c.type].H||3)*(1-clamp((t-FIRE.roof[0])/(FIRE.roof[1]-FIRE.roof[0]),0,1)**2);
+    const one=(i,ttl,s)=>{const q=(t+50)/ttl+h2(i,hi,s),c=Math.floor(q),u=q-c,age=u*ttl;if(t-age<0)return null;return{u,age,r:j=>h2(i+c*61,hi,s+j)-.5};};
+    for(let i=0;i<NF;i++){const p=one(i,.7,1);if(!p)continue;const j=a++;F.position.setXYZ(j,h.c.x+p.r(1)*2.4*sz+p.r(4)*p.age,.5+base+(p.r(2)+.5)*sz+(4.5+p.r(5)*3)*p.age,p.r(3)*2.4*sz+p.r(6)*p.age);const y=p.r(7)>0;F.q.setXYZW(j,1,y?.42:.69,y?.1:.19,.9*(1-p.u)*Math.min(1,sz*2));F.sz.setX(j,lerp(1.4,.4,p.u)*sz);}
+    for(let i=0;i<NS;i++){const p=one(i,4.5,20);if(!p)continue;const j=b++;S.position.setXYZ(j,h.c.x+p.r(1)*1.2*sz+(p.r(4)+.6)*p.age,2.5*sz+base+(4.5+p.r(5)*2)*p.age,p.r(3)*1.2*sz+(p.r(6)+.3)*p.age);S.q.setXYZW(j,.15,.14,.13,.5*(1-p.u)*Math.min(1,sz*2));S.sz.setX(j,lerp(1.6,7,p.u)*sz);}}
+  FL.geometry.setDrawRange(0,a);SM.geometry.setDrawRange(0,b);for(const o of[F,S])for(const k in o)o[k].needsUpdate=true;}
+function look(){const dk=st.dusk,sky=dk?0x59566b:0xa9bbc4;scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(sky,120,520);hemi.intensity=dk?.42:.85;sun.intensity=dk?.3:.75;sun.color.set(dk?0xff9a70:0xfff0d4);ground.material.color.set(st.snow?0xe4e9ee:0x7d8c4d);K.w.material.emissiveIntensity=dk?1:.12;}
+function init(){ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(ren.domElement);scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(40,1,.3,1500);
+  hemi=new THREE.HemisphereLight(0xe4edf2,0x4b4a3c,.85);sun=new THREE.DirectionalLight(0xfff0d4,.75);sun.position.set(-60,80,-70);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:260});scene.add(hemi,sun);
+  ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshLambertMaterial({color:0x7d8c4d}));ground.rotation.x=-PI/2;ground.receiveShadow=true;scene.add(ground);
+  const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),r=rng(5);for(let i=0;i<70;i++){const a=r()*6.283,d=Math.sqrt(r())*74,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d,s=20+r()*30,q=g.createRadialGradient(x,y,0,x,y,s);q.addColorStop(0,'rgba(24,21,19,.42)');q.addColorStop(1,'rgba(24,21,19,0)');g.fillStyle=q;g.fillRect(0,0,256,256);}
+  const tx=new THREE.CanvasTexture(cv);TYPES.forEach((_,i)=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(19,17),new THREE.MeshLambertMaterial({map:tx,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));s.rotation.x=-PI/2;s.rotation.z=i*1.9;s.position.set((i-2)*GAP,.02,0);s.receiveShadow=true;scene.add(s);scorch.push(s);});
+  FL=sprites(NF*5,true);SM=sprites(NS*5,false);build();look();}
+const orb={a:-1.95,e:.36,d:74,x:0};
+function draw(w,h){cam.position.set(orb.x+Math.cos(orb.a)*Math.cos(orb.e)*orb.d,1.6+Math.sin(orb.e)*orb.d,Math.sin(orb.a)*Math.cos(orb.e)*orb.d);cam.lookAt(orb.x,1.6,0);cam.aspect=w/h;cam.updateProjectionMatrix();const k=h*ren.getPixelRatio()/2/Math.tan(cam.fov*PI/360);FL.material.uniforms.k.value=SM.material.uniforms.k.value=k;pose();ren.render(scene,cam);}
+/* a still for proto/ruiner.js: one kind of cottage at time t */
+window.counts=()=>houses.map(h=>h.c.type+' '+h.P.length+' parts, '+h.old.length+' today').join('; ');
+window.still=(who,t,mode,o)=>{Object.assign(st,{who,t,mode,play:false,snow:false,dusk:false},o);orb.x=(TYPES.findIndex(q=>q[0]===who)-2)*GAP;if(who==='all')orb.x=0;Object.assign(orb,{a:-1.95,e:.42,d:who==='all'?78:18},o&&o.orb);look();ren.setPixelRatio(1);ren.setSize(innerWidth,innerHeight);draw(innerWidth,innerHeight);return ren.domElement.toDataURL('image/png');};
+{const $=i=>document.getElementById(i);
+  if(typeof THREE==='undefined')$('msg').textContent='The 3D library did not load. Check the connection and reload.';
+  else{init();const q=new URLSearchParams(location.search);if(q.has('still')){document.body.className='still';window.ready=true;}else{
+    const size=()=>{ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setSize(innerWidth,innerHeight);};addEventListener('resize',size);size();
+    const fit=()=>{orb.d=st.who==='all'?clamp(74*1.7/(innerWidth/innerHeight),60,190):clamp(24*1.2/(innerWidth/innerHeight),24,52);orb.x=st.who==='all'?0:(TYPES.findIndex(q=>q[0]===st.who)-2)*GAP;};
+    const btn=(box,L,on,go)=>{const B=L.map(([v,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{go(v);up();};$(box).append(b);return[v,b];}),up=()=>B.forEach(([v,b])=>b.setAttribute('aria-pressed',on(v)));up();};
+    btn('mode',[['ruin','New ruin'],['today','As in the game today']],v=>st.mode===v,v=>st.mode=v);
+    btn('who',[['all','All'],...TYPES],v=>st.who===v,v=>{st.who=v;fit();});btn('look',[['snow','Snow'],['dusk','Dusk']],v=>st[v],v=>{st[v]=!st[v];look();});
+    const play=v=>{st.play=v;$('play').textContent=v?'Pause':'Play';};$('play').onclick=()=>{if(!st.play&&st.t>=130)st.t=0;play(!st.play);};$('s').oninput=e=>{st.t=+e.target.value;play(false);};
+    const pt=new Map(),cv=ren.domElement;let pin=0;cv.onpointerdown=e=>{pt.set(e.pointerId,e);cv.setPointerCapture(e.pointerId);pin=0;};cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pin=0;};
+    cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;pt.set(e.pointerId,e);if(pt.size>1){const[a,b]=[...pt.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pin)orb.d=clamp(orb.d*pin/d,8,200);pin=d;return;}orb.a+=(e.clientX-o.clientX)*.006;orb.e=clamp(orb.e+(e.clientY-o.clientY)*.005,.04,1.5);};
+    cv.addEventListener('wheel',e=>{e.preventDefault();orb.d=clamp(orb.d*Math.exp(e.deltaY*.001),8,200);},{passive:false});fit();
+    let last=0;const frame=n=>{const dt=Math.min(.1,(n-last)/1000);last=n;if(st.play){st.t=Math.min(130,st.t+dt*2);if(st.t>=130)play(false);}$('s').value=st.t;$('t').textContent=Math.round(st.t)+' s';draw(innerWidth,innerHeight);requestAnimationFrame(frame);};requestAnimationFrame(frame);}}}
+</script></body></html>
