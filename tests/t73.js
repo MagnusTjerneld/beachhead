@@ -14,14 +14,14 @@ if(mine(0)){B.newGame(9949);const r=B.W.relays[0];ok(r.x>1000&&r.x<1300&&r.y>600
 // 3. BÄVER couples a radio mast in even with enemies left in its zone, the net covers the zone, and the reach stays when the mast is torn down
 if(mine(0)){B.newGame(7341);const G=B.G,W=B.W;G.running=true;for(let i=0;i<20;i++)B.step(.05);
   const ms=G.structs.filter(s=>s.kind==='mast'&&B.inNet(s.x,s.y));let m=null,P=null;
-  for(const s of ms){for(let k=0;k<16&&!P;k++){const a=k/16*Math.PI*2,q={x:s.x+Math.cos(a)*200,y:s.y+Math.sin(a)*200};if(q.x>0&&q.y>0&&q.x<2200&&q.y<2200&&!B.inNet(q.x,q.y))P=q;}if(P){m=s;break;}}
+  for(const s of ms){for(let k=0;k<16&&!P;k++){const a=k/16*Math.PI*2,q={x:s.x+Math.cos(a)*200,y:s.y+Math.sin(a)*200};if(q.x>0&&q.y>0&&q.x<B.GW*B.CELL&&q.y<B.GW*B.CELL&&!B.inNet(q.x,q.y))P=q;}if(P){m=s;break;}}
   ok(!!m,'(a mast in the net with ground beyond the net within 200 m'+(m?' at '+Math.round(m.x)+','+Math.round(m.y):'')+')');
   if(m){const z=W.zid[B.cellIdx(m.x,m.y)];
     const v=B.makeUnit('tank',m.x+20,m.y);G.units.push(v);for(let i=0;i<30;i++)B.step(.05);
     ok(!m.relay,'a VARG beside it does not couple it in');
     const u=B.makeUnit('eng',m.x+15,m.y);G.units.push(u);
     const foes=G.enemies.filter(e=>!e.dead&&W.zid[B.cellIdx(e.x,e.y)]===z).length;
-    let far=null,fd=0;for(let i=0;i<W.zid.length;i++)if(W.zid[i]===z){const c={x:(i%B.GW)*10+5,y:Math.floor(i/B.GW)*10+5},d=Math.hypot(c.x-m.x,c.y-m.y);if(d>fd){fd=d;far=c;}}
+    let far=null,fd=0;for(let i=0;i<W.zid.length;i++)if(W.zid[i]===z){const c={x:(i%B.GW)*B.CELL+B.CELL/2,y:Math.floor(i/B.GW)*B.CELL+B.CELL/2},d=Math.hypot(c.x-m.x,c.y-m.y);if(d>fd){fd=d;far=c;}}
     const farIn0=B.inNet(far.x,far.y);
     B.giveOrder(u,{type:'mast',s:m,post:'def'},false);let t=0;for(;t<40&&!m.relay;t+=.05)B.step(.05);
     ok(m.relay&&B.inNet(P.x,P.y),'with '+foes+' enemies left in its zone BÄVER couples it in ('+t.toFixed(1)+' s) and the net reaches 200 m beyond it');

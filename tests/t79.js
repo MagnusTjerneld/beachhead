@@ -15,6 +15,6 @@ for(;k<200;k++)B.enemyStep(P,C.x,C.y,.1);
 ok(!B.inBirka(P,P.x,P.y),'light armour driving at Birka holds at '+Math.round(Math.hypot(P.x-C.x,P.y-C.y))+' m (edge '+B.birkaR(P)+' m)');
 // secured land for a vehicle: only on the island and near the point
 G.known.fill(1);let far=0,sk=0;
-for(const [x,y] of[[200,200],[2000,200],[200,2000],[2000,2000],[1100,1100]]){const r=B.knownSafe(G.kroks[0],x,y,true,true);if(r&&r.moved){if(Math.hypot(r.x-x,r.y-y)>320)far++;if(B.WORLD.zid[Math.floor(r.y/10)*B.GW+Math.floor(r.x/10)]<0)sk++;}}
+for(const [x,y] of[[200,200],[2000,200],[200,2000],[2000,2000],[1100,1100]]){const r=B.knownSafe(G.kroks[0],x,y,true,true);if(r&&r.moved){if(Math.hypot(r.x-x,r.y-y)>320)far++;if(B.WORLD.zid[Math.floor(r.y/B.CELL)*B.GW+Math.floor(r.x/B.CELL)]<0)sk++;}}
 ok(far===0&&sk===0,'secured drop spots: none far from the point, none off the island');
 done(null,null);

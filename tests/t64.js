@@ -8,7 +8,7 @@ for(const[f,seed]of[['as',1000],['hastsko',1037],['udde',1111]]){
   B.SHAPE_CFG.force=f;B.SHAPE_CFG.rough=1;B.newGame(seed);const G=B.G,W=B.W;G.running=true;
   ok(!!(G.harbor&&W.birkaPath&&W.harborQ),f+': harbour, quay and Birka path exist');if(!G.harbor)continue;
   const P=W.birkaPath,g=W.baseGrid;let wet=true;
-  for(let s=0;s<P.L;s+=10){let i=0;while(i<P.pts.length-2&&P.len[i+1]<s)i++;const a=P.pts[i],b=P.pts[i+1],t=(s-P.len[i])/((P.len[i+1]-P.len[i])||1),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,c=g[Math.floor(y/10)*GW+Math.floor(x/10)];if(c!==DEEP&&c!==SHAL)wet=false;}
+  for(let s=0;s<P.L;s+=10){let i=0;while(i<P.pts.length-2&&P.len[i+1]<s)i++;const a=P.pts[i],b=P.pts[i+1],t=(s-P.len[i])/((P.len[i+1]-P.len[i])||1),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,c=g[Math.floor(y/B.CELL)*GW+Math.floor(x/B.CELL)];if(c!==DEEP&&c!==SHAL)wet=false;}
   ok(wet,f+': the path ('+Math.round(P.L)+' m) runs in water all the way');
   const shoal=((W.decor&&W.decor.shoals)||[]).find(s=>W.nearPath(s.x,s.y,0));ok(!shoal,f+': no shoal on the path');
   const c0={...B.CARRIER},q=W.harborQ,eng=G.units.find(u=>u.kind==='eng'),k=G.kroks[0],e0=loc(eng),p0=loc(k.pad);

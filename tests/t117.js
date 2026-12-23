@@ -11,8 +11,8 @@ const mkE=(k,x,y)=>{const e=B.makeEnemy({id:'E'+k+x+y,kind:k,x,y});e.seen=true;e
 const put=(k,x,y)=>{const u=B.makeUnit(k,x,y);G.units.push(u);return u;};
 // find a slope on land: a high place and a lower one 40 or 70 m off, at least 14 m lower
 let hi=null,lo=null;
-for(let x=40;x<2200-40&&!hi;x+=20)for(let y=40;y<2200-40&&!hi;y+=20){const g=B.groundY(x,y);if(g<5)continue;
-  for(let a=0;a<6.28&&!hi;a+=.5)for(const r of[40,70]){const x2=x+Math.cos(a)*r,y2=y+Math.sin(a)*r;if(x2<10||y2<10||x2>2200-10||y2>2200-10)continue;const g2=B.groundY(x2,y2);if(g2>1&&g-g2>=14){hi={x,y};lo={x:x2,y:y2,r};break;}}}
+for(let x=40;x<B.GW*B.CELL-40&&!hi;x+=20)for(let y=40;y<B.GW*B.CELL-40&&!hi;y+=20){const g=B.groundY(x,y);if(g<5)continue;
+  for(let a=0;a<6.28&&!hi;a+=.5)for(const r of[40,70]){const x2=x+Math.cos(a)*r,y2=y+Math.sin(a)*r;if(x2<10||y2<10||x2>B.GW*B.CELL-10||y2>B.GW*B.CELL-10)continue;const g2=B.groundY(x2,y2);if(g2>1&&g-g2>=14){hi={x,y};lo={x:x2,y:y2,r};break;}}}
 ok(!!hi,'a slope of at least 14 m is found on the island');
 if(hi){
   const dh=B.groundY(hi.x,hi.y)-B.groundY(lo.x,lo.y);console.log('slope '+dh.toFixed(1)+' m over '+lo.r+' m');
@@ -24,7 +24,7 @@ if(hi){
   ok(B.depOK(h,tgt),'a HOK has no limit down');
   // at a distance the same slope direction gives a shallow angle: pick the point 600 m along the line if it is not higher ground
   const ux=(lo.x-hi.x)/lo.r,uy=(lo.y-hi.y)/lo.r,fx=hi.x+ux*600,fy=hi.y+uy*600;
-  if(fx>0&&fy>0&&fx<2200&&fy<2200){const far=mkE('tank',fx,fy);const ang=Math.atan2(B.unitHOf(tk)-B.unitHOf(far),600)*180/Math.PI;
+  if(fx>0&&fy>0&&fx<B.GW*B.CELL&&fy<B.GW*B.CELL){const far=mkE('tank',fx,fy);const ang=Math.atan2(B.unitHOf(tk)-B.unitHOf(far),600)*180/Math.PI;
     ok(B.depOK(tk,far)===(ang<=6),'at 600 m the angle is '+ang.toFixed(1)+' degrees and depOK agrees');}
   // the bonus: the same shot from the height hits more often than from level ground, for both sides
   const rate=(a,t,N)=>{let n=0;for(let i=0;i<N;i++){const b=G.fx.length;B.shoot(a,t,0,.5,a.hitBy?'f':'e','cannon');n+=G.fx.slice(b).filter(f=>f.k==='shot'&&f.hit).length;G.fx.length=0;}return n/N;};

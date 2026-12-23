@@ -9,7 +9,7 @@ for(const f of mine(1)?Object.keys(B.SHAPES):[]){
   for(const seed of seeds){const t0=Date.now();B.newGame(seed);ms+=Date.now()-t0;const G=B.G,W=B.W;
     if(W.valid)valid++;if(W.V.shape.type===f)forms++;zones+=W.V.zones.length;
     // land-only flood from the landing with the barriers open (BÄVER cannot cross water)
-    const g=W.baseGrid,rc=p=>Math.floor(p.y/10)*GW+Math.floor(p.x/10),r=new Uint8Array(g.length),s0=rc(W.landing),st=[s0];r[s0]=1;
+    const g=W.baseGrid,rc=p=>Math.floor(p.y/B.CELL)*GW+Math.floor(p.x/B.CELL),r=new Uint8Array(g.length),s0=rc(W.landing),st=[s0];r[s0]=1;
     while(st.length){const c=st.pop(),x=c%GW,y=(c/GW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GW)continue;const n=ny*GW+nx;if(r[n])continue;const t=g[n];if(t!==LAND&&t!==BEACH)continue;r[n]=1;st.push(n);}}
     if(G.relays.every(p=>r[rc(p)]))reach++;
     const cs=rc(B.CARRIER);if((g[cs]===DEEP||g[cs]===SHAL)&&B.CARRIER.x>=140&&B.CARRIER.y>=140&&B.CARRIER.x<=2060&&B.CARRIER.y<=2060)ship++;

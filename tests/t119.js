@@ -38,7 +38,7 @@ ok(G.relays.some(r=>r.type==='kraft')&&G.relays.some(r=>r.type==='olja'),'the po
   const shut=(x,y)=>!B.passLand(B.cellIdx(x,y));
   ok(big.every(t=>[[0,0],[12,12],[-12,12],[12,-12],[-12,-12]].every(([dx,dy])=>shut(t.x+dx,t.y+dy))),'each big bund is shut to vehicles, not only its middle');
   ok(S.tanks.filter(t=>!t.big).every(t=>shut(t.x,t.y))&&shut(S.pump.x,S.pump.y),'the small groups and the pump house too');
-  ok(G.enemies.every(e=>e.dead||B.W.grid[B.cellIdx(e.x,e.y)]!==5),'no enemy left standing inside a bund');
+  ok(G.enemies.every(e=>e.dead||B.W.grid[B.cellIdx(e.x,e.y)]!==B.WALL),'no enemy left standing inside a bund');
   const o=G.relays.find(q=>q.type==='olja'),L=B.W.landing;ok(!!B.astar(L.x,L.y,o.x,o.y,B.passLand,()=>1),'the depot\'s point can still be reached on land');}
 {const r=G.relays.find(q=>q.type==='kraft'),o=G.relays.find(q=>q.type==='olja'),hq=B.W.harborQ,d=B.W.harbor.dock,dq=Math.min(Math.hypot(o.x-hq.x,o.y-hq.y),Math.hypot(o.x-d.x,o.y-d.y));
   ok(dq>=60&&dq<=220,'the depot lies 60 to 220 m from the quay ('+Math.round(dq)+', 4 nov: by the harbour)');

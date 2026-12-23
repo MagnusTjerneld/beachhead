@@ -25,7 +25,7 @@ ok(/gUv\(vUv\)/.test(out.Aground.f)&&!/uGdC/.test(out.Aground.f)&&/gDetail\(gGd,
 ok(!/normal=normalize\(normal-/.test(out.Bground.f)&&/normal=normalize\(normal-/.test(out.Cground.f)&&/if\(false\)\{/.test(out.Bground.f)&&/if\(true\)\{/.test(out.Cground.f),'only C has relief');
 ok(['ground','road','islet'].every(k=>new Set(['0','A','B','C'].map(v=>out[v+k].u)).size===1&&new Set(['0','A','B','C'].map(v=>out[v+k].key)).size===4),'each variant has its own program, and all have the same uniforms (three.js keeps only the last ones)');
 ok(new Set(['0','A','B','C'].map(v=>out[v+'snowtop'].f+out[v+'snowtop'].key)).size===1,'materials that are not ground do not change');
-ok(!/gRock\(vec3 n3\)\{[^}]*cameraPosition/.test(out.Cislet.f),"the skerries' rock does not use cameraPosition, which a Lambert material never gets");
+ok(['0','A','B','C'].every(v=>!/cameraPosition/.test(out[v+'islet'].f.replace(/\/\*[^]*?\*\//g,'')))&&/viewMatrix\*vec4\(vSWP,1\.0\)/.test(out.Cislet.f),"nothing in the skerries' shader uses cameraPosition, which a Lambert material never gets (issue 330)");
 
 // (c) the detail tiles: at a distance they average out to 1, so the ground keeps its colours
 const T=M.gdTiles();let worst=0,sd=[];for(let l=0;l<5;l++){const n=T.S*T.S,o=l*n*4;for(let z=0;z<3;z++){let a=0;for(let k=0;k<n;k++)a+=T.out[o+k*4+z];worst=Math.max(worst,Math.abs(a/n/127.5-1));}let s=0;for(let k=0;k<n;k++)s+=Math.abs(T.out[o+k*4+1]-127.5);sd.push(s/n);}
