@@ -332,6 +332,7 @@ body.selcam .ru.nocam .rn span::after{content:' ⊘';opacity:.75;font-weight:400
         <button class="btn" id="bDynRes" type="button" aria-pressed="false" title="Sänker 3D-bildens upplösning först när datorn inte hinner med 60 bilder per sekund; däröver får bildtakten sjunka i stället">Dynamisk upplösning av</button>
         <button class="btn" id="bSikt" type="button" title="Hur långt bort dimman tätnar. Kortare sikt ritar färre träd">Siktavstånd: lång</button>
         <button class="btn" id="bSkugg" type="button" title="Skuggornas kvalitet: av, låg, mellan eller hög. Låg och av avlastar grafikkortet; hög ger skarpare kanter nära kameran">Skuggor: mellan</button>
+        <button class="btn" id="bMark" type="button" title="Hur marken ritas. Enkel: som förut. Skarpa kanter: finare färgkarta. Detaljer: gräs, skogsmark, häll, åker och grus får egna fina mönster. Detaljer och relief: solen lyser också på det ojämna. Välj enkel om grafikkortet inte hinner med">Mark: detaljer och relief</button>
         <button class="btn" id="bEfter" type="button" aria-pressed="false" title="Ritar 3D-bilden via en buffert med flyttal: explosioner, eld och nattens ljus får ett sken (bloom) och det ljusaste rundas av. Kostar grafikkortet en del; prova med benchmark">Efterbehandling av</button>
         <button class="btn" id="bBench" type="button" title="Mäter bildtiden på tre öar i dag, skymning, natt och strid (cirka tre minuter). Spelet du har på gång avbryts">Kör benchmark</button>
         <div class="mh">Spel</div>
@@ -482,7 +483,7 @@ body.selcam .ru.nocam .rn span::after{content:' ⊘';opacity:.75;font-weight:400
       <li><span class="em">Tidslinje:</span> när ett parti slutar visar slutskärmen en kort tidslinje med speltid: dina tagna punkter och förluster, och med Fiendens kapten på också hans larm, förstärkningar, motanfall och när ledningen tystnade, även sådant du inte kunde veta under partiet. Högst 15 rader, de viktigaste först, med en rad om resten. Den samlas under partiet, inspelningen behöver inte vara på. Inställningar › Prov… › Tidslinje av tar bort den.</li>
       <li><span class="em">Larmen:</span> med Fiendens kapten på visar slutskärmen hur osedd du var: hur många larm kaptenen slog, hur länge du var oupptäckt innan det första (eller att fienden aldrig upptäckte dig) och hur många poster du slog ut innan deras rapport nådde honom. Minst larm på en vunnen bana är ett eget rekord per ö, uppdrag och doktrin, i Resultat….</li>
       <li><span class="em">Resultat:</span> varje bana du vinner eller förlorar sparas i webbläsaren. Rekordet för ett uppdrag är minst nettoförlust i material och därefter kortast tid, och slutskärmen säger om du slog det. Inställningar › Resultat… visar rekord per uppdrag, bästa per ö, uppdrag och doktrin, och de senaste banorna. Testfall, trailern och benchmarket sparar inget. Varje bana i Resultat… har Spela igen, som startar den med samma ö, uppdrag, doktrin, datum och klockslag, alltså samma fiender på samma platser (striderna har sin slump), och Länk, som kopierar en länk till banan; öppnas länken visar startskärmen Spela banan först.</li>
-      <li><span class="em">Inställningar:</span> menyn Inställningar i översta raden har musik, ljud, livebilder, dynamisk upplösning (av från början; på ritas 3D-bilden i lägre upplösning, ner till hälften, först när datorn inte hinner med 60 bilder per sekund, och går upp igen när det finns marginal. Däröver får bildtakten sjunka i stället. Hjälper en sänkning inte, för att det är processorn som inte hinner, tas den tillbaka), siktavstånd (lång, medel eller kort: kortare sikt drar in diset och ritar färre träd), skuggor (av, låg, mellan eller hög: skuggornas upplösning; mellan från början, låg och av avlastar grafikkortet och ändras direkt), efterbehandling (av från början; på får eld, explosioner och nattens ljus ett sken, och det kostar grafikkortet en del; dynamisk upplösning stänger av skenet så länge den håller upplösningen nere), autopaus, Starta om ön (kräver ett andra klick) och Ny ö, som öppnar en ruta där du väljer öns nummer, fiendens doktrin, datum och klockslaget vid start, eller lämnar dem tomma (Auto) för slump och öns eget datum och klockslag; under fälten står årstiden och när solen går upp och ner. Samma ö med samma doktrin är alltid samma försvar, så du kan anfalla det igen; Spela igen behåller dem, och datum och klockslag. Med Auto väljer fienden doktrin efter ön, och du får veta vilken först när ön är vunnen. Datum och klocka står i översta raden (håll muspekaren över dem för soltiderna) och på sjökortets etikett, klockan också bredvid T+ i kameran; den går en timme på fyra minuter, och +3 h spolar fram. F3 eller § visar och döljer statistikrutan med bildtakt, 3D-last och hur lång tid starten tog, steg för steg (dold från början). Kör benchmark mäter bildtiden på tre öar (cirka tre minuter), Visa trailern spelar trailern, och Spela in testrunda spelar in en runda som en fil att ge till Claude: med inspelningen igång sätter P en kontrollpunkt där du skriver vad som händer och kan rita på en frusen bild av skärmen för att peka ut något, och Spara inspelning (i menyn eller på REC-märket) laddar ner filen. Varje kontrollpunkt sparar hela läget, och Ladda kontrollpunkt… öppnar en inspelning och startar spelet pausat där läget var vid en av dess kontrollpunkter. Glesare skog runt kameran (prov, av som standard, Inställningar › Prov…): träd och buskar mellan kameran och enheten den följer ritas med ett punktmönster, kronorna glesast; bara för ditt öga, sikten räknas som förut. Kameran följer valet (prov, av som standard, Inställningar › Prov…): en enhet du väljer med klick, ram eller wingens siffra tar kamera 1; högerklick i enhetslistan (långt tryck på mobilen) markerar med ⊘ en enhet som inte tar kameran, Shift vid valet låter kameran vara, och en enhet du styr för hand behåller den. Prov… samlar spelets prov och flaggor i en egen ruta: vad var och en gör, om den är på som standard, och Återställ standard. Testfall… startar ett av testplanens lägen: rätt ö, klockslag och enheter, pausat med en rad i loggen om vad du ska pröva; en länk till spelet som slutar på #tf- och testfallets namn lägger det först på titelskärmen. I introfilmen döljer ett klick i bilden logga och knappar, så att filmen kan gå ren i helskärm; nästa klick tar tillbaka dem.</li>
+      <li><span class="em">Inställningar:</span> menyn Inställningar i översta raden har musik, ljud, livebilder, dynamisk upplösning (av från början; på ritas 3D-bilden i lägre upplösning, ner till hälften, först när datorn inte hinner med 60 bilder per sekund, och går upp igen när det finns marginal. Däröver får bildtakten sjunka i stället. Hjälper en sänkning inte, för att det är processorn som inte hinner, tas den tillbaka), siktavstånd (lång, medel eller kort: kortare sikt drar in diset och ritar färre träd), skuggor (av, låg, mellan eller hög: skuggornas upplösning; mellan från början, låg och av avlastar grafikkortet och ändras direkt), mark (hur marken ritas: enkel, skarpa kanter, detaljer eller detaljer och relief, som är på från början; ändras direkt, och enkel är lättast för grafikkortet), efterbehandling (av från början; på får eld, explosioner och nattens ljus ett sken, och det kostar grafikkortet en del; dynamisk upplösning stänger av skenet så länge den håller upplösningen nere), autopaus, Starta om ön (kräver ett andra klick) och Ny ö, som öppnar en ruta där du väljer öns nummer, fiendens doktrin, datum och klockslaget vid start, eller lämnar dem tomma (Auto) för slump och öns eget datum och klockslag; under fälten står årstiden och när solen går upp och ner. Samma ö med samma doktrin är alltid samma försvar, så du kan anfalla det igen; Spela igen behåller dem, och datum och klockslag. Med Auto väljer fienden doktrin efter ön, och du får veta vilken först när ön är vunnen. Datum och klocka står i översta raden (håll muspekaren över dem för soltiderna) och på sjökortets etikett, klockan också bredvid T+ i kameran; den går en timme på fyra minuter, och +3 h spolar fram. F3 eller § visar och döljer statistikrutan med bildtakt, 3D-last och hur lång tid starten tog, steg för steg (dold från början). Kör benchmark mäter bildtiden på tre öar (cirka tre minuter), Visa trailern spelar trailern, och Spela in testrunda spelar in en runda som en fil att ge till Claude: med inspelningen igång sätter P en kontrollpunkt där du skriver vad som händer och kan rita på en frusen bild av skärmen för att peka ut något, och Spara inspelning (i menyn eller på REC-märket) laddar ner filen. Varje kontrollpunkt sparar hela läget, och Ladda kontrollpunkt… öppnar en inspelning och startar spelet pausat där läget var vid en av dess kontrollpunkter. Glesare skog runt kameran (prov, av som standard, Inställningar › Prov…): träd och buskar mellan kameran och enheten den följer ritas med ett punktmönster, kronorna glesast; bara för ditt öga, sikten räknas som förut. Kameran följer valet (prov, av som standard, Inställningar › Prov…): en enhet du väljer med klick, ram eller wingens siffra tar kamera 1; högerklick i enhetslistan (långt tryck på mobilen) markerar med ⊘ en enhet som inte tar kameran, Shift vid valet låter kameran vara, och en enhet du styr för hand behåller den. Prov… samlar spelets prov och flaggor i en egen ruta: vad var och en gör, om den är på som standard, och Återställ standard. Testfall… startar ett av testplanens lägen: rätt ö, klockslag och enheter, pausat med en rad i loggen om vad du ska pröva; en länk till spelet som slutar på #tf- och testfallets namn lägger det först på titelskärmen. I introfilmen döljer ett klick i bilden logga och knappar, så att filmen kan gå ren i helskärm; nästa klick tar tillbaka dem.</li>
       <li><span class="em">Uppdragsbeskrivning:</span> när en ny ö börjar, efter den inledande flygningen, visas en order i militär stil: läge, uppgift och begränsningar, skriven ur uppdraget och öns fakta. Den säger inget om fiendens försvar utöver det uppdraget själv gör känt. Spelet står pausat tills du trycker Börja, och Uppdragsbeskrivning i Inställningar visar den igen.</li>
       <li><span class="em">Autopaus:</span> valet Autopaus under Inställningar (av från början) pausar spelet när någon annan enhet än den du kör, eller en tagen punkt, upptäcker en ny fiende. Loggen säger vad och var, med knappar för att visa enheten och fortsätta; mellanslag fortsätter också. Flera kontakter i rad ger en paus, och de första sekunderna efter att du fortsatt pausar den inte igen.</li>
       <li><span class="em">Anropsnummer:</span> varje egen enhet har ett anropsnummer: en bokstav för slaget och två siffror, V för VARG, H för HÖK, X för GETING, G för GÄDDA, B för BÄVER, M för MUS och K för KROK, så att den första VARG:en är V01. En ny enhet får det lägsta lediga numret, så en ersättare för en förlorad enhet tar dess nummer. Numret står på enhetens skrov (VARG:s torn, GÄDDA:s för, HÖK:s fenor, KROK:s stjärt, BÄVER:s och GETING:s sidor, MUS:s akter), i panelerna som "VARG V01" och på sjökortet som "V01".</li>
@@ -10327,14 +10328,16 @@ function buildStatic(){
   const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(pos,3));tg.setAttribute('color',new THREE.BufferAttribute(col,3));tg.setIndex(new THREE.BufferAttribute(idx,1));tg.computeVertexNormals();
   /* the ground as a colour map over the island (decided 18 okt, markdetalj): 1024 texels, about 2.1 m each, sharp when magnified.
      Each texel takes the height at the texel, and the class and the marks from the nearest vertex of a lookup point moved by noise
-     up to 5.5 m, so the borders are sharp and ragged instead of a 7.5 m blend */
-  let tmat;{const N=1024,data=new Uint8Array(N*N*4);
+     up to 5.5 m, so the borders are sharp and ragged instead of a 7.5 m blend. How it is drawn is a setting (GROUND, issue 326) */
+  const gndPass=(N,data,wd)=>{
     for(let tj=0;tj<N;tj++)for(let ti=0;ti<N;ti++){const x=(ti+.5)*WW/N,y=(tj+.5)*WH/N,e=heightAt(x,y);
       const wx=x+(vnoise(x/14,y/14,W.seed+71)-.5)*11+(vnoise(x/3,y/3,W.seed+73)-.5)*3,wy=y+(vnoise(x/14,y/14,W.seed+72)-.5)*11+(vnoise(x/3,y/3,W.seed+74)-.5)*3;
-      const vi=clamp(Math.round(wx/WW*SX),0,SX),vj=clamp(Math.round(wy/WH*SY),0,SY),k=vj*nx+vi;
-      const c=terCol(wx,wy,e,W.vcls[k],k,0,0,true),o=(tj*N+ti)*4;/* the moved point for the marks too: the fields were 10 m squares */
-      data[o]=clamp(c[0],0,1)*255;data[o+1]=clamp(c[1],0,1)*255;data[o+2]=clamp(c[2],0,1)*255;data[o+3]=255;}
-    const tx=new THREE.DataTexture(data,N,N,THREE.RGBAFormat);tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.anisotropy=4;tx.needsUpdate=true;
+      const vi=clamp(Math.round(wx/WW*SX),0,SX),vj=clamp(Math.round(wy/WH*SY),0,SY),k=vj*nx+vi,o=(tj*N+ti)*4;
+      if(wd)gdWeights(wd,o,W,wx,wy,e,W.vcls[k],k);if(!data)continue;
+      const c=terCol(wx,wy,e,W.vcls[k],k,0,0,true);/* the moved point for the marks too: the fields were 10 m squares */
+      data[o]=clamp(c[0],0,1)*255;data[o+1]=clamp(c[1],0,1)*255;data[o+2]=clamp(c[2],0,1)*255;data[o+3]=255;}};
+  let tmat;{const N=GMAP_N,k=GROUND.now(),data=new Uint8Array(N*N*4),wd=GD_ON(k)?new Uint8Array(N*N*4):null;gndPass(N,data,wd);
+    const tx=gndTex(data,N,k==='0');if(R3.gnd)gndDrop(R3.gnd);R3.gnd={W,pass:gndPass,base:tx,big:null};if(wd)gdInit(W,wd);
     const uv=new Float32Array(nx*ny*2);for(let k=0;k<nx*ny;k++){uv[k*2]=pos[k*3]/WW;uv[k*2+1]=pos[k*3+2]/WH;}tg.setAttribute('uv',new THREE.BufferAttribute(uv,2));
     tx.flipY=false;tmat=new THREE.MeshPhongMaterial({map:tx,shininess:0,specular:0x000000});}
   const terrain=new THREE.Mesh(tg,seasonMat(tmat,'ground'));st.add(terrain);R3.terrain=terrain;
@@ -10610,7 +10613,7 @@ const SEASU={uSnow:{value:0},uGrass:{value:0},uBrown:{value:0},uLeaf:{value:1},u
    The hash has no sine, so the stones stay put far out on the map and on phones (the sea's noise, 24 okt) */
 const ROAD_GLSL=`float rH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
   float rN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rH(i),rH(i+vec2(1,0)),f.x),mix(rH(i+vec2(0,1)),rH(i+vec2(1,1)),f.x),f.y);}
-  float rdSnow=1.0;
+  float rdSnow=1.0,rdEdge=0.0;
   float roadStones(vec2 p,float sc,float occ,float amp){vec2 cp=p*sc,ci=floor(cp),cf=fract(cp)-(vec2(rH(ci+17.3),rH(ci+41.7))*.5+.25);
     float an=rH(ci+3.3)*6.283,cs=cos(an),sn=sin(an);vec2 q=vec2(cs*cf.x-sn*cf.y,sn*cf.x+cs*cf.y);q.x*=1.0+rH(ci+8.1)*.9;
     float r=.1+.28*rH(ci+5.1),dd=length(q),sd=(1.0-smoothstep(r*.55,r,dd))*step(1.0-occ,rH(ci+9.7));
@@ -10633,15 +10636,152 @@ const ROAD_GLSL=`float rH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx
     c=mix(c,g*.95,cr*lane*smoothstep(.3,.55,rN(p*.45)));
     /* tufts of the verge reaching in */
     c=mix(c,g,smoothstep(.62,.8,rN(p*1.6+7.0))*smoothstep(core-1.1,core,d)*.8);
-    rdSnow=1.0-edge*(.15+.35*tr);
+    rdSnow=1.0-edge*(.15+.35*tr);rdEdge=edge;
     return mix(g,c,edge);}`;
 /* the noise of snow, ice and the ground's detail hashes without a sine, like the sea's (wHash): a sine of large numbers is wrong on many
    phone GPUs, and the ice's edge and the snow's patches came out as squares on a phone (issue 69, Magnus 24 okt); the pattern is a
    different draw of the same kind on a computer */
 const NOISE_GLSL=`float sHash(vec2 p){vec3 p3=fract(vec3(p.xyx)*0.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
   float sNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sHash(i),sHash(i+vec2(1,0)),f.x),mix(sHash(i+vec2(0,1)),sHash(i+vec2(1,1)),f.x),f.y);}`;
+
+/* how the ground is drawn (issue 326, Magnus 23 Dec: C, with every variant kept so that he can change in the game): 0 as before, A a finer colour
+   map with sharp ragged borders, B sharp borders and fine detail textures, C as B with relief in the sun. B and C need WebGL2, and so does
+   A's lookup: without it the ground is drawn as before. ?mark= in the address wins over the saved choice */
+const GROUND={k:'C',t:{'0':'enkel',A:'skarpa kanter',B:'detaljer',C:'detaljer och relief'},now(){return R3&&R3.renderer&&!R3.renderer.capabilities.isWebGL2?'0':GROUND.k;}};
+{let v=BOOTQ.get('mark');if(v==null)try{v=localStorage.getItem('bh.mark');}catch(_){}if(v!=null&&Object.prototype.hasOwnProperty.call(GROUND.t,v))GROUND.k=v;}
+const GD_ON=k=>k==='B'||k==='C',GMAP_N=1024,GMAP_A=2048;
+function gndTex(data,N,near){const t=new THREE.DataTexture(data,N,N,THREE.RGBAFormat);t.magFilter=near?THREE.NearestFilter:THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.flipY=false;t.needsUpdate=true;return t;}
+function gndDrop(g){g.base.dispose();if(g.big)g.big.dispose();}
+/* a new choice on the island at hand: the textures it needs are made and the others leave the card, and the ground's materials compile anew */
+function gndApply(){const g=R3&&R3.gnd;if(!g)return;const k=GROUND.now(),near=k==='0'?THREE.NearestFilter:THREE.LinearFilter;
+  if(k==='A'&&!g.big){const d=new Uint8Array(GMAP_A*GMAP_A*4);g.pass(GMAP_A,d,null);g.big=gndTex(d,GMAP_A,false);}
+  if(g.base.magFilter!==near){g.base.magFilter=near;g.base.needsUpdate=true;}
+  if(GD_ON(k)){if(GDU.W!==g.W){const wd=new Uint8Array(GMAP_N*GMAP_N*4);g.pass(GMAP_N,null,wd);gdInit(g.W,wd);}}
+  else for(const u of['uGdW','uGdA','uGdC','uGdN'])if(GDU[u].value)GDU[u].value.dispose();/* off the card; the data stays for the next time */
+  R3.scene.traverse(o=>{const m=o.material;if(!m||!m.userData||!m.userData.gnd)return;if(m.map)m.map=k==='A'?g.big:g.base;m.needsUpdate=true;});
+  if(k!=='A'&&g.big){g.big.dispose();g.big=null;}}
+/* the ground's colour map, sampled by hand (texture examples 23 dec): the lookup is moved by up to about a texel of noise and the
+   blend between texels narrowed, so a border close up is ragged and fairly sharp on every card. Both fade out as a texel nears a
+   pixel. (With NearestFilter and anisotropy 4 the look differed between cards: ANGLE on Direct3D filters it linearly, a 2 m blur) */
+const GMAP_GLSL=N=>`vec2 gUv(vec2 uv){vec2 p=uv*${WW.toFixed(1)},t=uv*${N.toFixed(1)};float px=max(length(dFdx(t)),length(dFdy(t))),k=1.0-smoothstep(.25,.9,px);
+    if(k<=0.0)return uv;t+=k*${(N/WW).toFixed(4)}*(vec2(sNoise(p*.9),sNoise(p*.9+31.7))*${N<1500?'1.7':'1.1'}+vec2(sNoise(p*3.1+7.3),sNoise(p*3.1+53.1))*.6-${N<1500?'1.15':'.85'});
+    vec2 i=floor(t-.5),f=fract(t-.5);f=mix(f,smoothstep(${N<1500?'.33,.67':'.22,.78'},f),k);return(i+.5+f)/${N.toFixed(1)};}`;
+/* ---- detail textures for the ground, made in code at load (texture examples 23 dec): five tiles of 512 texels, 1 cm or so each:
+   0 grass, 1 forest floor, 2 granite, 3 field, 4 sand and gravel. RGB multiplies the colour map (128 is unchanged; every tile's mean is
+   brought to exactly that, so at a distance, where the mipmaps average the tile, the ground keeps today's colours), alpha is the height.
+   With relief a second array holds the height's slope. gdWeights says how much of each kind lies on a texel of the map */
+const GDU={uGdW:{value:null},uGdA:{value:null},uGdC:{value:null},uGdN:{value:null}};Object.defineProperty(GDU,'W',{value:null,writable:true});/* the island the weights belong to; not a uniform */
+function gdWeights(d,o,W,x,y,e,t,k){let g=0,f=0,r=0,a=0;
+  if(t<=SHAL){}
+  else if(t===BEACH)r=1-clamp((90-Math.hypot(x-W.landing.x,y-W.landing.y))/35,0,1);
+  else if(t===ROCK)r=1;
+  else{const ci=cellIdx(x,y),mk=W.mark?W.mark[ci]:0,sk=W.skog?W.skog[ci]:0;if(mk===M_AKER)a=1;else if(mk===M_HAGE)g=1;else if(mk===M_HALL){r=.68;g=.32;}else if(sk===2)f=1;else if(sk===1){f=.5;g=.5;}else g=1;
+    const sh=clamp((3.6-e)/1.8,0,1)*clamp((Math.hypot(x-W.landing.x,y-W.landing.y)-55)/35,0,1);g*=1-sh;f*=1-sh;a*=1-sh;r+=(1-r)*sh;}
+  if(W.hall&&W.hall[k]&&e>0){r=1;g=f=a=0;}
+  else if(W.ridgeV&&W.ridgeV[k]&&e>0){if(W.ridgeV[k]===2){g=1;r=f=a=0;}else if(t!==ROCK){f=.55;g=.45;r=a=0;}}
+  d[o]=g*255;d[o+1]=f*255;d[o+2]=r*255;d[o+3]=a*255;}
+function gdTiles(){const S=512,M=S-1,R=rng(20261223),out=new Uint8Array(S*S*4*5),nrm=new Uint8Array(S*S*2*5);
+  const tab=new Float32Array(4096);for(let i=0;i<4096;i++)tab[i]=R();
+  /* noise that repeats with the tile: n cells across it */
+  const pn=(x,y,n,s)=>{const X=x/S*n,Y=y/S*n,i=Math.floor(X),j=Math.floor(Y);let u=X-i,v=Y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const h=(a,b)=>tab[((((a%n)+n)%n)*73+(((b%n)+n)%n)*179+s*37)&4095];
+    const a=h(i,j),b=h(i+1,j),c=h(i,j+1),d=h(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};
+  let H,C;const put=(x,y,h,r,g,b)=>{const k=(y&M)*S+(x&M);if(h<=H[k])return;H[k]=h;C[k*3]=r;C[k*3+1]=g;C[k*3+2]=b;};
+  /* a blade, needle or straw: from (x,y) along a, tapering, rising from h0 to h1 */
+  const blade=(x,y,a,len,w,h0,h1,r,g,b,bend)=>{const n=Math.ceil(len);for(let i=0;i<n;i++){const t=i/n,q=a+(bend||0)*t,c=Math.cos(q),s=Math.sin(q);x+=c;y+=s;const ww=w*(1-t*.75),h=h0+(h1-h0)*t,sh=.86+.24*t;
+      for(let u=-ww/2;u<=ww/2;u+=.7)put(Math.round(x-s*u),Math.round(y+c*u),h,r*sh,g*sh,b*sh);}};
+  /* a stone, a leaf or a cushion: an oval dome, its colour a little lighter on top */
+  const dome=(x,y,rx,ry,a,h0,h1,r,g,b,flat,rag)=>{const c=Math.cos(a),s=Math.sin(a),m=Math.ceil(Math.max(rx,ry));for(let j=-m;j<=m;j++)for(let i=-m;i<=m;i++){const u=(i*c+j*s)/rx,v=(-i*s+j*c)/ry,d=u*u+v*v+(rag?(pn((x+i+S)&M,(y+j+S)&M,56,60)-.5)*rag*2:0);if(d>=1)continue;
+      const z=Math.pow(Math.min(1,1-d),flat||.5),sh=.8+.28*z;put(Math.round(x+i),Math.round(y+j),h0+(h1-h0)*z,r*sh,g*sh,b*sh);}};
+  const base=f=>{for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=y*S+x,q=f(x,y);H[k]=q[0];C[k*3]=q[1];C[k*3+1]=q[2];C[k*3+2]=q[3];}};
+  const relief=[.045,.045,.05,.045,.02],size=[5.5,6.5,8,6,3.6];/* metres of height at 1, and the tile's side */
+  const L=[
+  ()=>{/* grass: tufts of broad blades leaning out from their middle, some straw, darker between */
+    base((x,y)=>{const n=pn(x,y,7,1)*.6+pn(x,y,19,2)*.4,t=.84+n*.14;return[n*.25,t,t,t*.95];});
+    for(let i=0;i<1500;i++){const x=R()*S,y=R()*S,n=pn(x,y,7,1),v=pn(x,y,5,3),nb=6+Math.floor(R()*5),sz=.75+n*.75,t0=.9+n*.14+(R()-.5)*.12;
+      for(let j=0;j<nb;j++){const a=j/nb*TAU+R()*.8,dry=R()<.02+.07*v,t=t0*(.92+R()*.18);blade(x,y,a,(9+R()*13)*sz,3.4,.2+n*.2,.45+n*.35+R()*.2,dry?t*1.18:t*(.96+v*.08),dry?t*1.08:t,dry?t*1.08:t*.93,(R()-.5)*1.2);}}},
+  ()=>{/* forest floor: needle litter, moss cushions, sprigs, twigs and a few cones */
+    base((x,y)=>{const n=pn(x,y,9,11)*.5+pn(x,y,40,12)*.5,t=.78+n*.24;return[n*.16,t*1.045,t*.965,t*.985];});
+    for(let i=0;i<9000;i++){const t=.75+R()*.55;blade(R()*S,R()*S,R()*TAU,4+R()*7,1.3,.1+R()*.12,.12+R()*.14,t*1.14,t*.94,t*.96,0);}
+    for(let i=0;i<230;i++){const x=R()*S,y=R()*S;if(pn(x,y,4,13)<.45)continue;const r=7+R()*17,t=.86+R()*.2;dome(x,y,r,r*(.7+R()*.3),R()*TAU,.05,.4+R()*.25,t*.985,t*1.0,t*.93,.5,.55);}
+    /* the moss is not smooth: fine tips over it */
+    for(let k=0;k<S*S;k++)if(C[k*3+1]>C[k*3]){const v=tab[(k*31+(k>>9)*57)&4095],q=.88+v*.24;C[k*3]*=q;C[k*3+1]*=q;C[k*3+2]*=q;H[k]+=(v-.5)*.05;}
+    for(let i=0;i<950;i++){const x=R()*S,y=R()*S;if(pn(x,y,5,14)<.5)continue;const t=.82+R()*.3;for(let j=0;j<5;j++){const a=R()*TAU,d=2+R()*5;dome(x+Math.cos(a)*d,y+Math.sin(a)*d,3.1,1.9,a,.45,.6+R()*.2,t*.96,t*1.005,t*.94);}}
+    for(let i=0;i<46;i++){const t=.7+R()*.5;blade(R()*S,R()*S,R()*TAU,22+R()*50,2.4,.45,.5,t*1.12,t*.95,t*1.05,(R()-.5)*.9);}
+    for(let i=0;i<60;i++)dome(R()*S,R()*S,3.6,2.4,R()*TAU,.3,.55,.92,.74,.78);},
+  ()=>{/* granite: slabs parted by joints in two directions that come and go, the grain of its crystals and round lichens */
+    const joint=(x,y,q,s2)=>{q+=(pn(x,y,4,s2)-.5)*.2+(pn(x,y,22,s2+1)-.5)*.05;const d=Math.abs(q-Math.round(q)),on=clamp((pn(x,y,4,s2+2)-.42)*5,0,1);return[clamp(1-d*S/2.3/(1+on*.9),0,1)*on,Math.round(q)];};
+    base((x,y)=>{const u=joint(x,y,(x+2*y)/S,21),v=joint(x,y,(2*x-y)/S,24),cr=Math.max(u[0],v[0]*.8),n=pn(x,y,8,26)*.6+pn(x,y,30,27)*.4,g=tab[(x*131+y*977+((x*y)&63))&4095],gr=pn(x,y,170,28);
+      const t=(.93+(n-.5)*.17+(g-.5)*.08+(gr-.5)*.12)*(1-cr*.42),pk=gr>.72?.05:0;return[clamp(.55+(n-.5)*.35+(gr-.5)*.05-cr*.5,0,1),t*(1.01+pk),t,t*(.99-pk*.3)];});
+    /* lichens: thin round crusts, pale grey-green and a few dark, with an uneven rim */
+    for(let i=0;i<260;i++){const x=R()*S,y=R()*S;if(pn(x,y,4,29)<.5)continue;const r=1.5+R()*R()*10,dk=R()<.3,sd=Math.floor(R()*90);
+      for(let j=-16;j<=16;j++)for(let q=-16;q<=16;q++){const d=Math.hypot(q,j),X=Math.round(x+q),Y=Math.round(y+j),rr=r*(.45+1.1*pn(X&M,Y&M,48,30+sd));if(d>rr)continue;const k=(Y&M)*S+(X&M),m=clamp((rr-d)/1.5,0,1)*(.55+.5*pn(X&M,Y&M,128,31)),c=dk?[.76,.77,.78]:[1.06,1.1,1.02];for(let z=0;z<3;z++)C[k*3+z]+=(c[z]-C[k*3+z])*m*.75;}}},
+  ()=>{/* field: hay ley in drilled rows, half a metre between the broad ones, thin places with bare soil */
+    const rows=12,rw=S/rows;base((x,y)=>{const n=pn(x,y,8,41)*.5+pn(x,y,32,42)*.5,q=(y+(pn(x,y,3,43)-.5)*10)/rw,d=Math.abs(q-Math.round(q))*2,t=.87+n*.16-d*.05;return[n*.14+(1-d)*.12,t*1.02,t*.98,t*.98];});
+    for(let i=0;i<11500;i++){const x=R()*S,row=Math.floor(R()*rows),y0=row*rw,n=pn(x,y0,8,41);if(R()>.45+n*.8)continue;const y=y0+(R()+R()-1)*rw*.36-(pn(x,y0,3,43)-.5)*10,t=.9+R()*.2,s=R()<.3;
+      blade(x,y,(R()<.5?0:PI)+(R()-.5)*1.7,7+R()*9,2.1,.24,.5+R()*.35*(.5+n),s?t*1.12:t,s?t*1.07:t*1.01,s?t*1.03:t*.9,(R()-.5)*.7);}},
+  ()=>{/* sand and gravel: soft ripples, grains, and pebbles in several sizes */
+    base((x,y)=>{const n=pn(x,y,6,51)*.6+pn(x,y,20,52)*.4,q=(y+pn(x,y,4,53)*60+pn(x,y,14,54)*10)/S*14,rp=.5+.5*Math.sin(q*TAU),g=tab[(x*57+y*641)&4095],t=.92+n*.1+(g-.5)*.12+rp*.04;return[.12+n*.14+rp*.1+g*.03,t,t*.99,t*.97];});
+    for(let i=0;i<900;i++){const x=R()*S,y=R()*S;if(pn(x,y,5,55)<R()*.9)continue;const r=1.3+R()*R()*R()*9,t=.72+R()*.5,w=R()*.08;dome(x,y,r,r*(.6+R()*.35),R()*TAU,.12,.25+r*.07,t*(1+w),t,t*(1-w*.6),.45);}}];
+  for(let l=0;l<5;l++){H=new Float32Array(S*S);C=new Float32Array(S*S*3);L[l]();
+    const m=[0,0,0];for(let k=0;k<S*S;k++)for(let z=0;z<3;z++)m[z]+=C[k*3+z];const o=l*S*S*4;let hm=0;for(let k=0;k<S*S;k++)hm+=H[k];hm/=S*S;
+    for(let k=0;k<S*S;k++){let q=[0,1,2].map(z=>C[k*3+z]*S*S/m[z]);if(l===1){const g=(q[0]+q[1]+q[2])/3;q=q.map(v=>1+(g-1)*.8+(v-g)*.4);}/* the moss glowed beside the needles */for(let z=0;z<3;z++)out[o+k*4+z]=clamp(q[z]*127.5,0,255);out[o+k*4+3]=clamp((H[k]-hm+.5)*255,0,255);}
+    {const f=relief[l]/(size[l]/S)/2/1.5*127.5,q=l*S*S*2,h=(x,y)=>H[(y&M)*S+(x&M)];for(let y=0;y<S;y++)for(let x=0;x<S;x++){const k=y*S+x;nrm[q+k*2]=clamp(127.5+(h(x+1,y-1)+2*h(x+1,y)+h(x+1,y+1)-h(x-1,y-1)-2*h(x-1,y)-h(x-1,y+1))/4*f,0,255);nrm[q+k*2+1]=clamp(127.5+(h(x-1,y+1)+2*h(x,y+1)+h(x+1,y+1)-h(x-1,y-1)-2*h(x,y-1)-h(x+1,y-1))/4*f,0,255);}}}
+  return{S,out,nrm};}
+/* each field's own direction for its rows: the fields' cells (10 m) are grouped into connected fields, and each takes an angle from its place,
+   spread two cells outwards so that the ragged border is covered */
+function gdRows(W){const d=new Uint8Array(GW*GH),seen=new Uint8Array(GW*GH),M=W.mark;if(!M)return d;
+  for(let c=0;c<GW*GH;c++){if(M[c]!==M_AKER||seen[c])continue;const q=[c],a=1+Math.floor(hash2(c%GW,(c/GW)|0,326)*254);seen[c]=1;
+    while(q.length){const i=q.pop(),x=i%GW,y=(i/GW)|0;d[i]=a;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+u,Y=y+v;if(X<0||Y<0||X>=GW||Y>=GH)continue;const j=Y*GW+X;if(M[j]===M_AKER&&!seen[j]){seen[j]=1;q.push(j);}}}}
+  for(let r=0;r<2;r++){const e=d.slice();for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=y*GW+x;if(!e[i])d[i]=e[i-1]||e[i+1]||e[i-GW]||e[i+GW];}}
+  return d;}
+function gdInit(W,wd){for(const u of['uGdW','uGdA'])if(GDU[u].value)GDU[u].value.dispose();GDU.W=W;
+  GDU.uGdW.value=gndTex(wd,GMAP_N,false);GDU.uGdW.value.anisotropy=1;
+  {const r=gdRows(W),d=new Uint8Array(GW*GH*4);for(let i=0;i<GW*GH;i++)d[i*4]=r[i];const t=new THREE.DataTexture(d,GW,GH,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.flipY=false;t.needsUpdate=true;GDU.uGdA.value=t;}
+  if(!GDU.uGdC.value){const T=gdTiles(),arr=(d,f,i)=>{const t=new THREE.DataTexture2DArray(d,T.S,T.S,5);t.format=f;t.internalFormat=i;t.type=THREE.UnsignedByteType;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t;};
+    GDU.uGdC.value=arr(T.out,THREE.RGBAFormat,'RGBA8');GDU.uGdN.value=arr(T.nrm,THREE.RGFormat,'RG8');}}
+const GD_GLSL=relief=>`
+  precision highp sampler2DArray;
+  uniform sampler2D uGdW,uGdA;uniform sampler2DArray uGdC,uGdN;
+  float gH=.5,gK=0.0,gTip=0.0;vec3 gSlope=vec3(0.0);
+  /* one layer at p metres: two copies of the tile shifted by hashes that change from patch to patch, so the tile never lines up with
+     itself; the taller of the two wins in the seam. The mip level comes from the unshifted place (dx, dy) */
+  void gLay(float L,float size,vec2 p,vec2 dx,vec2 dy,out vec4 c,out vec2 n){p/=size;dx/=size;dy/=size;
+    float k=(sNoise(p*.47+L*9.1)*.7+sNoise(p*1.9+L*5.3)*.3)*(L>1.5&&L<2.5?6.0:9.0),i=floor(k),f=k-i;
+    vec2 oa=vec2(sHash(vec2(i,L+.5)),sHash(vec2(L+7.5,i))),ob=vec2(sHash(vec2(i+1.0,L+.5)),sHash(vec2(L+7.5,i+1.0)));
+    if(L>2.5&&L<3.5){oa.y=floor(oa.y*12.0)/12.0;ob.y=floor(ob.y*12.0)/12.0;}/* the field's rows stay in line */
+    vec4 a=f<.8?textureGrad(uGdC,vec3(p+oa,L),dx,dy):vec4(0.0),b=f>.2?textureGrad(uGdC,vec3(p+ob,L),dx,dy):vec4(0.0);
+    float m=f<=.2?0.0:f>=.8?1.0:smoothstep(.2,.8,clamp(f+(b.a-a.a)*.6,.2,.8));c=mix(a,b,m);
+    float rf=L>2.5&&L<3.5?(1.0-smoothstep(.016,.036,max(length(dx),length(dy))))*(1.0-.88*uSnow):1.0;c=mix(vec4(.5),c,rf);/* the field's rows fade out before they are a few pixels apart (moire), and under snow, where they looked like corduroy */
+    n=vec2(0.0);if(${relief}){float sb=1.0+uSnow*9.0;dx*=sb;dy*=sb;/* under snow only the broad shapes show */vec2 na=m<1.0?textureGrad(uGdN,vec3(p+oa,L),dx,dy).xy:vec2(.5),nb=m>0.0?textureGrad(uGdN,vec3(p+ob,L),dx,dy).xy:vec2(.5);n=(mix(na,nb,m)*2.0-1.0)*1.5*rf;}}
+  /* rd: how much of the place is the road's gravel */
+  vec3 gDetail(vec2 guv,float rd){float dist=length(vSWP-cameraPosition);gK=1.0-smoothstep(140.0,300.0,dist);if(gK<=.003)return vec3(1.0);
+    vec4 w=textureGrad(uGdW,guv,dFdx(vUv),dFdy(vUv))*(1.0-rd);float ws=max(0.0,1.0-dot(w,vec4(1.0)));
+    vec3 dX=dFdx(vSWP),dY=dFdy(vSWP),n3=normalize(vSWN);vec4 c=vec4(0.0),q;vec2 s;vec3 sl=vec3(0.0);float tot=0.0,b,top=0.0;
+    vec4 cs[5];vec3 ss[5];float bs[5];
+    #define GLAY(I,W,SZ) bs[I]=0.0;if(W>.03){gLay(float(I),SZ,vSWP.xz,dX.xz,dY.xz,q,s);cs[I]=q;ss[I]=vec3(s.x,0.0,s.y);bs[I]=W+q.a*.55*min(1.0,W*5.0);top=max(top,bs[I]);}
+    GLAY(0,w.r,5.5)
+    GLAY(1,w.g,6.5)
+    /* the field in its own direction */
+    bs[3]=0.0;if(w.a>.03){float an=texture2D(uGdA,vUv).r*3.14159,cs3=cos(an),sn3=sin(an);mat2 rt=mat2(cs3,-sn3,sn3,cs3);
+      gLay(3.0,6.0,rt*vSWP.xz,rt*dX.xz,rt*dY.xz,q,s);s=s*rt;cs[3]=q;ss[3]=vec3(s.x,0.0,s.y);bs[3]=w.a+q.a*.55*min(1.0,w.a*5.0);top=max(top,bs[3]);}
+    GLAY(4,ws,3.6)
+    /* bare rock on a steep face is laid from the side, or the pattern would stretch down the cliff */
+    bs[2]=0.0;if(w.b>.03){vec3 q3=vec3(0.0);if(n3.y>.62){gLay(2.0,8.0,vSWP.xz,dX.xz,dY.xz,q,s);q3=vec3(s.x,0.0,s.y);}
+      else if(abs(n3.x)>abs(n3.z)){gLay(2.0,8.0,vSWP.zy,dX.zy,dY.zy,q,s);q3=vec3(0.0,s.y,s.x);}else{gLay(2.0,8.0,vSWP.xy,dX.xy,dY.xy,q,s);q3=vec3(s.x,s.y,0.0);}
+      cs[2]=q;ss[2]=q3;bs[2]=w.b+q.a*.55*min(1.0,w.b*5.0);top=max(top,bs[2]);}
+    for(int i=0;i<5;i++)if(bs[i]>0.0){b=max(0.0,bs[i]-top+.22);c+=cs[i]*b;sl+=ss[i]*b;tot+=b;}
+    if(tot<=0.0)return vec3(1.0);c/=tot;gH=c.a;gSlope=sl/tot*gK;gTip=smoothstep(.62,.9,gH)*(1.0-w.b-ws)*.5*(1.0-.8*uSnow)*gK;
+    return mix(vec3(1.0),c.rgb*2.0,gK);}
+`;
+/* the islets and skerries: the granite tile alone, laid from above or from the side, in their own rock's colour */
+const GD_ROCK=GDG=>GDG.slice(0,GDG.indexOf('/* rd: how much'))+`
+  /* the distance through viewMatrix: three.js sends no cameraPosition to a Lambert material */
+  vec3 gRock(vec3 n3){float k=1.0-smoothstep(140.0,300.0,length((viewMatrix*vec4(vSWP,1.0)).xyz));if(k<=.003)return vec3(1.0);vec3 dX=dFdx(vSWP),dY=dFdy(vSWP);vec4 q;vec2 s;
+    if(abs(n3.y)>.62)gLay(2.0,8.0,vSWP.xz,dX.xz,dY.xz,q,s);else if(abs(n3.x)>abs(n3.z))gLay(2.0,8.0,vSWP.zy,dX.zy,dY.zy,q,s);else gLay(2.0,8.0,vSWP.xy,dX.xy,dY.xy,q,s);
+    return mix(vec3(1.0),q.rgb*2.0,k);}
+`;
 const SEAS_GLSL=`uniform float uSnow,uGrass,uBrown,uLeaf,uYoung,uAutumn;varying vec3 vSWP,vSWN;varying float vSLY;`+NOISE_GLSL+`\nfloat mdN(vec2 p){p+=vec2(sNoise(p*.41+3.1),sNoise(p*.41+7.7))*1.7-.85;vec2 q=mat2(.8,-.6,.6,.8)*p*1.13+11.0;float a=sNoise(p),b=sNoise(q);return clamp((a+b-1.0)*1.4+.5,0.0,1.0);}`;
-function seasonShader(sh,kind){Object.assign(sh.uniforms,SEASU);
+function seasonShader(sh,kind,map){Object.assign(sh.uniforms,SEASU);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+SEAS_GLSL).replace('#include <begin_vertex>',`#include <begin_vertex>
     vSLY=position.y;
     ${kind==='birch'?'transformed*=mix(.45,1.0,uLeaf);':''}
@@ -10664,14 +10804,14 @@ function seasonShader(sh,kind){Object.assign(sh.uniforms,SEASU);
       c=mix(c,vec3(.62,.62,.57),lic*.32*fd);c=mix(c,vec3(.8,.64,.36),clamp(yl*.5*0.35,0.0,.9));float sw=smoothstep(.45,.62,mdN(vSWP.xz/3.0+71.0))*(1.0-smoothstep(.1,.7,hgt));
       c=mix(c,mix(vec3(.24,.23,.2),vec3(.33,.37,.18),sw),blk*.35);
       if(hgt<-.1){float wd=smoothstep(.42,.6,mdN(vSWP.xz/7.0+91.0))*(1.0-smoothstep(-.8,-.1,hgt))*smoothstep(-6.0,-4.0,hgt);c=mix(c,vec3(.24,.32,.13),wd*.7);}
-      diffuseColor.rgb=c;}{vec3 c=diffuseColor.rgb;float gr=clamp((c.g-max(c.r,c.b))*10.0,0.0,1.0);
+      diffuseColor.rgb=c;}/*detail*/{vec3 c=diffuseColor.rgb;float gr=clamp((c.g-max(c.r,c.b))*10.0,0.0,1.0);
       c=mix(c,mix(vec3(.7,.62,.38),vec3(.5,.42,.31),uBrown)*(.6+.8*c.g),gr*uGrass);
       /* snow lies down to the water line, on the moderate slopes of the shore too (18 okt, Magnus: the black lichen band along the
          water stayed bare and read as a dark band in winter) */
       vec3 n3=normalize(vSWN);float lvl=max(smoothstep(.72,.9,n3.y),smoothstep(.35,.6,n3.y)*(1.0-smoothstep(1.0,2.5,vSWP.y))),nz=sNoise(vSWP.xz/22.0)*.6+sNoise(vSWP.xz/5.0)*.4;
       /* and a little under it, where the shallowest water is drawn almost clear: the ground there showed as a dark edge between the
          snow and the ice (18 okt) */
-      float v=uSnow*1.15-n3.z*.35+(nz-.5)*.6,sm=smoothstep(.5,.62,v)*lvl*smoothstep(-.45,-.2,vSWP.y)/*road*/;
+      float v=uSnow*1.15-n3.z*.35+(nz-.5)*.6/*hollows*/,sm=smoothstep(.5,.62,v)*lvl*smoothstep(-.45,-.2,vSWP.y)/*road*/;/*tips*/
       diffuseColor.rgb=mix(c,vec3(.93,.95,.98),sm);}
       {float uw=(1.0-smoothstep(-4.2,-.3,vSWP.y))*.85;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.15,.22),uw);}/* under the surface everything goes over into the sea's dark by about 3 m, the visibility: the undersides of cliffs and shoals showed through with a sharp lower edge (18 okt) */`,
     /* snow on top of stones and on the islets, on the faces turned up (18 okt, Magnus: they stayed bare in winter) */
@@ -10710,8 +10850,22 @@ function seasonShader(sh,kind){Object.assign(sh.uniforms,SEASU);
       float ln=smoothstep(.58,.7,mdN(vSWP.xz/2.0+7.0-vSWP.y*.3))*.35;g=mix(g,vec3(.46,.46,.42),ln);/* toned down (prov 19 okt, Magnus: too much like camouflage) */diffuseColor.rgb=g*lum;}`+F.ground.split('diffuseColor.rgb=c;}')[0].replace('vec3 n3=normalize(vSWN);','vec3 n3=normalize(cross(dFdx(vSWP),dFdy(vSWP)));n3*=sign(n3.y+1e-4);')+'diffuseColor.rgb=c;}'+F.snowtop;
   /* the gravel road as the ground, but its snow packed and the wheel tracks showing through (roadCol sets rdSnow) */
   F.road=F.ground.replace('/*road*/','*rdSnow');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SEAS_GLSL).replace('#include <color_fragment>',(kind==='birch'?'':'#include <color_fragment>\n')+F[kind]);}
-function seasonMat(m,kind,tag){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev(sh,r);seasonShader(sh,kind);};m.customProgramCacheKey=()=>'season-'+kind+(tag||'');return m;}
+  /* the setting for the ground (GROUND, issue 326): A looks its finer colour map up with sharp borders, B and C also lay the detail textures on
+     the ground, the road's gravel and the islets' rock, before the season's colours; where snow is thin it lies in the hollows first, and
+     tufts stick up through it */
+  const GK=kind==='ground'||kind==='road'||kind==='islet'?GROUND.now():'0',GD=GD_ON(GK)&&map,FS=(a,b)=>{sh.fragmentShader=sh.fragmentShader.replace(a,()=>b);};
+  /* the detail's uniforms for every variant, used or not: three.js keeps each variant's program per material but only the last compiled
+     one's uniforms, so C after 'enkel' would draw without its textures */
+  if(kind==='ground'||kind==='road'||kind==='islet')Object.assign(sh.uniforms,GDU);
+  if(GD){F[kind]=F[kind].replace('/*detail*/',kind==='road'?'diffuseColor.rgb*=gDetail(gGd,rdEdge);':'diffuseColor.rgb*=gDetail(gGd,0.0);').replace('/*hollows*/','+(.5-gH)*.45*gK').replace('/*tips*/','sm*=1.0-gTip;')
+      .replace('vec3(.93,.95,.98),sm);','vec3(.93,.95,.98)*(1.0+(gH-.5)*.07*gK),sm);gSlope*=1.0-sm*.35;');
+    FS('#include <map_fragment>','vec2 gGd=gUv(vUv);diffuseColor*=textureGrad(map,gGd,dFdx(vUv),dFdy(vUv));');FS('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+GD_GLSL(GK==='C'));
+    if(GK==='C')FS('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal-(viewMatrix*vec4(gSlope,0.0)).xyz);');}
+  else if(GD_ON(GK)){FS('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+GD_ROCK(GD_GLSL(false)));F[kind]=F[kind].replace('diffuseColor.rgb=g*lum;','diffuseColor.rgb=g*lum*gRock(normalize(cross(dFdx(vSWP),dFdy(vSWP))));');}
+  else if(GK==='A'&&map)FS('#include <map_fragment>','diffuseColor*=textureGrad(map,gUv(vUv),dFdx(vUv),dFdy(vUv));');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SEAS_GLSL+(map&&GK!=='0'?GMAP_GLSL(GK==='A'?GMAP_A:GMAP_N):'')).replace('#include <color_fragment>',(kind==='birch'?'':'#include <color_fragment>\n')+F[kind]);}
+function seasonMat(m,kind,tag){const prev=m.onBeforeCompile,g=kind==='ground'||kind==='road'||kind==='islet';if(g)m.userData.gnd=true;/* follows the setting for the ground */
+  m.onBeforeCompile=(sh,r)=>{if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev(sh,r);seasonShader(sh,kind,!!m.map);};m.customProgramCacheKey=()=>'season-'+kind+(tag||'')+(g?'-'+GROUND.now():'');return m;}
 /* the season's values into the uniforms and the water's ice, once per date */
 function seasonApply(doy){const S=seasonAt(doy);R3.season=S;R3.seasonDoy=doy;
   /* the units' hulls follow the season (issue 112): a new tone drops their models, and the next frame builds them anew */
@@ -12022,6 +12176,10 @@ $('bEfter').addEventListener('click',()=>{setEfter(!EFTER.on);say(null,EFTER.on?
 function applyShadow(){if(!R3||PHOTO)return;const sh=R3.sun.shadow,n=SHAD_N[SHAD.k];R3.sun.castShadow=n>0;if(n>0&&sh.mapSize.x!==n){sh.mapSize.set(n,n);if(sh.map){sh.map.dispose();sh.map=null;}}}
 function setSkugg(k){SHAD.k=k;try{localStorage.setItem('bh.skugg',k);}catch(_){}$('bSkugg').textContent='Skuggor: '+SHAD_T[k];applyShadow();}
 $('bSkugg').addEventListener('click',()=>{const o=['av','lag','mellan','hog'],k=o[(o.indexOf(SHAD.k)+1)%4];setSkugg(k);say(null,'Skuggor '+SHAD_T[k]+'.');});
+/* how the ground is drawn (issue 326): enkel, A, B and C in turn, on the island at hand */
+function setMark(k){GROUND.k=k;try{localStorage.setItem('bh.mark',k);}catch(_){}showMark();gndApply();}
+function showMark(){$('bMark').textContent='Mark: '+GROUND.t[GROUND.k];}
+$('bMark').addEventListener('click',()=>{const o=['0','A','B','C'];setMark(o[(o.indexOf(GROUND.k)+1)%4]);say(null,GROUND.now()===GROUND.k?'Mark: '+GROUND.t[GROUND.k]+'.':'Mark: grafikkortet klarar bara den enkla.');});showMark();
 setSkugg(SHAD.k);
 function setSikt(k){SIKT.k=k;try{localStorage.setItem('bh.sikt',k);}catch(_){}$('bSikt').textContent='Siktavstånd: '+SIKT_N[k];}
 $('bSikt').addEventListener('click',()=>{const o=['lang','medel','kort'],k=o[(o.indexOf(SIKT.k)+1)%3];setSikt(k);say(null,'Siktavstånd '+SIKT_N[k]+'.');});
@@ -14084,7 +14242,7 @@ function benchDone(){BENCH.on=false;BENCH.label='';BENCH.v=null;Math.random=BENC
     const meta=r=>(r.label?'etikett '+r.label+'  ':'')+r.date+'\ngrafik '+r.gpu+'\nskärm '+r.screen;
     /* issue 320: the card's time per pass, mean ms a frame */
     const passT=r=>r.rows.some(x=>x.pass&&x.pass.scene!=null)?'\n\nGPU PER PASS (ms per bildruta, medel)\n'+'scenario'.padEnd(26)+GPUP.L.map(l=>pad(l,8)).join('')+'\n'+r.rows.map(x=>x.name.padEnd(26)+GPUP.L.map(l=>pad(x.pass&&x.pass[l]!=null?f(x.pass[l],2):'-',8)).join('')).join('\n'):'';
-    BENCH.el._csv='BENCHMARK Uppdrag Arkipelag\nsiktavstånd '+SIKT_N[SIKT.k]+'  skuggor '+(R3&&R3.renderer.shadowMap.enabled&&R3.sun.castShadow?SHAD_T[SHAD.k]:'av')+'  efterbehandling '+(EFTER.on?((EFTER.bloom?'bloom ':'')+['','knee','aces'][EFTER.tm]+(EFTER.grade?' grade':'')).trim():'av')+'\nwebbläsare '+navigator.userAgent+
+    BENCH.el._csv='BENCHMARK Uppdrag Arkipelag\nsiktavstånd '+SIKT_N[SIKT.k]+'  skuggor '+(R3&&R3.renderer.shadowMap.enabled&&R3.sun.castShadow?SHAD_T[SHAD.k]:'av')+'  mark '+GROUND.t[GROUND.now()]+'  efterbehandling '+(EFTER.on?((EFTER.bloom?'bloom ':'')+['','knee','aces'][EFTER.tm]+(EFTER.grade?' grade':'')).trim():'av')+'\nwebbläsare '+navigator.userAgent+
       '\n\nDENNA KÖRNING  '+meta(run)+'\n'+tab(run)+passT(run)+(BENCH.long.length?'\n\nLÅNGA BILDRUTOR (över 40 ms, med förra bildrutans delar)\nscenario;sekund;gap_ms;sim;sjokort;3d;ljud;hud;nya_program;effekter\n'+BENCH.long.map(x=>[x.name,x.t,x.gap,...x.ph,x.prog,x.fx].join(';')).join('\n'):'\n\nLÅNGA BILDRUTOR inga över 40 ms')+'\n\nBASLINJE  '+(base?meta(base)+'\n'+tab(base):'(den här körningen är baslinjen)');
     BENCH.el.children[1].textContent=head+'\n'+lines.join('\n')+sum+passT(run)+(base?'':'\n(den här körningen är nu baslinjen)');BENCH.el._run=run;console.log(head+'\n'+lines.join('\n')+sum);};
   if(!BENCH.el){const el=document.createElement('div');el.id='benchOut';el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100;background:rgba(14,20,26,.96);color:#d8e2e6;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;border:1px solid rgba(160,190,200,.45);border-radius:8px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;';
