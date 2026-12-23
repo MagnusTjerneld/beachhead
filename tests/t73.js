@@ -2,7 +2,7 @@
 // harbour; the point R1 stands in the station's yard; a radio mast becomes a relay that widens the net (20 okt: as soon as BÄVER gets to
 // it, its whole zone and 250 m round it; with the radar station taken the masts are torn down like any building)
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const SHARD=(process.env.SHARD||'0/1').split('/').map(Number),mine=k=>k%SHARD[1]===SHARD[0];/* run.js runs this test in parts (issue 181) */const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();const SHARD=(process.env.SHARD||'0/1').split('/').map(Number),mine=k=>k%SHARD[1]===SHARD[0];/* run.js runs this test in parts (issue 181) */
 // 1. R1 and the harbour, over a run of islands
 {let bad=0,inYard=0,yards=0,n=0;const ex=[];
   for(let s=3000;s<3030;s++){if(!mine(s))continue;B.newGame(s);const W=B.W,z=W.zones,V=W.V;n++;if(z.r1z===z.hz||(V.r1Harb!=null&&V.r1Harb<300)){bad++;ex.push(s);}
@@ -21,7 +21,7 @@ if(mine(0)){B.newGame(7341);const G=B.G,W=B.W;G.running=true;for(let i=0;i<20;i+
     ok(!m.relay,'a VARG beside it does not couple it in');
     const u=B.makeUnit('eng',m.x+15,m.y);G.units.push(u);
     const foes=G.enemies.filter(e=>!e.dead&&W.zid[B.cellIdx(e.x,e.y)]===z).length;
-    let far=null,fd=0;for(let i=0;i<W.zid.length;i++)if(W.zid[i]===z){const c={x:(i%220)*10+5,y:Math.floor(i/220)*10+5},d=Math.hypot(c.x-m.x,c.y-m.y);if(d>fd){fd=d;far=c;}}
+    let far=null,fd=0;for(let i=0;i<W.zid.length;i++)if(W.zid[i]===z){const c={x:(i%B.GW)*10+5,y:Math.floor(i/B.GW)*10+5},d=Math.hypot(c.x-m.x,c.y-m.y);if(d>fd){fd=d;far=c;}}
     const farIn0=B.inNet(far.x,far.y);
     B.giveOrder(u,{type:'mast',s:m,post:'def'},false);let t=0;for(;t<40&&!m.relay;t+=.05)B.step(.05);
     ok(m.relay&&B.inNet(P.x,P.y),'with '+foes+' enemies left in its zone BÄVER couples it in ('+t.toFixed(1)+' s) and the net reaches 200 m beyond it');
@@ -30,4 +30,4 @@ if(mine(0)){B.newGame(7341);const G=B.G,W=B.W;G.running=true;for(let i=0;i<20;i+
 // 4. with the radar station taken the masts are of no more use: a click with BÄVER tears one down
 if(mine(0)){B.newGame(7341);const G=B.G;G.running=true;const m=G.structs.find(s=>s.kind==='mast'&&!s.dead);ok(B.mastFree(m),'before R2 a mast can be coupled in');
   G.netAll=true;ok(!B.mastFree(m),'with R2 taken it cannot, and BÄVER tears it down like any building');}
-console.log(fail?fail+' FAILED':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' FAILED');

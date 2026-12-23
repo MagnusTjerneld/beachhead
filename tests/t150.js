@@ -5,7 +5,7 @@
 //  4. issue 162: every radio mast can be reached from Birka alone through the chain of masts.
 //  5. issue 200: the harbour does not stand against a cliff.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const PI=Math.PI,near=(a,b,e)=>Math.abs(a-b)<=(e==null?1e-6:e);
 
 // ---- 1. the lean from four corners
@@ -61,13 +61,23 @@ const PI=Math.PI,near=(a,b,e)=>Math.abs(a-b)<=(e==null?1e-6:e);
   ok(t0!==null&&t1!==null&&Math.abs((t1-t0)-B.AA_SETUP)<.15,'the setting up took '+(t1-t0).toFixed(2)+' s of the '+B.AA_SETUP+' s and ends with the truck ready');
   ok(!fired,'it fired nothing while it set up');}
 
-// ---- 3. the radar mast's stays stand on land (the "radio mast" at the quay of issue 158 is R2, the radar station)
-{const LV=[64,128],K=.75,DR=[1,.9,1.1,.8,1.2,.7,.6],DA=[0,.12,-.12,.24,-.24,.36,-.36],T3=2*PI/3;let islands=0,bad=[],moved=0;
-  for(const seed of[4787,1490,1518,2547,3410,6795,7968,9052,2024,3019]){B.newGame(seed);const W=B.WORLD,r=B.G.relays.find(q=>q.type==='radar'),wet=(x,y)=>B.heightAt(x,y)<.5;islands++;if(W.r2dry)moved++;
-    const spot=(p,k,h)=>{let bst=1e9;for(const dr of DR)for(const da of DA){const a=p+k*T3+da,R=h*K*dr,c=(wet(r.x+Math.cos(a)*R,r.y+Math.sin(a)*R)?4:0)+Math.abs(da)*.5+Math.abs(dr-1)*.5;if(c<bst)bst=c;}return bst;};
-    let best=9;for(let k=0;k<36;k++){const p=k*T3/36;let n=0;for(let q=0;q<3;q++)for(const h of LV)if(spot(p,q,h)>=4)n++;best=Math.min(best,n);}
-    if(best>0)bad.push(seed+':'+best);}
-  ok(bad.length===0,'no stay anchor of the radar mast stands in water on '+islands+' islands ('+moved+' had the station moved off the shore'+(bad.length?'; wet: '+bad.join(' '):'')+')');}
+// ---- 3. the radar mast's stays stand on land (the "radio mast" at the quay of issue 158 is R2, the radar station). Issue 210 (code review 19 dec):
+// the anchors are the ones mkRadar itself puts down (userData.stays, built with the game's own model code through tests/lib.js), with the game's
+// RADAR_STAY, and a turn with every anchor dry beats one with an anchor in the sea however many dry ones stand under trees
+{const S=B.RADAR_STAY,T3=2*PI/3,rel=(x,y)=>Math.atan2(y,x),
+    wet=(x,y)=>Math.abs(rel(x,y))<.75&&Math.hypot(x,y)>50,/* the sea in a sector to the east beyond 50 m */
+    tree=(x,y)=>![0,T3,-T3].some(c=>Math.abs(Math.atan2(Math.sin(rel(x,y)-c),Math.cos(rel(x,y)-c)))<.02);/* trees everywhere but three narrow clear lines */
+  const wetOf=r=>r.A.filter(s=>wet(s.ax,s.az)).length,w0=S.wet;
+  S.wet=4;const old=B.radarStays(0,0,wet,tree);S.wet=w0;const now=B.radarStays(0,0,wet,tree);
+  ok(old.A.length===6&&wetOf(old)>0,'with water at 4 against 1 under the trees, as before, the turn puts '+wetOf(old)+' anchor in the sea where the dry ones stand under trees');
+  ok(now.A.length===6&&wetOf(now)===0,'with water at RADAR_STAY.wet = '+S.wet+' every anchor stands dry ('+now.A.filter(s=>tree(s.ax,s.az)).length+' under trees)');}
+{const THREE=require('three'),M=require('./lib.js').models(THREE,'mkRadar,newGame,heightAt,getG:()=>G,getW:()=>WORLD');delete global.document;/* no chart picture for the islands built here: lib.js's canvas takes it since issue 306, but it costs half a minute over these islands */
+  const lampMat=new THREE.MeshLambertMaterial(),winMat=new THREE.MeshLambertMaterial();M.setR3({lampMat,winMat});
+  let islands=0,bad=[],moved=0,n=0;
+  for(const seed of[4787,1490,1518,2547,3410,6795,7968,9052,2024,3019]){M.newGame(seed);const r=M.getG().relays.find(q=>q.type==='radar');islands++;if(M.getW().r2dry)moved++;
+    const g=new THREE.Group();M.mkRadar(g,r);const st=g.userData.stays||[];n+=st.length;const w=st.filter(a=>M.heightAt(a.x,a.y)<.5).length;
+    if(st.length!==6||w)bad.push(seed+':'+(st.length!==6?st.length+' stays':w+' wet'));}
+  ok(n===islands*6&&bad.length===0,'mkRadar puts all six anchors on land on '+islands+' islands ('+moved+' had the station moved off the shore'+(bad.length?'; wet: '+bad.join(' '):'')+')');}
 
 // ---- 4. every radio mast can be reached from Birka alone through the chain (issue 162)
 {const reach=G=>{G.netAll=false;G.masts=[];for(const r of G.relays)r.captured=false;const left=G.structs.filter(s=>s.kind==='mast');
@@ -85,4 +95,4 @@ const PI=Math.PI,near=(a,b,e)=>Math.abs(a-b)<=(e==null?1e-6:e);
   ok(res.every(([sd,r])=>r.e<=Wl.h+.6),'the ground within '+Wl.li[Wl.li.length-1]+' m of the quay and '+Wl.past[Wl.past.length-1]+' m past its ends is at most '+Wl.h+' m on 3410, 1684, 8604, 40300 and 2024 ('+res.map(([sd,r])=>sd+': '+r.e.toFixed(1)).join(', ')+'; before 16.3, 17.5, 19.5, 11.7, 4.9)');
   ok(res.every(([,r])=>r.valid!==false),'and all five islands are still valid worlds');}
 
-console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' failed');

@@ -1,7 +1,7 @@
 // KROK's legs (Magnus 21 okt): folded in flight, down before a pickup, before setting down and at service. Follows a lift of a VARG
 // on the beach, setting it down 250 to 400 m away, a pile carried home and a trip home for repair, and reads what the legs want
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(2024);const G=B.G;G.running=true;for(const e of G.enemies)e.dead=true;G.known.fill(1);
 const k=G.kroks[0],L=B.W.landing,u=B.makeUnit('tank',L.x,L.y);G.units.push(u);
 const d=()=>Math.hypot(u.x-k.x,u.y-k.y);
@@ -33,4 +33,4 @@ k.carry=null;k.state='idle';k.hp=k.maxhp*.6;
 let up=null,home=null;for(let t=0;t<200&&home==null;t+=.25){B.step(.25);const r=Math.hypot(k.pad.x-k.x,k.pad.y-k.y),w=B.krokLegsWant(k);if(r>B.KROK_LEGS_R+20&&up==null)up=w;if(r<10)home=w;}
 ok(up!==1,'damaged, far from Birka: legs up');
 ok(home===1,'at its spot for repair: legs down');
-console.log(fail?'FAIL '+fail:'all ok');process.exit(fail?1:0);
+done('all ok',n=>'FAIL '+n);

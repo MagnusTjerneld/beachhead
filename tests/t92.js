@@ -3,7 +3,7 @@
 // portal, and the mission fails when its time is out. Birka's way to the harbour goes round its reach, and an attack on it ends when it
 // falls silent (Magnus 29 okt)
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const G=()=>B.G,until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;B.step(.05);}return !!f();};
 const start=()=>{for(let sd=1012;sd<1200;sd++){B.newGame(sd,null,{uppdrag:'kust'});if(G().mission==='kust'&&B.W.harbor&&B.W.birkaPath)return sd;}return null;};
 const sd=start();ok(sd!=null,'an island takes the battery (ö '+sd+')');
@@ -28,4 +28,4 @@ const sea=e=>{for(let d=150;d<=260;d+=10)for(let a=-1;a<=1;a+=.1){const x=e.x+Ma
   ok(R.length>2&&near>e.seaRange+40,'Birka plans her way to the harbour round its reach ('+Math.round(near)+' m at the nearest, '+R.length+' poses)');
   ok(until(()=>G().harbor.docked,600),'and berths in the harbour');}
 {start();const g=G();g.running=true;g.time=1801;B.checkWin();ok(g.over&&g.failed,'it fails when the time is out');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

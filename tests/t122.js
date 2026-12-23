@@ -2,11 +2,11 @@
 // (as fast as the move code drives on it) and the straightening of the search's way keeps a bend of road that the chord across the ground does
 // not beat in cost; before, the chord was taken whenever it was passable.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const fs=require('fs'),h=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');
 ok(/const ROAD_V=1\.4;/.test(h)&&(h.match(/sp\*=ROAD_V/g)||[]).length===2&&/1\/ROAD_V;/.test(h),'speed on road and cost of road share ROAD_V');
 B.newGame(1264);const G=B.G,W=B.WORLD,GW=B.GW;G.known.fill(1);G.knownV++;G.enemies=[];
-const CELL=10,LAND=3;
+const {CELL,LAND}=B;
 const flat=()=>{for(let gy=20;gy<80;gy++)for(let gx=20;gx<90;gx++){const i=gy*GW+gx;W.grid[i]=LAND;if(W.baseGrid)W.baseGrid[i]=LAND;W.road[i]=0;}};
 const road=pts=>{for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/3);for(let j=0;j<=n;j++){const x=a.x+(b.x-a.x)*j/n,y=a.y+(b.y-a.y)*j/n;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)W.road[B.cellIdx(x+dx*CELL,y+dy*CELL)]=1;}}};
 // time along a polyline at the move code's rule: road x ROAD_V, sampled each 2 m
@@ -37,4 +37,4 @@ B.newGame(2547);{const G2=B.G,W2=B.WORLD;G2.known.fill(1);G2.knownV++;let n=0,sl
     const tt=(pts)=>{let t=0,x=a.x,y=a.y;for(const q of pts){const L=Math.hypot(q.x-x,q.y-y),m=Math.max(1,Math.ceil(L/2));for(let j=0;j<m;j++){const c=B.cellIdx(x+(q.x-x)*(j+.5)/m,y+(q.y-y)*(j+.5)/m);t+=(L/m)/(SPD*(W2.road[c]?1.4:1));}x=q.x;y=q.y;}return t;};
     const d=tt(p)-tt([b]);if(d>1.5)slower++;if(d<-1.5)gain++;}
   ok(n>=20&&slower===0,'on island 2547 no sampled way is slower than its straight line ('+n+' pairs, '+gain+' faster, '+slower+' slower)');}
-console.log(fail?'\n'+fail+' FEL':'\nalla ok');process.exit(fail?1:0);
+done('\nalla ok',n=>'\n'+n+' FEL');

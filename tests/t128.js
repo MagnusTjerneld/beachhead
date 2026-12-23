@@ -2,8 +2,8 @@
 // an order's way for VARG; the text for a pile near an air defence names it; KROK waiting with a vehicle that wanted secured land sets it down
 // once the vehicle is put on Offensiv; GADDA pressed to Birka's side gets clear and round her without a new order.
 global.performance={now:()=>0};
-let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
-require('./g2.js');const B=globalThis.__BH;
+const {ok,done}=require('./lib.js').head();
+require('./lib.js').game();const B=globalThis.__BH;
 const fresh=seed=>{B.newGame(seed);const G=B.G;G.running=true;for(let i=0;i<20;i++)B.step(.05);return G;};
 const last=G=>(G.log||[])[0]||{text:''};
 /* ---- the masts ---- */
@@ -37,4 +37,4 @@ const last=G=>(G.log||[])[0]||{text:''};
   const far=B.shipPos(-400,0);B.giveOrder(g,{type:'move',x:far[0],y:far[1],post:'off'},false);
   let still=0,worst=0,clear=-1;for(let i=0;i<20*25&&clear<0;i++){B.step(.05);if((g.v||0)<1){still+=.05;worst=Math.max(worst,still);}else still=0;const L=B.shipLocal(g.x,g.y);if(L.lat<-30)clear=i/20;}
   ok(clear>=0&&clear<20,'GADDA beside Birka gets round to her other side ('+(clear<0?'not in 25 s':clear.toFixed(1)+' s')+')');ok(worst<5,'without standing still more than 5 s ('+worst.toFixed(1)+' s)');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

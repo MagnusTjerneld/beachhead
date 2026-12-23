@@ -29,6 +29,11 @@ jobs:
       - name: Alla snabba tester (tests/run.js bygger g2.js och kör dem parallellt)
         working-directory: tests
         run: RUN_N=$(nproc) node run.js
+      - name: Enhetsgalleriet går att bygga ur spelets kod och skriptet är giltigt (issue 295)
+        run: |
+          python3 proto/mkgalleri.py "$RUNNER_TEMP/galleri.html"
+          node -e "const s=require('fs').readFileSync(process.env.RUNNER_TEMP+'/galleri.html','utf8');const m=[...s.matchAll(/<script>([\s\S]*?)<\/script>/g)];if(!m.length)throw new Error('no inline script');require('fs').writeFileSync(process.env.RUNNER_TEMP+'/galleri.js',m.map(x=>x[1]).join('\n'))"
+          node --check "$RUNNER_TEMP/galleri.js"
 
   deploy:
     needs: test

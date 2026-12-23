@@ -3,7 +3,7 @@
 // TURRET.backSee m; the chart draws the cone of a spotted bunker; the damage factors front, side and rear for tank and light, BJÖRN unchanged;
 // over a sample of islands every bunker has its face and the cones at each point cover the way in but not the whole circle.
 global.performance={now:()=>Date.now()};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const PI=Math.PI,ang=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
 ok(B.TURRET.on===true&&Math.abs(B.TURRET.arc-PI/2)<1e-9&&B.TURRET.backSee===60,'TURRET: on, 90 degrees, 60 m behind');
 ok(B.ARMOR.on===true&&B.ARMOR.tank.front===.6&&B.ARMOR.tank.side===1&&B.ARMOR.tank.rear===1.5&&B.ARMOR.light.front===.8&&B.ARMOR.light.rear===1.3,'ARMOR: the values of the order');
@@ -26,6 +26,7 @@ ok(Math.abs(B.TURRET.turn-30*PI/180)<1e-9,'TURRET.turn: 30 degrees a second (Mag
 put(at(e.face+PI,B.TURRET.backSee-10));calm();tick(20);
 ok(e.tgtU!==g&&!!e.alert&&ang(e.aim,e.face)>.2,'behind it at '+(B.TURRET.backSee-10)+' m (inside backSee) it does not fire at once but starts to turn');
 tick(140);ok(ang(e.aim,Math.atan2(g.y-e.y,g.x-e.x))<.05&&B.inCone(e,g),'after a turn at 30 degrees a second its gun is on it and its cone, which followed the gun, holds it (too close below it to fire: depOK)');
+ok(B.ENEMY_SHARE.on,'shared sight is on (issue 301: it no longer turns a bunker, so the edge is tested with it)');
 calm();put(at(e.face+PI/4+.1,100));e.tgtU=null;e.cd=0;tick(40);
 ok(e.tgtU!==g,'just past the edge of the cone (45 degrees plus) no target');
 put(at(e.face+PI/4-.05,100));e.tgtU=null;e.cd=0;tick(40);
@@ -46,7 +47,7 @@ B.TURRET.on=true;
 /* the chart: the cone for a spotted bunker only */
 const src=require('fs').readFileSync(require('path').join(__dirname,'..','index.html'),'utf8').split(String.fromCharCode(13)).join('');/* a Windows checkout has CRLF */
 const i0=src.indexOf('// enemies\n  for(const e of G.enemies){'),dr=src.slice(i0,i0+5000);
-ok(i0>0&&/if\(!e\.seen\|\|e\.dead\)continue;/.test(dr.slice(0,200))&&/else if\(e\.kind==='turret'\)\{[^]*?const tc=turrCone\(e\);if\(tc\)\{[^]*?ctx\.arc\(x,y,e\.range,tc\.a0,tc\.a1\)/.test(dr),'the map draws a bunker only when it is spotted, and as a cone');
+ok(i0>0&&/if\(!e\.seen\|\|e\.dead&&!deadHid\(e\)\)continue;/.test(dr.slice(0,200))/* issue 256: a dead one we do not know of is drawn as last seen */&&/else if\(e\.kind==='turret'\)\{[^]*?const tc=turrCone\(e\);if\(tc\)\{[^]*?ctx\.arc\(x,y,e\.range,tc\.a0,tc\.a1\)/.test(dr),'the map draws a bunker only when it is spotted, and as a cone');
 ok(B.turrCone(e)===e.cone&&B.turrCone({kind:'tank',cone:e.cone})===null,'turrCone: a bunker with a cone; nothing else');
 /* ---- the armour ---- */
 const T={kind:'tank',x:0,y:0,hd:0,hp:160,maxhp:160},Lt={kind:'light',x:0,y:0,hd:0,hp:60,maxhp:60},side=(t,a)=>B.armorF(t,{x:Math.cos(a)*100,y:Math.sin(a)*100});
@@ -80,5 +81,7 @@ for(const sd of seeds){B.newGame(sd);const W=B.W,L=W.landing,bs=W.enemies.filter
     let unc=false;for(let k=0;k<72;k++)if(!cov(k/72*2*PI))unc=true;if(!unc){full++;console.log("  full",sd,p.id,mine.map(b=>b.id+":"+(b.face*180/PI).toFixed(0)+"@"+Math.hypot(b.x-p.x,b.y-p.y).toFixed(0)).join(" "));}}}
 ok(nb>0&&badFace===0,nb+' bunkers on '+seeds.length+' islands, all with a face and a 90 degree cone ('+badFace+' without; '+seaB+' coast bunkers facing the sea)');
 ok(np>0&&infartIn===np,'the way in of every point with bunkers lies in some cone, '+B.BUNK_AIM+' m out along it ('+infartIn+' of '+np+'); 40 m out: '+nearOut[40]+', 120 m out: '+nearOut[120]);
-ok(full===0,'no point has bunkers that cover the whole circle ('+full+' of '+np+')');
-console.log(fail?'FAILED':'all ok');process.exit(fail?1:0);
+/* issue 212: the bunkers set to cover a barrier, a minefield or a gap face it and are no longer ranked with the point's own; on 1185 the
+   command post's six own bunkers (the fortress ring) then close the circle, so one point may */
+ok(full<=1,'at most one point has bunkers that cover the whole circle ('+full+' of '+np+')');
+done('all ok','FAILED');

@@ -1,0 +1,905 @@
+{
+ "1-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/209",
+  "num": 209,
+  "title": "validWorld: kontrollerna \"Birkas väg över land\" och \"Birka kan inte lägga till vid kajen\" kan inte slå till sedan 23 okt",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "1-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/210",
+  "num": 210,
+  "title": "Radarmastens stag: flytten prövar en annan regel än den mkRadar väljer stagen med",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "1-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/211",
+  "num": 211,
+  "title": "Hamnens väggkontroll: när ingen plats är ren väljs inte den lägsta väggen, som kommentaren säger",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "2-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/212",
+  "num": 212,
+  "title": "Bunkrarna som ska bevaka spärrar, minfält och öppna pass vänder gluggen åt fel håll",
+  "sev": "hög",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "2-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/213",
+  "num": 213,
+  "title": "Patrullerna tar fästningens reserv från vraket",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "2-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/214",
+  "num": 214,
+  "title": "En annan doktrin ställer fiender i byggnader och hus",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "2-4": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/215",
+  "num": 215,
+  "title": "Patrullgeneratorn: filtret på rörliga enheter verkar aldrig, och spaningsposten får fordonslängd",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "2-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/216",
+  "num": 216,
+  "title": "Många öar får färre patruller än PATROL.n[0], några ingen",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "question"
+  ]
+ },
+ "2-6": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/217",
+  "num": 217,
+  "title": "Mastplaceringen räknar R1 och hamnen som källor, kedjan efteråt gör det inte",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "2-7": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/218",
+  "num": 218,
+  "title": "W.plan stämmer inte med det som till sist ställs ut",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "3-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/219",
+  "num": 219,
+  "title": "Spela igen, Börja om och laddning av Färjeläget startar Strömmen",
+  "sev": "hög",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "3-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/220",
+  "num": 220,
+  "title": "Fältvarvet avslöjar fiender som ingen har sett",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "3-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/221",
+  "num": 221,
+  "title": "En MUS som går ombord på sin VARG utanför nätet rapporterar genast",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "3-4": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/222",
+  "num": 222,
+  "title": "En VARG under 30 procent som söker upp en BÄVER tappar sin orderkö",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "3-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/223",
+  "num": 223,
+  "title": "Rampen håller kvar Birka för flygande enheter, och utan att säga varför",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "3-6": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/224",
+  "num": 224,
+  "title": "Landade HÖK knuffas isär efter landningen",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "3-7": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/225",
+  "num": 225,
+  "title": "Den bleknande markeringen avslöjar när en osedd fiende flyttar sig",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "question"
+  ]
+ },
+ "3-8": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/226",
+  "num": 226,
+  "title": "step fortsätter efter att banan är slut",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "3-9": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/227",
+  "num": 227,
+  "title": "Dolda punkter följer inte regeln för kontakt",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "3-10": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/228",
+  "num": 228,
+  "title": "Bildeffekterna drar ur spelets slumptal",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "4-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/229",
+  "num": 229,
+  "title": "Spaning utan slut: en hög GETING skickas att spana på trupp den inte kan se, och VARG väntar för alltid",
+  "sev": "hög",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "4-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/230",
+  "num": 230,
+  "title": "Fyra eldvägar frågar inte efter fri siktlinje",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "4-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/231",
+  "num": 231,
+  "title": "Eld som fiendens kapten aldrig hör, och ett skott ger rörliga fiender inom 320 m skyttens exakta plats",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug",
+   "question"
+  ]
+ },
+ "4-4": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/232",
+  "num": 232,
+  "title": "GÄDDA planerar mot kustartilleriets hela cirkel fast det bara skjuter i sin kon",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "4-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/233",
+  "num": 233,
+  "title": "Återvinning lämnar en levande enhet kvar i andras order",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "4-6": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/234",
+  "num": 234,
+  "title": "\"Räcker det som redan är på väg\" räknar utan riktat pansar",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "4-7": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/235",
+  "num": 235,
+  "title": "GETING:s laddning skadar bunker och stridsvagn fullt ut",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug",
+   "question"
+  ]
+ },
+ "4-8": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/236",
+  "num": 236,
+  "title": "GÄDDA:s hemorder blir aldrig klar utan material, och raden säger att den lagas",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "4-10": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/237",
+  "num": 237,
+  "title": "\"Ögon på målet\" för HÖK:s längre räckvidd frågar varken siktlinje, skydd eller nät",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "5-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/238",
+  "num": 238,
+  "title": "Återtagningen uteblir när trupperna marscherat längre än 150 s",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "5-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/239",
+  "num": 239,
+  "title": "Samlade trupper står kvar för alltid när kaptenen tystnar",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "5-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/240",
+  "num": 240,
+  "title": "Bunkern ser bättre bakåt än framåt mot MUS och hög GETING",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "5-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/241",
+  "num": 241,
+  "title": "KROK beskjuts utan siktlinje och rapporteras aldrig",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "5-6": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/242",
+  "num": 242,
+  "title": "Kaptenen vet att en station är tagen efter 10 s, utan att någon sett det",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "question"
+  ]
+ },
+ "5-7": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/243",
+  "num": 243,
+  "title": "Luftvärnets flykt och nya plats, och återtagningens villkor, läser spelarens verkliga positioner",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "5-8": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/244",
+  "num": 244,
+  "title": "En patrull går fågelvägen tillbaka till sin rutt efter jakt eller larm",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "5-9": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/245",
+  "num": 245,
+  "title": "Utan kapten kommer motanfallet mot fältvarv och hamn direkt och tar vem som helst",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "question"
+  ]
+ },
+ "5-10": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/246",
+  "num": 246,
+  "title": "En återtagen radarstation kan lämna zoner utan nät",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "5-11": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/247",
+  "num": 247,
+  "title": "Småsaker i kaptenen",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "6-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/248",
+  "num": 248,
+  "title": "KROK flyger hem till Birka med lasten i stället för att vänta vid platsen den sagt",
+  "sev": "hög",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "6-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/249",
+  "num": 249,
+  "title": "Fältlagning som BÄVER tagit på eget initiativ raderar en senare order",
+  "sev": "hög",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "6-4": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/250",
+  "num": 250,
+  "title": "Bärgningen: fienden reagerar på det vi ser, inte på det den ser",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "question"
+  ]
+ },
+ "6-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/251",
+  "num": 251,
+  "title": "BÄVER inom känt luftvärn begär lyft var tredje sekund, och KROK stryker det var gång",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "6-6": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/252",
+  "num": 252,
+  "title": "Besättningens ombordorder släpps inte när fordonet avbryter: besättningen går efter KROK",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "6-7": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/253",
+  "num": 253,
+  "title": "Lyft avbeställs av Shift-order och av grupporder som aldrig ges",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug",
+   "question"
+  ]
+ },
+ "6-8": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/254",
+  "num": 254,
+  "title": "Texter som inte följer värdena, och ett fel som sväljs i scenFit",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "6-9": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/255",
+  "num": 255,
+  "title": "Kustbatteriets placering i två kopior",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "7-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/256",
+  "num": 256,
+  "title": "Sjökortet ritar fiendens skott och mynningsflammor där skytten faktiskt står, också när den inte är spanad eller rapporterad",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "7-4": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/257",
+  "num": 257,
+  "title": "Sparformatet har inte höjts sedan 2 nov, sparningen minns inte världens inställningar, och autosparningen misslyckas tyst",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "7-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/258",
+  "num": 258,
+  "title": "Ett minfält som hittats utan kontakt spärrar marken för alla enheter men förklaras för ingen",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "7-6": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/259",
+  "num": 259,
+  "title": "Sjökortets bakgrund cachar på antalet förstörda villor, bryggor och stugor, inte på vilka",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "8-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/260",
+  "num": 260,
+  "title": "Den nedskjutna HÖK:s vrak tumlar genom luften med sin markskugga",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "8-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/261",
+  "num": 261,
+  "title": "Holmarnas skumringar läggs på en gång till för varje ombyggnad av samma ö",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "8-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/262",
+  "num": 262,
+  "title": "Oljedepåns kontor och lastskärm står bara i 3D, och lastskärmens plats prövas inte alls",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "8-4": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/263",
+  "num": 263,
+  "title": "Bogserlinan försvinner efter att 3D byggts om mitt i en bogsering",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "8-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/264",
+  "num": 264,
+  "title": "Den grågröna lilla cisternen byggs aldrig",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "8-6": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/265",
+  "num": 265,
+  "title": "BÄVER v2 visas som v1 i byggbädden och som vrak",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "8-7": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/266",
+  "num": 266,
+  "title": "Ny död kod sedan 10 nov: fält och parametrar som ingen läser (fortsättning på 179)",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "9-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/267",
+  "num": 267,
+  "title": "En känd fast fiende visar sitt riktiga torn och luftvärnets packning i 3D fast ingen ser den",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "question"
+  ]
+ },
+ "9-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/268",
+  "num": 268,
+  "title": "Skuggare: pow av ett negativt tal i vägen, och smoothstep med kanterna i fel ordning",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "9-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/269",
+  "num": 269,
+  "title": "Besättning till fots, stuvad MUS och last i kroken behandlas som fordon: strålkastare och motorljud",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "9-4": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/270",
+  "num": 270,
+  "title": "fadeSet räknar markhöjden två gånger för flygande enheter",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "9-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/271",
+  "num": 271,
+  "title": "KROK:s modeller tas aldrig bort ur R3.kroks",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "10-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/272",
+  "num": 272,
+  "title": "Order till enheter utanför ledningsnätet: fem val i hjulet och panelen, och callIn med namngiven enhet",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "10-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/273",
+  "num": 273,
+  "title": "Livebilderna och KAMERA 2 visar en enhet utanför nätet, huvudkameran visar INGEN SIGNAL",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "10-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/274",
+  "num": 274,
+  "title": "En fråga som lagts åt sidan med Vänta kan inte längre besvaras",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "10-4": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/275",
+  "num": 275,
+  "title": "Knappen Till service är en egen kopia av goRtb som saknar GÄDDA, flyktvägen och avskärningen",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "10-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/276",
+  "num": 276,
+  "title": "Hjälpen mitt i spelet släpper igenom spelets tangenter, och Fortsätt släpper spelarens egen paus",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "10-7": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/277",
+  "num": 277,
+  "title": "Påminnelsesignalen gäller bara KROK, fast kommentaren säger att den följer rutan",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "10-8": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/278",
+  "num": 278,
+  "title": "Ett dubbelklick i frågerutan kan besvara nästa fråga",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "10-9": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/279",
+  "num": 279,
+  "title": "Tangenter som växlar ett läge upprepas när de hålls nere",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "10-10": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/280",
+  "num": 280,
+  "title": "Elva kopior av inställningsknappen med fyra sätt att väga adressen mot det sparade",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "11-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/281",
+  "num": 281,
+  "title": "Inspelningen och sparningen saknar läget för proven och flaggorna",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "11-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/282",
+  "num": 282,
+  "title": "Spelarens svar på frågor spelas inte in",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "11-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/283",
+  "num": 283,
+  "title": "Byggkön finns i två kopior: knapparna går förbi queueBuild, och ingen bygghändelse spelas in",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "11-4": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/284",
+  "num": 284,
+  "title": "Fiendens ögonblicksbilder saknar smygspelets tillstånd",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "11-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/285",
+  "num": 285,
+  "title": "Ett fel som upprepas varje bildruta fyller inspelningen",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "11-6": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/286",
+  "num": 286,
+  "title": "Inspelningen följer inte en ny ö",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "11-8": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/287",
+  "num": 287,
+  "title": "En sparning i äldre format startar titelns ö",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "11-9": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/288",
+  "num": 288,
+  "title": "Ljudet går vidare när fliken ligger i bakgrunden",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "12-1": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/289",
+  "num": 289,
+  "title": "run.js saknar tidsgräns per test, och ett test som dödas av en signal räknas som godkänt",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "12-2": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/290",
+  "num": 290,
+  "title": "resume.js tappar kaptenens beslut gather och retake",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "bug"
+  ]
+ },
+ "12-3": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/291",
+  "num": 291,
+  "title": "Tester som hoppar över det de ska pröva och ändå skriver \"ok\"",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "12-4": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/292",
+  "num": 292,
+  "title": "t84 kontrollerar unika testfall-id bara inom sin del",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "12-5": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/293",
+  "num": 293,
+  "title": "t51 körs av run.js men har inga påståenden",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "12-6": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/294",
+  "num": 294,
+  "title": "Issue 181 stängdes med delar ogjorda: de flesta tester läser fortfarande den g2.js som råkar ligga där",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "12-7": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/295",
+  "num": 295,
+  "title": "Galleriet byggs först i deploy: ett klipp som missar stoppar publiceringen av spelet efter gröna tester",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "12-8": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/296",
+  "num": 296,
+  "title": "Under 1 100 px bredd går sidopanelen och knappen Inställningar inte att nå",
+  "sev": "medel",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "12-9": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/297",
+  "num": 297,
+  "title": ".gitignore saknar det verktygen och arbetssättet skriver i roten (nya fall till 182)",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ },
+ "12-10": {
+  "url": "https://github.com/MagnusTjerneld/beachhead/issues/298",
+  "num": 298,
+  "title": "Små fel i HTML, CSS och hjälptexten",
+  "sev": "låg",
+  "labels": [
+   "granskning 19 dec",
+   "enhancement"
+  ]
+ }
+}

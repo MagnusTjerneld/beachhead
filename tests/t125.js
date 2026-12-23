@@ -4,7 +4,7 @@
 // (a way over land from the beach to the wreck, and no more than N air defence positions that have to be put out for KROK to lift).
 // The share of islands that fell back to depth is reported.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const seeds=[];for(let i=0;i<20;i++)seeds.push(1100+i*173);
 const NAA=10;let inner=0,near=0,fell=0,same=0,tried=0,solv=0,noSpot=0,rows=[],autoFort=0,otherChanged=0;
 for(const seed of seeds){
@@ -38,4 +38,4 @@ for(const m of['frita','halshugg','crew']){B.newGame(1100,'fastning',{uppdrag:m}
 {B.newGame(1100,'fastning',{uppdrag:'barg'});const a=B.G.enemies.map(e=>e.id+Math.round(e.x)+Math.round(e.y)).join();B.newGame(1100,'djup',{uppdrag:'barg'});B.newGame(1100,'fastning',{uppdrag:'barg'});const b=B.G.enemies.map(e=>e.id+Math.round(e.x)+Math.round(e.y)).join();ok(a===b,'the same island, doctrine and mission give the same defence again');}
 // the ring avoids the wreck's own air defence: BLV does not stand on another position
 {let bad=0,n=0;for(const seed of seeds.slice(0,8)){B.newGame(seed,'fastning',{uppdrag:'barg'});const G=B.G,blv=G.enemies.find(e=>e.id==='BLV');if(!blv||G.doc!=='fastning')continue;n++;if(G.enemies.some(e=>e!==blv&&Math.hypot(e.x-blv.x,e.y-blv.y)<20))bad++;}ok(bad===0,'BLV keeps 20 m from every other position ('+bad+' of '+n+' too close)');}
-console.log(fail?'FAIL':'PASS');process.exit(fail?1:0);
+done('PASS','FAIL');

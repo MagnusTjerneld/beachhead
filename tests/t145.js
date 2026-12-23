@@ -1,7 +1,7 @@
 // Rättelser beslutade 12 till 16 nov (natt 17 nov, paket D1): BÄVER:s stopp för kontakt (issue 198), vakter som låser en punkt (issue 204),
 // sprängorder bakom en annan spärr (issue 168) och besättningen hemma vid rampen (issue 184).
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(sd,opt){B.newGame(sd,null,opt);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;G.units=[];return G;}
@@ -118,4 +118,4 @@ fresh(1264);G.enemies=[];
   G.log.length=0;go(false);ok(safeN()===0&&!u.unsafeWait,'a wait of another kind, cleared by the way check, says nothing');
   go(true);ok(safeN()===1,'a wait for the way says it once');
   go(true);go(true);ok(safeN()===1,'and not again within 25 s ('+safeN()+')');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

@@ -1,7 +1,7 @@
 // Provspel ö 2169 (Magnus 3 nov), issue 150 and 151: the light patrol P1 that Birka's air had left with a 6 m stub of road now gets a patrol
 // outside her reach and walks it, and a fire on snow throws less light than a fire on bare ground
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 // 150: Kråkö as in the recording (doctrine fastning, 22 feb, night, mission halshugg)
 B.newGame(2169,'fastning',{doy:53,tod:1.5,uppdrag:'halshugg'});
 {const G=B.G,p=G.enemies.find(e=>e.id==='P1'),C=B.CARRIER;G.running=true;G.units=[];
@@ -17,4 +17,4 @@ B.newGame(2169,'fastning',{doy:53,tod:1.5,uppdrag:'halshugg'});
   ok(a[0]===1&&a[1]===1,'no snow: the fire as before');
   ok(b[0]<a[0]*.7&&b[1]<a[1],'full snow: less light ('+b[0].toFixed(2)+') and shorter reach ('+b[1].toFixed(2)+')');
   ok(m[0]>b[0]&&m[0]<a[0],'half snow lies between');}
-process.exit(fail?1:0);
+done(null,null);

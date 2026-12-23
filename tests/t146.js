@@ -1,10 +1,10 @@
 // Natt 17 nov: GÄDDA keeps apart and gives way (issue 193), fires instead of circling (issue 196), and an attack order that gets no firing
 // spot is refused after ATK_TRIES tries (two since 17 nov, about 3 s), or fired from where the unit stands (issue 199); BJÖRN has its own place after VARG in the unit list (issue 202).
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const G=()=>B.G,until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;B.step(.05);}return !!f();};
 const boat=(x,y)=>{const u=B.makeUnit('gadda',x,y);G().units.push(u);return u;},d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const open=()=>{const nf=B.navField(B.W);let bi=-1;for(let i=0;i<nf.length;i++)if(B.seaPass(i)&&nf[i]<400&&(i%220)*10>250&&(i%220)*10<1950&&Math.floor(i/220)*10>250&&Math.floor(i/220)*10<1950&&(bi<0||nf[i]>nf[bi]))bi=i;return{x:(bi%220)*10+5,y:Math.floor(bi/220)*10+5};};
+const open=()=>{const nf=B.navField(B.W);let bi=-1;for(let i=0;i<nf.length;i++)if(B.seaPass(i)&&nf[i]<400&&(i%B.GW)*10>250&&(i%B.GW)*10<1950&&Math.floor(i/B.GW)*10>250&&Math.floor(i/B.GW)*10<1950&&(bi<0||nf[i]>nf[bi]))bi=i;return{x:(bi%B.GW)*10+5,y:Math.floor(bi/B.GW)*10+5};};
 const fresh=()=>{B.newGame(9052,'fastning');G().running=true;G().netAll=true;};
 const sp0=e=>B.gaddaSpot({x:B.CARRIER.x,y:B.CARRIER.y,range:260},e.x,e.y);
 const painter=T=>{const v=B.makeUnit('drone',T.x+60,T.y);v.hp=v.maxhp=1e6;v.ammo=v.maxAmmo=0;v.fuel=v.maxFuel=1e6;v.range=v.dmg=0;G().units.push(v);return()=>{v.x=T.x+60;v.y=T.y;v.orders=[];};};
@@ -57,4 +57,4 @@ for(const kind of['head','cross']){fresh();for(const e of G().enemies)e.dead=tru
   {run(900,false);const b=run(900,false);ok(b.gone&&b.msg.length>0,'a second order gets its message too');}}
 // issue 202: BJÖRN has its own place straight after VARG in the unit list
 {const src=require('fs').readFileSync(__dirname+'/../index.html','utf8');ok(/KO=\{eng:0,tank:1,bjorn:1\.5,drone:2/.test(src)&&/rk\(a\.u\)/.test(src),'buildRoster sorts BJÖRN (ty bjorn) between VARG and HÖK');}
-process.exit(fail?1:0);
+done(null,null);

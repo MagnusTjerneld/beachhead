@@ -1,7 +1,7 @@
 // BJÖRN and BÄVER v2 (issue 92, Magnus 4 nov): values, directional armour, the lock until Birka has berthed in the harbour, the limit of two, the drive
 // off Birka by the side ramp, no lift by KROK (nor of its wreck), no service on Birka's pads, BÄVER v2's field repair to 100 % and the upgrade
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const G=()=>B.G,run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return G().time;B.step(.05);}return f()?G().time:null;};
 let seed=0;for(const sd of[2024,9949,1490,3402,9052,1264,2547,3100,2169]){B.newGame(sd);if(G().harbor){seed=sd;break;}}
@@ -41,8 +41,8 @@ const H=G().harbor;
   const sx=u.x,sy=u.y;const t2=until(()=>Math.hypot(u.x-q.x,u.y-q.y)<14,120);if(t2==null)console.log('  at',u.x.toFixed(0),u.y.toFixed(0),'from',sx.toFixed(0),sy.toFixed(0),'to',q.x.toFixed(0),q.y.toFixed(0),'onDeck',B.onDeck&&B.onDeck(u.x,u.y),u.orders.length);ok(t2!=null,'it drives off by the side ramp to the quay ('+u.state+')');
   ok(B.passLand(B.cellIdx(u.x,u.y)),'and stands on land');
   // water: an order across the sea gives no way
-  const w=B.W;let sea=null;for(let i=0;i<w.grid.length&&!sea;i+=97)if(w.grid[i]<=1)sea=B.cellCenter?B.cellCenter(i):null;
-  u.orders=[];u.path=null;const L=B.W.landing;B.giveOrder(u,{type:'move',x:L.x,y:L.y,post:'def'},false);run(5);
+  const w=B.W;let sea=null;for(let i=0;i<w.grid.length&&!sea;i+=97)if(w.grid[i]<=1)sea={x:(i%B.GW)*B.CELL+B.CELL/2,y:((i/B.GW)|0)*B.CELL+B.CELL/2};/* issue 179: B.cellCenter was never exported, so sea stayed null and the order below went to the landing */
+  ok(!!sea,'a sea cell to order it to');u.orders=[];u.path=null;B.giveOrder(u,{type:'move',x:sea.x,y:sea.y,post:'def'},false);run(5);
   ok(B.passLand(B.cellIdx(u.x,u.y)),'after 5 s of driving it is still on land');
   // not lifted by KROK
   ok(B.krokDefault(G().kroks[0],{unit:u})===null,'KROK has no order for a BJÖRN (krokDefault)');
@@ -68,4 +68,4 @@ for(const e of G().enemies)e.dead=true;
   ok(B.upgradable(o),'a v1 on Birka\'s deck can be upgraded');const r0=G().res;ok(B.startUpgrade(o)&&G().res===r0-50,'it costs 50');
   run(10);ok(!o.v2,'not done after 10 s');run(11);ok(o.v2&&o.maxhp===70&&o.hp===70&&!o.upg,'done after 20 s: v2 with 70 hull ('+o.name+')');
   ok(!B.upgradable(o)&&!B.upgradable(e1),'a v2 cannot be upgraded, nor one on the ground');}
-console.log(fail?fail+' FAILED':'all ok');process.exit(fail?1:0);
+done('all ok',n=>n+' FAILED');

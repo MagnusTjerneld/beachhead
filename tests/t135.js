@@ -4,7 +4,7 @@
 global.performance={now:()=>Date.now()};
 const fs=require('fs'),path=require('path');
 global.location={search:'',hash:'#photo=1&kust=1&ekapten=1&eshare=1&wtok=3&efter=bloom&budget=150'};/* the options after #, as on the artefact */
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 /* ---- address options read the hash too ---- */
 ok(B.BOOTQ.get('photo')==='1','BOOTQ reads the hash');
@@ -43,4 +43,4 @@ ok(/R3\.rings=null;R3\.foam=null;/.test(src),'buildStatic empties the foam pool'
 {const a=src.indexOf('function mkSky'),s=src.slice(a,a+6000);
   ok(!/sin\(/.test(s.slice(0,s.indexOf('return sky'))),'the star sky has no sine hash');
   ok(/float hash\(vec3 p\)\{vec3 p3=fract/.test(s),'it uses the sine-free hash');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

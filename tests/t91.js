@@ -1,7 +1,7 @@
 // GÄDDA's testfall (26 okt) played through as the note says: driving into the shore fast and slow, over a shoal fast and at half speed,
 // two robots at a seen bunker, none at an unseen one, a farm and a point, the reload that waits for the captain, and the launch by KROK
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const G=()=>B.G,until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;B.step(.05);}return !!f();};
 const boat=()=>G().units.find(u=>u.kind==='gadda'),go=id=>{B.testfall(id);G().paused=false;return boat();};
 const drive=(u,thr,s)=>{G().ctrl=u.id;B.CTRL.thr=thr;B.CTRL.steer=0;until(()=>u.aground||u.dead||u.hp<u.maxhp,s);B.CTRL.thr=0;G().ctrl=null;};
@@ -25,4 +25,4 @@ const drive=(u,thr,s)=>{G().ctrl=u.id;B.CTRL.thr=thr;B.CTRL.steer=0;until(()=>u.
   ok(until(()=>!u.orders.length||u.orders[0].toNet,40)&&G().time-t0>=19&&/Kommer inte vidare mot/.test(G().log.map(l=>l.text).join(' ')),'gvanta with the real net: out of it and waiting for a paint, it gives up after 20 s ('+Math.round(G().time-t0)+' s)');
   ok(until(()=>B.inNet(u.x,u.y)&&!u.offNet,120),'and heads back into the net by water');}
 {go('gsjo');B.queueBuild('gadda');let lifted=false;ok(until(()=>{const u=boat();if(u&&u.carried)lifted=true;return u&&!u.launch;},80)&&!lifted&&B.heightAt(boat().x,boat().y)<0,'gsjo: built and put in the water by the crane, KROK left alone');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

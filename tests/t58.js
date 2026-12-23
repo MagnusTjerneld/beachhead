@@ -1,6 +1,6 @@
 // BÄVER and call-in: locked sectors, supply rules behind barriers, mines, call-in from any view
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */const {ok,done}=require('./lib.js').head();
 const run=(G,s)=>{for(let i=0;i<s*20;i++)B.step(.05);};
 // 1. call in a BÄVER on a barrier: it is lifted ashore if needed, blows it, the sector behind opens
 {B.newGame(7341);const G=B.G;G.running=true;G.known.fill(1);G.knownV++;for(const e of G.enemies){e.dead=true;}
@@ -43,11 +43,11 @@ const run=(G,s)=>{for(let i=0;i<s*20;i++)B.step(.05);};
  t.dead=true;run(G,4);ok(k.orders.some(o=>o.type==='drop'),'bunker gone: KROK flies the BÄVER in');
  const d=k.orders.find(o=>o.type==='drop');ok(G.enemies.every(x=>x.dead||!x.seen||!x.canGround||Math.hypot(x.lx-d.x,x.ly-d.y)>=x.range+15),'landing zone outside every known ground threat');}
 {B.newGame(7341);const G=B.G;G.running=true;for(const x of G.enemies)x.dead=true;const L=G.relays[0],e=G.units.find(u=>u.kind==='eng');
- const land=(x,y)=>{const g=B.W.grid[Math.floor(y/10)*220+Math.floor(x/10)];return g===2||g===3;};let p0=null;
+ const land=(x,y)=>{const g=B.W.grid[Math.floor(y/10)*B.GW+Math.floor(x/10)];return g===B.BEACH||g===B.LAND;};let p0=null;
  for(let r=170;r<260&&!p0;r+=10)for(let a=0;a<12&&!p0;a++){const x=L.x+Math.cos(a/12*6.283)*r,y=L.y+Math.sin(a/12*6.283)*r;if(land(x,y))p0={x,y};}
  e.x=p0.x;e.y=p0.y;e.orders=[];const t=G.enemies.find(x=>x.kind==='turret');t.dead=false;t.x=L.x;t.y=L.y;t.lx=t.x;t.ly=t.y;t.seen=true;t.hp=999;
  B.giveOrder(e,{type:'move',x:L.x,y:L.y,post:'def'},false);run(G,2);ok(e.hold&&Math.hypot(e.x-p0.x,e.y-p0.y)<5,'BÄVER waits instead of driving into a known bunker\'s reach ('+e.state+')');
  e.override=true;e.hold=false;run(G,3);ok(Math.hypot(e.x-p0.x,e.y-p0.y)>5,'Kör ändå sends it anyway');
  /* on Offensiv it goes in as Kör ändå sends it (decided 24 okt, provspel ö 2915 kp08) */
  e.override=false;e.x=p0.x;e.y=p0.y;e.hp=e.maxhp;B.giveOrder(e,{type:'move',x:L.x,y:L.y,post:'off'},false);run(G,3);ok(Math.hypot(e.x-p0.x,e.y-p0.y)>5&&G.log.some(l=>/BÄVER står på Offensiv/.test(l.text)),'on Offensiv it drives in and says so ('+e.state+')');}
-console.log(fail?fail+' FAILED':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' FAILED');

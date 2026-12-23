@@ -4,7 +4,7 @@
 // that proto/mkgalleri.py still finds every piece of game code it greps out of index.html. T99_PROBE=1 prints what each model measures.
 // The game script stops at its own "if(!hasDOM)return;" headless (the 3D part is never reached), so the 3D code is cut out of g2.js and run here.
 const fs=require('fs'),path=require('path');global.performance={now:()=>0};
-const THREE=require('three');let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+const THREE=require('three');const {ok,done}=require('./lib.js').head();
 const L=require('./lib.js'),{src,i,R0,j,k}=L.marks();
 ok(i>0&&R0>i&&j>R0&&k>j,'the 3D model code is where this test looks for it (the early return in the game script, let R3, then mkEnemyMesh)');
 if(!(i>0&&R0>i&&j>R0&&k>j)){console.log('FAILED');process.exit(1);}
@@ -93,4 +93,4 @@ for(const ex in EXCEPT)ok(seen.has(ex),'the exception '+ex+' names a rule that e
   const pos=(s)=>html.indexOf(s);ok(pos('function mkGadda(')<pos('function mkUnitMesh('),'mkgalleri.py: mkGadda comes before mkUnitMesh (it cuts between them)');
   ok(pos("/* KROK's legs between folded")<pos('function krokSwing('),"mkgalleri.py: the KROK leg code comes before krokSwing (it cuts between them)");}
 
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

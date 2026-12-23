@@ -1,6 +1,6 @@
 # Builds proto/enhetsgalleri.html, the unit gallery, from proto/enhetsgalleri.src.html and the game's own model code and value tables
 # in ../index.html, so the gallery always shows the units and numbers that are in the game.
-import os,re
+import os,re,sys
 here=os.path.dirname(os.path.abspath(__file__))
 g=open(os.path.join(here,'..','index.html'),encoding='utf-8').read()
 def grab(start,end_marker='\n}\n'):
@@ -8,8 +8,8 @@ def grab(start,end_marker='\n}\n'):
 def stmt(start):
     i=g.index(start);j=g.index(';\n',i)+2;return g[i:j]
 models=[grab('function mat(c){','\n'),grab('function box(w,h,d){','\n'),grab('function cyl(a,b,h,n){','\n'),grab('function mesh(geo,m,x,y,z){','\n'),grab('function rotor(n,len,w,tip){','return r;}\n'),grab('function sh(g){','\n'),
-        grab('const _bm=new THREE.Matrix4()','\nconst drawCalls'),grab('let BLOB=null;','return g;}\n'),g[g.index("/* KROK's legs between folded"):g.index('function krokSwing(')],g[g.index('function mkGadda('):g.index('function mkUnitMesh(')],grab('function mkUnitMesh(u){'),grab("/* a part built in its parent's frame")]
-code='const MATS=new Map(),GEOS=new Map(),TAU=Math.PI*2;\n'+''.join(models).replace('\nconst drawCalls','\n')
+        grab('const _bm=new THREE.Matrix4()','\n  return root;}\n'),grab('let BLOB=null;','return g;}\n'),g[g.index("/* KROK's legs between folded"):g.index('function krokSwing(')],g[g.index('function mkGadda('):g.index('function mkUnitMesh(')],grab('function mkUnitMesh(u){'),grab("/* a part built in its parent's frame")]
+code='const MATS=new Map(),GEOS=new Map(),TAU=Math.PI*2;\n'+''.join(models)
 code+='const R3={lampMat:new THREE.MeshLambertMaterial({color:0xe8e4d0,emissive:0x3a3826})};\n'
 cost=re.search(r'COST=(\{[^}]*\})',g).group(1)
 krok=re.search(r"kind:'krok',name:'KROK '[^\n]*",g).group(0)
@@ -17,5 +17,6 @@ stats='\n'.join([stmt('const HOVER_Y='),stmt('const hov='),stmt('const ENEMY={')
                  'const COST='+cost+';','const KROK_SRC='+repr(krok)+';'])
 src=open(os.path.join(here,'enhetsgalleri.src.html'),encoding='utf-8').read()
 src=src.replace('/*GAME-MODELS*/',code).replace('/*GAME-STATS*/',stats)
-open(os.path.join(here,'enhetsgalleri.html'),'w',encoding='utf-8').write(src)
+out=sys.argv[1] if len(sys.argv)>1 else os.path.join(here,'enhetsgalleri.html')  # issue 295: CI builds to a temporary file
+open(out,'w',encoding='utf-8').write(src)
 print('ok',len(src))

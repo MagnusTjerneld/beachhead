@@ -2,7 +2,7 @@
 // (SCEN, scenTick), the island, the dark and the power, the power station and the oil depot with four cisterns, the counterattack and
 // the tanker. Headless: the points are set taken and the steps stepped.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;B.PATROL.on=false;/* issue 189: this test is about the island as it was */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.PATROL.on=false;/* issue 189: this test is about the island as it was */const {ok,done}=require('./lib.js').head();
 const crypto=require('crypto');
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 const sigOf=seed=>{B.newGame(seed,'djup',{});const G=B.G;
@@ -10,7 +10,7 @@ const sigOf=seed=>{B.newGame(seed,'djup',{});const G=B.G;
   return crypto.createHash('md5').update(s).digest('hex');};
 const SC=B.SCEN.stroemmen;
 // without the flag the world is as it was (hashes taken from the game before the scenario, same doctrine)
-ok(sigOf(1264)==='17225fe5c0d8074a56ba68e1db5a7703'&&sigOf(2547)==='98bb5fed0219c5b6cd2ea12367f35f12'/* new 15 nov: the radar station moved off the shore, so its stays stand on land */&&sigOf(4741)==='3639174517644197b0d3430831454b5e'/* new 16 nov (issue 162, 200): masts moved, bridged or dropped so that Birka's net alone reaches them all, and a harbour site without a wall at the quay's ends */,'without the flag the island, points, enemies and buildings are as before');
+ok(sigOf(1264)==='11a689bb573fde8e53b71b30abb05199'&&sigOf(2547)==='5ac7efd413d95b1dbe7df6420a13376a'/* new 23 dec: the ground under the roads is level, summer houses stand elsewhere, and three defenders keep clear of them 10 to 30 m off; new 15 nov: the radar station moved off the shore, so its stays stand on land; new 19 dec (issue 214): T12 of the djup doctrine one cell off a building */&&sigOf(4741)==='926a3ccf2772e98953cf7571576ad910'/* new 16 nov (issue 162, 200): masts moved, bridged or dropped so that Birka's net alone reaches them all, and a harbour site without a wall at the quay's ends; all three new 19 dec (issue 217): the masts are placed by the chain's rule */,'without the flag the island, points, enemies and buildings are as before');
 ok(B.G.scen===null&&B.G.mission==='frita'&&B.G.power===undefined,'no scenario state without the flag');
 ok(B.ENEMY_CFG.budget===130,'the enemy budget is back to 130');
 // the scenario's island
@@ -118,4 +118,4 @@ B.newGame(1,'auto',{scen:'stroemmen'});G=B.G;G.running=true;
 {const c=G.structs.find(q=>q.kind==='cistern'),u=B.makeUnit('eng',c.x,c.y+15);G.units.push(u);u.orders=[{type:'demolish',s:c,post:'def'}];run(60);ok(!c.dead&&c.prog===0&&!u.orders.length,'BÄVER\'s order to demolish a cistern is refused');}
 // the hash of the scenario game
 {const q=B.banaParse(B.banaHash(B.resultOf()));ok(!q||q.m==='scen','the result of a scenario game carries the mission scen');}
-console.log(fail?'FAILED '+fail:'ALL OK');process.exit(fail?1:0);
+done();

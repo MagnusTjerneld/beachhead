@@ -1,0 +1,231 @@
+{
+ "2-5": {
+  "labels": [
+   "question"
+  ]
+ },
+ "2-6": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "2-7": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "3-1": {
+  "note": "läst rad 2153, 2167 och 5704: newGame skriver uppdrag:'scen' för varje scenario, G.start sparar det, och scenOfKey('scen') ger Strömmen. Två granskare (3 och 7) fann felet oberoende av varandra. Inte kört."
+ },
+ "7-1": {
+  "into": "3-1"
+ },
+ "3-7": {
+  "labels": [
+   "question"
+  ]
+ },
+ "3-10": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "4-1": {
+  "note": "läst rad 2567, 3984 och 4250: urvalet av spanare frågar inte highG, siktregeln hoppar över hög GETING mot trupp, och väntan nollas så länge en spanare finns. Inte kört."
+ },
+ "4-3": {
+  "title": "Eld som fiendens kapten aldrig hör, och ett skott ger rörliga fiender inom 320 m skyttens exakta plats",
+  "labels": [
+   "bug",
+   "question"
+  ]
+ },
+ "5-4": {
+  "into": "4-3"
+ },
+ "4-5": {
+  "note": "läst rad 3605 till 3611: recycle filtrerar bort enheten ur G.units utan att sätta dead. Inte kört."
+ },
+ "4-7": {
+  "labels": [
+   "bug",
+   "question"
+  ]
+ },
+ "4-9": {
+  "into": "8-7"
+ },
+ "5-1": {
+  "note": "läst rad 4523: capHold räknar från capT (utskicket). Inte kört."
+ },
+ "5-6": {
+  "labels": [
+   "question"
+  ]
+ },
+ "5-9": {
+  "labels": [
+   "question"
+  ]
+ },
+ "5-11": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "6-1": {
+  "note": "läst rad 6476: väntläget räknas bara om när holdFor inte är lasten, och holdFor nollas aldrig. Inte kört."
+ },
+ "6-2": {
+  "skip": "håller inte: en död KROK lämnar G.kroks efter 4 s (rad 2602), och då fäller rad 5622 uppdraget"
+ },
+ "6-4": {
+  "labels": [
+   "question"
+  ]
+ },
+ "6-7": {
+  "labels": [
+   "bug",
+   "question"
+  ]
+ },
+ "6-9": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "7-3": {
+  "into": "10-1"
+ },
+ "7-4": {
+  "title": "Sparformatet har inte höjts sedan 2 nov, sparningen minns inte världens inställningar, och autosparningen misslyckas tyst"
+ },
+ "11-10": {
+  "into": "7-4"
+ },
+ "7-7": {
+  "into": "11-3"
+ },
+ "8-5": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "8-7": {
+  "title": "Ny död kod sedan 10 nov: fält och parametrar som ingen läser (fortsättning på 179)",
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "9-1": {
+  "labels": [
+   "question"
+  ]
+ },
+ "9-2": {
+  "title": "Skuggare: pow av ett negativt tal i vägen, och smoothstep med kanterna i fel ordning"
+ },
+ "9-6": {
+  "into": "9-2"
+ },
+ "9-3": {
+  "title": "Besättning till fots, stuvad MUS och last i kroken behandlas som fordon: strålkastare och motorljud"
+ },
+ "10-6": {
+  "into": "9-3"
+ },
+ "10-1": {
+  "title": "Order till enheter utanför ledningsnätet: fem val i hjulet och panelen, och callIn med namngiven enhet"
+ },
+ "10-5": {
+  "title": "Hjälpen mitt i spelet släpper igenom spelets tangenter, och Fortsätt släpper spelarens egen paus"
+ },
+ "11-7": {
+  "into": "10-5"
+ },
+ "10-10": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "11-1": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "11-2": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "11-3": {
+  "title": "Byggkön finns i två kopior: knapparna går förbi queueBuild, och ingen bygghändelse spelas in",
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "11-4": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "11-6": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "12-1": {
+  "labels": [
+   "bug"
+  ]
+ },
+ "12-2": {
+  "labels": [
+   "bug"
+  ]
+ },
+ "12-3": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "12-4": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "12-5": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "12-6": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "12-7": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "12-8": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "12-9": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "12-10": {
+  "labels": [
+   "enhancement"
+  ]
+ },
+ "1-4": {
+  "into": "8-7"
+ }
+}

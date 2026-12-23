@@ -2,7 +2,7 @@
 // joins the leader when the wing has none; a whole wing goes to service in one order, each to its own place; a unit on a pad shows
 // a wrench and one waiting for a pad an hourglass; a new BÄVER drives out of the build bay to its own box and waits there
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 // no minefields: the wing's way on ö 7341 crosses one, and since a mine costs a VARG 110 of 150 (15 nov) the leader would turn home
 const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;G.mines=[];for(let i=0;i<40;i++)B.step(.05);return G;};
 const land=(G,r)=>{const L=G.relays[r];return{x:L.x,y:L.y};};
@@ -45,4 +45,4 @@ const land=(G,r)=>{const L=G.relays[r];return{x:L.x,y:L.y};};
   let mn=1e9,left=null;for(let i=0;i<40*20&&left==null;i++){B.step(.05);const r=Math.hypot(v.x-e.x,v.y-e.y);mn=Math.min(mn,r);if(r>e.range+10)left=G.time;}
   n++;if(left!=null&&mn>e.range*.6-25)okN++;info.push(Math.round(mn)+'/'+Math.round(e.range*.6)+(left==null?' kvar':''));}
   ok(okN===n,'a VARG retreating from a bunker between it and Birka leaves its reach without closing on it ('+okN+' of '+n+'; closest/start '+info.join(', ')+')');}
-console.log(fail?'FAILED '+fail:'all passed');if(fail)process.exit(1);
+done('all passed',n=>'FAILED '+n);

@@ -2,7 +2,7 @@
 // in reach, several VARG on one target take firing positions clear of other known weapons (since 21 okt the best spots, kept 25 m
 // apart and gladly on the same safe side, no longer spread round an arc), and stand with their front to it while they fire
 global.performance={now:()=>0};
-process.env.BH_TURRET='0';/* issue 190: this test is not about the bunker's embrasure; it fires all round as before */require('./g2.js');const B=globalThis.__BH;B.LOS.on=false;/* laid out before the line of sight (issue 38), which t76 tries */B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+process.env.BH_TURRET='0';/* issue 190: this test is not about the bunker's embrasure; it fires all round as before */require('./lib.js').game();const B=globalThis.__BH;B.LOS.on=false;/* laid out before the line of sight (issue 38), which t76 tries */B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;const {ok,done}=require('./lib.js').head();
 /* the scenarios were laid out round R1 as it stood before 19 okt (issue 57 moved it into its yard), so they keep that spot */
 const OLD_R1={x:1175,y:1405};
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
@@ -54,8 +54,9 @@ const live=(G,kind,x,y)=>{const e=G.enemies.find(q=>q.dead&&q.kind===kind);e.dea
 {const G=setup();const L=OLD_R1,h=G.units.find(u=>u.kind==='drone');let p=null;
   for(let r=50;r<900&&!p;r+=10)for(let a=0;a<6.28&&!p;a+=.2){const x=L.x+Math.cos(a)*r,y=L.y+Math.sin(a)*r;if(B.coverAt(x,y))p={x,y};}
   /* only while troops under trees hide from the air (FOREST_HIDE, off since 16 okt) */
-  if(p&&B.FOREST_HIDE){const e=live(G,'at',p.x,p.y),q=B.spotPoint(h,e,{x:L.x,y:L.y});const d=q?Math.hypot(q.x-e.lx,q.y-e.ly):-1;ok(q&&d<40,'the spotting point for pansarvärn under trees is '+Math.round(d)+' m from it');}
-  else ok(true,'(no trees on this island)');}
+  if(B.FOREST_HIDE&&!p)ok(false,'(FOREST_HIDE is on but no trees on this island)');
+  else if(B.FOREST_HIDE){const e=live(G,'at',p.x,p.y),q=B.spotPoint(h,e,{x:L.x,y:L.y});const d=q?Math.hypot(q.x-e.lx,q.y-e.ly):-1;ok(q&&d<40,'the spotting point for pansarvärn under trees is '+Math.round(d)+' m from it');}
+  else ok(B.FOREST_HIDE===false,'FOREST_HIDE is off: nothing hides under trees from the air, so there is no closer spotting point to test');}
 // 7. staying or leaving: a VARG below 30 % fights on when the guns on it are nearly out, and pulls out early when it is clearly losing
 {const G=setup();const L=OLD_R1,[v1,v2]=G.units.filter(u=>u.kind==='tank');v1.x=L.x+150;v1.y=L.y;v2.x=L.x+150;v2.y=L.y+25;v1.orders=[];v2.orders=[];
   const a=live(G,'tank',v1.x+100,v1.y-20),b=live(G,'tank',v1.x+100,v1.y+30);for(const e of[a,b]){e.mobile=false;e.speed=0;e.hp=12;e.visibleNow=true;}
@@ -73,4 +74,4 @@ const live=(G,kind,x,y)=>{const e=G.enemies.find(q=>q.dead&&q.kind===kind);e.dea
   const e=live(G,'at',v1.x+165,v1.y);e.mobile=false;e.speed=0;e.aim=Math.PI;e.cd=0;e.seen=false;let seenAt=null;
   for(let i=0;i<120&&seenAt==null;i++){B.step(.05);if(e.visibleNow)seenAt=G.time;}
   ok(v1.hitBy[e.id]!=null,'the anti-tank team fires on VARG-1 from 165 m');ok(seenAt!=null,'and VARG-1 sees it when it fires');}
-console.log(fail?'FAILED '+fail:'all passed');if(fail)process.exit(1);
+done('all passed',n=>'FAILED '+n);

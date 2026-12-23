@@ -53,6 +53,17 @@ function knownShare(G,p,r){const g=B.W.baseGrid;let n=0,k=0;
 function lowShare(G,p,r){const W=B.W,c=10,g=W.baseGrid;let n=0,k=0;
   for(let y=p.y-r;y<=p.y+r;y+=c*2)for(let x=p.x-r;x<=p.x+r;x+=c*2){if(Math.hypot(x-p.x,y-p.y)>r||x<0||y<0||x>=2200||y>=2200)continue;const i=B.cellIdx(x,y);if(g[i]<=1)continue;n++;if(B.knownLo(i))k++;}
   return n?k/n:1;}
+/* issue 206 (Magnus 17 nov: the bot learns the missions, so their time limits can be measured): Halshuggning first. Only the command
+   centre counts ("Resten av ön behöver inte tas"), so the points the wing and the BÄVER go for are the centre alone once it is known
+   (seen, or never hidden), and until then the middle of the dashed search ring the chart draws (G.misRing). Barriers and mines on the
+   way are taken as before. The other missions are played as Frita ön for now */
+const HALS=G=>G.mission==='halshugg';
+const cenOf=G=>G.relays.find(r=>r.type==='central');
+const goalRel=(G,r)=>!HALS(G)||r.type==='central';
+/* the search ring is swept, not driven to: its middle and six points at 0.6 of its radius, each struck off once the wing has been within
+   80 m of it, all of them again once every one is struck (a single point made the wing swing between it and the next objective every
+   8 s on 2718: within 80 m the point left the list, the next objective's way led back, and 80 m out the point came back) */
+const ringPts=R=>[{x:R.x,y:R.y},...[0,1,2,3,4,5].map(k=>({x:R.x+Math.cos(k*Math.PI/3)*R.r*.6,y:R.y+Math.sin(k*Math.PI/3)*R.r*.6}))];
 return function tick(G){
   const K=G.kap||(G.kap={seenAt:{},done:{},scan:null,tgt:null,hTgt:null,bound:null});
   const alive=G.units.filter(u=>!u.dead&&u.kind!=='mus');
@@ -71,6 +82,12 @@ return function tick(G){
   /* once per 20 s each: the game may turn a service order into field repair by a nearer BÄVER, which is not a service order */
   const svcT=K.svcT||(K.svcT={});
   for(const t of tanks){if(busySvc(t)||hurt(t)||broke(t)||G.time-(svcT[t.id]??-99)<20)continue;if(t.hp<t.maxhp*SVC||(!K.tgt&&t.hp<t.maxhp*SVC_IDLE)){svcT[t.id]=G.time;B.groupService([t],'Kaptenen');}}
+  /* issue 206: a VARG that has waited 60 s at the service pad with the store empty comes back to the wing: it is counted in the wing while
+     the store is empty (broke), but its service order kept it on the pad, so the wing waited for it for 15 minutes ('på väg' on 5555,
+     Halshuggning, where no material came in). A direct order clears the service (giveOrder) */
+  const brkT=K.brkT||(K.brkT={});
+  for(const t of tanks){if(!(t.rtb&&broke(t)&&t.pad)){delete brkT[t.id];continue;}brkT[t.id]=brkT[t.id]??G.time;
+    if(G.time-brkT[t.id]>60){const o=tanks.filter(x=>x!==t&&!x.rtb),c=o.length?cen(o):B.W.landing;delete brkT[t.id];B.giveOrder(t,{type:'move',x:c.x,y:c.y,post:'off'},false);}}
   const ready=tanks.filter(t=>!busySvc(t)&&(t.hp>=t.maxhp*SVC||broke(t)));
   const hReady=hoks.filter(h=>!h.rtb&&h.hp>=h.maxhp*SVC&&h.ammo>=2);
   /* the GETING: low, exploring freely, unless it is looking over ground for the wing; a scan ends at the point or after SCAN_T s. Low as
@@ -111,12 +128,16 @@ return function tick(G){
     const near=threatNear;
     const safe=p=>(d(p,L0)<250||(vc0&&d(p,vc0)<300))&&lowShare(G,p,100)>=.6;
     const covered=b=>tanks.filter(t=>!busySvc(t)&&b.sides.some(sd=>sd.z!==b.far&&d(t,sd)<300)).length>=2;
-    const job=[...G.relays.filter(r=>!r.captured&&(!r.hid||r.seen)&&!r.guards.some(id=>G.enemies.find(x=>x.id===id&&!x.dead))).map(r=>({type:'capture',relay:r,at:r})),
+    /* issue 206: on Birka's deck with the ship at anchor no way leads ashore, and an order makes KROK lift the BÄVER (autoLift): in the
+       missions its reach is judged from the landing (2718: it sat on the deck all game). Frita ön keeps the old rule, so its numbers stay
+       comparable */
+    const eP=G.mission&&G.mission!=='frita'&&B.onDeck(en.x,en.y)?B.W.landing:en;
+    const job=[...G.relays.filter(r=>goalRel(G,r)&&!r.captured&&(!r.hid||r.seen)&&!r.guards.some(id=>G.enemies.find(x=>x.id===id&&!x.dead))).map(r=>({type:'capture',relay:r,at:r})),
       /* a barrier with the VARG beside it is blown under their cover (ö 1490: a stridsvagn seen behind S1 kept the BÄVER off it and the
          wing could not reach the stridsvagn, for 20 minutes) */
       ...G.barriers.filter(b=>!b.cleared&&((!near(b,5)&&!b.sides.some(sd=>sd.z!==b.far&&near(sd,5)))||covered(b))).map(b=>({type:'clear',barrier:b,at:b,cov:covered(b)})),
       ...(G.mines||[]).filter(m=>m.found&&!m.cleared).map(m=>({type:'demine',mine:m,at:m}))]
-      .filter(j=>(j.cov||safe(j.at))&&jobOK(j)).filter(j=>j.relay?reach(en.x,en.y,j.relay.x,j.relay.y):j.mine?(()=>{const sd=B.mineSide(j.mine,en);return reach(en.x,en.y,sd.x,sd.y);})():j.barrier.sides.some(s=>reach(en.x,en.y,s.x,s.y)))
+      .filter(j=>(j.cov||safe(j.at))&&jobOK(j)).filter(j=>j.relay?reach(eP.x,eP.y,j.relay.x,j.relay.y):j.mine?(()=>{const sd=B.mineSide(j.mine,en);return reach(eP.x,eP.y,sd.x,sd.y);})():j.barrier.sides.some(s=>reach(eP.x,eP.y,s.x,s.y)))
       .sort((a,b)=>d(en,a.at)-d(en,b.at));
     /* buildings first while material is short: on 9949 he pulled down the two sheds by the beach before anything else. On Offensiv, as
        he gave it: KROK then sets it down where it is sent, not only on secured land, which early in a game is nowhere */
@@ -188,10 +209,23 @@ return function tick(G){
   if(K.bound&&G.time-K.bound.t<60&&ready.some(t=>d(t,K.bound)>40)){K.why='på väg';return;}
   /* issue 119: a point the wing stands beside is held until the BÄVER has taken it; before, the wing left it for the next objective (the
      nearest outside 80 m), came back to it and left again every 8 s for twenty minutes on 2718. With no BÄVER alive or built it moves on */
-  {const hold=G.relays.find(r=>!r.captured&&(!r.hid||r.seen)&&d(r,vc)<=80);
+  {const hold=G.relays.find(r=>goalRel(G,r)&&!r.captured&&(!r.hid||r.seen)&&d(r,vc)<=80);
    if(hold&&(en||cnt('eng')>0)){K.why='håller punkten';return;}}
-  const objs=[...G.relays.filter(r=>!r.captured&&(!r.hid||r.seen)).map(r=>({x:r.x,y:r.y})),...G.barriers.filter(b=>!b.cleared).flatMap(b=>b.sides.filter(s=>s.z!==b.far).map(s=>({x:s.x,y:s.y})))]
-    .filter(o=>d(o,vc)>80&&reach(vc.x,vc.y,o.x,o.y)).sort((a,b)=>d(a,vc)-d(b,vc));
+  const cn=HALS(G)&&cenOf(G);let ring=[];/* issue 206: the search ring while the centre is unknown */
+  if(cn&&!cn.captured&&cn.hid&&!cn.seen&&G.misRing){const P=ringPts(G.misRing),V=K.ringV||(K.ringV=new Set());P.forEach((q,i)=>{if(d(q,vc)<=80)V.add(i);});if(V.size>=P.length)V.clear();
+    ring=P.filter((q,i)=>!V.has(i)).map(q=>({x:q.x,y:q.y,goal:1}));}
+  /* issue 206: a wing back on Birka's deck (for repair) reaches nothing from the deck, as the BÄVER: in the missions its way is judged
+     from the landing, where KROK sets it down (2718: four VARG sat on the deck for the last nine minutes with 'inget mål') */
+  const vP=G.mission&&G.mission!=='frita'&&B.onDeck(vc.x,vc.y)?B.W.landing:vc;
+  let objs=[...ring,...G.relays.filter(r=>goalRel(G,r)&&!r.captured&&(!r.hid||r.seen)).map(r=>({x:r.x,y:r.y,goal:HALS(G)?1:0})),...G.barriers.filter(b=>!b.cleared).flatMap(b=>b.sides.filter(s=>s.z!==b.far).map(s=>({x:s.x,y:s.y})))]
+    .filter(o=>d(o,vc)>80&&reach(vP.x,vP.y,o.x,o.y)).sort((a,b)=>d(a,vc)-d(b,vc));
+  if(objs.some(o=>o.goal))objs=objs.filter(o=>o.goal);/* issue 206: in Halshuggning the goal, when it can be reached; barriers only when it cannot */
+  /* issue 206: the centre is taken by the BÄVER, which cannot go round by water as the VARG do: while its way to the goal is shut, the wing
+     goes for the nearest barrier on the BÄVER's side and stays there, so that the barrier is covered and the BÄVER blows it (2718: the
+     wing reached the centre over the water, the BÄVER sat on Birka's deck behind S1 all game) */
+  if(HALS(G)&&en){const tg=cn&&(!cn.hid||cn.seen)?cn:G.misRing,eP=B.onDeck(en.x,en.y)?B.W.landing:en;
+    if(tg&&!reach(eP.x,eP.y,tg.x,tg.y)){const bs=G.barriers.filter(b=>!b.cleared).flatMap(b=>b.sides.filter(sd=>sd.z!==b.far&&reach(eP.x,eP.y,sd.x,sd.y))).filter(o=>reach(vP.x,vP.y,o.x,o.y)).sort((a,b)=>d(a,en)-d(b,en));
+      if(bs.length){if(d(bs[0],vc)<=80){K.why='täcker spärren';return;}objs=[{x:bs[0].x,y:bs[0].y}];}}}
   if(!objs.length){K.why='inget mål';return;}
   /* the first objective whose next bound is clear of seen ground weapons; a weapon the VARG cannot get at that closes every way on is
      left to the HÖK (ö 1490: bunker T6 behind barrier S2 held all four VARG still for 25 minutes) */

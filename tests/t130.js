@@ -2,7 +2,7 @@
 // chance; on Defensiv it breaks off as before; a HOK whose target is gone circles where it is; a firing spot with room to spare is taken before one
 // where the line only just passes.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(){B.newGame(1264);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.enemies=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;}
@@ -27,7 +27,7 @@ fresh();{const L=B.LANDING,h=put('drone',L.x,L.y-60);h.orbit={x:L.x-300,y:L.y-30
 /* ---- the firing spot's margin ---- */
 {B.newGame(7341);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=true;
   const T=G.enemies.filter(e=>e.kind==='turret'||e.kind==='aa'||e.kind==='at').slice(0,24),L=B.LANDING;let n=0,thin0=0,thin1=0;const keep=B.FIRE.thin;
-  const eh=(q)=>Math.max(0,B.heightAt(q.x,q.y))+2.7,tight=(q,e)=>!B.losClear(q.x,q.y,eh(q),e.lx,e.ly,B.hOf?B.hOf(e):B.heightAt(e.x,e.y)+2.7,B.LOS.margin+B.FIRE.slack);
+  const eh=(q)=>Math.max(0,B.heightAt(q.x,q.y))+2.7,tight=(q,e)=>!B.losClear(q.x,q.y,eh(q),e.lx,e.ly,B.hOf(e),B.LOS.margin+B.FIRE.slack);
   for(const e of T){e.seen=true;e.lx=e.x;e.ly=e.y;const a=Math.atan2(L.y-e.y,L.x-e.x);let p=null;for(let r=240;r<420&&!p;r+=20){const x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(B.passLand(B.cellIdx(x,y)))p={x,y};}if(!p)continue;
     const u=B.makeUnit('tank',p.x,p.y),o={type:'attack',enemy:e};G.units=[u];
     B.FIRE.thin=0;const a0=B.fireSpot(u,o);B.FIRE.thin=keep;const a1=B.fireSpot(u,o);if(!a0||a0.none||!a1||a1.none)continue;n++;if(tight(a0,e))thin0++;if(tight(a1,e))thin1++;}
@@ -44,4 +44,4 @@ fresh();{const L=B.LANDING,a=put('tank',L.x-20,L.y-60),b=put('tank',L.x+20,L.y-6
   ok(a.orders[0]&&a.orders[0].go,'a VARG within the target\'s reach goes straight in');ok(far<d0+5,'and does not back out ('+Math.round(d0)+' m, at most '+Math.round(far)+' m)');}
 fresh();{const L=B.LANDING,a=put('tank',L.x-20,L.y-60),b=put('tank',L.x+20,L.y-60);a.post=b.post='off';const t=foe('XT','turret',L.x,L.y-60-260);t.canGround=true;t.range=140;
   const g=B.newGrp?B.newGrp():7;for(const v of[a,b])B.giveOrder(v,{type:'attack',enemy:t,post:'off',grp:g},false);run(10);ok(a.orders[0]&&!a.orders[0].go,'from outside its reach the group still staging');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

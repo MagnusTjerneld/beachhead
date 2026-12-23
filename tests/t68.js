@@ -3,7 +3,7 @@
 // edge of its radio link losing and finding it every frame (issue 36); then HÖK hovering inside each other, and a GETING with a
 // link through a relay but no contact (issue 35)
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;for(let i=0;i<40;i++)B.step(.05);return G;};
 // 1. KROK comes back to its pad with a load, a BÄVER waits 8.6 m away (as on the deck in the round): it fetches it
 {const G=setup(1490),k=G.kroks[0],u=G.units.find(v=>v.kind==='eng');
@@ -49,4 +49,4 @@ const setup=seed=>{B.newGame(seed);const G=B.G;G.running=true;G.netAll=true;for(
   const far=G.relays.slice().sort((a,b)=>Math.hypot(b.x-C.x,b.y-C.y)-Math.hypot(a.x-C.x,a.y-C.y))[0];/* the point furthest from Birka (it was R2 at 585,925 before the quay berth changed the island) */
   B.groupOrder({world:{x:far.x,y:far.y}},false);ok(!B.inNet(far.x,far.y)&&v.orders[0]&&v.orders[0].x===far.x&&/utanför ledningsnätet/.test(G.log[0].text),'the order is given, and the log says the target is outside the net');
   const n0=G.log.length;B.groupOrder({world:{x:C.x-400,y:C.y}},false);ok(G.log.length===n0,'no word for a target inside it');}
-console.log(fail?'FAILED '+fail:'all passed');if(fail)process.exit(1);
+done('all passed',n=>'FAILED '+n);

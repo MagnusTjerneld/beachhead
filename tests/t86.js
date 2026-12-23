@@ -1,7 +1,7 @@
 // No material to repair with (Magnus 23 okt): the repair that waits for material shows in the unit's status and on the chart, and a
 // KROK hit below 60 % goes out to salvage again from 30 %, since salvage is the only way material comes back
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const setup=()=>{B.newGame(9949);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;G.known.fill(1);G.knownHi.fill(0);G.knownV++;
   const k=G.kroks[0];k.x=k.pad.x;k.y=k.pad.y;k.low=true;k.state='idle';k.orders=[];k.retreat=true;k.lastHit=-99;G.res=0;
@@ -25,4 +25,4 @@ const setup=()=>{B.newGame(9949);const G=B.G;G.running=true;G.netAll=true;for(co
 {const{G}=setup();const v=B.makeUnit('tank',B.W.landing.x,B.W.landing.y);G.units.push(v);v.hp=v.maxhp*.5;B.groupService([v],'Kaptenen');let st='';for(let i=0;i<120*20&&!/Väntar på material/.test(st);i++){B.step(.05);st=v.state||'';}
   ok(/Väntar på material för lagning \(50 %\) på plattan/.test(st),'a VARG on its pad with no material: "'+st+'"');
   G.res=500;run(2);ok(/^Service på plattan/.test(v.state)&&!B.noRes(v),'with material it is serviced again ("'+v.state+'")');}
-console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' failed');

@@ -1,6 +1,6 @@
 // air defence by target size, manual KROK flight with the hook, BÄVER field repair, the planner's gaps and air pockets
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;/* the game's 500 material (issue 103), with a fixed force */const {ok,done}=require('./lib.js').head();
 const run=(s)=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const kill=G=>{for(const e of G.enemies)e.dead=true;};
 // 1. AA engages KROK at 240 m but not a HÖK at the same distance
@@ -58,8 +58,10 @@ const kill=G=>{for(const e of G.enemies)e.dead=true;};
  G.ctrl=null;const sc=B.makeUnit('scout',t.x+40,t.y);G.units.push(sc);sc.orders=[];sc.mission=null;sc.orbit={x:sc.x,y:sc.y};B.step(.05);G.ctrl=h.id;
  ok(B.reachR(h,t)===h.range+50,'a SPARV has eyes on it: reach '+B.reachR(h,t)+' m');h.cd=0;h.heading=Math.atan2(t.y-h.y,t.x-h.x);{const mr=Math.random;Math.random=()=>.01;B.droneRocket(h);Math.random=mr;}ok(h.ammo===3,'robot fired at 160 m');G.ctrl=null;
  const hp0=t.hp;t.mobile=true;for(let i=0;i<60;i++){t.x+=.4;B.step(.05);}ok(t.hp<hp0,'the homing robot hits a target that moves');}
-// 8. a VARG attacking a camouflaged bunker it cannot see gets an idle HÖK to spot it from outside its air range, and kills it
-{B.newGame(6556);const G=B.G;G.running=true;const t=G.enemies.find(x=>x.kind==='turret');for(const e of G.enemies)if(e!==t)e.dead=true;t.seen=true;t.lx=t.x;t.ly=t.y;
+// 8. a VARG attacking a camouflaged bunker it cannot see gets an idle HÖK to spot it from outside its air range, and kills it. In the net
+//    (issue 308): it waits for the spotting at its firing spot, and outside the net netStuck gives the order up before the HÖK is there; before
+//    308 the VARG drove to 45 m of the bunker and stood there, and the bunker found it before the spotter came
+{B.newGame(6556);const G=B.G;G.running=true;G.netAll=true;const t=G.enemies.find(x=>x.kind==='turret');for(const e of G.enemies)if(e!==t)e.dead=true;t.seen=true;t.lx=t.x;t.ly=t.y;
  const v=G.units.find(u=>u.kind==='tank'),h=G.units.find(u=>u.kind==='drone');for(const u of G.units)if(u!==v&&u!==h){u.dead=true;}
  const C={x:h.x,y:h.y},a=Math.atan2(C.y-t.y,C.x-t.x);v.x=t.x+Math.cos(a)*142;v.y=t.y+Math.sin(a)*142;v.orders=[];h.orders=[];
  B.giveOrder(v,{type:'attack',enemy:t,post:'off'},false);for(let i=0;i<10;i++)B.step(.05);
@@ -99,4 +101,4 @@ const kill=G=>{for(const e of G.enemies)e.dead=true;};
  for(const e of G.enemies)if(e!==aa)e.dead=true;let n=0;const N=4000;for(let i=0;i<N;i++){const f={x2:aa.x+20,y2:aa.y,down:null};B.hokAim(f);if(f.down)n++;}
  ok(Math.abs(n/N-.05)<.02,'one air defence downs '+(n/N*100).toFixed(1)+' % of the robots');
  aa.dead=true;let m=0;for(let i=0;i<500;i++){const f={x2:aa.x+20,y2:aa.y,down:null};B.hokAim(f);if(f.down)m++;}ok(m===0,'a dead air defence downs none');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

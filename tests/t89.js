@@ -2,7 +2,7 @@
 // the captain's service order goes where it was sent, an air defence that drove off is forgotten when an own unit looks at the empty
 // place, and the harbour's own menu sends Birka there from the beach
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const G=()=>B.G,until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;B.step(.05);}return !!f();};
 const clearAll=()=>{for(const e of G().enemies)e.dead=true;G().netAll=true;G().running=true;};
 // 1. KROK with a pile on the hook gets a salvage order: both loads reach Birka
@@ -37,4 +37,4 @@ const clearAll=()=>{for(const e of G().enemies)e.dead=true;G().netAll=true;G().r
 {B.newGame(9001);clearAll();B.beachGo(true);until(()=>G().beach.st==='on',300);const hr=G().relays.find(r=>r.type==='hamn');
   if(!hr)ok(false,'ö 9001 has a harbour');else{ok(!B.harborItem({relay:hr}),'no harbour order before the harbour is taken');hr.captured=true;for(let i=0;i<60;i++)B.step(.05);
     const it=B.harborItem({relay:hr});ok(!!it&&/hamnen/.test(it.l),'the harbour\'s menu has '+(it?it.l:'nothing'));}}
-process.exit(fail?1:0);
+done(null,null);

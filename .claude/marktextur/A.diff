@@ -1,0 +1,50 @@
+diff --git a/index.html b/index.html
+index 706df96..a37d810 100644
+--- a/index.html
++++ b/index.html
+@@ -10164,13 +10164,13 @@ function buildStatic(){
+   /* the ground as a colour map over the island (decided 18 okt, markdetalj): 1024 texels, about 2.1 m each, sharp when magnified.
+      Each texel takes the height at the texel, and the class and the marks from the nearest vertex of a lookup point moved by noise
+      up to 5.5 m, so the borders are sharp and ragged instead of a 7.5 m blend */
+-  let tmat;{const N=1024,data=new Uint8Array(N*N*4);
++  let tmat;{const N=GMAP_N,data=new Uint8Array(N*N*4);const t0=performance.now();
+     for(let tj=0;tj<N;tj++)for(let ti=0;ti<N;ti++){const x=(ti+.5)*WW/N,y=(tj+.5)*WH/N,e=heightAt(x,y);
+       const wx=x+(vnoise(x/14,y/14,W.seed+71)-.5)*11+(vnoise(x/3,y/3,W.seed+73)-.5)*3,wy=y+(vnoise(x/14,y/14,W.seed+72)-.5)*11+(vnoise(x/3,y/3,W.seed+74)-.5)*3;
+       const vi=clamp(Math.round(wx/WW*SX),0,SX),vj=clamp(Math.round(wy/WH*SY),0,SY),k=vj*nx+vi;
+       const c=terCol(wx,wy,e,W.vcls[k],k,0,0,true),o=(tj*N+ti)*4;/* the moved point for the marks too: the fields were 10 m squares */
+       data[o]=clamp(c[0],0,1)*255;data[o+1]=clamp(c[1],0,1)*255;data[o+2]=clamp(c[2],0,1)*255;data[o+3]=255;}
+-    const tx=new THREE.DataTexture(data,N,N,THREE.RGBAFormat);tx.magFilter=THREE.NearestFilter;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.anisotropy=4;tx.needsUpdate=true;
++    const tx=new THREE.DataTexture(data,N,N,THREE.RGBAFormat);tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearMipmapLinearFilter;tx.generateMipmaps=true;tx.anisotropy=4;(globalThis.__gtex||(globalThis.__gtex={})).mapMs=performance.now()-t0;__gtex.mapMB=N*N*4*4/3/1048576;tx.needsUpdate=true;
+     const uv=new Float32Array(nx*ny*2);for(let k=0;k<nx*ny;k++){uv[k*2]=pos[k*3]/WW;uv[k*2+1]=pos[k*3+2]/WH;}tg.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+     tx.flipY=false;tmat=new THREE.MeshPhongMaterial({map:tx,shininess:0,specular:0x000000});}
+   const terrain=new THREE.Mesh(tg,seasonMat(tmat,'ground'));st.add(terrain);R3.terrain=terrain;
+@@ -10476,8 +10476,16 @@ const ROAD_GLSL=`float rH(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx
+    different draw of the same kind on a computer */
+ const NOISE_GLSL=`float sHash(vec2 p){vec3 p3=fract(vec3(p.xyx)*0.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+   float sNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sHash(i),sHash(i+vec2(1,0)),f.x),mix(sHash(i+vec2(0,1)),sHash(i+vec2(1,1)),f.x),f.y);}`;
++
++/* the ground's colour map, sampled by hand (texture examples 23 dec): the lookup is moved by up to about a texel of noise and the
++   blend between texels narrowed, so a border close up is ragged and fairly sharp on every card. Both fade out as a texel nears a
++   pixel. (With NearestFilter and anisotropy 4 the look differed between cards: ANGLE on Direct3D filters it linearly, a 2 m blur) */
++const GMAP_GLSL=N=>`vec2 gUv(vec2 uv){vec2 p=uv*${WW.toFixed(1)},t=uv*${N.toFixed(1)};float px=max(length(dFdx(t)),length(dFdy(t))),k=1.0-smoothstep(.25,.9,px);
++    if(k<=0.0)return uv;t+=k*${(N/WW).toFixed(4)}*(vec2(sNoise(p*.9),sNoise(p*.9+31.7))*${N<1500?'1.7':'1.1'}+vec2(sNoise(p*3.1+7.3),sNoise(p*3.1+53.1))*.6-${N<1500?'1.15':'.85'});
++    vec2 i=floor(t-.5),f=fract(t-.5);f=mix(f,smoothstep(${N<1500?'.33,.67':'.22,.78'},f),k);return(i+.5+f)/${N.toFixed(1)};}`;
++const GMAP_N=2048;
+ const SEAS_GLSL=`uniform float uSnow,uGrass,uBrown,uLeaf,uYoung,uAutumn;varying vec3 vSWP,vSWN;varying float vSLY;`+NOISE_GLSL+`\nfloat mdN(vec2 p){p+=vec2(sNoise(p*.41+3.1),sNoise(p*.41+7.7))*1.7-.85;vec2 q=mat2(.8,-.6,.6,.8)*p*1.13+11.0;float a=sNoise(p),b=sNoise(q);return clamp((a+b-1.0)*1.4+.5,0.0,1.0);}`;
+-function seasonShader(sh,kind){Object.assign(sh.uniforms,SEASU);
++function seasonShader(sh,kind,map){Object.assign(sh.uniforms,SEASU);
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+SEAS_GLSL).replace('#include <begin_vertex>',`#include <begin_vertex>
+     vSLY=position.y;
+     ${kind==='birch'?'transformed*=mix(.45,1.0,uLeaf);':''}
+@@ -10546,8 +10554,9 @@ function seasonShader(sh,kind){Object.assign(sh.uniforms,SEASU);
+       float ln=smoothstep(.58,.7,mdN(vSWP.xz/2.0+7.0-vSWP.y*.3))*.35;g=mix(g,vec3(.46,.46,.42),ln);/* toned down (prov 19 okt, Magnus: too much like camouflage) */diffuseColor.rgb=g*lum;}`+F.ground.split('diffuseColor.rgb=c;}')[0].replace('vec3 n3=normalize(vSWN);','vec3 n3=normalize(cross(dFdx(vSWP),dFdy(vSWP)));n3*=sign(n3.y+1e-4);')+'diffuseColor.rgb=c;}'+F.snowtop;
+   /* the gravel road as the ground, but its snow packed and the wheel tracks showing through (roadCol sets rdSnow) */
+   F.road=F.ground.replace('/*road*/','*rdSnow');
+-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SEAS_GLSL).replace('#include <color_fragment>',(kind==='birch'?'':'#include <color_fragment>\n')+F[kind]);}
+-function seasonMat(m,kind,tag){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev(sh,r);seasonShader(sh,kind);};m.customProgramCacheKey=()=>'season-'+kind+(tag||'');return m;}
++  if(map)sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','diffuseColor*=textureGrad(map,gUv(vUv),dFdx(vUv),dFdy(vUv));');
++  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+SEAS_GLSL+(map?GMAP_GLSL(GMAP_N):'')).replace('#include <color_fragment>',(kind==='birch'?'':'#include <color_fragment>\n')+F[kind]);}
++function seasonMat(m,kind,tag){const prev=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev(sh,r);seasonShader(sh,kind,!!m.map);};m.customProgramCacheKey=()=>'season-'+kind+(tag||'');return m;}
+ /* the season's values into the uniforms and the water's ice, once per date */
+ function seasonApply(doy){const S=seasonAt(doy);R3.season=S;R3.seasonDoy=doy;
+   /* the units' hulls follow the season (issue 112): a new tone drops their models, and the next frame builds them anew */

@@ -4,7 +4,7 @@
 // island); and a move order alone over a long way of mostly unscouted land is refused with the GETING button, and one round the
 // island past a standing barrier with the BÄVER button
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const setup=()=>{B.START.units=['eng'];B.newGame(9949);const G=B.G;G.running=true;G.netAll=true;G.known.fill(1);G.knownV++;for(const e of G.enemies)e.seen=true;G.units.length=0;return G;};
 const wing=(G,e,deg,d)=>{const L=B.W.landing,a0=Math.atan2(L.y-e.ly,L.x-e.lx)+deg*Math.PI/180,f={x:Math.cos(a0),y:Math.sin(a0)},s={x:e.lx+f.x*d,y:e.ly+f.y*d};
   const us=[0,1].map(i=>{const u=B.makeUnit('tank',s.x-f.y*(i-.5)*22,s.y+f.x*(i-.5)*22);u.heading=u.turret=a0+Math.PI;G.units.push(u);return u;});
@@ -30,4 +30,4 @@ const len=(u,p)=>{let n=0,q=u;for(const r of p||[]){n+=Math.hypot(r.x-q.x,r.y-q.
 {const G=setup();for(const e of G.enemies)e.dead=true;G.known.fill(0);G.knownV++;const L=B.W.landing,u=B.makeUnit('tank',L.x,L.y);G.units.push(u);G.wings={};G.selIds=[u.id];G.sel=u.id;
   B.groupOrder({world:{x:748,y:1204}});for(let i=0;i<20;i++)B.step(.05);const m=G.log.find(l=>/står i vägen/.test(l.text));
   ok(!!m&&!u.orders.length,'a move round the island past a standing barrier is refused ('+(m?m.text:u.state)+')');ok(m&&m.acts&&m.acts.some(a=>/BÄVER/.test(a.l)),'with a button to send BÄVER');}
-console.log(fail?'FAILED '+fail:'all passed');if(fail)process.exit(1);
+done('all passed',n=>'FAILED '+n);

@@ -2,7 +2,7 @@
 // wing's target and is retargeted by every new order, a retreat is not turned back into the fight by wing support,
 // and in manual control the target the driver shoots at becomes the target of the group that follows him
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;B.START.res=500;B.START.units=['drone','drone','tank','tank','eng'];B.SHAPE_CFG.force='rund';B.SHAPE_CFG.rough=0;const {ok,done}=require('./lib.js').head();
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};
 const setup=()=>{B.newGame(7341);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;const L=G.relays[0];
   const [v1,v2]=G.units.filter(u=>u.kind==='tank'),[h1,h2]=G.units.filter(u=>u.kind==='drone');
@@ -38,7 +38,7 @@ const foe=(G,x,y)=>{const e=G.enemies.find(q=>q.dead&&(q.kind==='inf'||q.kind===
   v2.hitBy[e.id]=G.time;B.groupOrder({world:{x:L.x+120,y:L.y+30}},false);
   ok(!v1.orders[0].retreat,'a move towards the shooter, inside its reach, is no retreat');
   v2.hitBy[e.id]=G.time;run(1);ok(v1.orders[0]&&v1.orders[0].support,'and VARG-1 supports VARG-2 against '+e.id);}
-{const{G,L,v1,v2}=setup();const z=(x,y)=>B.W.zid[Math.floor(y/10)*220+Math.floor(x/10)],zu=z(v1.x,v1.y);
+{const{G,L,v1,v2}=setup();const z=(x,y)=>B.W.zid[Math.floor(y/10)*B.GW+Math.floor(x/10)],zu=z(v1.x,v1.y);
   let far=null;for(let a=0;a<6.28&&!far;a+=.2)for(const r of[220,260,290]){const x=v1.x+Math.cos(a)*r,y=v1.y+Math.sin(a)*r,q=z(x,y);if(q>=0&&q!==zu&&q!==z(v2.x,v2.y)){far={x,y};break;}}
   if(far){const e=foe(G,far.x,far.y);v1.orders=[{type:'move',x:v1.x,y:v1.y,post:'def'}];v2.hitBy[e.id]=G.time;run(1);
     ok(!(v1.orders[0]&&v1.orders[0].support),'no support trip to a shooter '+Math.round(Math.hypot(far.x-v1.x,far.y-v1.y))+' m away in another zone');}
@@ -59,4 +59,4 @@ const foe=(G,x,y)=>{const e=G.enemies.find(q=>q.dead&&(q.kind==='inf'||q.kind===
   G.ctrlMark={e,t:G.time};run(.5);e.visibleNow=true;
   ok(h1.escTgt===e,'the Offensiv HÖK takes the driver\'s target ('+(h1.escTgt?h1.escTgt.id:'none')+')');
   G.ctrlMark={e,t:G.time};run(.3);ok(v2.target===e||e.dead,'the following VARG fires on it ('+(v2.target?v2.target.id:'none')+')');}
-console.log(fail?'FAILED '+fail:'all passed');if(fail)process.exit(1);
+done('all passed',n=>'FAILED '+n);

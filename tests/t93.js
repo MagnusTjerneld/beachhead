@@ -3,7 +3,7 @@
 // nothing is saved headless (the game has no DOM here), and a store that throws does not stop the game
 global.performance={now:()=>0};
 const mem={};global.localStorage={getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v);}};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const R=(o)=>Object.assign({d:'2026-10-30T12:00',s:1234,m:'halshugg',o:'djup',w:true,t:600,l:100,u:2,v:30,r:200},o);
 B.newGame(1234,null,{uppdrag:'halshugg'});const G=B.G;
 // the result is read from the game
@@ -29,4 +29,4 @@ for(let i=0;i<400;i++)B.resSave(R({s:5000+i%7,m:'frita',l:500+i,t:1000+i}));
 global.localStorage={getItem:()=>{throw new Error('blocked');},setItem:()=>{throw new Error('full');}};
 {let t=null;try{t=B.resSave(R({s:777}));}catch(e){}ok(t&&t.isle===true,'storage that throws is skipped');}
 global.localStorage={getItem:()=>'{not json',setItem:()=>{}};ok(B.resLoad().length===0,'broken data reads as empty');
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

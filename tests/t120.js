@@ -3,7 +3,7 @@
 // percent of the sizes, the triangle budget and the number of draw calls hold, the model stands on the ground (the ship floats at its waterline), nothing is NaN,
 // and the glass is R3.winMat and the lamps R3.lampMat. T120_PROBE=1 prints the measures.
 const fs=require('fs'),path=require('path');global.performance={now:()=>0};
-const THREE=require('three');let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+const THREE=require('three');const {ok,done}=require('./lib.js').head();
 const L=require('./lib.js'),{src,i,R0,j,k}=L.marks();
 const a0=src.indexOf('/* ---- issue 129 models'),a1=src.indexOf('/* ---- end of the issue 129 models ---- */');
 ok(i>0&&R0>i&&j>R0&&k>j&&a0>R0&&a1>a0&&a1<j,'the issue 129 models are where this test looks for them (after let R3, before mkEnemyMesh)');
@@ -49,4 +49,4 @@ for(const br of[false,true]){const nm='cistern'+(br?' (broken)':''),g=M.mkCister
   ok(s.b.max.x<-40&&s.b.min.x<-60,'the superstructure is aft (-x)');
   ok(h.b.max.x>74&&h.b.min.x>-76,'the bow is toward +x');}
 {const a=measure(M.mkTanker()),b=measure(M.mkTanker());ok(a.tri===b.tri,'the tanker builds the same twice');}
-console.log(fail?'FAILED '+fail:'PASSED');process.exit(fail?1:0);
+done('PASSED',n=>'FAILED '+n);

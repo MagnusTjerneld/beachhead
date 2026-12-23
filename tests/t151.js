@@ -3,7 +3,7 @@
 // the retaking counts only troops that arrived after a send; a lost field yard builds nothing and its queue is paid back; dead samples leave the
 // shared-sight list; a minefield found out of contact is unfound if its finder dies; the timeline shows a lost KROK, a retaking and a gathering.
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const src=require('fs').readFileSync(__dirname+'/../index.html','utf8');
 let G;const seedRand=s=>{let x=s>>>0;Math.random=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};};
 function fresh(seed){seedRand(7);B.newGame(seed||1264);G=B.G;G.running=true;G.netAll=true;G.mines=G.mines||[];G.units=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;B.setCap(true);}
@@ -21,7 +21,7 @@ fresh();
   ok(B.armorSide(t,{x:t.x-200,y:t.y})==='rear','a unit behind it hits it from the rear');
   t.hx=t.x;t.hy=t.y;t.leash=0;const hd0=t.hd;t.aim=3;for(let i=0;i<20;i++)B.updateEnemy(t,.05);ok(angD(t.hd,hd0)<1e-9,'standing still the hull does not turn with the gun');
   const lt=B.makeEnemy({id:'L1',kind:'light',x:p.x,y:p.y});ok(angD(lt.hd,lt.aim)<1e-9,'a new light armour starts with the hull where the gun points');
-  ok(/m\.rotation\.y=-e\.hd;m\.userData\.head\.rotation\.y=-\(e\.aim-e\.hd\)/.test(src)&&/vehTilt3D\(m,px,py,m\.userData\.truck\?e\.hd:hullOf\(e\)/.test(src),'the 3D hull is drawn at e.hd and the turret at e.aim');}
+  ok(/aim=lp\?lp\.aim:e\.aim,hd=lp\?lp\.hd:e\.hd;/.test(src)&&/m\.rotation\.y=-hd;m\.userData\.head\.rotation\.y=-\(aim-hd\)/.test(src)&&/vehTilt3D\(m,px,py,m\.userData\.truck\?hd:hullOf\(e\)/.test(src),'the 3D hull is drawn at e.hd and the turret at e.aim (out of sight as last seen, issue 267)');}
 
 // 2. patrol against the captain's troops (issues 189, 167, 194)
 {fresh();const e=G.enemies.find(x=>x.patR&&x.mobile);ok(!!e,'there is a patrol on the island');
@@ -91,4 +91,4 @@ fresh();
 {const u=B.makeUnit('eng',G.relays[0].x,G.relays[0].y);G.units.push(u);u.hold=true;u.holdLog={acts:null};u.orders=[];B.step(.05);
   ok(u.holdLog===null&&!u.hold,'an engineer that stood in a stop loses its ask when the order is gone');}
 
-process.exit(fail?1:0);
+done(null,null);

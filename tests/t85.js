@@ -1,7 +1,7 @@
 // GETING low or high (Magnus 22 okt): low it sees everything and is heard at 70 m; high (150 m) only the air defence's radar notices it,
 // it sees the big targets further but not the teams on foot until they fire, and land it alone has seen is not secured for KROK
 global.performance={now:()=>0};
-process.env.BH_TURRET='0';/* issue 190: this test is not about the bunker's embrasure; it fires all round as before */require('./g2.js');const B=globalThis.__BH;B.PATROL.on=false;/* issue 189: the island was picked on the old layout */let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+process.env.BH_TURRET='0';/* issue 190: this test is not about the bunker's embrasure; it fires all round as before */require('./lib.js').game();const B=globalThis.__BH;B.PATROL.on=false;/* issue 189: the island was picked on the old layout */const {ok,done}=require('./lib.js').head();
 const run=s=>{for(let i=0;i<s*20;i++)B.step(.05);};const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 B.newGame(9949);const G=B.G;G.running=true;G.netAll=true;
 // a pansarvärn with a bunker within 200 m, the rest of the enemy gone
@@ -61,4 +61,4 @@ B.setHigh(g,false);ok(B.reachVs(bk,g)===70,'low the bunker reaches it at its sig
   B.RADIO.r=r0;B.RADIO.birka=b0;
   ok(G.landPct>=.3,'high, exploring freely, it has scouted '+Math.round(G.landPct*100)+' % of 9949 in a minute (at least 30)');
   ok(legs<=12&&still<20,'in long legs ('+legs+' points) without standing still ('+(still/20).toFixed(1)+' s)');}
-console.log(fail?fail+' failed':'all passed');process.exit(fail?1:0);
+done('all passed',n=>n+' failed');

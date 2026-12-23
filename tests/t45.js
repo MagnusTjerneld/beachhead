@@ -9,7 +9,7 @@ const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
    Connected components of the ground (4-connected, which is what A* without corner cutting reaches) give the same answer. */
 /* the game's own predicate for a VARG (passTank: everything but rock and wall, and the ship's hull cells), not a copy of it (issue 181, 17 nov);
    passLand would be wrong here, the VARG is amphibious */
-const GWc=220,CELLc=10,passC=B.passTank;
+const GWc=B.GW,CELLc=B.CELL,passC=B.passTank;
 const cellC=(x,y)=>Math.max(0,Math.min(GWc-1,Math.floor(y/CELLc)))*GWc+Math.max(0,Math.min(GWc-1,Math.floor(x/CELLc)));
 let RV=null,LAB=null,NP=new Map(),FPC=new Map();
 function reachVer(){const g=B.W.grid;let h=g.length;for(let i=0;i<g.length;i++)if(!passC(i))h=(Math.imul(h,31)+i)|0;

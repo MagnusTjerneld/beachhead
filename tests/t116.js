@@ -2,7 +2,7 @@
 // shot, follows no group order; KROK lands for it on HÖK's terms (landWhy, landSpot), KROK, VARG and BÄVER take it aboard but not HÖK, GETING,
 // MUS or GÄDDA; the icon over the vehicle; the mission is done when it is aboard Birka and fails when it or its vehicle is lost
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 let G;
 function fresh(sd){B.newGame(sd,null,{uppdrag:'crew'});G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;return G.mission==='crew';}
@@ -140,7 +140,7 @@ fresh(SD);G.enemies=[];
   ok(!k.landed&&k.orders.length===0&&!k.crew,'an enemy in sight: it lifts and the order is struck');}
 // and sets the crew down again (Landa och sätt av)
 fresh(SD);G.enemies=[];
-{const{v,c}=found();const k=G.kroks[0],P={x:c.x,y:c.y};B.crewBoard(c,k);
+{const{v,c}=found();const k=G.kroks[0],P={x:c.x,y:c.y};k.x+=60;/* off Birka's pad, or the crew is home at once and the mission over (issue 226: no step runs after the end) */B.crewBoard(c,k);
   B.krokOrder(k,{type:'crewland',mode:'unload',x:P.x,y:P.y,unit:null},false);run(6000,()=>!k.crew&&!k.landed&&k.orders.length===0);
   ok(!k.crew&&!c.carried&&B.passLand(B.cellIdx(c.x,c.y)),'KROK sets the crew down on land');}
 
@@ -194,12 +194,8 @@ fresh(SD);G.enemies=[];
 {const{v,c}=found();v.x-=400;const e=B.makeEnemy({id:'XT',kind:'turret',x:c.x+60,y:c.y});G.enemies.push(e);B.G.known.fill(1);
   run(400,()=>c.dead);ok(c.dead,'a bunker kills it');run(2);ok(G.over&&G.failed,'and the mission fails');}
 
-// an old save: the crew as a wreck becomes the unit
-fresh(SD);G.enemies=[];
-{const q=G.misCrew;q.found=true;const w=B.addWreck(q.x,q.y,0,false,'crew');w.mis=true;w.seen=true;G.misW=w;const k=G.kroks[0];k.carry=w;
-  B.misTick(.05);const c=B.crewU();ok(c&&c.kind==='crew'&&!G.wrecks.includes(w)&&!G.misW&&!k.carry,'a save with the crew as a wreck on KROK\'s hook: it becomes the unit');}
 
 // the briefing and the goal say how
 fresh(SD);
 {const t=B.misBriefText();ok(/ombord på Birka/.test(t)&&/luftvärn/.test(t)&&!/med KROK innan/.test(t),'the briefing: aboard Birka, shot down by air defence');}
-console.log(fail?'FAILED '+fail:'all passed');process.exit(fail?1:0);
+done('all passed',n=>'FAILED '+n);

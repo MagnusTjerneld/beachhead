@@ -1,7 +1,7 @@
 // the captain's salvage order follows KROK's stance (prov 20 okt, ö 9949 kp04): in Defensiv a pile within reach of known air defence
 // is skipped with a reason and an offer of Offensiv; in Offensiv KROK fetches it anyway, warns once, and brings it home
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(9949);const G=B.G;G.running=true;for(const e of G.enemies)e.dead=true;
 const run=s=>{for(let t=0;t<s;t+=.25)B.step(.25);},last=re=>G.log.find(l=>re.test(l.text));
 G.known.fill(1);const k=G.kroks[0],C=B.CARRIER;
@@ -16,4 +16,4 @@ ok(k.target!==w&&!w.claimed,'and KROK does not go for it (it may fetch a safe pi
 k.post='off';const r0=G.res;B.krokOrder(k,{type:'salvage',wreck:w},false);run(1);
 ok(!!last(/Hämtar ändå på din order/)&&k.state==='out','Offensiv: it goes anyway and says so');
 run(240);ok(G.res>r0,'and brings it home: +'+(G.res-r0)+' material');
-process.exit(fail?1:0);
+done(null,null);

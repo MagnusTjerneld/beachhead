@@ -1,8 +1,8 @@
 // harbour and docking: the planned path is open water, the harbour is point H with its own guards and is taken by BÄVER like the others,
 // Birka sails in at about 10 knots with acceleration and braking, docks aligned, and carries the deck BÄVER, KROK's spot and an idle KROK along
 global.performance={now:()=>0};
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
-const GW=220,DEEP=0,SHAL=1;
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
+const {GW,DEEP,SHAL}=B;
 const loc=p=>{const C=B.CARRIER,f={x:Math.cos(C.a),y:Math.sin(C.a)},dx=p.x-C.x,dy=p.y-C.y;return{lat:-dx*f.y+dy*f.x,fwd:dx*f.x+dy*f.y};};
 for(const[f,seed]of[['as',1000],['hastsko',1037],['udde',1111]]){
   B.SHAPE_CFG.force=f;B.SHAPE_CFG.rough=1;B.newGame(seed);const G=B.G,W=B.W;G.running=true;
@@ -40,4 +40,4 @@ for(const[f,seed]of[['as',1000],['hastsko',1037],['udde',1111]]){
 {let n=0,clear=0,dry=0;for(const f of['as','hastsko','nas','udde','rund'])for(let sd=3000;sd<3002;sd++){B.SHAPE_CFG.force=f;B.SHAPE_CFG.rough=1;B.newGame(sd);const W=B.W,P=W.birkaPath,H=W.harbor;if(!P)continue;n++;if(B.birkaClear(W))clear++;
   let land=0;for(let s=0;s<P.L;s+=2){let i=0;while(i<P.pts.length-2&&P.len[i+1]<s)i++;const a=P.pts[i],b=P.pts[i+1],t=(s-P.len[i])/((P.len[i+1]-P.len[i])||1),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,dx=x-H.x,dy=y-H.y,li=-(dx*H.nx+dy*H.ny),lt=Math.abs(-dx*H.ny+dy*H.nx);if(li>-20&&lt<32)continue;if(B.elevAt(x,y,W.seed,W.V)>0)land++;}if(!land)dry++;}
   ok(n>=8&&clear===n,'Birka keeps 20 m clear of land on '+clear+'/'+n+' islands');ok(dry===n,'Birka never crosses the coastline: '+dry+'/'+n+' islands');}
-console.log(fail?'FAILED '+fail:'all passed');if(fail)process.exit(1);
+done('all passed',n=>'FAILED '+n);

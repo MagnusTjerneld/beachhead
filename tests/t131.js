@@ -2,7 +2,7 @@
 // sprängladdningen, batteriet går upp i en kedja av sprängningar; GÄDDA:s klick på land flyttar den till vattnet i stället för att skjuta en robot,
 // och en robot mot en punkt på land kommer bara med strike (hjulets Robot mot platsen).
 global.performance={now:()=>0};process.env.BH_KUST='1';
-require('./g2.js');const B=globalThis.__BH;let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++;};
+require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
 /* ---- the coast battery ---- */
 let seed=0;for(let s=1000;s<1100&&!seed;s++){B.newGame(s);if(B.G.kustIsle)seed=s;}
@@ -24,4 +24,4 @@ B.newGame(9052);{const G=B.G;G.running=true;G.netAll=true;
   let L=null;for(let r=20;r<400&&!L;r+=10)for(let a=0;a<6.28&&!L;a+=.2){const x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;if(B.heightAt(x,y)>2)L={x,y};}
   const o=B.gaddaOrder(u,{world:L},'off');ok(o&&o.type==='move'&&B.seaPass(B.cellIdx(o.x,o.y)),'a click on land moves GÄDDA to the water near it, no robot ('+(o&&o.type)+')');
   const s=B.gaddaOrder(u,{world:L,strike:true},'off');ok(s&&s.type==='strike','Robot mot platsen still sends a robot at a point on land');}
-process.exit(fail?1:0);
+done(null,null);

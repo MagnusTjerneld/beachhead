@@ -1,0 +1,21 @@
+{
+"231":"Ja: all eld och alla sprängningar ska höras av kaptenen på samma sätt (genom capHear), och fienden får bara veta ungefär varifrån det kom, inte skyttens exakta plats.",
+"242":"Ja: kaptenen ska inte veta att en station är tagen förrän någon har sett det. En tagen station går samma väg som en tyst post: upprop eller en patrull som kommer nära.",
+"245":"Inga samordnade motanfall utan kapten. När ledningscentralen är tagen är enheterna fria att fatta egna beslut (det de själva ser), men ingen skickar trupper mot fältvarv eller hamn.",
+"250":"Ja: fiendens reaktion i Bärgningen ska gå via kaptenens bild, alltså när en fiende ser en egen enhet vid fordonet, med ledningens fördröjning.",
+"225":"Ja: markeringen bleknar efter tiden sedan senaste rapport, inte från den stund fienden faktiskt flyttar sig.",
+"267":"3D ska visa en känd men osedd fiende så som den senast sågs: torn, riktning och luftvärnets stöd i det senast sedda läget.",
+"301":"En bunker har en standardvinkel (sin glugg) och återgår dit. Delad syn får inte lämna den vriden mot ett gammalt läge som den inte själv har sett.",
+"303":"En KROK som fiendens pjäser ser ska bara höja larmet, inte vara underlag för motanfall.",
+"235":"En laddning ska ha en viss verkan oavsett vad den träffar: ingen klassfaktor. Rätta kommentaren som säger att laddningen är för liten för bunker och stridsvagn.",
+"230":"Ja: manuell eld (VARG för hand, HÖK:s robot, aimTarget) kräver också fri sikt.",
+"237":"Ögonen på målet ska ha kontakt med ledningen eller med den HÖK de guidar; de kan kommunicera direkt med varandra (P2P).",
+"300":"VARG går närmare för att se själv när spanaren är framme men inte ser målet.",
+"212":"Vi testar som det är, också ö 1185 där ledningsplatsen täcks runt om.",
+"213":"Vi får testa: fästningen behåller två patruller tills vidare.",
+"246":"Val a tills vidare: radarstationen tas aldrig tillbaka. Alternativet att masterna görs orivbara är en idé för senare; val c (som nu) kan klippa av spelaren.",
+"252":"Lämna det som det är: besättningen följer fordonet och kliver på när det stannar.",
+"275":"Ja: panelens knapp Till service hoppar över besättningen och MUS, som egen meny gör.",
+"256":"Ja: en fiende som dör utan att någon ser det ligger kvar som senast sedd och bleknar som andra osedda markeringar, tills vi vet att den är död.",
+"277":"Lämnas öppen och som den är tills vidare."
+}

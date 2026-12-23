@@ -18,7 +18,7 @@ const arg=process.argv.slice(2);
 const SEEDS=(!arg[0]||arg[0]==='all'?'1234,2024,4711,5555,8080,9052':arg[0]).split(',').map(Number);
 const MAXT=+(arg[1]||200),ONLY=arg[2]?new Set(arg[2].split(',')):null,want=k=>!ONLY||ONLY.has(k);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const wet=(x,y)=>{const W=B.W,c=W.grid[Math.min(219,Math.max(0,Math.floor(y/10)))*220+Math.min(219,Math.max(0,Math.floor(x/10)))];return c<2;};
+const wet=(x,y)=>{const W=B.W,c=W.grid[Math.min(B.GH-1,Math.max(0,Math.floor(y/10)))*B.GW+Math.min(B.GW-1,Math.max(0,Math.floor(x/10)))];return c<B.BEACH;};
 const flags=[],rows=[];
 function setup(seed){B.START.units=['eng'];B.newGame(seed);const G=B.G;G.running=true;G.known.fill(1);G.knownV++;for(const e of G.enemies)e.seen=true;G.units.length=0;return G;}
 // the units stand 40 m in from the landing beach, side by side, facing the middle of the island
