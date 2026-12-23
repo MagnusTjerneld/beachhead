@@ -1090,6 +1090,20 @@ function validWorld(W){
    every target for every candidate on every pick, which was most of the time it takes to build an island */
 function nearLists(cand,tg,r){const B=new Map(),key=(x,y)=>x*4096+y;for(let j=0;j<tg.length;j++){const k=key(Math.floor(tg[j].x/r),Math.floor(tg[j].y/r));let a=B.get(k);if(!a){a=[];B.set(k,a);}a.push(j);}
   return cand.map(c=>{const bx=Math.floor(c.x/r),by=Math.floor(c.y/r),o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=B.get(key(bx+dx,by+dy));if(!a)continue;for(const j of a)if(Math.hypot(tg[j].x-c.x,tg[j].y-c.y)<r)o.push(j);}return Int32Array.from(o);});}
+const ROAD_KEEP=[12,34],ROAD_LEAN=8;/* m from the middle of a road where the coast's slope begins and is full; the most a road may lean from edge to edge, degrees */
+/* no road or farm lane leans more than ROAD_LEAN from left to right (Magnus 23 Dec), whatever sloped the ground under it: where one does, the
+   ground round it is drawn towards the height of the road's middle until it holds, round after round since bends and crossings share
+   ground (turning it about the middle instead ran away in tight bends, ö 4204). The ground at the water's edge and under it is left alone,
+   so the road's end on the landing beach keeps the beach's own slope */
+function levelRoads(lines,ev,SX,SY){const nx=SX+1,sx=SX/WW,sy=SY/WH,lim=Math.tan((ROAD_LEAN-.5)*PI/180),P=[];
+  const h=(x,y)=>{const fx=clamp(x*sx,0,SX-.001),fy=clamp(y*sy,0,SY-.001),i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,k=j*nx+i,a=ev[k],b=ev[k+1],c=ev[k+nx],d=ev[k+nx+1];
+    /* the ground is drawn as two triangles a square, and which way it is split is decided later: both heights */
+    H[0]=u>v?a+(b-a)*u+(d-b)*v:a+(c-a)*v+(d-c)*u;H[1]=u+v<1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);return(H[0]+H[1])/2;},H=[0,0];
+  for(const rd of lines)for(let n=1;n<rd.length;n++){const a=rd[n-1],b=rd[n],l=Math.hypot(b.x-a.x,b.y-a.y);if(l<.1)continue;const m=Math.max(1,Math.ceil(l/3));for(let q=0;q<m;q++){const t=(q+.5)/m;P.push({x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),nx:-(b.y-a.y)/l,ny:(b.x-a.x)/l});}}
+  for(let r=0;r<120;r++){let n=0;for(const p of P){h(p.x+p.nx*4,p.y+p.ny*4);const a=Math.max(H[0],H[1]),b=Math.min(H[0],H[1]);h(p.x-p.nx*4,p.y-p.ny*4);if(Math.max(a-Math.min(H[0],H[1]),Math.max(H[0],H[1])-b)/8<=lim)continue;n++;const c=h(p.x,p.y);
+      for(let j=Math.max(0,Math.ceil((p.y-15)*sy));j<=Math.min(SY,Math.floor((p.y+15)*sy));j++)for(let i=Math.max(0,Math.ceil((p.x-15)*sx));i<=Math.min(SX,Math.floor((p.x+15)*sx));i++){
+        const k=j*nx+i,dx=i/sx-p.x,dy=j/sy-p.y,d=Math.hypot(dx,dy);if(d>=15||ev[k]<=.35)continue;ev[k]=Math.max(.35,lerp(ev[k],c,.3*sm((15-d)/8)));}}
+    if(!n)break;}}
 function buildWorldTry(seed,tryK,type){
   const s=seed+tryK*7919,V=levelFor(s,seed,type),R=rng(s*13+5);
   V.passMap=new Map();V.harbor=null;V.beach=null;V.cove=null;
@@ -1819,11 +1833,16 @@ function buildWorldTry(seed,tryK,type){
     for(let k=0;k<N;k++)if(ev[k]<=0)dW[k]=0;cham(dW,k=>ev[k]<=0);/* land: distance to water, and the coast height the water carried */
     const keep=[...STR.map(q=>[q.x,q.y,22,42]),...relays.map(q=>[q.x,q.y,30,55]),...(W.harbor?[[W.harbor.x,W.harbor.y,HARB.L+60,HARB.L+90]]:[]),[landing.x,landing.y,60,90]];
     const kept=(x,y)=>{let f=1;for(const[qx,qy,r0,r1]of keep){const d=Math.hypot(qx-x,qy-y);if(d<r1)f=Math.min(f,sm((d-r0)/(r1-r0)));}return f;};
+    /* and the roads and farm lanes keep their shelf (Magnus 23 Dec, ö 5132: they ran along the side of the cliff): they are laid on the level
+       ground above the coast, so the granite starts beyond them, eased in from ROAD_KEEP[0] to ROAD_KEEP[1] m from the middle of the road */
+    const rk=new Float32Array(N).fill(1);for(const rd of[...W.roads,...W.lanes||[]])for(let n=1;n<rd.length;n++){const a=rd[n-1],b=rd[n],dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy||1,m=ROAD_KEEP[1];
+      const i0=Math.max(0,Math.ceil((Math.min(a.x,b.x)-m)/WW*SX)),i1=Math.min(SX,Math.floor((Math.max(a.x,b.x)+m)/WW*SX)),j0=Math.max(0,Math.ceil((Math.min(a.y,b.y)-m)/WH*SY)),j1=Math.min(SY,Math.floor((Math.max(a.y,b.y)+m)/WH*SY));
+      for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=i*WW/SX,y=j*WH/SY,t=clamp(((x-a.x)*dx+(y-a.y)*dy)/l2,0,1),f=sm((Math.hypot(x-a.x-dx*t,y-a.y-dy*t)-ROAD_KEEP[0])/(m-ROAD_KEEP[0])),k=j*nx+i;if(f<rk[k])rk[k]=f;}}
     const Rs=rng(s*313+11),stones=[];W.coastStones=stones;
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=i*WW/SX,y=j*WH/SY,H=hc[k];if(H<3)continue;
       const O=clamp((H-6)*2.5,0,30),L=H/.3,sl=ev[k]>0?dW[k]+O:O-dL[k];if(sl<0||sl>L)continue;
       const t=sl/L,nz=(fbm(x*2.5,y*2.5,s+900)-.5)*4*t*(1-t)*1.2,pr=H*Math.pow(t,1.6)-.3+nz;
-      if(ev[k]>0){const f=kept(x,y);if(f<=0||pr>ev[k]-.3)continue;ev[k]=Math.max(.35,lerp(ev[k],pr,f));if(e0[k]-ev[k]>.8)hall[k]=1;}
+      if(ev[k]>0){const f=Math.min(rk[k],kept(x,y));if(f<=0||pr>ev[k]-.3)continue;ev[k]=Math.max(.35,lerp(ev[k],pr,f));if(e0[k]-ev[k]>.8)hall[k]=1;}
       else{if(W.harbor&&Math.hypot(x-W.harbor.x,y-W.harbor.y)<HARB.L+90)continue;if(nearPath(x,y,25))continue;if(pr<=ev[k])continue;ev[k]=pr;hall[k]=1;}}
     /* stones round the coast, spread as on a real shore (decided 17 okt, Magnus: plenty on the edge, none in the water): a few up on
        the granite, most along the waterline, and then thinner out over the shallows, some breaking the surface and some just under
@@ -1858,6 +1877,7 @@ function buildWorldTry(seed,tryK,type){
     for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,e=ev[k];if(e>=0)continue;const x=i*WW/SX,y=j*WH/SY;if(x<x0-pad||x>x1+pad||y<y0-pad||y>y1+pad)continue;
       let dd=routeD(L,x,y)-Q.w;for(const q of spins)dd=Math.min(dd,Math.hypot(x-q.x,y-q.y)-48);const t=1-clamp(dd/Q.taper,0,1);if(t>0)ev[k]=Math.min(e,lerp(e,Q.dredge,t));}}
   despike();/* again after the coast slope, which can leave a lone high vertex where it lowers the ground round it */
+  levelRoads([...W.roads,...W.lanes||[]],ev,SX,SY);
   W.SX=SX;W.SY=SY;W.ev=ev;W.vcls=vcls;
   // each grid square is split along the diagonal whose ends differ least in height (1 = a-d, 0 = b-c): contours such as the waterline then follow the slope instead of a sawtooth
   {const dg=new Uint8Array(SX*SY);for(let j=0;j<SY;j++)for(let i=0;i<SX;i++){const a=ev[j*nx+i],b=ev[j*nx+i+1],c=ev[(j+1)*nx+i],d=ev[(j+1)*nx+i+1];dg[j*SX+i]=Math.abs(a-d)<Math.abs(b-c)?1:0;}W.diag=dg;}
@@ -2041,7 +2061,7 @@ function buildWorldTry(seed,tryK,type){
   if(W.coastStones&&W.decor){const D=W.decor,sd=(px,py,a,b)=>{const vx=b.x-a.x,vy=b.y-a.y,l2=vx*vx+vy*vy||1,t=clamp(((px-a.x)*vx+(py-a.y)*vy)/l2,0,1);return Math.hypot(px-a.x-vx*t,py-a.y-vy*t);};
     W.coastStones=W.coastStones.filter(q=>D.jetties.every(j=>sd(q.x,q.y,j,{x:j.x+Math.cos(j.a)*(j.len+4),y:j.y+Math.sin(j.a)*(j.len+4)})>6)&&D.boats.every(b=>Math.hypot(b.x-q.x,b.y-q.y)>9)&&[...(D.villas||[]),...(D.cabins||[]),...(D.sheds||[])].every(h=>Math.hypot(h.x-q.x,h.y-q.y)>8)&&!(D.light&&Math.hypot(D.light.x-q.x,D.light.y-q.y)<10));}
   // the ridges and the field islets, now that the houses stand where they would without them (see the note at ridges)
-  {const ev0=ev.slice();ridges();
+  {const ev0=ev.slice();ridges();despike();/* a ridge can end in one lone high vertex, a spike 14 m high (ö 5132, 23 Dec) */levelRoads([...W.roads,...W.lanes||[]],ev,SX,SY);
     /* the lighthouse was seated before the ridges reshaped the ground; on ö 7313 they lowered it 12 m and the tower hung in the air */
     if(W.decor&&W.decor.light&&!W.decor.light.islet)W.decor.light.h=heightAt(W.decor.light.x,W.decor.light.y);
     // the ground class and the square diagonals again where the ground changed
