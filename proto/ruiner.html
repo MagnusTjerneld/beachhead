@@ -19,7 +19,7 @@ input{flex:1;min-width:80px;accent-color:#d8541c;height:40px}#t{width:4.2em;text
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // Test bench for burnt houses (issue 325): the cottages, the villas and the boathouse burn down to a charred ruin instead of being squashed.
-// Built by node proto/ruiner.js from this file and the game's own house code (CABIN, cabinParts, mkVilla, the boathouse, the gables) in ../index.html.
+// Built by node proto/ruiner.js from this file and the game's own houses and ruins (CABIN, cabinParts, mkVilla, mkShed, burnParts, burnVilla) in ../index.html.
 const PI=Math.PI,GEOS=new Map(),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 let GLOW=null;const winMatFor=()=>GLOW||(GLOW=new THREE.MeshLambertMaterial()),sh=g=>g;
 const FALU=0x8e2b1f,TRIM=0xf0ece0;
@@ -78,29 +78,28 @@ function mkVilla(v){const g=new THREE.Group(),TR=mat(TRIM),GL=winMatFor(v.x,v.y)
     g.add(mesh(box(5,.3,8),mat(0x7a6650),9,.55,0));g.add(mesh(cyl(.25,.25,2.6,8),mat(0x5a5a5a),-3,7.2,2));}
   g.rotation.y=-v.a;g.position.set(v.x,Math.max(0,v.h)-.1,v.y);return sh(g);}
 function mkShed(){const g=new THREE.Group();g.add(mesh(box(5,3.2,4),mat(FALU),0,1.6,0));roofOn(g,5.6,4,3.8,0x34343a,5,3.2,FALU);g.add(mesh(box(.12,2.2,1.8),mat(0x6a2018),2.52,1.1,0));for(const[x,z]of[[-2.5,-2],[2.5,-2],[-2.5,2],[2.5,2]])g.add(mesh(box(.22,3.2,.22),mat(TRIM),x,1.6,z));return g;}
-
-function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-
-/* THE MODEL, meant to move into the game. Everything is a box or a gable from the same instanced meshes as the cottages. A part has a
+function rng(seed){let a=seed|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+/* BURNT HOUSES (issue 325): a house that is hit burns down to a charred ruin. Magnus chose the look on the bench proto/ruiner.html,
+   which reads this code. Everything is a box, a gable or the like in instanced meshes. A part has a
    pose A (the house) and a pose B (the ruin), each [x,y,z,sx,sy,sz,rx,rz,ry], and colours a and b; it moves between t0 and t1 and blackens
    between c0 and c1 (seconds after the hit). The ruin's walls stand inside the house's wall box from the start, so nothing is swapped:
    the roof falls in and becomes the fallen roof, the wall box sinks to a floor of ash and uncovers the burnt walls, which crumble. */
-const FIRE={roof:[22,28],crumble:[29,62],black:[1,18]};
-const CHAR=[0x1b1917,0x24201d,0x2e2925],ASH=0x3b3835,SOOT=0x6a5a50,STONE=0x77736b;
-const mix=(a,b,t)=>{let o=0;for(const s of[16,8,0])o|=Math.round(lerp(a>>s&255,b>>s&255,t))<<s;return o;};
-function burnParts(c){const T=CABIN[c.type],L=T.L,W=T.W,H=T.H,pal=T.pal[c.pal%T.pal.length],R=rng(c.seed||7),out=[],[r0,r1]=FIRE.roof,[k0,k1]=FIRE.crumble,ch=()=>CHAR[Math.floor(R()*3)];
-  const add=(m,A,B,a,b,t0,t1,o)=>out.push({m,A,B,a,b,t0,t1,c0:FIRE.black[0],c1:FIRE.black[1],...o});
-  const burntRoof=mix(pal[2],0x1d1b19,.72);let nr=0;const holes={'-1':[],'1':[]};
+const RFIRE={c:{roof:[22,28],crumble:[29,62],black:[1,18]},v:{roof:[30,38],crumble:[39,85],black:[1,24]},s:{roof:[13,18],crumble:[18,40],black:[1,11]}};
+const RCHAR=[0x1b1917,0x24201d,0x2e2925],RASH=0x3b3835,RSOOT=0x6a5a50,RSTONE=0x77736b;
+const ruinMix=(a,b,t)=>{let o=0;for(const s of[16,8,0])o|=Math.round(lerp(a>>s&255,b>>s&255,t))<<s;return o;};
+function burnParts(c){const T=CABIN[c.type]||CABIN.torp,L=T.L,W=T.W,H=T.H,pal=T.pal[c.pal%T.pal.length],R=rng(c.seed||7),out=[],[r0,r1]=RFIRE.c.roof,[k0,k1]=RFIRE.c.crumble,ch=()=>RCHAR[Math.floor(R()*3)];
+  const add=(m,A,B,a,b,t0,t1,o)=>out.push({m,A,B,a,b,t0,t1,c0:RFIRE.c.black[0],c1:RFIRE.c.black[1],...o});
+  const burntRoof=ruinMix(pal[2],0x1d1b19,.72);let nr=0;const holes={'-1':[],'1':[]};
   for(const q of cabinParts(c)){const[m,k,...A]=q,[x,y,z,sx,sy,sz]=A,col=k===3?0x8a7356:pal[k],gone=[x*.8,.1,z*.7,sx*.8,.04,sz*.8,0,0,A[8]]/* in under the ash */;
     if(m==='w'||m==='d'){if(Math.abs(z)>W/2-.2&&c.type!=='ahus')holes[Math.sign(z)].push({x,w:sx,y:m==='d'?.1:y-sy/2,top:y+sy/2});
       if(m==='w')add('w',A,A,0,0,0,0,{until:0});/* the lit pane goes out when the house is hit, and a dark one takes its place */
       add('p',m==='w'?[x,y,z,sx+.01,sy+.01,sz+.01,0,0,0]:A,gone,m==='w'?0x161616:0x3a3430,0x161616,r0,r1,m==='w'?{from:0}:{});continue;}
     if(m==='g'){/* a gable goes with the roof; the A-frame's one prism sinks to the ash floor */
-      const B=c.type==='ahus'?[x,.05,z,sx*.94,.22,sz*.94,0,0,A[8]]:[x,.2,z,sx*.9,.05,sz*.8,0,0,0];add('g',A,B,pal[0],c.type==='ahus'?ASH:CHAR[1],r0,r1);continue;}
-    if(k===0){add('p',A,[0,.13,0,L-.3,.26,W-.3,0,0,0],pal[0],ASH,r0,r1);continue;}
+      const B=c.type==='ahus'?[x,.05,z,sx*.94,.22,sz*.94,0,0,A[8]]:[x,.2,z,sx*.9,.05,sz*.8,0,0,0];add('g',A,B,pal[0],c.type==='ahus'?RASH:RCHAR[1],r0,r1);continue;}
+    if(k===0){add('p',A,[0,.13,0,L-.3,.26,W-.3,0,0,0],pal[0],RASH,r0,r1);continue;}
     if(c.type==='torp'&&k===2&&sx===.6){/* the chimney is brick right through and stands when the rest is gone */
-      const top=y+sy/2;add('p',A,A,pal[2],SOOT,0,0);add('p',[x,top/2-.05,z,.54,top-.1,.54,0,0,0],[x,top/2-.05,z,.54,top-.1,.54,0,0,0],SOOT,SOOT,0,0);
-      add('p',[x-.1,.65,z,1.25,1.3,1,0,0,0],[x-.1,.65,z,1.25,1.3,1,0,0,0],SOOT,mix(SOOT,0,.2),0,0);
+      const top=y+sy/2;add('p',A,A,pal[2],RSOOT,0,0);add('p',[x,top/2-.05,z,.54,top-.1,.54,0,0,0],[x,top/2-.05,z,.54,top-.1,.54,0,0,0],RSOOT,RSOOT,0,0);
+      add('p',[x-.1,.65,z,1.25,1.3,1,0,0,0],[x-.1,.65,z,1.25,1.3,1,0,0,0],RSOOT,ruinMix(RSOOT,0,.2),0,0);
       add('p',[x-.74,.6,z,.06,.6,.55,0,0,0],[x-.74,.6,z,.06,.6,.55,0,0,0],0x0c0b0b,0x0c0b0b,0,0);continue;}
     if(k===2){const n=nr++,ja=(R()-.5)*.1;let B;
       if(c.type==='modern')B=[L*.07,H*.4,.1,L*.8,.2,W*.8,ja,.27,0];
@@ -108,59 +107,59 @@ function burnParts(c){const T=CABIN[c.type],L=T.L,W=T.W,H=T.H,pal=T.pal[c.pal%T.
       else if(n===2)B=[-L*.06,.78,-W/2-1.15,L*.55,.13,2,-.13,.05,.08];/* the veranda's roof lies on its deck */
       else B=n?[L*.12,H*.3+.2,W*.22,L*.5,.18,W*.52,-.72,ja,.06]:[-L*.14,.62,-W*.1,L*.52,.18,W*.5,.2,.1,-.12];
       add('p',A,B,pal[2],burntRoof,n===2?r0+4:r0+n*.8,n===2?r1+5:r1+n*.8);continue;}
-    if(k===3){add('p',A,[x,y-.02,z,sx*.98,sy,sz*.94,0,0,0],col,CHAR[2],r0,k1);continue;}
+    if(k===3){add('p',A,[x,y-.02,z,sx*.98,sy,sz*.94,0,0,0],col,RCHAR[2],r0,k1);continue;}
     if(sx===.2&&sy===H){const h=H*(.4+R()*.45);add('p',A,[x*.985,h/2,z*.98,.16,h,.16,(R()-.5)*.1,(R()-.5)*.1,0],col,ch(),k0,k1);continue;}
     if(sx===.18){const h=.5+R()*1.1;add('p',A,[x,.5+h/2,z,.14,h,.14,(R()-.5)*.2,(R()-.5)*.2,0],col,ch(),k0,k1);continue;}/* the veranda's posts */
-    add('p',A,gone,col,CHAR[1],r0,r1);}
+    add('p',A,gone,col,RCHAR[1],r0,r1);}
   const still=(A,a,o)=>add('p',A,A,a,a,0,0,o);
   if(c.type!=='ahus'){
     /* the walls: boards between the openings, high at the corners and worn down in between, a scorched rest of the paint at the foot */
     const wall=(len,at,hs)=>{const cut=[-len/2,len/2];for(const h of hs)cut.push(h.x-h.w/2,h.x+h.w/2);cut.sort((p,q)=>p-q);
       for(let i=0;i+1<cut.length;i++){const a=cut[i],b=cut[i+1];if(b-a<.05)continue;const mid=(a+b)/2,o=hs.find(h=>Math.abs(h.x-mid)<h.w/2),n=Math.max(1,Math.round((b-a)/.5));
-        if(!o||o.y>.4){const lh=o?Math.min(o.y,.4):.34+R()*.25;still(at(mid,lh/2,b-a-.02,lh,.2),mix(pal[0],0x1b1917,.62));}
+        if(!o||o.y>.4){const lh=o?Math.min(o.y,.4):.34+R()*.25;still(at(mid,lh/2,b-a-.02,lh,.2),ruinMix(pal[0],0x1b1917,.62));}
         for(let j=0;j<n;j++){const w=(b-a)/n,u=a+(j+.5)*w,cr=Math.pow(Math.abs(u)/(len/2),2.2),full=o?o.y-.02:H*.97;if(full<.2)continue;
           const e=Math.min(full,H*(.2+.5*cr+R()*R()*.4));add('p',at(u,full/2,w,full,.14),at(u,e/2,w,e,.14-R()*.05,(R()-.5)*.05),ch(),ch(),k0+R()*12,k1-R()*14);}}};
     for(const s of[-1,1]){wall(L-.1,(u,y,w,h,d,tl)=>[u,y,s*(W/2-.12),w,h,d,tl||0,0,0],holes[s]);wall(W-.4,(u,y,w,h,d,tl)=>[s*(L/2-.12),y,u,d,h,w,0,tl||0,0],[]);}
-    still([0,.1,0,L+.16,.2,W+.16,0,0,0],STONE,{from:r0,b2:1});
+    still([0,.1,0,L+.16,.2,W+.16,0,0,0],RSTONE,{from:r0,b2:1});
     /* beams that came down with the roof, one end on the floor and the other against a wall */
-    for(let i=0;i<6;i++){const len=1.8+R()*1.6,x=(R()-.5)*(L-1.6),z=(R()-.5)*(W-2.4),up=.25+R()*.5,ry=R()*PI,ix=L/2-.3-Math.abs(Math.cos(ry))*len/2,iz=W/2-.3-Math.sin(ry)*len/2;add('p',[clamp(x,-ix,ix),H*.8,clamp(z,-iz,iz),len,.13,.13,0,0,ry],[x,.32+Math.sin(up)*len/2,z,len,.13,.13,0,up,ry],CHAR[0],ch(),r0,r1+R()*1.5);}
+    for(let i=0;i<6;i++){const len=1.8+R()*1.6,x=(R()-.5)*(L-1.6),z=(R()-.5)*(W-2.4),up=.25+R()*.5,ry=R()*PI,ix=L/2-.3-Math.abs(Math.cos(ry))*len/2,iz=W/2-.3-Math.sin(ry)*len/2;add('p',[clamp(x,-ix,ix),H*.8,clamp(z,-iz,iz),len,.13,.13,0,0,ry],[x,.32+Math.sin(up)*len/2,z,len,.13,.13,0,up,ry],RCHAR[0],ch(),r0,r1+R()*1.5);}
     if(c.type!=='torp'){const x=L*.24,z=W*.14;still([x,.62,z,.55,.75,.5,0,0,.2],0x33302f);still([x+.12,1.5,z,.13,1.25,.13,.05,-.12,.2],0x3b3634);}/* the iron stove and its pipe */
   }else{/* the A-frame: its rafters stand like ribs, some to the ridge */
     const th=1.05,C=Math.cos(th),S=Math.sin(th),bx=3.38-.24*S/1,n=6;for(let i=0;i<n;i++){const z=-W/2+.35+i*(W-.7)/(n-1),whole=i===1||i===4;
-      for(const s of[-1,1]){const rib=l=>[s*(bx-l/2*C),l/2*S,z,l,.16,.16,0,-s*th,0],e=whole?6.1:1.2+R()*3;add('p',rib(6.1),rib(e),CHAR[0],ch(),k0+R()*10,k1-R()*10);}
-      if(whole)still([0,2.7,z+.12,3.2,.14,.1,0,0,0],CHAR[1]);}
-    for(let i=0;i<4;i++){const h=.6+R()*1.5,x=-1.5+i;add('p',[x,1.2,W/2-.3,.5,2.4,.1,0,0,0],[x,h/2,W/2-.3,.5,h,.1,(R()-.5)*.1,0,0],CHAR[0],ch(),k0,k1);}
+      for(const s of[-1,1]){const rib=l=>[s*(bx-l/2*C),l/2*S,z,l,.16,.16,0,-s*th,0],e=whole?6.1:1.2+R()*3;add('p',rib(6.1),rib(e),RCHAR[0],ch(),k0+R()*10,k1-R()*10);}
+      if(whole)still([0,2.7,z+.12,3.2,.14,.1,0,0,0],RCHAR[1]);}
+    for(let i=0;i<4;i++){const h=.6+R()*1.5,x=-1.5+i;add('p',[x,1.2,W/2-.3,.5,2.4,.1,0,0,0],[x,h/2,W/2-.3,.5,h,.1,(R()-.5)*.1,0,0],RCHAR[0],ch(),k0,k1);}
     still([1,.6,.8,.55,.75,.5,0,0,.2],0x33302f);still([1.1,1.6,.8,.13,1.5,.13,.05,-.1,.2],0x3b3634);}
-  for(let i=0;i<20;i++){const s=.18+R()*R()*.55;still([(R()-.5)*(L-1.2),.27+s*.12,(R()-.5)*(W-1.2),s*(1+R()),s*.5,s,(R()-.5)*.6,(R()-.5)*.6,R()*PI],R()<.2?mix(SOOT,0x1b1917,.4):R()<.4?ASH:ch());}/* rubble on the floor */
+  for(let i=0;i<20;i++){const s=.18+R()*R()*.55;still([(R()-.5)*(L-1.2),.27+s*.12,(R()-.5)*(W-1.2),s*(1+R()),s*.5,s,(R()-.5)*.6,(R()-.5)*.6,R()*PI],R()<.2?ruinMix(RSOOT,0x1b1917,.4):R()<.4?RASH:ch());}/* rubble on the floor */
   return out;}
 
 /* VILLAS AND BOATHOUSES (Magnus 23 Dec, issue 325). The house is read from the game's own model (mkVilla and the boathouse), one part per
    mesh, and burns by the same rules as the cottages, on a longer clock for a villa and a shorter one for a boathouse. What stands at the
    end follows what the house is built of: the wooden villas keep their foundation and a tall chimney, the modern one its masonry ground
    floor with a piece of the slab, the black one the steel round its glass front, and the boathouse the ribs of the boat inside. */
-const VT={roof:[30,38],crumble:[39,85],black:[1,24]},ST={roof:[13,18],crumble:[18,40],black:[1,11]};
 const VILLA={klassisk:{L:12,W:9,y0:.4,H:7},rod:{L:11,W:8,y0:.4,H:5.6},modern:{L:14,W:9,y0:.4,H:3.6},svart:{L:13,W:8,y0:.4,H:5},bod:{L:5,W:4,y0:0,H:3.2}};
-function flat(g){return g.children.map(o=>{const q=o.geometry,P=q.parameters,s=o.scale,r=o.rotation,t=q.type;
-  const[m,S]=q===gableGeo()?['g',[1,1,1]]:q===gableGeo(true)?['h',[1,1,1]]:t==='ConeGeometry'?['c',[P.radius,P.height,P.radius]]:t==='CylinderGeometry'?['y',[P.radiusTop,P.height,P.radiusTop]]:[o.material===GLOW?'w':o.material.transparent?'q':'p',[P.width,P.height,P.depth]];
+function ruinFlat(g,GL){return g.children.map(o=>{const q=o.geometry,P=q.parameters,s=o.scale,r=o.rotation,t=q.type;
+  const[m,S]=q===gableGeo()?['g',[1,1,1]]:q===gableGeo(true)?['h',[1,1,1]]:t==='ConeGeometry'?['c',[P.radius,P.height,P.radius]]:t==='CylinderGeometry'?['y',[P.radiusTop,P.height,P.radiusTop]]:[o.material===GL?'w':o.material.transparent?'q':'p',[P.width,P.height,P.depth]];
   return{m,a:o.material.color.getHex(),A:[o.position.x,o.position.y,o.position.z,S[0]*s.x,S[1]*s.y,S[2]*s.z,r.x,r.z,r.y]};});}
-const houseParts=c=>flat(c.type==='bod'?mkShed():mkVilla({x:0,y:0,a:0,h:0,style:c.type,col:c.pal}));
-function burnVilla(c){const V=VILLA[c.type],{L,W,y0,H}=V,F=c.type==='bod'?ST:VT,src=houseParts(c),R=rng(c.seed||7),out=[],[r0,r1]=F.roof,[k0,k1]=F.crumble,ch=()=>CHAR[Math.floor(R()*3)],wood=c.type==='klassisk'||c.type==='rod',bod=c.type==='bod',mas=c.type==='modern';
+const houseParts=c=>ruinFlat(c.type==='bod'?mkShed():mkVilla({x:c.x,y:c.y||0,a:0,h:0,style:c.type,col:c.pal}),winMatFor(c.x,c.y||0));
+const burnFloor=t=>t==='bod'?.26:t==='modern'||t==='svart'?.62:.7;/* the ash floor's top */
+function burnVilla(c){const V=VILLA[c.type],{L,W,y0,H}=V,F=c.type==='bod'?RFIRE.s:RFIRE.v,src=houseParts(c),R=rng(c.seed||7),out=[],[r0,r1]=F.roof,[k0,k1]=F.crumble,ch=()=>RCHAR[Math.floor(R()*3)],wood=c.type==='klassisk'||c.type==='rod',bod=c.type==='bod',mas=c.type==='modern';
   const add=(m,A,B,a,b,t0,t1,o)=>out.push({m,A,B,a,b,t0,t1,c0:F.black[0],c1:F.black[1],...o}),still=(A,a,o)=>add('p',A,A,a,a,0,0,o);
-  const body=src[0].a,tower=src.some(q=>q.m==='c'),fl=bod?.26:mas||c.type==='svart'?.62:.7/* the ash floor's top */,holes={x1:[],'x-1':[],z1:[],'z-1':[]};let nr=0;
+  const body=src[0].a,tower=src.some(q=>q.m==='c'),fl=burnFloor(c.type),holes={x1:[],'x-1':[],z1:[],'z-1':[]};let nr=0;
   for(const{m,A,a}of src){const[x,y,z,sx,sy,sz]=A,deck=x-sx/2>L/2-.2&&sx>1,gone=[x*.72,fl-.1,z*.72,sx*.75,.05,sz*.75,0,0,0];
     if(m==='w'){const fx=sx<sz,at=fx?x:z;if(Math.abs(at)>(fx?L:W)/2-.2&&y<y0+H)holes[(fx?'x':'z')+Math.sign(at)].push({x:fx?z:x,w:fx?sz:sx,y:y-sy/2,top:y+sy/2});
       add('w',A,A,0,0,0,0,{until:0});add('p',[x,y,z,sx+.01,sy+.01,sz+.01,0,0,0],gone,0x161616,0x161616,r0,r1,{from:0});continue;}
     if(m==='q'){const s=F.black[1]*(.35+R()*.3);add('q',A,[x,y-sy/2,z,sx,.02,sz,0,0,0],a,a,s,s+.5,{until:s+.5});continue;}/* the glass falls out */
-    if(m==='g'||m==='h'){add(m,A,[x,fl-.12,z,sx*.85,.05,sz*.85,0,0,A[8]],a,CHAR[1],r0,r1);continue;}
-    if(m==='c'){add('c',A,[-L/2+2.3,fl+.55,W/2-2.5,sx*.8,1.5,sz*.8,.35,.3,A[8]],a,mix(a,0x1d1b19,.75),r0+3,r1+3);continue;}/* the tower's spire */
+    if(m==='g'||m==='h'){add(m,A,[x,fl-.12,z,sx*.85,.05,sz*.85,0,0,A[8]],a,RCHAR[1],r0,r1);continue;}
+    if(m==='c'){add('c',A,[-L/2+2.3,fl+.55,W/2-2.5,sx*.8,1.5,sz*.8,.35,.3,A[8]],a,ruinMix(a,0x1d1b19,.75),r0+3,r1+3);continue;}/* the tower's spire */
     if(m==='y'){add('y',A,[x+1.2,fl+.3,z-1.6,sx,sy,sz,1.5,.2,.6],a,0x3b3634,r0,r1);const h=4.3;add('y',[x,fl+h/2,z,sx*.9,h,sz*.9,0,0,0],[x,fl+h/2,z,sx*.9,h,sz*.9,.05,-.05,0],0x3b3634,0x453a33,r1,k1);still([x,fl+.4,z,.8,.9,.7,0,0,.2],0x33302f);continue;}/* the stove pipe */
-    if(deck){if(y<1)add('p',A,[x,y-.12,z,sx*.98,sy*.8,sz*.97,0,-.02,0],a,CHAR[2],r0,k1);
-      else add('p',A,[x-.2,1.25,z+.2,sx*.9,.16,sz*.7,.12,-.22,.1],a,mix(a,0x1d1b19,.8),r0-4,r0-2);continue;}/* the terrace, and the glazed veranda's roof on it */
+    if(deck){if(y<1)add('p',A,[x,y-.12,z,sx*.98,sy*.8,sz*.97,0,-.02,0],a,RCHAR[2],r0,k1);
+      else add('p',A,[x-.2,1.25,z+.2,sx*.9,.16,sz*.7,.12,-.22,.1],a,ruinMix(a,0x1d1b19,.8),r0-4,r0-2);continue;}/* the terrace, and the glazed veranda's roof on it */
     if(x>L/2&&sy===2.8){const h=.5+R()*1.7;add('p',A,[x,.8+h/2,z,.14,h,.14,(R()-.5)*.2,(R()-.5)*.2,0],a,ch(),k0,k1);continue;}
-    if(sx===L&&sz===W||sx===3&&sz===3||mas&&sx===10){const tw=sx===3,up=mas&&sx===10;add('p',A,tw||up?[x,fl-.2,z,sx-.4,.2,sz-.4,0,0,0]:[0,fl/2+.02,0,L-.3,fl-.04,W-.3,0,0,0],a,ASH,r0,r1);continue;}/* the walls' box sinks to the ash floor */
-    if(wood&&sy===.6){add('p',A,A,a,mix(a,0x1b1917,.25),0,0);continue;}
+    if(sx===L&&sz===W||sx===3&&sz===3||mas&&sx===10){const tw=sx===3,up=mas&&sx===10;add('p',A,tw||up?[x,fl-.2,z,sx-.4,.2,sz-.4,0,0,0]:[0,fl/2+.02,0,L-.3,fl-.04,W-.3,0,0,0],a,RASH,r0,r1);continue;}/* the walls' box sinks to the ash floor */
+    if(wood&&sy===.6){add('p',A,A,a,ruinMix(a,0x1b1917,.25),0,0);continue;}
     if(wood&&sx===1&&sz===1){/* the chimney stands the whole way up */
-      const lo=y-sy/2;add('p',A,A,a,mix(a,0x2a2220,.45),0,0);still([x,lo/2,z,.94,lo+.1,.94,0,0,0],mix(a,0x2a2220,.55));still([x-.1,1.3,z,1.8,1.7,1.4,0,0,0],mix(a,0x2a2220,.65));still([x-1.02,1.15,z,.06,.8,.8,0,0,0],0x0c0b0b);continue;}
+      const lo=y-sy/2;add('p',A,A,a,ruinMix(a,0x2a2220,.45),0,0);still([x,lo/2,z,.94,lo+.1,.94,0,0,0],ruinMix(a,0x2a2220,.55));still([x-.1,1.3,z,1.8,1.7,1.4,0,0,0],ruinMix(a,0x2a2220,.65));still([x-1.02,1.15,z,.06,.8,.8,0,0,0],0x0c0b0b);continue;}
     if(sy>=H&&sx<.4&&sz<.4){const h=H*(.3+R()*.5);add('p',A,[x*.985,y0+h/2,z*.98,.2,h,.2,(R()-.5)*.08,(R()-.5)*.08,0],a,ch(),k0,k1);continue;}/* corner boards */
     if(c.type==='svart'&&sx===.24){add('p',A,[x-.02,y,z,.14,sy,.12,0,(R()-.5)*.05,0],a,0x4a3a30,r1,k1);continue;}/* the steel between the panes */
     if(sx>L*.7&&sy<=.41){const n=nr++,rust=0x4a3d36;let B;
@@ -168,42 +167,44 @@ function burnVilla(c){const V=VILLA[c.type],{L,W,y0,H}=V,F=c.type==='bod'?ST:VT,
       else if(c.type==='svart')B=[-1.6,2.15,0,9.4,.16,6.6,.05,-.27,.04];
       else if(bod)B=n?[-1.45,fl+.75,.75,1.7,.2,1.9,-.72,.12,.06]:[-1.5,fl+.3,-.6,1.6,.2,1.8,.2,.12,-.2];/* behind the boat */
       else B=n?[L*.1,fl+1.5,W*.2,L*.5,sy*.6,W*.5,-.72,.12,.06]:[-L*.13,fl+.4,-W*.12,L*.52,sy*.6,W*.5,.16,.08,-.12];
-      add('p',A,B,a,c.type==='svart'?rust:mix(a,0x1d1b19,.7),mas&&!n?r0+3:r0+n*.8,mas&&!n?r1+2:r1+n*.8);continue;}
-    add('p',A,gone,a,CHAR[1],r0,r1);}
+      add('p',A,B,a,c.type==='svart'?rust:ruinMix(a,0x1d1b19,.7),mas&&!n?r0+3:r0+n*.8,mas&&!n?r1+2:r1+n*.8);continue;}
+    add('p',A,gone,a,RCHAR[1],r0,r1);}
   /* the walls in boards or masonry between the openings, storey by storey: what is left of a column is cut at a height of its own */
   const wall=(len,at,hs,top,keep)=>{const cut=[-len/2,len/2];for(const h of hs)cut.push(h.x-h.w/2,h.x+h.w/2);const C=[...new Set(cut.map(q=>+q.toFixed(3)))].sort((p,q)=>p-q);
     for(let i=0;i+1<C.length;i++){const a=C[i],b=C[i+1];if(b-a<.05)continue;const mid=(a+b)/2,o=hs.filter(h=>Math.abs(h.x-mid)<h.w/2).sort((p,q)=>p.y-q.y),n=Math.max(1,Math.round((b-a)/(bod?.45:.8)));
-      const sill=o.length?o[0].y-y0:9;if(!mas&&sill>.3){const lh=Math.min(sill,.5+R()*.4);still(at(mid,y0+lh/2,b-a-.02,lh,.2),mix(body,0x1b1917,.68));}
+      const sill=o.length?o[0].y-y0:9;if(!mas&&sill>.3){const lh=Math.min(sill,.5+R()*.4);still(at(mid,y0+lh/2,b-a-.02,lh,.2),ruinMix(body,0x1b1917,.68));}
       for(let j=0;j<n;j++){const w=(b-a)/n,u=a+(j+.5)*w,T=top(u),cr=Math.pow(Math.abs(u)/(len/2),2.2),e=y0+(T-y0)*Math.min(1,keep?keep(u):mas?.66+.3*cr+R()*.3:T>y0+H?.5+R()*.35:.16+.5*cr+R()*R()*.42);
-        let lo=y0;for(const h of[...o,null]){const hi=h?Math.min(h.y,T):T;if(hi-lo>.08){const k=Math.min(hi,e),over=lo>y0,wide=over&&e<T/* nothing hangs over an opening */,c1=mas?mix(body,0x2a2523,over?.72:.34+R()*.22):ch(),d=mas?.2:.14,A=at(u,(lo+hi)/2,w,hi-lo,d);
-            if(k-lo<.15||wide)add('p',A,[A[0]*.85,fl+.05,A[2]*.85,A[3],.12,A[5]*1.2,0,0,(R()-.5)*.8],mas?mix(body,0x2a2523,.3):CHAR[0],c1,wide?r0+3:k0+R()*6,wide?r1+1:k0+9+R()*12);
-            else add('p',A,at(u,(lo+k)/2,w,k-lo,mas?d:d-R()*.05,mas?0:(R()-.5)*.04),mas?mix(body,0x2a2523,.3):CHAR[0],c1,k0+R()*14,k1-R()*16);}
+        let lo=y0;for(const h of[...o,null]){const hi=h?Math.min(h.y,T):T;if(hi-lo>.08){const k=Math.min(hi,e),over=lo>y0,wide=over&&e<T/* nothing hangs over an opening */,c1=mas?ruinMix(body,0x2a2523,over?.72:.34+R()*.22):ch(),d=mas?.2:.14,A=at(u,(lo+hi)/2,w,hi-lo,d);
+            if(k-lo<.15||wide)add('p',A,[A[0]*.85,fl+.05,A[2]*.85,A[3],.12,A[5]*1.2,0,0,(R()-.5)*.8],mas?ruinMix(body,0x2a2523,.3):RCHAR[0],c1,wide?r0+3:k0+R()*6,wide?r1+1:k0+9+R()*12);
+            else add('p',A,at(u,(lo+k)/2,w,k-lo,mas?d:d-R()*.05,mas?0:(R()-.5)*.04),mas?ruinMix(body,0x2a2523,.3):RCHAR[0],c1,k0+R()*14,k1-R()*16);}
           if(!h)break;lo=h.top;if(lo>=T)break;}}}};
   const tz=z=>tower&&z>W/2-3,tx=x=>tower&&x<-L/2+3,tall=y0+H+3,ro=y0+H,slab=mas?(s,ax)=>u=>ax==='x'?s<0&&u<-W/2+4.6?1:.62+R()*.34:s<0&&u<-L/2+5.2?1:.62+R()*.34:()=>null;
   for(const s of[-1,1]){wall(L-.1,(u,y,w,h,d,t)=>[u,y,s*(W/2-.12),w,h,d,t||0,0,0],holes['z'+s],u=>s>0&&tx(u)?tall:ro-.03,slab(s,'z'));
     const xs=bod&&s>0?[{x:0,w:1.8,y:0,top:2.2}]:holes['x'+s];wall(W-.4,(u,y,w,h,d,t)=>[s*(L/2-.12),y,u,d,h,w,0,t||0,0],xs,u=>s<0&&tz(u)?tall:ro-.03,slab(s,'x'));}
   if(tower){wall(2.7,(u,y,w,h,d,t)=>[-L/2+1.5+u,y,W/2-2.86,w,h,d,t||0,0,0],[],()=>tall);wall(2.7,(u,y,w,h,d,t)=>[-L/2+2.86,y,W/2-1.5+u,d,h,w,0,t||0,0],[],()=>tall);}
-  if(!wood)still([0,bod?.1:.25,0,L+.16,bod?.2:.5,W+.16,0,0,0],STONE,{from:bod?r0:r0});
+  if(!wood)still([0,bod?.1:.25,0,L+.16,bod?.2:.5,W+.16,0,0,0],RSTONE,{from:bod?r0:r0});
   if(mas){still([-4.35,3.99,-2.3,5,.28,4.2,0,0,0],0x3d3a38);/* the piece of the slab that holds, with what is left of the wooden storey on it */
-    for(let i=0;i<9;i++){const h=.3+R()*R()*2.4,x=i<6?-6.2+i*.8:-6.35,z=i<6?-4.3:-3.6+(i-6)*.9;add('p',[x,5.6,z,.5,2.9,.12,0,0,i<6?0:PI/2],[x,4.13+h/2,z,.5,h,.12,(R()-.5)*.1,0,i<6?0:PI/2],CHAR[0],ch(),r0,r1+R()*20);}
+    for(let i=0;i<9;i++){const h=.3+R()*R()*2.4,x=i<6?-6.2+i*.8:-6.35,z=i<6?-4.3:-3.6+(i-6)*.9;add('p',[x,5.6,z,.5,2.9,.12,0,0,i<6?0:PI/2],[x,4.13+h/2,z,.5,h,.12,(R()-.5)*.1,0,i<6?0:PI/2],RCHAR[0],ch(),r0,r1+R()*20);}
     for(let i=0;i<7;i++)still([(R()-.5)*1+.2,3.7-i*.12,-4+i*.55,.05,.05,1.2,.3,0,R()],0x54453c,{from:r1});}/* bent reinforcement bars */
   if(c.type==='svart'){still([6.3,5.28,0,.16,.18,7.5,0,0,0],0x4a3a30);for(const z of[-3.7,3.7])still([6.3,2.85,z,.16,4.9,.16,0,0,0],0x4a3a30);}
   if(bod){/* the boat: a keel, a stem and pairs of ribs */
-    const b=(x,y,z,sx,sy,sz,rx,rz)=>still([x+.45,y,z-.1,sx,sy,sz,rx||0,rz||0,0],mix(ch(),0x5a4c40,.45));b(-.1,.36,0,3.1,.14,.12);b(1.58,.8,0,.12,1.05,.12,0,-.4);
+    const b=(x,y,z,sx,sy,sz,rx,rz)=>still([x+.45,y,z-.1,sx,sy,sz,rx||0,rz||0,0],ruinMix(ch(),0x5a4c40,.45));b(-.1,.36,0,3.1,.14,.12);b(1.58,.8,0,.12,1.05,.12,0,-.4);
     for(let i=0;i<7;i++){const x=-1.6+i*.48,q=i<5?1:1-(i-4)*.28;for(const s of[-1,1]){const l=(.75+R()*.35)*(i===2&&s>0?.45:1);b(x,.38+l*.4,s*(.06+l*.31)*q,.09,l,.09,s*.68*q);}}
     still([-1.35,.65,-.1,.3,.8,.3,.1,.25,0],0x2f2f31);}
   else if(!mas)for(let i=0;i<(wood?11:7);i++){/* the floor beams and rafters that came down */
-    const len=2.4+R()*2.6,up=.2+R()*.7,ry=R()*PI,ix=L/2-.4-Math.abs(Math.cos(ry))*len/2,iz=W/2-.4-Math.sin(ry)*len/2,x=(R()*2-1)*ix,z=(R()*2-1)*iz;add('p',[x,H*.8,z,len,.18,.18,0,0,ry],[x,fl+Math.sin(up)*len/2,z,len,.18,.18,0,up,ry],CHAR[0],ch(),r0,r1+R()*2);}
+    const len=2.4+R()*2.6,up=.2+R()*.7,ry=R()*PI,ix=L/2-.4-Math.abs(Math.cos(ry))*len/2,iz=W/2-.4-Math.sin(ry)*len/2,x=(R()*2-1)*ix,z=(R()*2-1)*iz;add('p',[x,H*.8,z,len,.18,.18,0,0,ry],[x,fl+Math.sin(up)*len/2,z,len,.18,.18,0,up,ry],RCHAR[0],ch(),r0,r1+R()*2);}
   if(wood){still([L*.24,fl+.4,-W*.2,.6,.9,.6,0,0,.3],0x33302f);still([L*.3,fl+.25,W*.24,1.7,.5,.75,0,.05,.5],0x8d8a84);}/* the iron stove and the bathtub */
-  for(let i=0;i<(bod?10:mas?30:26);i++){const s=(bod?.12:.22)+R()*R()*(bod?.3:.75);still([(R()-.5)*(L-1.4),fl+s*.12,(R()-.5)*(W-1.4),s*(1+R()),s*.5,s,(R()-.5)*.6,(R()-.5)*.6,R()*PI],mas&&R()<.5?mix(body,0x2a2523,.5):R()<.25?mix(SOOT,0x1b1917,.4):R()<.45?ASH:ch());}
+  for(let i=0;i<(bod?10:mas?30:26);i++){const s=(bod?.12:.22)+R()*R()*(bod?.3:.75);still([(R()-.5)*(L-1.4),fl+s*.12,(R()-.5)*(W-1.4),s*(1+R()),s*.5,s,(R()-.5)*.6,(R()-.5)*.6,R()*PI],mas&&R()<.5?ruinMix(body,0x2a2523,.5):R()<.25?ruinMix(RSOOT,0x1b1917,.4):R()<.45?RASH:ch());}
   return out;}
+
+
 
 /* the drawing, as in the game's mkCabins and cabinAt: one instanced mesh per kind of part */
 let ren,scene,cam,sun,hemi,ground,houses=[],K,scorch=[];const st={t:0,mode:'ruin',who:'cottages',play:true,snow:false,dusk:false};
 /* id, name, set, the game's type, x, turned, the colour, seconds and size of the game's fire, how the game squashes it today (least height, seconds) */
 const SETS=[['cottages','Cottages'],['villas','Villas, boathouse']];
-const HOUSES=[...[['torp','Torp',0],['sextio','Sextio',2],['ahus','A-hus',0],['modern','Modern',2],['veranda','Veranda',2]].map(([id,name,pal],i)=>({id,name,set:'cottages',type:id,x:(i-2)*17,ry:0,pal,seed:11+i*7,dur:110,size:1,min:.12,sq:60,r:9.5,d:18,F:FIRE,H:CABIN[id].H||3})),
-  ...[['v-klassisk','Classic villa','klassisk',0,-40],['v-rod','Red villa','rod',0,-18],['v-modern','Modern villa','modern',0,4],['v-svart','Black villa','svart',0,27],['bod','Boathouse','bod',0,42]].map(([id,name,type,pal,x],i)=>{const b=type==='bod',V=VILLA[type];return{id,name,set:'villas',type,x,ry:1.15,pal,seed:23+i*9,dur:b?90:150,size:b?.8:1.5,min:b?.15:.12,sq:b?40:70,r:b?6:14,d:b?14:32,F:b?ST:VT,H:V.y0+V.H};})];
+const HOUSES=[...[['torp','Torp',0],['sextio','Sextio',2],['ahus','A-hus',0],['modern','Modern',2],['veranda','Veranda',2]].map(([id,name,pal],i)=>({id,name,set:'cottages',type:id,x:(i-2)*17,ry:0,pal,seed:11+i*7,dur:110,size:1,min:.12,sq:60,r:9.5,d:18,F:RFIRE.c,H:CABIN[id].H||3})),
+  ...[['v-klassisk','Classic villa','klassisk',0,-40],['v-rod','Red villa','rod',0,-18],['v-modern','Modern villa','modern',0,4],['v-svart','Black villa','svart',0,27],['bod','Boathouse','bod',0,42]].map(([id,name,type,pal,x],i)=>{const b=type==='bod',V=VILLA[type];return{id,name,set:'villas',type,x,ry:1.15,pal,seed:23+i*9,dur:b?90:150,size:b?.8:1.5,min:b?.15:.12,sq:b?40:70,r:b?6:14,d:b?14:32,F:b?RFIRE.s:RFIRE.v,H:V.y0+V.H};})];
 const HOUSE=id=>HOUSES.find(h=>h.id===id),shown=h=>st.who===h.set||st.who===h.id;
 const euler=(d,p)=>{d.position.set(p[0],p[1],p[2]);d.rotation.set(p[6],p[8],p[7]);d.scale.set(p[3],p[4],p[5]);d.updateMatrix();};
 function build(){for(const k in K||{})scene.remove(K[k]);houses=HOUSES.map(c=>c.set==='villas'?{c,P:burnVilla(c),old:houseParts(c)}:{c,P:burnParts(c),old:cabinParts(c).map(q=>({m:q[0]==='d'?'p':q[0],A:q.slice(2),a:q[0]==='d'?0x3a3430:q[1]===3?0x8a7356:CABIN[c.type].pal[c.pal%CABIN[c.type].pal.length][q[1]]}))});
