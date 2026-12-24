@@ -5797,8 +5797,8 @@ function kustIsle(){const K=KUST_ISLE;if(!K.on||!G.harbor||!WORLD.landing||!WORL
   const lv=misCell((x,y,gx,gy)=>Math.hypot(x-a.x,y-a.y)>90&&Math.hypot(x-a.x,y-a.y)<140&&misOpen(gx,gy,1),(x,y,gx,gy)=>-(x-a.x)+h(gx,gy,2)*30);
   if(lv)G.enemies.push(makeEnemy({id:'KLV',kind:'aa',x:lv.x,y:lv.y}));
   G.kustIsle={id:'KB1',closed:best.closed,base,way:best.closed?null:best.d1,NR,open:false};}
-/* the fairway opens when the battery is gone: the navigator's circle is lifted and Birka may go to the harbour */
-function kustIsleTick(){const K=G.kustIsle;if(!K||K.open)return;const e=G.enemies.find(q=>q.id===K.id);if(e&&!e.dead)return;K.open=true;WORLD.navOut=null;say(null,'Kustartilleriet är utslaget. Farleden till hamnen är öppen för HMS Birka.');}
+/* the fairway opens when the battery is known to be gone (issue 333: one that died unseen says nothing until its place is seen): the navigator's circle is lifted and Birka may go to the harbour */
+function kustIsleTick(){const K=G.kustIsle;if(!K||K.open)return;const e=G.enemies.find(q=>q.id===K.id);if(e&&(!e.dead||deadQuiet(e)))return;K.open=true;WORLD.navOut=null;say(null,'Kustartilleriet är utslaget. Farleden till hamnen är öppen för HMS Birka.');}
 /* true while the battery shuts her way to the harbour altogether; says why when asked to */
 function kustShut(msg){const K=G.kustIsle;if(!K||K.open||!K.closed)return false;if(msg)say(null,'Farleden till hamnen är stängd av kustartilleriet. HMS Birka kan inte gå dit förrän BÄVER har sprängt det.');return true;}
 /* the mission's own clock: the crew found, the patrol sent, the cargo lost */
