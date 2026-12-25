@@ -333,7 +333,7 @@ body.selcam .ru.nocam .rn span::after{content:' ⊘';opacity:.75;font-weight:400
         <button class="btn" id="bSikt" type="button" title="Hur långt bort dimman tätnar. Kortare sikt ritar färre träd">Siktavstånd: lång</button>
         <button class="btn" id="bSkugg" type="button" title="Skuggornas kvalitet: av, låg, mellan eller hög. Låg och av avlastar grafikkortet; hög ger skarpare kanter nära kameran">Skuggor: mellan</button>
         <button class="btn" id="bMark" type="button" title="Hur marken ritas. Enkel: som förut. Skarpa kanter: finare färgkarta. Detaljer: gräs, skogsmark, häll, åker och grus får egna fina mönster. Detaljer och relief: solen lyser också på det ojämna. Välj enkel om grafikkortet inte hinner med">Mark: detaljer och relief</button>
-        <button class="btn" id="bVatten" type="button" title="Hur havet ritas. Som förut: små vågor i fasta riktningar. Vågor efter vinden: vågorna går med vinden i sin rätta fart och har skarpare kammar. Vågor och vita gäss: när det blåser bryter också kammarna i skum">Vatten: vågor och vita gäss</button>
+        <button class="btn" id="bVatten" type="button" title="Hur havet ritas. Som förut: små vågor i fasta riktningar. Vågor efter vinden: tusentals oregelbundna vågor som går med vinden. Vågor och vita gäss: när det blåser bryter också kammarna i skum">Vatten: vågor och vita gäss</button>
         <button class="btn" id="bEfter" type="button" aria-pressed="false" title="Ritar 3D-bilden via en buffert med flyttal: explosioner, eld och nattens ljus får ett sken (bloom) och det ljusaste rundas av. Kostar grafikkortet en del; prova med benchmark">Efterbehandling av</button>
         <button class="btn" id="bBench" type="button" title="Mäter bildtiden på tre öar i dag, skymning, natt och strid (cirka tre minuter). Spelet du har på gång avbryts">Kör benchmark</button>
         <div class="mh">Spel</div>
@@ -10908,34 +10908,48 @@ function seasonApply(doy){const S=seasonAt(doy);R3.season=S;R3.seasonDoy=doy;
 /* water: small moving waves bend the normals so the sun or moon leaves a glittering path; lighter towards the horizon;
    foam where it is shallow, from a depth map of the seabed (see setWaterDepth) */
 const WTOK=(()=>{try{const v=+BOOTQ.get("wtok");return v>0?v:1;}catch(_){return 1;}})();/* ?wtok= for comparing how much the faded waves widen the glint */
-/* how the sea is drawn is a setting (Vatten, issue 334, Magnus 25 Dec, after Catlike Coding's tutorial on waves): 0 the water from before, A waves
-   that follow the wind, each at the speed its length gives it, the longer ones with Gerstner's sharp crests, B also whitecaps where they
-   squeeze the surface together. The plane stays flat in all of them. ?vatten= in the address wins over the saved choice */
+/* how the sea is drawn is a setting (Vatten, issue 334, Magnus 25 Dec): 0 the water from before, A waves that follow the wind, read from a
+   wave texture (SEAW), B also whitecaps where they squeeze the surface together. The plane stays flat in all of them. ?vatten= in the
+   address wins over the saved choice */
 const SEA={k:'B',t:{'0':'som förut',A:'vågor efter vinden',B:'vågor och vita gäss'},wind:null};/* wind: a fixed wind 0.3 to 1 for stills and ?vind= */
 {let v=BOOTQ.get('vatten');if(v==null)try{v=localStorage.getItem('bh.vatten');}catch(_){}if(v!=null&&Object.prototype.hasOwnProperty.call(SEA.t,v))SEA.k=v;const w=+BOOTQ.get('vind');if(w>0)SEA.wind=clamp(w,.3,1);}
 function seaApply(){const m=R3&&R3.water&&R3.water.material;if(m)m.needsUpdate=true;}
-/* the waves: k radians a metre, s the slope (the squares add up to the old waves', so the glitter keeps its spread), a the angle from the
-   wind. The first four are the long ones: q sharpens their crests, j is how much they squeeze the surface for the whitecaps, far more than
-   their real height would. The last four are two pairs blended by a slow noise, as before */
-const SEAW={k:[.55,.9,1.7,2.9],s:[.55,.63,.646,.638],a:[.15,-.34,.52,-.68],q:[.6,.6,.55,.5],j:[.5,.46,.4,.32],
-  k2:[4.7,8.3,12.1],s2:[.564,.498,.484],a2:[.8,-1.05,.42],k3:[6.1,6.1,9.7,9.7],s3:[.549,.549,.485,.485],a3:[.3,-.85,1.15,-.2],
-  tail:[[0,1],[.35,.75],[.8,.5],[1.4,.3]],/* the foam left behind the crest: the surface a moment ago, and how much of its foam is left */
-  thr:[-.75,.0]};/* the squeeze that breaks, in the calmest and the roughest water */
+/* the wave texture (issue 334; eleven sine waves left two or three endless straight crests seen from the air, "math water", Magnus 25 Dec):
+   thousands of waves with random phases, their lengths within about a factor of three and their directions spread round the wind, summed
+   once with a Fourier transform. It repeats after n waves, and is read once for every layer: the same sea at four sizes, lam metres from
+   crest to crest, turned a from the wind, with the share w of the slope. Every spot holds the slope in two phases, a quarter of a wave
+   apart: the shader turns between them, so the crests run through their groups instead of the picture sliding along */
+const SEAW={N:512,n:34,wide:.28,spread:.55,max:3.6,L:[{lam:17,a:.12,w:.16},{lam:6.3,a:-.3,w:.27},{lam:2.35,a:.38,w:.3},{lam:.87,a:-.14,w:.27}],
+  slope2:1.435,/* the mean square slope of the old waves together, so the glitter keeps its spread */
+  cap:[.35,.6,.72],/* how much the three longest layers squeeze the surface */
+  tail:[[0,1],[.25,.65],[.55,.35]],/* the foam left behind the crest: the surface a moment ago, and how much of its foam is left */
+  thr:[4.2,2.15]};/* the squeeze that breaks, in the calmest and the roughest water (1 is its usual size) */
 const seaOmega=k=>Math.sqrt(9.81*k);
-const SEA_GLSL=(()=>{const V=a=>'vec'+a.length+'('+a.map(x=>x.toFixed(4)).join(',')+')',W=SEAW,om=W.k.map(seaOmega),
-    amp=W.s.map((s,i)=>s*Math.sqrt(.5*W.q[i]*W.q[i]/(1-Math.sqrt(1-W.q[i]*W.q[i])))),/* a sharpened wave has a larger mean square slope: taken back here */
-    dir=(n,a)=>{const v='vec'+a.length;return v+' '+n+'X='+V(a.map(Math.cos))+'*uWindDir.x-'+V(a.map(Math.sin))+'*uWindDir.y,'+n+'Z='+V(a.map(Math.cos))+'*uWindDir.y+'+V(a.map(Math.sin))+'*uWindDir.x;';},
-    ph=(n,k)=>'('+n+'X*wpw.x+'+n+'Z*wpw.y)*'+V(k)+'-'+V(k.map(seaOmega))+'*uTime',aa=k=>'(1.0-smoothstep(vec'+k.length+'(1.2),vec'+k.length+'(3.0),'+V(k)+'*wfp))';
-  const waves=`${dir('sA',W.a)}${dir('sB',W.a2)}${dir('sC',W.a3)}
-      vec4 sP=${ph('sA',W.k)};sP-=${V(W.q)}*cos(sP);vec4 sS=sin(sP),sK=cos(sP),sF=${aa(W.k)};/* where on the wave this spot is once the crests have drawn the surface together */
-      vec4 sL=${V(amp)}*sF*sK/(1.0-${V(W.q)}*sS);vec3 sM=${V(W.s2)}*${aa(W.k2)}*cos(${ph('sB',W.k2)});vec4 sN=${V(W.s3)}*${aa(W.k3)}*vec4(wvA,wvB,wvA,wvB)*cos(${ph('sC',W.k3)});
-      vec2 wg=vec2(dot(sL,sAX)+dot(sM,sBX)+dot(sN,sCX),dot(sL,sAZ)+dot(sM,sBZ)+dot(sN,sCZ))*0.06*rough/(1.0+wDist/320.0);`;
-  /* the determinant of how the waves move the surface sideways: 1 at rest, small where it is squeezed. The same spot a moment ago costs
-     only two constants a wave, so the tail needs no memory between frames */
-  const caps=`float wCap=0.0;{vec4 jF=${V(W.j)}*(1.0-smoothstep(vec4(1.2),vec4(3.0),${V(W.k)}*wfp*0.5)),jx=sAX*sAX*jF,jz=sAZ*sAZ*jF,jc=sAX*sAZ*jF,jS;float jT=mix(${W.thr[0].toFixed(3)},${W.thr[1].toFixed(3)},smoothstep(0.45,1.25,rough))+(wNoise((vWPos.xz-uWindDir*uTime*2.1)/19.0)+wNoise((vWPos.xz-uWindDir*uTime*2.1)/47.0+3.0)-1.0)*0.6,jJ,jC;/* waves break in groups that travel at half the waves' speed: without the noise the whitecaps stood in rows */
-      ${W.tail.map(([t,w])=>`jS=${t?`sS*${V(om.map(o=>Math.cos(o*t)))}+sK*${V(om.map(o=>Math.sin(o*t)))}`:'sS'};jC=dot(jc,jS);jJ=(1.0-dot(jx,jS))*(1.0-dot(jz,jS))-jC*jC;wCap=max(wCap,${w.toFixed(2)}*(1.0-smoothstep(jT-0.3,jT,jJ)));`).join('\n      ')}
+/* one line of a Fourier transform in place, length a power of two */
+function seaFFT(re,im,o,st,N){for(let i=1,j=0;i<N;i++){let b=N>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const p=o+i*st,q=o+j*st;let t=re[p];re[p]=re[q];re[q]=t;t=im[p];im[p]=im[q];im[q]=t;}}
+  for(let l=2;l<=N;l<<=1){const h=l>>1,c=Math.cos(PI*2/l),s=Math.sin(PI*2/l);for(let i=0;i<N;i+=l){let wr=1,wi=0;for(let k=0;k<h;k++){const p=o+(i+k)*st,q=p+h*st,xr=re[q]*wr-im[q]*wi,xi=re[q]*wi+im[q]*wr;
+    re[q]=re[p]-xr;im[q]=im[p]-xi;re[p]+=xr;im[p]+=xi;const t=wr*c-wi*s;wi=wr*s+wi*c;wr=t;}}}}
+/* the slope along and across the wind, in phase (red, green) and a quarter of a wave later (blue, alpha), with a mean square of 1 */
+function seaWaves(){const W=SEAW,N=W.N,F=[0,1,2,3].map(()=>new Float32Array(N*N)),r=rng(334);let E=0;
+  for(let y=0;y<N;y++)for(let x=1;x<N/2;x++){const kz=y<N/2?y:y-N,n=Math.hypot(x,kz),l=Math.log(n/W.n)/W.wide,a=Math.atan2(kz,x)/W.spread;if(l*l>9||n>N/6)continue;
+    const m=Math.exp(-.25*(l*l+a*a))/n*Math.sqrt(-2*Math.log(1-r())),p=r()*PI*2,i=y*N+x;F[0][i]=m*Math.cos(p)*x/n;F[1][i]=m*Math.sin(p)*x/n;F[2][i]=m*Math.cos(p)*kz/n;F[3][i]=m*Math.sin(p)*kz/n;E+=m*m/2;}
+  for(const c of[0,2]){for(let y=0;y<N;y++)seaFFT(F[c],F[c+1],y*N,1,N);for(let x=0;x<N;x++)seaFFT(F[c],F[c+1],x,N,N);}
+  const d=new Uint8Array(N*N*4),g=127.5/W.max/Math.sqrt(E);for(let i=0;i<N*N;i++){d[i*4]=clamp(F[0][i]*g+128.5,0,255);d[i*4+1]=clamp(F[2][i]*g+128.5,0,255);d[i*4+2]=clamp(F[1][i]*g+128.5,0,255);d[i*4+3]=clamp(F[3][i]*g+128.5,0,255);}
+  return d;}
+let seaTexT=null;
+function seaTex(){if(seaTexT)return seaTexT;const t=seaTexT=new THREE.DataTexture(seaWaves(),SEAW.N,SEAW.N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t;}
+const SEA_GLSL=(()=>{const W=SEAW,f=x=>x<0?'('+x.toFixed(5)+')':x.toFixed(5),L=W.L.map(l=>{const k=PI*2/l.lam,om=seaOmega(k);return{...l,k,om,tile:l.lam*W.n,cg:om/2/k,c:Math.cos(l.a),s:Math.sin(l.a),A:Math.sqrt(W.slope2*l.w)};});
+  /* a group moves at half its waves' speed (deep water): the texture is moved with the group and the phase turns the other half */
+  const waves=`vec2 wg=vec2(0.0);${L.map((l,i)=>`vec2 e${i}=vec2(${f(l.c)}*uWindDir.x-${f(l.s)}*uWindDir.y,${f(l.c)}*uWindDir.y+${f(l.s)}*uWindDir.x);
+      vec4 t${i}=(texture2D(uWaves,vec2(dot(vWPos.xz,e${i})-${f(l.cg)}*uTime,dot(vWPos.xz,vec2(-e${i}.y,e${i}.x)))/${f(l.tile)}+${f(i*.37)})-0.50196)*${f(W.max*2)};float c${i}=cos(uTime*${f(l.om/2)}),s${i}=sin(uTime*${f(l.om/2)});
+      {vec2 q=(t${i}.xy*c${i}+t${i}.zw*s${i})*${f(l.A)};wg+=e${i}*q.x+vec2(-e${i}.y,e${i}.x)*q.y;}`).join('\n      ')}
+      wg*=wS;wVar=wS*wS*(${L.map(l=>`${f(l.A*l.A)}*smoothstep(0.5,3.2,${f(l.k)}*wfp)`).join('+')});`;
+  /* how much the waves squeeze the surface together (to the first order the Jacobian of how they move it sideways): the slope along the
+     wind a quarter of a wave later, so it is in the same reads. A moment ago is the phase turned back, so the tail needs no memory */
+  const caps=`float wCap=0.0;{float jT=mix(${W.thr[0].toFixed(3)},${W.thr[1].toFixed(3)},smoothstep(0.35,1.2,rough)),jJ;
+      ${W.tail.map(([t,w])=>`jJ=${W.cap.map((a,i)=>{const c=Math.cos(L[i].om*t),s=Math.sin(L[i].om*t);return`${f(a*1.41421)}*(t${i}.z*(c${i}*${f(c)}+s${i}*${f(s)})-t${i}.x*(s${i}*${f(c)}-c${i}*${f(s)}))`;}).join('+')};wCap=max(wCap,${w.toFixed(2)}*smoothstep(jT,jT+1.1,jJ));`).join('\n      ')}
       /* foam is lace: thin threads where two noises cross their middle, which fill in where the wave breaks hardest and are the last to go */
-      if(wCap>0.0){vec2 lp=vWPos.xz+(wNoise(vWPos.xz*0.9)-0.5)*1.6;float jN=mix(abs(wNoise(lp*1.6)*2.0-1.0)*0.6+abs(wNoise(lp.yx*4.1+7.0)*2.0-1.0)*0.4,0.42,smoothstep(0.2,0.8,wfp));wCap=smoothstep(0.0,0.4,wCap-jN*0.85)*(0.35+0.65*wCap);}}`;
+      if(wCap>0.0){vec2 lp=vWPos.xz+(wNoise(vWPos.xz*0.9)-0.5)*1.6;float jN=mix(abs(wNoise(lp*1.6)*2.0-1.0)*0.6+abs(wNoise(lp.yx*4.1+7.0)*2.0-1.0)*0.4,0.42,smoothstep(0.2,0.8,wfp));wCap=smoothstep(0.0,0.6,wCap*0.95-jN)*(0.3+0.7*wCap)*mix(0.45+0.75*wNoise(lp*vec2(5.3,4.7)),0.85,smoothstep(0.1,0.4,wfp));}}`;
   /* no whitecaps in the shelter: near a shore or up a cove (the depth map's blue and green channels) */
   const draw=`if(wCap>0.0){float cS=1.0;vec2 cu=(vWPos.xz/2200.0*uGrid+0.5)/(uGrid+1.0);if(uHasDepth>0.5&&cu.x>0.0&&cu.y>0.0&&cu.x<1.0&&cu.y<1.0){vec3 cd=texture2D(uDepth,cu).rgb;cS=smoothstep(0.15,0.6,cd.b)*smoothstep(0.1,0.45,cd.g);}
         outgoingLight=mix(outgoingLight,uFoam,wCap*cS*0.8);}`;
@@ -10943,12 +10957,12 @@ const SEA_GLSL=(()=>{const V=a=>'vec'+a.length+'('+a.map(x=>x.toFixed(4)).join('
 function mkWaterMat(){
   const m=new THREE.MeshPhongMaterial({color:0x21466f,transparent:true,opacity:.86,shininess:220,specular:0xdfe8ec});
   const U={uTime:{value:0},uWind:{value:.7},uWindDir:{value:new THREE.Vector2(1,0)},uHor:{value:new THREE.Color(0xa9bbc4)},uFoam:{value:new THREE.Color(0xe9f1f2)},uDepth:{value:null},uHasDepth:{value:0},uGrid:{value:new THREE.Vector2(1,1)},
-    uIce:{value:0},uFloe:{value:0},uChan:{value:Array.from({length:24},()=>new THREE.Vector2(-1e4,-1e4))},uChanN:{value:0}};
+    uWaves:{value:null},uIce:{value:0},uFloe:{value:0},uChan:{value:Array.from({length:24},()=>new THREE.Vector2(-1e4,-1e4))},uChanN:{value:0}};
   m.userData.U=U;
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+  m.onBeforeCompile=sh=>{if(SEA.k!=='0')U.uWaves.value=seaTex();Object.assign(sh.uniforms,U);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vWPos;uniform float uTime,uHasDepth,uIce,uFloe,uWind;uniform vec2 uWindDir;uniform vec3 uHor,uFoam;uniform sampler2D uDepth;uniform vec2 uGrid;uniform vec2 uChan[24];uniform int uChanN;
+      varying vec3 vWPos;uniform float uTime,uHasDepth,uIce,uFloe,uWind;uniform vec2 uWindDir;uniform vec3 uHor,uFoam;uniform sampler2D uDepth;uniform vec2 uGrid;uniform vec2 uChan[24];uniform int uChanN;${SEA.k==='0'?'':'uniform sampler2D uWaves;'}
       ${NOISE_GLSL}
       /* the sea's own noise hashes without a sine (Hoskins' hash12 on cells wrapped at 289): a sine of large numbers is wrong on many
          phone GPUs, and the wind patches showed as squares with sharp edges over the whole sea on Android (Magnus 25 okt; the same

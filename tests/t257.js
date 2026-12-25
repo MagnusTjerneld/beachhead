@@ -1,10 +1,10 @@
 // Issue 334 (Magnus 25 Dec): the setting Vatten: 0 the sea from before, A waves that follow the wind at the speed their length gives them,
-// B also whitecaps where they squeeze the surface together. The shaders are put together here for every variant; the waves' speed, their
-// total slope (the glitter's spread) and the wind, which only moves things in A and B.
+// B also whitecaps where they squeeze the surface together. A and B read the waves from a texture (eleven sine waves looked like maths from
+// the air). The shaders are put together here for every variant; the texture itself, the layers' speed and their total slope (the glitter's spread).
 const THREE=require('three');const fs=require('fs'),path=require('path');const L=require('./lib.js');L.seed();const{ok,done}=L.head();
 const src=L.source(),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('not found: '+a);return src.slice(i,j)+'\n';};
-const make=(q,saved)=>new Function('THREE','BOOTQ','localStorage','R3',"const clamp=(v,a,b)=>v<a?a:v>b?b:v,NOISE_GLSL='';\n"+cut('const WTOK=','// depth of the seabed for the foam')+'return{SEA,SEAW,SEA_GLSL,seaOmega,seaApply,mkWaterMat,R3};')
+const make=(q,saved)=>new Function('THREE','BOOTQ','localStorage','R3',"const PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v,NOISE_GLSL='';\n"+src.match(/^function rng\(.*$/m)[0]+'\n'+cut('const WTOK=','// depth of the seabed for the foam')+'return{SEA,SEAW,SEA_GLSL,seaOmega,seaApply,seaWaves,seaTex,mkWaterMat,R3};')
   (THREE,new Map(Object.entries(q||{})),{getItem:()=>saved,setItem(){}},{});
 
 // (a) the choice
@@ -14,21 +14,34 @@ ok(/id="bVatten"/.test(html)&&/localStorage\.setItem\('bh\.vatten'/.test(src)&&/
 
 // (b) every variant's shader
 const M=make(),W=M.SEAW,out={};
-for(const v of['0','A','B']){M.SEA.k=v;const m=M.mkWaterMat(),P=THREE.ShaderLib.phong,sh={uniforms:{},vertexShader:P.vertexShader,fragmentShader:P.fragmentShader};m.onBeforeCompile(sh);out[v]={f:sh.fragmentShader,key:m.customProgramCacheKey(),u:Object.keys(sh.uniforms).sort().join()};}
+for(const v of['0','A','B']){M.SEA.k=v;const m=M.mkWaterMat(),P=THREE.ShaderLib.phong,sh={uniforms:{},vertexShader:P.vertexShader,fragmentShader:P.fragmentShader};m.onBeforeCompile(sh);out[v]={f:sh.fragmentShader,key:m.customProgramCacheKey(),u:Object.keys(sh.uniforms).sort().join(),tex:sh.uniforms.uWaves.value};}
 ok(['0','A','B'].every(v=>!/undefined|\$\{|NaN|Infinity/.test(out[v].f)&&(out[v].f.match(/vec2 wg=/g)||[]).length===1),'no loose ends, and the slope is made once in each');
-ok(/wgrad\(wpw,uTime,wfp\)\+/.test(out['0'].f)&&!/sAX|wCap/.test(out['0'].f),'0 has the waves from before and nothing of the new');
-ok(/sAX/.test(out.A.f)&&!/wCap/.test(out.A.f)&&!/wgrad\(wpw/.test(out.A.f)&&/sAX/.test(out.B.f)&&/float wCap/.test(out.B.f)&&/wCap\*cS/.test(out.B.f),'A has the new waves, B also the whitecaps and their shelter');
+ok(/wgrad\(wpw,uTime,wfp\)\+/.test(out['0'].f)&&!/uWaves|wCap/.test(out['0'].f)&&out['0'].tex===null,'0 has the waves from before and nothing of the new, not even the texture');
+ok((out.A.f.match(/texture2D\(uWaves/g)||[]).length===W.L.length&&!/wCap/.test(out.A.f)&&!/wgrad\(wpw/.test(out.A.f)&&(out.B.f.match(/texture2D\(uWaves/g)||[]).length===W.L.length&&/float wCap/.test(out.B.f)&&/wCap\*cS/.test(out.B.f),'A reads the wave texture once a layer, B also has the whitecaps, from the same reads, and their shelter');
+ok(!/--|\+-|\*-/.test(M.SEA_GLSL.waves+M.SEA_GLSL.caps),'no two signs in a row (a negative number after a minus does not compile)');
+ok(out.A.tex&&out.A.tex===out.B.tex&&out.A.tex.generateMipmaps&&out.A.tex.wrapS===THREE.RepeatWrapping,'one texture for both, repeating and with smaller copies for the distance');
 ok(new Set(['0','A','B'].map(v=>out[v].key)).size===3&&new Set(['0','A','B'].map(v=>out[v].u)).size===1,'each has its own program, all the same uniforms');
 {const m={needsUpdate:false};M.R3.water={material:m};M.seaApply();ok(m.needsUpdate===true,'a new choice compiles the water anew');}
 
-// (c) the waves: speed from length, slope as before
-const om=(out.A.f.match(/sAZ\*wpw\.y\)\*vec4\([^)]*\)-vec4\(([^)]*)\)\*uTime/)||[])[1];
-ok(om&&om.split(',').every((x,i)=>Math.abs(+x-Math.sqrt(9.81*W.k[i]))<1e-3),'each wave goes at the speed of deep water ('+om+' rad/s)');
+// (c) the wave texture
+const N=W.N,D=out.A.tex.image.data,at=(x,y,c)=>(D[((y+N)%N*N+(x+N)%N)*4+c]-128)*W.max/127.5;
+{const m=[0,0,0,0],q=[0,0,0,0];let clip=0;for(let i=0;i<D.length;i++){const v=(D[i]-128)*W.max/127.5;m[i%4]+=v/N/N;q[i%4]+=v*v/N/N;if(D[i]===0||D[i]===255)clip++;}
+  ok(m.every(v=>Math.abs(v)<.01)&&Math.abs(q[0]+q[1]-1)<.02&&Math.abs(q[2]+q[3]-1)<.02,'no tilt on the whole, and a mean square slope of 1 in both phases ('+(q[0]+q[1]).toFixed(3)+', '+(q[2]+q[3]).toFixed(3)+')');
+  ok(clip/D.length<.001&&q[0]>2*q[1]&&q[1]>.1,'hardly anything is cut off, the waves run mostly with the wind but not all the same way ('+(q[1]/q[0]).toFixed(2)+' across)');}
+{/* the pattern against itself moved: one spot a crest away still looks alike, many crests away nothing does */
+  const co=(dx,dy)=>{let s=0,n=0;for(let y=0;y<N;y+=3)for(let x=0;x<N;x+=3){s+=at(x,y,0)*at(x+dx,y+dy,0);n++;}return s/n;},o=co(0,0),lam=N/W.n;let far=0;
+  for(let d=5*lam;d<=N/2;d+=3)for(const a of[0,.6,1.2,1.57])far=Math.max(far,Math.abs(co(Math.round(d*Math.cos(a)),Math.round(d*Math.sin(a))))/o);
+  ok(far<.2,'no crest goes on for more than a few waves: five waves away and on the likeness is at most '+far.toFixed(2)+' (a sine wave has 1)');
+  let jump=0,step=0;for(let y=0;y<N;y++){jump=Math.max(jump,Math.abs(at(N-1,y,0)-at(0,y,0)));for(let x=1;x<N;x+=7)step=Math.max(step,Math.abs(at(x-1,y,0)-at(x,y,0)));}ok(jump<=step*1.2,'no seam where it repeats');}
+{/* the two phases: the shader's turn moves the crests along the wind */
+  const S=(x,y,p)=>at(x,y,0)*Math.cos(p)+at(x,y,2)*Math.sin(p),lam=N/W.n,sh=Math.round(lam/4);let f=0,b=0;for(let y=0;y<N;y+=5)for(let x=0;x<N;x+=5){const v=S(x,y,Math.PI/2);f+=v*at(x-sh,y,0);b+=v*at(x+sh,y,0);}
+  ok(f>0&&b<0&&f>N*N/25*.3,'a quarter turn later the crests are a quarter of a wave further along the wind');}
+
+// (d) the layers: speed from length, slope as before
+W.L.forEach((l,i)=>{const k=Math.PI*2/l.lam,om=Math.sqrt(9.81*k),m=out.A.f.match(new RegExp('vWPos\\.xz,e'+i+'\\)-([\\d.]+)\\*uTime')),c=out.A.f.match(new RegExp('c'+i+'=cos\\(uTime\\*([\\d.]+)\\)'));
+  ok(m&&c&&Math.abs(+m[1]+ +c[1]/k-om/k)<1e-3,'waves of '+l.lam+' m go at the speed of deep water, '+(om/k).toFixed(1)+' m/s, their groups at half of it');});
 const old=[.55,.9*.7,1.7*.38,2.9*.22,4.7*.12,8.3*.06,12.1*.04,6.1*.09,9.7*.05],sq=a=>a.reduce((s,x)=>s+x*x,0);
-ok(Math.abs(sq([...W.s,...W.s2,W.s3[0],W.s3[2]])/sq(old)-1)<.02,'the slopes add up to the old waves\'');
-{const amp=out.A.f.match(/vec4 sL=vec4\(([^)]*)\)/)[1].split(',').map(Number);let worst=0;
-  amp.forEach((A,i)=>{const q=W.q[i],N=20000;let s=0;for(let n=0;n<N;n++){const X=n/N*Math.PI*2;let f=X;for(let r=0;r<60;r++)f=X-q*Math.cos(f);const y=A*Math.cos(f)/(1-q*Math.sin(f));s+=y*y;}worst=Math.max(worst,Math.abs(s/N/(.5*W.s[i]**2)-1));});
-  ok(worst<.02,'a sharpened wave tilts the light as much as a plain one on average (at most '+(worst*100).toFixed(1)+' % off)');}
-ok([...W.a,...W.a2,...W.a3].every(a=>Math.abs(a)<1.3)&&W.a.every(a=>Math.abs(a)<.8),'every wave runs with the wind, the long ones the most');
-ok(W.thr[0]<W.thr[1],'the rougher the water, the easier the waves break');
+ok(Math.abs(W.L.reduce((s,l)=>s+l.w,0)-1)<1e-9&&Math.abs(W.slope2/(sq(old)/2)-1)<.02,'the slopes add up to the old waves\'');
+ok(W.L.every((l,i)=>!i||Math.abs(W.L[i-1].lam/l.lam%1-.5)<.49&&l.lam<W.L[i-1].lam),'each layer is smaller than the one before');
+ok(W.thr[1]<W.thr[0],'the rougher the water, the easier the waves break');
 done();
