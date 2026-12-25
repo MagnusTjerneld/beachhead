@@ -11002,6 +11002,7 @@ const SEAW={N:512,n:34,wide:.28,spread:.55,max:3.6,L:[{lam:17,a:.12,w:.16},{lam:
   slope2:1.435,/* the mean square slope of the old waves together, so the glitter keeps its spread */
   cap:{l:1,by:[.3,1,.12],mean:[.19,.17],out:[6,18]},/* the layer whose crests break, and how much the three longest layers add to it: its own by the height of the group, the others by their crests. mean: the foam over a whole wave, at the lowest crest that breaks and how much more at the highest; out: the pixel in metres where the whitecaps begin to fade and are gone */
   lee:[[0,.95],[.05,.8],[.25,.6],[.5,.35]],/* in the lee of land: how much of each layer is left close under the shore, and how far out (1 is SEA_LEE.far, on a square root scale) it is whole again */
+  gust:[1,1.35],/* the wind the crests break by, in the pale patches and in the dark gusts, as a share of the day's (Magnus 25 Dec: whitecaps only in the gusts was not lifelike). The ripples and the colour differ more, .4 to 1.35: on a windy day the crests break everywhere, most in the gusts */
   thr:[4.2,2.1]};/* how high a wave must be to break, in the calmest and the roughest water (1 is about its usual size) */
 const seaOmega=k=>Math.sqrt(9.81*k);
 /* one line of a Fourier transform in place, length a power of two */
@@ -11019,7 +11020,7 @@ let seaTexT=null;
 function seaTex(){if(seaTexT)return seaTexT;const t=seaTexT=new THREE.DataTexture(seaWaves(),SEAW.N,SEAW.N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t;}
 const SEA_GLSL=(()=>{const W=SEAW,f=x=>x<0?'('+x.toFixed(5)+')':x.toFixed(5),L=W.L.map(l=>{const k=PI*2/l.lam,om=seaOmega(k);return{...l,k,om,tile:l.lam*W.n,cg:om/2/k,c:Math.cos(l.a),s:Math.sin(l.a),A:Math.sqrt(W.slope2*l.w)};});
   /* a group moves at half its waves' speed (deep water): the texture is moved with the group and the phase turns the other half */
-  const lee=`float wLee=1.0;{vec2 lu=(vWPos.xz/2200.0*uGrid+0.5)/(uGrid+1.0);if(uHasDepth>0.5&&lu.x>0.0&&lu.y>0.0&&lu.x<1.0&&lu.y<1.0)wLee=texture2D(uDepth,lu).a;}rough*=mix(0.55,1.0,smoothstep(0.0,0.8,wLee));`;
+  const lee=`float wLee=1.0;{vec2 lu=(vWPos.xz/2200.0*uGrid+0.5)/(uGrid+1.0);if(uHasDepth>0.5&&lu.x>0.0&&lu.y>0.0&&lu.x<1.0&&lu.y<1.0)wLee=texture2D(uDepth,lu).a;}float wShel=mix(0.55,1.0,smoothstep(0.0,0.8,wLee));rough*=wShel;`;
   const waves=`vec2 wg=vec2(0.0);${L.map((l,i)=>`vec2 e${i}=vec2(${f(l.c)}*uWindDir.x-${f(l.s)}*uWindDir.y,${f(l.c)}*uWindDir.y+${f(l.s)}*uWindDir.x);
       vec4 t${i}=(texture2D(uWaves,vec2(dot(vWPos.xz,e${i})-${f(l.cg)}*uTime,dot(vWPos.xz,vec2(-e${i}.y,e${i}.x)))/${f(l.tile)}+${f(i*.37)})-0.50196)*${f(W.max*2)};float g${i}=mix(${f(W.lee[i][0])},1.0,smoothstep(0.0,${f(W.lee[i][1])},wLee));t${i}*=g${i};float c${i}=cos(uTime*${f(l.om/2)}),s${i}=sin(uTime*${f(l.om/2)});
       {vec2 q=(t${i}.xy*c${i}+t${i}.zw*s${i})*${f(l.A)};wg+=e${i}*q.x+vec2(-e${i}.y,e${i}.x)*q.y;}`).join('\n      ')}
@@ -11039,7 +11040,7 @@ const SEA_GLSL=(()=>{const W=SEAW,f=x=>x<0?'('+x.toFixed(5)+')':x.toFixed(5),L=W
       #else
       float wA=wfp,wC=wfp;
       #endif
-      float jT=mix(${W.thr[0].toFixed(3)},${W.thr[1].toFixed(3)},smoothstep(0.35,1.2,rough)),jO=1.0-smoothstep(${W.cap.out[0].toFixed(1)},${W.cap.out[1].toFixed(1)},max(wA,wC));
+      float jT=mix(${W.thr[0].toFixed(3)},${W.thr[1].toFixed(3)},smoothstep(0.35,1.2,uWind*mix(${W.gust[0].toFixed(3)},${W.gust[1].toFixed(3)},smoothstep(0.3,0.75,wp))*wShel)),jO=1.0-smoothstep(${W.cap.out[0].toFixed(1)},${W.cap.out[1].toFixed(1)},max(wA,wC));
       if(jO>0.0&&jH+0.65>jT){lw.y+=(wNoise(lw*0.4)-0.5)*0.8;
       float jG=smoothstep(0.3,1.2,max(wA*0.09,wC*0.75));jH+=(wNoise(lw*vec2(0.09,0.75)+23.0)-0.5)*1.3*(1.0-jG);/* a crest breaks in tongues, narrower than the foam behind them is long */
       float jB=smoothstep(jT-0.35*jG,jT+0.9+0.35*jG,jH);if(jB>0.0){

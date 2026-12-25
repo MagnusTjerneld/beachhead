@@ -75,4 +75,10 @@ ok(W.lee.length===W.L.length&&W.lee.every((v,i)=>!i||v[0]>W.lee[i-1][0]&&v[1]<W.
   const d=p?[.2,.5,1].map(b=>Math.abs(mean(b)-W.cap.mean[0]-W.cap.mean[1]*b)):[9];ok(d.every(q=>q<.03),'a far whitecap has the mean light of a near one (at most '+Math.max(...d).toFixed(3)+' off)');
   ok(/jW=smoothstep\(0\.04,0\.3,jP\)/.test(F)&&/max\(wA,wC\)\);/.test(F)&&W.cap.out[0]<W.cap.out[1],'the crest is gone from the picture before a pixel is a third of a wave, and all foam at '+W.cap.out[1]+' m a pixel');}
 ok(W.thr[1]<W.thr[0],'the rougher the water, the easier the waves break');
+{/* whitecaps between the gusts too (Magnus 25 Dec): how high a wave must be to break, by the shader's own line, in the pale patches and in the gusts */
+  const e=out.B.f.match(/float jT=(mix\(.*?\*wShel\)\)),jO=/),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);},T=e&&new Function('mix','smoothstep','uWind','wp','wShel','return '+e[1]);
+  const t=(w,wp,sh=1)=>T?T(mix,ss,w,wp,sh):NaN,pale=.2,gust=.8,lo=W.thr[0],hi=W.thr[1];
+  ok(t(.8,pale)<3.2&&t(.8,gust)<2.4&&t(.8,pale)-t(.8,gust)>.6&&t(1,pale)-t(1,gust)>.2,'a windy day the crests break everywhere, but most in the gusts ('+t(.8,pale).toFixed(2)+' and '+t(.8,gust).toFixed(2)+')');
+  ok(t(.3,gust)>lo-.1&&t(.3,pale)>lo-.01,'in light wind none do, not even in the gusts');
+  ok(t(1,pale,.55)>t(1,pale)+.5&&t(1,gust,.55)>t(1,gust)+.4,'and in the lee it takes a higher wave than out on open water');}
 done();
