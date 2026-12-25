@@ -41,7 +41,7 @@ B.setHigh(g,false);ok(B.reachVs(bk,g)===70,'low the bunker reaches it at its sig
 // 4. the map: land seen only from high is scouted but not secured; looking low clears it
 {B.newGame(9949);const G=B.G;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;for(const v of G.units)if(v.kind!=='eng')v.dead=true;
   const L=B.W.landing,g=B.makeUnit('scout',L.x,L.y);G.units.push(g);g.fuel=1e9;B.setHigh(g,true,true);
-  const ci=(x,y)=>Math.floor(y/10)*B.GW+Math.floor(x/10);let i=null;
+  const ci=(x,y)=>Math.floor(y/B.CELL)*B.GW+Math.floor(x/B.CELL);let i=null;
   for(let a=0;a<12&&i==null;a++){const x=L.x+Math.cos(a*Math.PI/6)*150,y=L.y+Math.sin(a*Math.PI/6)*150,c=ci(x,y);if(!G.known[c])i=c;}
   const hold=()=>{g.x=L.x;g.y=L.y;g.orders=[];g.orbit=null;};
   for(let k=0;k<20;k++){B.step(.05);hold();}
@@ -50,7 +50,7 @@ B.setHigh(g,false);ok(B.reachVs(bk,g)===70,'low the bunker reaches it at its sig
     ok(!s1&&s2,'with all else scouted, the landing is secured only once nothing near it is seen from high alone ('+s1+', '+s2+')');G.known.set(K0);G.knownHi.set(H0);G.knownV++;}
   B.setHigh(g,false,true);for(let k=0;k<20;k++){B.step(.05);hold();}
   ok(!B.knownLo(i),'low, 150 m is beyond its 120 m: still only from high');
-  g.x=L.x+(i%B.GW*10-L.x)*.5;g.y=L.y+(Math.floor(i/B.GW)*10-L.y)*.5;for(let k=0;k<20;k++)B.step(.05);
+  g.x=L.x+(i%B.GW*B.CELL-L.x)*.5;g.y=L.y+(Math.floor(i/B.GW)*B.CELL-L.y)*.5;for(let k=0;k<20;k++)B.step(.05);
   ok(B.knownLo(i),'flown closer low, it is scouted for KROK too');}
 // 5. exploring freely it flies out over unknown land and keeps its point until it is there (22 okt: it crept a few metres at a time along
 // the edge of what it had seen, 16 % of 9949 in a minute high); the radio's reach is lifted so only the search is measured

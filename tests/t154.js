@@ -9,7 +9,7 @@ const put=(k,x,y)=>{const u=B.makeUnit(k,x,y);G.units.push(u);return u;};
 
 // kp01: S2 on ö 9163 is the five cells in the gap of the wall, not the lone cell 90 m off on the beach
 fresh(9163,'framskjutet');
-{const S2=G.barriers.find(b=>b.id==='S2'),far=Math.max(...S2.cells.map(c=>Math.hypot((c%B.GW)*10+5-S2.x,Math.floor(c/B.GW)*10+5-S2.y)));
+{const S2=G.barriers.find(b=>b.id==='S2'),far=Math.max(...S2.cells.map(c=>Math.hypot((c%B.GW)*B.CELL+B.CELL/2-S2.x,Math.floor(c/B.GW)*B.CELL+B.CELL/2-S2.y)));
   ok(S2.cells.length===5,'S2 has '+S2.cells.length+' cells (5)');ok(far<20,'none of them more than 20 m from its middle ('+far.toFixed(1)+' m)');}
 
 // kp04, kp05: a VARG waiting for BÄVER's field repair at 67 % takes the group order, and the repair is broken off

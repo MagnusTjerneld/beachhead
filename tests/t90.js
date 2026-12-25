@@ -15,7 +15,7 @@ const boat=(x,y)=>{const u=B.makeUnit('gadda',x,y);G().units.push(u);return u;};
   {const k=G().kroks.find(x=>!x.dead),w={x:u.x+Math.cos(B.CARRIER.a)*120,y:u.y+Math.sin(B.CARRIER.a)*120};const o=B.krokDefault(k,{unit:u});B.krokOrder(k,o,false);B.krokOrder(k,{type:'drop',x:w.x,y:w.y},true);let up=false;
     until(()=>{if(u.carried)up=true;return up&&!u.carried;},150);ok(up&&!u.carried&&wet(u.x,u.y)&&Math.hypot(u.x-w.x,u.y-w.y)<30,'KROK lifts it afloat and sets it down in the water '+Math.round(Math.hypot(u.x-w.x,u.y-w.y))+' m from the point');}
   // 2. a way on the water to a point far off round the island, never over land
-  let best=null;for(let i=0;i<B.GW*B.GW;i+=7){if(!B.seaPass(i))continue;const c={x:(i%B.GW)*10+5,y:Math.floor(i/B.GW)*10+5},d=Math.hypot(c.x-u.x,c.y-u.y);if(d>700&&d<900&&(!best||d<best.d))best={...c,d};}
+  let best=null;for(let i=0;i<B.GW*B.GW;i+=7){if(!B.seaPass(i))continue;const c={x:(i%B.GW)*B.CELL+B.CELL/2,y:Math.floor(i/B.GW)*B.CELL+B.CELL/2},d=Math.hypot(c.x-u.x,c.y-u.y);if(d>700&&d<900&&(!best||d<best.d))best={...c,d};}
   for(const e of G().enemies)e.dead=true;B.giveOrder(u,{type:'move',x:best.x,y:best.y,post:'off'});let dry=0;
   const got=until(()=>{if(!wet(u.x,u.y))dry++;return !u.orders.length;},240);
   ok(got&&Math.hypot(u.x-best.x,u.y-best.y)<15,'reaches a point '+Math.round(best.d)+' m off in '+Math.round(G().time)+' s');ok(!dry,'never on land on the way ('+dry+' steps)');}
@@ -84,7 +84,7 @@ const boat=(x,y)=>{const u=B.makeUnit('gadda',x,y);G().units.push(u);return u;};
   const v=boat(...at(-250,-200));home(v);until(()=>!v.orders.length,120);const nv=Math.min(...us.map(u=>Math.hypot(u.x-v.x,u.y-v.y)));
   ok(!v.orders.length&&B.atBirkaSide(v)&&nv>=B.GADDA.slot-8,'a fourth coming later takes a free berth, '+Math.round(nv)+' m from the nearest boat');}
 {B.newGame(9052,'fastning');G().running=true;G().netAll=true;for(const e of G().enemies)e.dead=true;const nf=B.navField(B.W);let bi=-1;for(let i=0;i<nf.length;i++)if(B.seaPass(i)&&nf[i]<400&&(bi<0||nf[i]>nf[bi]))bi=i;
-  const ox=(bi%B.GW)*10+5,oy=Math.floor(bi/B.GW)*10+5,C=B.CARRIER,dc=Math.hypot(C.x-ox,C.y-oy),us=[0,1,2].map(i=>boat(ox+(C.x-ox)/dc*i*25,oy+(C.y-oy)/dc*i*25)),tp={x:ox+(C.x-ox)/dc*230,y:oy+(C.y-oy)/dc*230},d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),F=B.GADDA.form;
+  const ox=(bi%B.GW)*B.CELL+B.CELL/2,oy=Math.floor(bi/B.GW)*B.CELL+B.CELL/2,C=B.CARRIER,dc=Math.hypot(C.x-ox,C.y-oy),us=[0,1,2].map(i=>boat(ox+(C.x-ox)/dc*i*25,oy+(C.y-oy)/dc*i*25)),tp={x:ox+(C.x-ox)/dc*230,y:oy+(C.y-oy)/dc*230},d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),F=B.GADDA.form;
   B.groupOrder({world:tp,us});const P=us.map(u=>u.orders[0]);
   ok(P.every(o=>o&&o.type==='move'&&wet(o.x,o.y))&&Math.abs(d(P[0],P[1])-F)<1&&Math.abs(d(P[1],P[2])-F)<1&&Math.abs(d(P[0],P[2])-2*F)<1&&d(P[1],tp)<1,'a group order to a point gives three boats places abreast about it, '+F+' m apart');
   until(()=>us.every(u=>!u.orders.length),120);let near=1e9;for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)near=Math.min(near,d(us[i],us[j]));
@@ -92,12 +92,12 @@ const boat=(x,y)=>{const u=B.makeUnit('gadda',x,y);G().units.push(u);return u;};
   B.groupOrder({world:{x:ox,y:oy},us:[us[0]]});ok(d(us[0].orders[0],{x:ox,y:oy})<1,'a boat alone gets the point itself');
   /* by the shore: no place on land, none with land between it and the point, and no two boats on the same place */
   const open=(a,b)=>{const n=Math.ceil(d(a,b)/2)||1;for(let i=0;i<=n;i++)if(!wet(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true;};let tried=0,bad=0,same=0,apart=0;
-  for(let i=0;i<nf.length&&tried<60;i+=7){if(!B.seaPass(i)||nf[i]>18)continue;tried++;const q={x:(i%B.GW)*10+5,y:Math.floor(i/B.GW)*10+5};B.groupOrder({world:q,us});const O=us.map(u=>u.orders[0]);
+  for(let i=0;i<nf.length&&tried<60;i+=7){if(!B.seaPass(i)||nf[i]>18)continue;tried++;const q={x:(i%B.GW)*B.CELL+B.CELL/2,y:Math.floor(i/B.GW)*B.CELL+B.CELL/2};B.groupOrder({world:q,us});const O=us.map(u=>u.orders[0]);
     if(O.some(o=>!o||o.type!=='move'||!open(q,o)))bad++;let s=0;for(let a=0;a<3;a++)for(let b=a+1;b<3;b++)if(d(O[a],O[b])<F/2)s++;if(s)same++;else apart++;}
   ok(tried>=20&&!bad&&apart>=tried*.6,'by the shore ('+tried+' points within 18 m of land) every place has open water to the point, and on '+apart+' of them the three boats have a place each ('+same+' with two on the point itself)');}
 // 12. omprov 26 okt: a full turn at full speed keeps its way (36 knots, not 27) on a tighter turn than before
 {B.newGame(9052,'fastning');G().running=true;G().netAll=true;for(const e of G().enemies)e.dead=true;const nf=B.navField(B.W);let bi=0;for(let i=0;i<nf.length;i++)if(B.seaPass(i)&&nf[i]>nf[bi]&&nf[i]<400)bi=i;
-  const u=boat((bi%B.GW)*10+5,Math.floor(bi/B.GW)*10+5);u.heading=0;u.v=0;G().ctrl=u.id;B.CTRL.thr=1;B.CTRL.steer=0;until(()=>false,15);B.CTRL.steer=1;const pts=[];for(let i=0;i<200;i++){B.step(.05);if(i>100)pts.push([u.x,u.y]);}
+  const u=boat((bi%B.GW)*B.CELL+B.CELL/2,Math.floor(bi/B.GW)*B.CELL+B.CELL/2);u.heading=0;u.v=0;G().ctrl=u.id;B.CTRL.thr=1;B.CTRL.steer=0;until(()=>false,15);B.CTRL.steer=1;const pts=[];for(let i=0;i<200;i++){B.step(.05);if(i>100)pts.push([u.x,u.y]);}
   let mx=0,my=0;pts.forEach(q=>{mx+=q[0];my+=q[1];});mx/=pts.length;my/=pts.length;const r=pts.reduce((s,q)=>s+Math.hypot(q[0]-mx,q[1]-my),0)/pts.length;B.CTRL.thr=0;B.CTRL.steer=0;G().ctrl=null;
   ok(u.v>17&&r<18,'full lock at full speed: '+(u.v*1.944).toFixed(0)+' knots on a turn of '+r.toFixed(1)+' m');}
 // 13. the crane: the boat goes up clear of the gantry before it leaves the bay, and the gantry is not in the way

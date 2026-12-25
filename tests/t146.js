@@ -4,7 +4,7 @@ global.performance={now:()=>0};
 require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const G=()=>B.G,until=(f,s)=>{for(let i=0;i<s*20;i++){if(f())return true;B.step(.05);}return !!f();};
 const boat=(x,y)=>{const u=B.makeUnit('gadda',x,y);G().units.push(u);return u;},d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const open=()=>{const nf=B.navField(B.W);let bi=-1;for(let i=0;i<nf.length;i++)if(B.seaPass(i)&&nf[i]<400&&(i%B.GW)*10>250&&(i%B.GW)*10<1950&&Math.floor(i/B.GW)*10>250&&Math.floor(i/B.GW)*10<1950&&(bi<0||nf[i]>nf[bi]))bi=i;return{x:(bi%B.GW)*10+5,y:Math.floor(bi/B.GW)*10+5};};
+const open=()=>{const nf=B.navField(B.W);let bi=-1;for(let i=0;i<nf.length;i++)if(B.seaPass(i)&&nf[i]<400&&(i%B.GW)*B.CELL>250&&(i%B.GW)*B.CELL<1950&&Math.floor(i/B.GW)*B.CELL>250&&Math.floor(i/B.GW)*B.CELL<1950&&(bi<0||nf[i]>nf[bi]))bi=i;return{x:(bi%B.GW)*B.CELL+B.CELL/2,y:Math.floor(bi/B.GW)*B.CELL+B.CELL/2};};
 const fresh=()=>{B.newGame(9052,'fastning');G().running=true;G().netAll=true;};
 const sp0=e=>B.gaddaSpot({x:B.CARRIER.x,y:B.CARRIER.y,range:260},e.x,e.y);
 const painter=T=>{const v=B.makeUnit('drone',T.x+60,T.y);v.hp=v.maxhp=1e6;v.ammo=v.maxAmmo=0;v.fuel=v.maxFuel=1e6;v.range=v.dmg=0;G().units.push(v);return()=>{v.x=T.x+60;v.y=T.y;v.orders=[];};};
@@ -39,7 +39,7 @@ for(const kind of['head','cross']){fresh();for(const e of G().enemies)e.dead=tru
   ok(tried>=2&&fired===tried,'it fired from '+fired+' of '+tried+' starts');}
 // issue 199: an attack order with no firing spot it can reach is refused at once, with a message (a way that fails is tried ATK_TRIES times, two since 17 nov); one that can be fired on from here is fired on from here
 {const run=(dist,direct)=>{fresh();for(const e of G().enemies)e.dead=true;const r=G().relays.find(q=>q.type!=='central')||G().relays[0];
-    const cx=Math.floor(r.x/10),cy=Math.floor(r.y/10),g=B.W.grid;let bx=-1,by=-1;
+    const cx=Math.floor(r.x/B.CELL),cy=Math.floor(r.y/B.CELL),g=B.W.grid;let bx=-1,by=-1;
     for(let a=0;a<64&&bx<0;a++){const x=r.x+Math.cos(a*.1)*dist,y=r.y+Math.sin(a*.1)*dist;if(B.heightAt(x,y)>2&&B.heightAt(x,y)<20){bx=x;by=y;}}
     const u=B.makeUnit('tank',r.x,r.y);u.hp=u.maxhp=1e4;G().units.push(u);
     const sv=[];for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))<3)continue;const i=(cy+dy)*B.GW+cx+dx;sv.push([i,g[i]]);g[i]=4;/* ROCK: VARG drives through water, so a ring of water was no wall (found 17 nov when ATK_TRIES went to 2) */}

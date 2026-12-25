@@ -37,7 +37,11 @@ if(withB){B.newGame(withB);const G=B.G,W=B.WORLD,I=G.kustIsle,e=G.enemies.find(q
   ok(B.kustShut(false),'a shut fairway: kustShut is true while it lives');
   ok(B.harborGo()===false&&!H2.go,'the order to the harbour is denied');
   ok(G2.log.some(l=>/Farleden till hamnen är stängd/.test(l.t||l.msg||JSON.stringify(l))),'and she says why');
-  B.killEnemy(e2,null);B.step(.05);
+  // issue 333: dead where nobody saw it, the fairway stays shut and nothing is said until the death is known
+  const said=()=>G2.log.some(l=>/Kustartilleriet är utslaget/.test(JSON.stringify(l)));
+  G2.units=G2.units.filter(u=>Math.hypot(u.x-e2.x,u.y-e2.y)>600);e2.shown=false;B.killEnemy(e2,null);for(let i=0;i<20;i++)B.step(.05);
+  ok(e2.dead&&!e2.knownDead&&!G2.kustIsle.open&&!!B.WORLD.navOut&&B.kustShut(false)&&!said(),'dead unseen: the fairway stays shut and nothing is said');
+  B.deadKnown(e2);B.step(.05);ok(said(),'known dead: the line comes');
   ok(G2.kustIsle.open&&!B.WORLD.navOut,'blown up: the fairway is open and the circle lifted');
   ok(!B.kustShut(false)&&B.harborGo()===true,'she may go to the harbour now');
   // and the harbour can still be taken from land: the relay is not locked by the battery

@@ -333,6 +333,7 @@ body.selcam .ru.nocam .rn span::after{content:' ⊘';opacity:.75;font-weight:400
         <button class="btn" id="bSikt" type="button" title="Hur långt bort dimman tätnar. Kortare sikt ritar färre träd">Siktavstånd: lång</button>
         <button class="btn" id="bSkugg" type="button" title="Skuggornas kvalitet: av, låg, mellan eller hög. Låg och av avlastar grafikkortet; hög ger skarpare kanter nära kameran">Skuggor: mellan</button>
         <button class="btn" id="bMark" type="button" title="Hur marken ritas. Enkel: som förut. Skarpa kanter: finare färgkarta. Detaljer: gräs, skogsmark, häll, åker och grus får egna fina mönster. Detaljer och relief: solen lyser också på det ojämna. Välj enkel om grafikkortet inte hinner med">Mark: detaljer och relief</button>
+        <button class="btn" id="bVatten" type="button" title="Hur havet ritas. Som förut: små vågor i fasta riktningar. Vågor efter vinden: tusentals oregelbundna vågor som går med vinden, med lä bakom land. Vågor och vita gäss: när det blåser bryter också kammarna i skum">Vatten: vågor och vita gäss</button>
         <button class="btn" id="bEfter" type="button" aria-pressed="false" title="Ritar 3D-bilden via en buffert med flyttal: explosioner, eld och nattens ljus får ett sken (bloom) och det ljusaste rundas av. Kostar grafikkortet en del; prova med benchmark">Efterbehandling av</button>
         <button class="btn" id="bBench" type="button" title="Mäter bildtiden på tre öar i dag, skymning, natt och strid (cirka tre minuter). Spelet du har på gång avbryts">Kör benchmark</button>
         <div class="mh">Spel</div>
@@ -478,12 +479,12 @@ body.selcam .ru.nocam .rn span::after{content:' ⊘';opacity:.75;font-weight:400
       <li><span class="em">Hållning per punkt:</span> Offensiv bekämpar allt, Defensiv svarar på eld. BÄVER kör alltid runt kända fiender och undviker vägar som ingen har spanat, och stannar när den ser en fiende som når den eller dess arbetsplats med sin räckvidd mot mark (luftvärn som inte kan skjuta på mark stoppar den inte). Raden namnger hotet och avståndet ("Kontakt: bunker T7, 150 m. Avvaktar.") och har knappen Fortsätt trots risk; en ny order går inte förbi stoppet.</li>
       <li><span class="em">Ekonomi är bärgning.</span> Det finns ingen inkomst av sig själv: allt material bärgas. Service kostar: lagning 0,5 material per skrovpoäng och 10 per robot till HÖK, laddning är gratis, och utan material står servicen still: enheten märks med en gul nolla vid skrovstapeln och säger att den väntar på material. En KROK som dragit sig tillbaka skadad lyfter igen och bärgar när materialet är slut, om skrovet har minst 30 % och den inte träffats på 30 sekunder, eftersom bärgning är enda vägen tillbaka. Ön är full av byggnader, materiel och vrak, men det mesta ligger i flankerna: sektorerna längs den raka vägen till LC är magra, de vid sidan av rika, så det lönar sig att ta en sektor för materialets skull. BÄVER river byggnader till rasmassor med fullt värde; VARG och HÖK kan skjuta sönder dem men förstör det mesta. Bränsledepåer exploderar och skadar allt i närheten, även fienden. KROK hämtar automatiskt bara högar där terrängen runt är spanad (bleka högar på kartan har den inte sett tillräckligt av) och inga kända hot finns. En beställd hög hämtas så fort den ligger i spanat område utan kända hot. Klicka på en hög för att beställa KROK dit först. BÄVER kan bogsera en hög på land i halv fart, allt som KROK lyfter utom besättningen, också uppdragets fordon: högerklicka på högen med BÄVER vald och välj Bogsera och klicka sedan där den ska lämnas (i vattnet väljs närmaste land), eller Dra till säker plats, som drar den till närmaste plats dit vägen går på land och där KROK får hämta, och beställer KROK dit. Har BÄVER högen på släp drar den den med sig när du klickar på kartan, tills du väljer Lämna lasten här i hjulet. Drar den sig ur elden, lyfts den eller får den en annan order än en förflyttning, blir högen kvar där den släpptes. Fler KROK kan byggas på varvet. Förlorar du den sista KROK och har för lite material för en ny kommer ingen ny: du får ge upp eller starta om. Fiendens luftvärn ställer sig aldrig där det når KROK över Birka på ankarplatsen. Byggen i kö avbryts genom att klicka på dem under Varv: det som väntar ger tillbaka allt material, det som redan byggs bara den del som inte hunnit skrivas ut.</li>
       <li><span class="em">Skärgården:</span> båtar och bryggor går sönder av granater, robotar och explosioner, till exempel när du siktar själv med en VARG. Hus som träffas brinner ner till ruiner. Det ger ingenting och kostar ingenting. Stugor och bodar som skjuts sönder brinner en stund. Eld på snö lyser svagare än på bar mark, så att natten inte bränns ut. Gul-svarta kardinalmärken visar grund under ytan (passera på den sida märket anger), röda och gröna prickar markerar inloppet till hamnen.</li>
-      <li><span class="em">Ledningsnätet:</span> Birka har bara kontakt med enheterna inom radioräckvidd: 850 m från fartyget, som ankrar utanför landstigningen, och 500 m runt varje tagen punkt. Nätets kant är streckad på sjökortet och marken utanför svagt tonad. Tar du radarstationen R2, som också är radiomast, täcker nätet hela ön, och masterna har ingen funktion längre: BÄVER river dem som andra byggnader. Varje zon som nätet kan nå har en radiomast. Masterna ligger i en kedja: varje mast kan nås från Birka ensam, genom kedjan: den står inom Birkas nät eller inom räckvidd från en annan mast som gör det, så att nätet kan växa mast för mast utan att verkstaden R1 eller hamnen behöver tas först (16 nov, issue 162). Där en zons mast annars skulle stå utom räckhåll flyttas den inom zonen, eller så står en extra mast som länk mellan dem; en zon som ingen kedja når har ingen mast. Radiomasterna i zonerna är reläer: klicka på en mast inom nätet med BÄVER, eller välj Koppla in radiomasten i dess meny. En mast utanför nätet går inte att koppla in: ordern nekas med en gång. Efter fem sekunder är masten inkopplad och ritas grön med radiovågor, och nätet täcker sedan hela mastens zon och 250 m runt masten för gott. Masterna går inte att riva eller skjuta sönder förrän radarstationen är tagen, så att nätet alltid kan byggas ut till hela ön. En enhet utanför nätet fortsätter med sin senaste order och sin autonomi, men tar inga nya order, har ingen kamerabild och rapporterar inget den ser förrän den är tillbaka: den får skjuta på det den ser, men fienden (också en som skjuter på den) syns på sjökortet och i 3D först när enheten har varit inne i nätet i två sekunder, och ett minfält den hittar därute rapporteras då. Fram till dess är marken där ändå spärrad för alla, och en order som inte kommer fram för det säger "okänt hinder". En fiende som slås ut där ingen av dina enheter i nätet ser det ligger kvar på sjökortet som senast sedd, och bleknar som andra markeringar, tills en enhet i nätet ser platsen. En känd fiende som ingen ser just nu visas i 3D så som den senast sågs, med tornet åt det håll det pekade då (släpps kontakten gör den det först efter en och en halv sekund ute, så att nätets kant inte flimrar); Vad vi vet i Inställningar slår av det. Det syns: enheten ritas blek på sjökortet med en överstruken radiosymbol, kortet i listan säger Ingen kontakt, raden över orderknapparna säger vilka av de valda som saknar kontakt, och hållning, Stoppa och Till service är släckta när ingen vald enhet har kontakt. En order till en sådan enhet ger en rad vid pekaren om att den inte når fram. Ge alltså order innan du skickar ut någon. Ligger målet för en order utanför nätet säger loggen det. En enhet som har gjort klart sin order därute och inte har fler går själv tillbaka till närmaste punkt i nätet, och ett anfall därute som inte kommer vidare på 20 s, till exempel i väntan på spaning eller målning, ger den upp och går tillbaka. GÄDDA lägger sig helst inom nätet när den skjuter. En GETING som har radiolänk via ett relä i nätet har kontakt genom det, även utanför nätets kant.</li>
+      <li><span class="em">Ledningsnätet:</span> Birka har bara kontakt med enheterna inom radioräckvidd: 850 m från fartyget, som ankrar utanför landstigningen, och 500 m runt varje tagen punkt. Nätets kant är streckad på sjökortet och marken utanför svagt tonad. Tar du radarstationen R2, som också är radiomast, täcker nätet hela ön, och masterna har ingen funktion längre: BÄVER river dem som andra byggnader. Varje zon som nätet kan nå har en radiomast. Masterna ligger i en kedja: varje mast kan nås från Birka ensam, genom kedjan: den står inom Birkas nät eller inom räckvidd från en annan mast som gör det, så att nätet kan växa mast för mast utan att verkstaden R1 eller hamnen behöver tas först (16 nov, issue 162). Där en zons mast annars skulle stå utom räckhåll flyttas den inom zonen, eller så står en extra mast som länk mellan dem; en zon som ingen kedja når har ingen mast. Radiomasterna i zonerna är reläer: klicka på en mast inom nätet med BÄVER, eller välj Koppla in radiomasten i dess meny. En mast utanför nätet går inte att koppla in: ordern nekas med en gång. Efter fem sekunder är masten inkopplad och ritas grön med radiovågor, och nätet täcker sedan hela mastens zon och 250 m runt masten för gott. Masterna går inte att riva eller skjuta sönder förrän radarstationen är tagen, så att nätet alltid kan byggas ut till hela ön. En enhet utanför nätet fortsätter med sin senaste order och sin autonomi, men tar inga nya order, har ingen kamerabild och rapporterar inget den ser förrän den är tillbaka: den får skjuta på det den ser, men fienden (också en som skjuter på den) syns på sjökortet och i 3D först när enheten har varit inne i nätet i två sekunder, och ett minfält den hittar därute rapporteras då. Fram till dess är marken där ändå spärrad för alla, och en order som inte kommer fram för det säger "okänt hinder". En fiende som slås ut där ingen av dina enheter i nätet ser det ligger kvar på sjökortet som senast sedd, och bleknar som andra markeringar, tills en enhet i nätet ser platsen. Till dess kan den anfallas som vanligt: ordern gäller platsen på sjökortet och avslutas när någon har sett att fienden är borta. En känd fiende som ingen ser just nu visas i 3D så som den senast sågs, med tornet åt det håll det pekade då (släpps kontakten gör den det först efter en och en halv sekund ute, så att nätets kant inte flimrar); Vad vi vet i Inställningar slår av det. Det syns: enheten ritas blek på sjökortet med en överstruken radiosymbol, kortet i listan säger Ingen kontakt, raden över orderknapparna säger vilka av de valda som saknar kontakt, och hållning, Stoppa och Till service är släckta när ingen vald enhet har kontakt. En order till en sådan enhet ger en rad vid pekaren om att den inte når fram. Ge alltså order innan du skickar ut någon. Ligger målet för en order utanför nätet säger loggen det. En enhet som har gjort klart sin order därute och inte har fler går själv tillbaka till närmaste punkt i nätet, och ett anfall därute som inte kommer vidare på 20 s, till exempel i väntan på spaning eller målning, ger den upp och går tillbaka. GÄDDA lägger sig helst inom nätet när den skjuter. En GETING som har radiolänk via ett relä i nätet har kontakt genom det, även utanför nätets kant.</li>
       <li><span class="em">Sparade spel:</span> spelet sparar sig självt varje minut och när du pausar, i webbläsaren, på tre platser i tur och ordning. Spara spelet i Inställningar sparar på din egen plats, och Ladda spel visar de sparade spelen. Finns ett sparat spel visar startskärmen Fortsätt. Sparade spel håller över nya versioner av spelet, utom när sparformatet eller öarna ändras; ett sådant spel går inte att ladda. Är spelet sparat med andra provinställningar för ön, eller med andra prov och flaggor under Prov… än de som gäller nu, varnar spelet när det laddas och säger vilka, och misslyckas autosparningen (lagringen full) säger spelet det en gång.</li>
       <li><span class="em">Tidslinje:</span> när ett parti slutar visar slutskärmen en kort tidslinje med speltid: dina tagna punkter och förluster, och med Fiendens kapten på också hans larm, förstärkningar, motanfall och när ledningen tystnade, även sådant du inte kunde veta under partiet. Högst 15 rader, de viktigaste först, med en rad om resten. Den samlas under partiet, inspelningen behöver inte vara på. Inställningar › Prov… › Tidslinje av tar bort den.</li>
       <li><span class="em">Larmen:</span> med Fiendens kapten på visar slutskärmen hur osedd du var: hur många larm kaptenen slog, hur länge du var oupptäckt innan det första (eller att fienden aldrig upptäckte dig) och hur många poster du slog ut innan deras rapport nådde honom. Minst larm på en vunnen bana är ett eget rekord per ö, uppdrag och doktrin, i Resultat….</li>
       <li><span class="em">Resultat:</span> varje bana du vinner eller förlorar sparas i webbläsaren. Rekordet för ett uppdrag är minst nettoförlust i material och därefter kortast tid, och slutskärmen säger om du slog det. Inställningar › Resultat… visar rekord per uppdrag, bästa per ö, uppdrag och doktrin, och de senaste banorna. Testfall, trailern och benchmarket sparar inget. Varje bana i Resultat… har Spela igen, som startar den med samma ö, uppdrag, doktrin, datum och klockslag, alltså samma fiender på samma platser (striderna har sin slump), och Länk, som kopierar en länk till banan; öppnas länken visar startskärmen Spela banan först.</li>
-      <li><span class="em">Inställningar:</span> menyn Inställningar i översta raden har musik, ljud, livebilder, dynamisk upplösning (av från början; på ritas 3D-bilden i lägre upplösning, ner till hälften, först när datorn inte hinner med 60 bilder per sekund, och går upp igen när det finns marginal. Däröver får bildtakten sjunka i stället. Hjälper en sänkning inte, för att det är processorn som inte hinner, tas den tillbaka), siktavstånd (lång, medel eller kort: kortare sikt drar in diset och ritar färre träd), skuggor (av, låg, mellan eller hög: skuggornas upplösning; mellan från början, låg och av avlastar grafikkortet och ändras direkt), mark (hur marken ritas: enkel, skarpa kanter, detaljer eller detaljer och relief, som är på från början; ändras direkt, och enkel är lättast för grafikkortet), efterbehandling (av från början; på får eld, explosioner och nattens ljus ett sken, och det kostar grafikkortet en del; dynamisk upplösning stänger av skenet så länge den håller upplösningen nere), autopaus, Starta om ön (kräver ett andra klick) och Ny ö, som öppnar en ruta där du väljer öns nummer, fiendens doktrin, datum och klockslaget vid start, eller lämnar dem tomma (Auto) för slump och öns eget datum och klockslag; under fälten står årstiden och när solen går upp och ner. Samma ö med samma doktrin är alltid samma försvar, så du kan anfalla det igen; Spela igen behåller dem, och datum och klockslag. Med Auto väljer fienden doktrin efter ön, och du får veta vilken först när ön är vunnen. Datum och klocka står i översta raden (håll muspekaren över dem för soltiderna) och på sjökortets etikett, klockan också bredvid T+ i kameran; den går en timme på fyra minuter, och +3 h spolar fram. F3 eller § visar och döljer statistikrutan med bildtakt, 3D-last och hur lång tid starten tog, steg för steg (dold från början). Kör benchmark mäter bildtiden på tre öar (cirka tre minuter), Visa trailern spelar trailern, och Spela in testrunda spelar in en runda som en fil att ge till Claude: med inspelningen igång sätter P en kontrollpunkt där du skriver vad som händer och kan rita på en frusen bild av skärmen för att peka ut något, och Spara inspelning (i menyn eller på REC-märket) laddar ner filen. Varje kontrollpunkt sparar hela läget, och Ladda kontrollpunkt… öppnar en inspelning och startar spelet pausat där läget var vid en av dess kontrollpunkter. Glesare skog runt kameran (prov, av som standard, Inställningar › Prov…): träd och buskar mellan kameran och enheten den följer ritas med ett punktmönster, kronorna glesast; bara för ditt öga, sikten räknas som förut. Kameran följer valet (prov, av som standard, Inställningar › Prov…): en enhet du väljer med klick, ram eller wingens siffra tar kamera 1; högerklick i enhetslistan (långt tryck på mobilen) markerar med ⊘ en enhet som inte tar kameran, Shift vid valet låter kameran vara, och en enhet du styr för hand behåller den. Prov… samlar spelets prov och flaggor i en egen ruta: vad var och en gör, om den är på som standard, och Återställ standard. Testfall… startar ett av testplanens lägen: rätt ö, klockslag och enheter, pausat med en rad i loggen om vad du ska pröva; en länk till spelet som slutar på #tf- och testfallets namn lägger det först på titelskärmen. I introfilmen döljer ett klick i bilden logga och knappar, så att filmen kan gå ren i helskärm; nästa klick tar tillbaka dem.</li>
+      <li><span class="em">Inställningar:</span> menyn Inställningar i översta raden har musik, ljud, livebilder, dynamisk upplösning (av från början; på ritas 3D-bilden i lägre upplösning, ner till hälften, först när datorn inte hinner med 60 bilder per sekund, och går upp igen när det finns marginal. Däröver får bildtakten sjunka i stället. Hjälper en sänkning inte, för att det är processorn som inte hinner, tas den tillbaka), siktavstånd (lång, medel eller kort: kortare sikt drar in diset och ritar färre träd), skuggor (av, låg, mellan eller hög: skuggornas upplösning; mellan från början, låg och av avlastar grafikkortet och ändras direkt), mark (hur marken ritas: enkel, skarpa kanter, detaljer eller detaljer och relief, som är på från början; ändras direkt, och enkel är lättast för grafikkortet), vatten (hur havet ritas: som förut, vågor efter vinden, eller vågor och vita gäss, som är på från början och låter kammarna bryta i skum när det blåser; i båda är vattnet lugnare i lä bakom land), efterbehandling (av från början; på får eld, explosioner och nattens ljus ett sken, och det kostar grafikkortet en del; dynamisk upplösning stänger av skenet så länge den håller upplösningen nere), autopaus, Starta om ön (kräver ett andra klick) och Ny ö, som öppnar en ruta där du väljer öns nummer, fiendens doktrin, datum och klockslaget vid start, eller lämnar dem tomma (Auto) för slump och öns eget datum och klockslag; under fälten står årstiden och när solen går upp och ner. Samma ö med samma doktrin är alltid samma försvar, så du kan anfalla det igen; Spela igen behåller dem, och datum och klockslag. Med Auto väljer fienden doktrin efter ön, och du får veta vilken först när ön är vunnen. Datum och klocka står i översta raden (håll muspekaren över dem för soltiderna) och på sjökortets etikett, klockan också bredvid T+ i kameran; den går en timme på fyra minuter, och +3 h spolar fram. F3 eller § visar och döljer statistikrutan med bildtakt, 3D-last och hur lång tid starten tog, steg för steg (dold från början). Kör benchmark mäter bildtiden på tre öar (cirka tre minuter), Visa trailern spelar trailern, och Spela in testrunda spelar in en runda som en fil att ge till Claude: med inspelningen igång sätter P en kontrollpunkt där du skriver vad som händer och kan rita på en frusen bild av skärmen för att peka ut något, och Spara inspelning (i menyn eller på REC-märket) laddar ner filen. Varje kontrollpunkt sparar hela läget, och Ladda kontrollpunkt… öppnar en inspelning och startar spelet pausat där läget var vid en av dess kontrollpunkter. Glesare skog runt kameran (prov, av som standard, Inställningar › Prov…): träd och buskar mellan kameran och enheten den följer ritas med ett punktmönster, kronorna glesast; bara för ditt öga, sikten räknas som förut. Kameran följer valet (prov, av som standard, Inställningar › Prov…): en enhet du väljer med klick, ram eller wingens siffra tar kamera 1; högerklick i enhetslistan (långt tryck på mobilen) markerar med ⊘ en enhet som inte tar kameran, Shift vid valet låter kameran vara, och en enhet du styr för hand behåller den. Prov… samlar spelets prov och flaggor i en egen ruta: vad var och en gör, om den är på som standard, och Återställ standard. Testfall… startar ett av testplanens lägen: rätt ö, klockslag och enheter, pausat med en rad i loggen om vad du ska pröva; en länk till spelet som slutar på #tf- och testfallets namn lägger det först på titelskärmen. I introfilmen döljer ett klick i bilden logga och knappar, så att filmen kan gå ren i helskärm; nästa klick tar tillbaka dem.</li>
       <li><span class="em">Uppdragsbeskrivning:</span> när en ny ö börjar, efter den inledande flygningen, visas en order i militär stil: läge, uppgift och begränsningar, skriven ur uppdraget och öns fakta. Den säger inget om fiendens försvar utöver det uppdraget själv gör känt. Spelet står pausat tills du trycker Börja, och Uppdragsbeskrivning i Inställningar visar den igen.</li>
       <li><span class="em">Autopaus:</span> valet Autopaus under Inställningar (av från början) pausar spelet när någon annan enhet än den du kör, eller en tagen punkt, upptäcker en ny fiende. Loggen säger vad och var, med knappar för att visa enheten och fortsätta; mellanslag fortsätter också. Flera kontakter i rad ger en paus, och de första sekunderna efter att du fortsatt pausar den inte igen.</li>
       <li><span class="em">Anropsnummer:</span> varje egen enhet har ett anropsnummer: en bokstav för slaget och två siffror, V för VARG, H för HÖK, X för GETING, G för GÄDDA, B för BÄVER, M för MUS och K för KROK, så att den första VARG:en är V01. En ny enhet får det lägsta lediga numret, så en ersättare för en förlorad enhet tar dess nummer. Numret står på enhetens skrov (VARG:s torn, GÄDDA:s för, HÖK:s fenor, KROK:s stjärt, BÄVER:s och GETING:s sidor, MUS:s akter), i panelerna som "VARG V01" och på sjökortet som "V01".</li>
@@ -2178,7 +2179,7 @@ const armorOf=t=>isBj(t)?BJORN.armor:ARMOR.on&&t&&t.ty==null&&!t.isStruct&&!t.is
 function armorF(t,a){if(!a||a.x==null)return 1;const T=armorOf(t);return T?T[armorSide(t,a)]:1;}
 const armorWord={front:'framifrån',side:'från sidan',rear:'bakifrån'};
 /* the target card's line (issue 190): from which side the selected unit would hit an armoured enemy, and whether it stands in a bunker's embrasure */
-function strikeSide(e,u){if(!u||e.dead)return'';const o={x:u.x,y:u.y},T=armorOf(e);
+function strikeSide(e,u){if(!u||foeDead(e))return'';const o={x:u.x,y:u.y},T=armorOf(e);
   if(T&&e.kind!=='kust')return' · träffar '+armorWord[armorSide(e,o)]+' (×'+String(T[armorSide(e,o)]).replace('.',',')+')';
   const tc=turrCone(e);if(tc)return inCone(e,o)?' · i gluggens skottfält':' · utanför gluggen, bunkern ser bara '+TURRET.backSee+' m';return'';}
 /* where a new BJÖRN is sent: land on the quay beyond the side ramp's foot */
@@ -3514,7 +3515,7 @@ function gaddaTick(u,dt){
       u.state=(noRes(u)?'Vid HMS Birka · väntar på material, skrovet ':'Lagas vid HMS Birka ')+Math.round(u.hp/u.maxhp*100)+' %';return;}/* issue 236: svcPay refused, so it says so instead of being mended */
     u.state='Återvänder till HMS Birka';return;}
   if(o.type==='attack'||o.type==='strike'){const e=o.enemy,s=o.s;
-    if(e&&e.dead||s&&s.dead){u.orders.shift();u.path=null;return;}if(kustStop(u,o))return;
+    if(e&&tgtGone(u,e)||s&&s.dead){u.orders.shift();u.path=null;return;}if(kustStop(u,o))return;
     if(u.ammo<1){if(u.rearm>0||atBirkaSide(u)){gaddaGo(u,u.x,u.y,dt,1e9);u.state=u.rearm>0?'Laddar om vid HMS Birka':'Vid HMS Birka · väntar på material för robotar';return;}gaddaHome(u);return;}
     const tx=e?e.lx:s?s.x:o.x,ty=e?e.ly:s?s.y:o.y,d=Math.hypot(tx-u.x,ty-u.y),inR=d<=u.range&&d>=GADDA.minR;
     const can=e?gaddaPainted(e):true,name=e?ename(e):s?slabel(s):'ruta '+sq(tx,ty);
@@ -3540,7 +3541,7 @@ function gaddaTick(u,dt){
     if(snap){gaddaPhys(u,clamp(-(u.vf||0)*.5,-1,1),-(u.rot||0)*.5,dt);gaddaMove(u,dt);gaddaTrain(u,tx,ty);u.state='Bromsar för skott mot '+name;return;}
     const at=gaddaGo(u,o.fp.x,o.fp.y,dt,8);
     /* said once in the log too (test round 26 okt, Magnus: only the card said it), with the way to fire anyway */
-    if(at&&!can&&!o.waitTold){o.waitTold=1;say(u,'I skjutläge mot '+name+'. Väntar på att någon målar målet. Robot mot platsen skjuter ändå, mot den kända platsen.',e?[{l:'Robot mot platsen',f:()=>{if(!e.dead)giveOrder(u,{type:'strike',x:e.lx,y:e.ly,n:1,post:'off'},false);}}]:null,false,()=>!u.dead&&u.orders[0]===o&&!!e&&!e.dead&&!e.visibleNow);}/* a button in the message too (omprov 26 okt, Magnus) */
+    if(at&&!can&&!o.waitTold){o.waitTold=1;say(u,'I skjutläge mot '+name+'. Väntar på att någon målar målet. Robot mot platsen skjuter ändå, mot den kända platsen.',e?[{l:'Robot mot platsen',f:()=>{if(!foeDead(e))giveOrder(u,{type:'strike',x:e.lx,y:e.ly,n:1,post:'off'},false);}}]:null,false,()=>!u.dead&&u.orders[0]===o&&!!e&&!foeDead(e)&&!e.visibleNow);}/* a button in the message too (omprov 26 okt, Magnus) */
     /* "I skjutläge" only where it lies at its spot, not while it still runs there inside its reach (kp01, 4 nov) */
     if(at||inR)gaddaTrain(u,tx,ty);u.state=at&&(u.v||0)<4?(can?'I skjutläge mot '+name:'I skjutläge, väntar på att någon målar '+name):'Till skjutplatsen mot '+name+(inR?' · inom räckhåll':'');return;}
   u.orders.shift();
@@ -3554,7 +3555,7 @@ function gaddaTick(u,dt){
    boat of the order lies within half of that; else the mirrored place, one twice as far out, or the point itself. An order to one boat,
    an attack and a strike are as before */
 function gaddaForm(n,ang){const out=[],fx=Math.cos(ang),fy=Math.sin(ang),s=GADDA.form;for(let i=0;i<n;i++){const row=Math.floor(i/3),w=Math.min(3,n-row*3),col=(i%3)-(w-1)/2;out.push({x:-fy*col*s-fx*row*s,y:fx*col*s-fy*row*s});}return out;}
-function gaddaOrder(u,pk,post,off,taken){if(pk.enemy&&!pk.enemy.dead)return{type:'attack',enemy:pk.enemy,post};
+function gaddaOrder(u,pk,post,off,taken){if(pk.enemy&&!foeDead(pk.enemy))return{type:'attack',enemy:pk.enemy,post};
   if(pk.struct&&!pk.struct.dead)return{type:'strike',s:pk.struct,post};
   const p=pk.world||(pk.relay?{x:pk.relay.x,y:pk.relay.y}:pk.wreck?{x:pk.wreck.x,y:pk.wreck.y}:pk.barrier?{x:pk.barrier.x,y:pk.barrier.y}:null);if(!p)return null;
   if(pk.strike&&heightAt(p.x,p.y)>=0)return{type:'strike',x:p.x,y:p.y,n:1,post};
@@ -3785,7 +3786,7 @@ function roverOut(v){const m=v&&v.musId?unitById(v.musId):null;
    it counts as scouted, but not for KROK's secured landing places, since a robotskytt can stand there unseen. The height is real: the
    line of sight is taken from it, and a dive comes down from there */
 const GETING={lo:25,hi:150,climb:10,visHi:200,hiHit:[.03,.005],dmg:100,full:3,blast:12,diveR:70,diveSp:32,aimR:300,miss:5,autoR:150,kills:{at:1,rb:1,inf:1,light:1,aa:1}};
-const getingCan=e=>!!e&&!e.dead&&!!GETING.kills[e.kind];
+const getingCan=e=>!!e&&!foeDead(e)&&!!GETING.kills[e.kind];
 /* the height is real in time too (decided 24 okt, Magnus, provspel ö 2915 kp02 and kp23: it changed at once, and in a pause, so it read
    as a status): u.ga climbs or sinks at GETING.climb m/s in the game's time, 12.5 s from low to high. The high GETING's sight and quiet
    come only when it is up; on the way up and down it counts as low */
@@ -3825,7 +3826,7 @@ function getingTick(u,dt){
     for(const e of G.enemies){if(!getingCan(e)||!e.visibleNow||taken.has(e))continue;const d=Math.hypot(e.x-u.x,e.y-u.y);if(d<bd){bd=d;best=e;}}
     if(best){u.orders.unshift({type:'attack',enemy:best,post:'off',auto:true});u.path=null;say(u,'Ser '+ename(best)+'. Anfaller.');o=u.orders[0];}}
   if(!o||o.type!=='attack')return false;
-  const e=o.enemy;if(!e||e.dead){u.orders.shift();u.path=null;return true;}
+  const e=o.enemy;if(!e||tgtGone(u,e)){u.orders.shift();u.path=null;return true;}
   if(!getingCan(e)){u.orders.shift();u.path=null;say(u,'Laddningen räcker inte mot '+ename(e)+'.');return true;}
   if(e.visibleNow&&Math.hypot(e.x-u.x,e.y-u.y)<GETING.diveR){/* contact against vehicles and positions, the ground nearby against troops */
     getingDive(u,e);return true;}
@@ -3967,7 +3968,7 @@ function tankCombat(u,dt,post){
      back to the point it circled before, which looked like a retreat): when the target is gone it circles where it is */
   if(u.air&&o&&(o.type==='attack'||o.type==='strike'))u.orbit=null;
   const hold=u.kind==='tank'&&stagingHold(u,o);
-  if(o&&o.type==='attack'){if(o.enemy.dead){attackDone(u);}else if(kustStop(u,o)){}else if(!hold&&o.enemy.visibleNow&&dist(u,o.enemy)<=(u.kind==='drone'?reachR(u,o.enemy):R)&&canHit(u,o.enemy,true)&&depOK(u,o.enemy)&&sees(u,o.enemy))tgt=o.enemy;}
+  if(o&&o.type==='attack'){if(tgtGone(u,o.enemy)){attackDone(u);}else if(kustStop(u,o)){}else if(!hold&&o.enemy.visibleNow&&dist(u,o.enemy)<=(u.kind==='drone'?reachR(u,o.enemy):R)&&canHit(u,o.enemy,true)&&depOK(u,o.enemy)&&sees(u,o.enemy))tgt=o.enemy;}
   {const mk=markOf(o);if(!tgt&&mk&&mk.visibleNow&&canHit(u,mk,true)&&depOK(u,mk)&&dist(u,mk)<=(u.kind==='drone'?reachR(u,mk):R)&&sees(u,mk))tgt=mk;}/* issue 230: a free line of sight, as for the other targets */
   if(!tgt&&!u.rtb){
     let bd=1e9;
@@ -3994,7 +3995,7 @@ function tankCombat(u,dt,post){
   if(!tgt&&o&&o.type==='raze'&&!o.s.dead&&dist(u,o.s)<=R*.95)tgt=o.s;
   if(!tgt){u.target=null;if(u.kind==='tank')u.turret=turnTo(u.turret,u.heading,2*dt);return false;}
   /* said once per target, not each time the aim flickers off it and back (provspel ö 3100, 4 nov: twenty times in under a second) */
-  if(u.target!==tgt){u.target=tgt;if(!tgt.isStruct&&(u.saidTgt!==tgt||G.time-(u.saidTgtT||-1e9)>8)){u.saidTgt=tgt;u.saidTgtT=G.time;const oe=o&&o.type==='attack'&&o.enemy;say(u,oe&&oe!==tgt&&!oe.dead?'Besvarar eld från '+ename(tgt)+' på väg mot '+ename(oe)+'.':'Bekämpar '+ename(tgt)+'.');}}
+  if(u.target!==tgt){u.target=tgt;if(!tgt.isStruct&&(u.saidTgt!==tgt||G.time-(u.saidTgtT||-1e9)>8)){u.saidTgt=tgt;u.saidTgtT=G.time;const oe=o&&o.type==='attack'&&o.enemy;say(u,oe&&oe!==tgt&&!foeDead(oe)?'Besvarar eld från '+ename(tgt)+' på väg mot '+ename(oe)+'.':'Bekämpar '+ename(tgt)+'.');}}
   const a=Math.atan2(tgt.y-u.y,tgt.x-u.x);
   u.state=tgt.isStruct?'Skjuter sönder '+slabel(tgt):(u.rtb?'Drar sig tillbaka, bekämpar ':'Bekämpar ')+ename(tgt)+(strikerOf(u)===tgt&&spotNeeded(tgt)?' och spanar':'');
   if(u.kind==='tank'){u.turret=turnTo(u.turret,a,2.5*dt);if(Math.abs(angWrap(a-u.turret))<.12)fireAt(u,tgt);}
@@ -4135,20 +4136,20 @@ function requestSpot(u,e){
   /* a GETING that could spot but found no safe point is named on the line and can be sent anyway, nearest first (Magnus 23 nov, provspel
      ö 5756 kp01: GETING G01 exploring F8 had found L6, and the line only said "Ingen säker spaningspunkt för HÖK" with Skicka HÖK ändå) */
   const sc=sv[0]||null,scTxt=sc?' '+sc.name+' '+(sc.mission&&sc.mission.type==='explore'?'utforskar vid '+sq(sc.x,sc.y):'väntar')+', '+Math.round(dist(sc,e))+' m bort.':'',
-    scAct=sc?[{l:'Skicka '+sc.name+' ändå',f:()=>{if(!sc.dead&&!e.dead&&!sc.carried)sendSpotter(sc,e,u,true);}}]:[],
+    scAct=sc?[{l:'Skicka '+sc.name+' ändå',f:()=>{if(!sc.dead&&!foeDead(e)&&!sc.carried)sendSpotter(sc,e,u,true);}}]:[],
     near=(h,acts)=>sc&&h&&dist(h,e)<dist(sc,e)?acts.concat(scAct):scAct.concat(acts);
   const mine=hs.filter(v=>{const m=v.mission;return m&&m.type==='follow'&&m.escort&&(m.unit===u||(m.group||[]).includes(u.id))&&!(v.orders[0]&&v.orders[0].spotFor);});
   const idle=mine.concat(hs.filter(v=>!mine.includes(v)&&(!v.orders.length||(v.orders.length===1&&v.orders[0].type==='obs'&&!v.orders[0].spotFor&&!v.mission))));
   if(idle.length){if(sendSpotter(idle[0],e,u))return;
-    say(u,'Ser inte '+ename(e)+'. Ingen säker spaningspunkt, känt luftvärn täcker.'+scTxt,near(idle[0],[{l:'Skicka '+idle[0].name+' ändå',f:()=>{if(!idle[0].dead&&!e.dead)sendSpotter(idle[0],e,u,true);}}]),false,()=>!u.dead&&!e.dead&&!e.visibleNow&&u.orders.some(q=>q.type==='attack'&&q.enemy===e)&&!spotterFor(e));return;}
-  if(hs.length){say(u,'Ser inte '+ename(e)+'. Kamouflerat, behöver spaning från luften.'+scTxt,near(hs[0],[{l:'Skicka '+hs[0].name,f:()=>{if(!hs[0].dead&&!e.dead)sendSpotter(hs[0],e,u,true);}}]),false,()=>!u.dead&&!e.dead&&!e.visibleNow&&u.orders.some(q=>q.type==='attack'&&q.enemy===e)&&!spotterFor(e));return;}
+    say(u,'Ser inte '+ename(e)+'. Ingen säker spaningspunkt, känt luftvärn täcker.'+scTxt,near(idle[0],[{l:'Skicka '+idle[0].name+' ändå',f:()=>{if(!idle[0].dead&&!foeDead(e))sendSpotter(idle[0],e,u,true);}}]),false,()=>!u.dead&&!foeDead(e)&&!e.visibleNow&&u.orders.some(q=>q.type==='attack'&&q.enemy===e)&&!spotterFor(e));return;}
+  if(hs.length){say(u,'Ser inte '+ename(e)+'. Kamouflerat, behöver spaning från luften.'+scTxt,near(hs[0],[{l:'Skicka '+hs[0].name,f:()=>{if(!hs[0].dead&&!foeDead(e))sendSpotter(hs[0],e,u,true);}}]),false,()=>!u.dead&&!foeDead(e)&&!e.visibleNow&&u.orders.some(q=>q.type==='attack'&&q.enemy===e)&&!spotterFor(e));return;}
   /* no HÖK free: the line says what each is doing, and one on its way home with battery and hull enough can be sent anyway, since spotting
      needs no robots (Magnus 18 nov, provspel ö 1185 kp02: "Ingen HÖK redo" with two HÖK in the air, one going to reload and one landing) */
   const all=G.units.filter(v=>v.kind==='drone'&&!v.dead).sort((p,q)=>dist(p,e)-dist(q,e)),
     rt=all.filter(v=>!v.carried&&v.id!==G.ctrl&&v.rtb&&v.fuel>v.maxFuel*.4&&v.hp>v.maxhp*.5),
     busy=v=>v.carried?'ombord':v.id===G.ctrl?'styrs av dig':v.rtb?(v.svcPad||v.parked||/Landar|plattan/.test(v.state||'')?'landar på Birka':v.maxAmmo&&v.ammo<1?'på väg att ladda om':v.hp<v.maxhp*.5?'skadad, på väg hem':'på väg till service'):v.fuel<=v.maxFuel*.4?'lågt batteri':'har annan order';
-  const acts=rt.length?[{l:'Skicka '+rt[0].name+' ändå',f:()=>{const h=rt[0];if(h.dead||e.dead||h.carried)return;if(h.rtb){h.rtb=false;h.orders=(h.saved||[]).slice();h.saved=null;h.path=null;}sendSpotter(h,e,u,true);}}]:[];
-  say(u,'Ser inte '+ename(e)+'. Kamouflerat, behöver spaning från luften. '+(all.length?'Ingen HÖK ledig: '+all.map(v=>v.name+' '+busy(v)).join(', ')+'.':'Ingen HÖK.')+scTxt,scAct.concat(acts,[{l:'Bygg HÖK',f:()=>queueBuild('drone')}]),false,()=>!u.dead&&!e.dead&&!e.visibleNow&&u.orders.some(q=>q.type==='attack'&&q.enemy===e)&&!spotterFor(e));}
+  const acts=rt.length?[{l:'Skicka '+rt[0].name+' ändå',f:()=>{const h=rt[0];if(h.dead||foeDead(e)||h.carried)return;if(h.rtb){h.rtb=false;h.orders=(h.saved||[]).slice();h.saved=null;h.path=null;}sendSpotter(h,e,u,true);}}]:[];
+  say(u,'Ser inte '+ename(e)+'. Kamouflerat, behöver spaning från luften. '+(all.length?'Ingen HÖK ledig: '+all.map(v=>v.name+' '+busy(v)).join(', ')+'.':'Ingen HÖK.')+scTxt,scAct.concat(acts,[{l:'Bygg HÖK',f:()=>queueBuild('drone')}]),false,()=>!u.dead&&!foeDead(e)&&!e.visibleNow&&u.orders.some(q=>q.type==='attack'&&q.enemy===e)&&!spotterFor(e));}
 /* circling radius that keeps the whole circle outside every known air threat (Offensiv ignores them) */
 function safeOrbR(u,x,y,R,post){if(post==='off')return R;let c=1e9;for(const e of G.enemies){if(!airSeen(e))continue;/* issue 317 */c=Math.min(c,Math.hypot(x-axk(e),y-ayk(e))-airThreatR(u,e));}return clamp(Math.min(R,c-4),5,R);}
 /* SPARV exploring: the nearest unknown ground (water costs extra), never a point inside the reach of a known threat to it */
@@ -4275,16 +4276,16 @@ function move(u,dt){
     else{tx=o.tgt.x;ty=o.tgt.y;arr=12;u.state=o.zone!=null?'Utforskar zonen vid '+zoneSq(o.zone)+' · '+Math.round((o.pct||0)*100)+' % spanat':'Utforskar fritt · '+Math.round((G.landPct||0)*100)+' % av ön spanat';}}
   /* a HÖK sent to spot, on Offensiv itself, attacks the target and spots it as it does (decided 22 okt, Magnus, testfall flank: the
      spotting HÖK set to Offensiv circled and never struck) */
-  else if(o.type==='obs'&&o.spotFor&&!o.spotFor.dead&&u.kind==='drone'&&u.post==='off'&&u.ammo>=1&&!u.rtb){const e=o.spotFor;u.orders[0]={type:'attack',enemy:e,post:'off'};u.path=null;say(u,'Offensiv: anfaller '+ename(e)+' och spanar samtidigt åt '+(o.spotWho||'VARG')+'.');return;}
-  else if(o.type==='obs'){if(o.spotFor&&(o.spotFor.dead||!spotNeeded(o.spotFor))){u.orders.shift();u.path=null;if(!u.orders.length&&!u.mission&&o.back)u.orders.push({type:'move',x:o.back.x,y:o.back.y,post:'def'});say(u,o.spotFor.dead?ename(o.spotFor)+' utslagen. Spaningen klar.':'Ingen anfaller '+ename(o.spotFor)+' längre. Avbryter spaningen.');return;}tx=o.x;ty=o.y;arr=u.air?14:10;u.state=o.spotFor?'På väg att spana på '+ename(o.spotFor):'Till observationspunkt '+sq(tx,ty);}
+  else if(o.type==='obs'&&o.spotFor&&!tgtGone(u,o.spotFor)&&u.kind==='drone'&&u.post==='off'&&u.ammo>=1&&!u.rtb){const e=o.spotFor;u.orders[0]={type:'attack',enemy:e,post:'off'};u.path=null;say(u,'Offensiv: anfaller '+ename(e)+' och spanar samtidigt åt '+(o.spotWho||'VARG')+'.');return;}
+  else if(o.type==='obs'){if(o.spotFor&&(tgtGone(u,o.spotFor)||!spotNeeded(o.spotFor))){u.orders.shift();u.path=null;if(!u.orders.length&&!u.mission&&o.back)u.orders.push({type:'move',x:o.back.x,y:o.back.y,post:'def'});say(u,tgtGone(u,o.spotFor)?ename(o.spotFor)+' utslagen. Spaningen klar.':'Ingen anfaller '+ename(o.spotFor)+' längre. Avbryter spaningen.');return;}tx=o.x;ty=o.y;arr=u.air?14:10;u.state=o.spotFor?'På väg att spana på '+ename(o.spotFor):'Till observationspunkt '+sq(tx,ty);}
   else if(o.type==='capture'){if(o.relay.captured){u.orders.shift();u.path=null;return;}tx=o.relay.x;ty=o.relay.y;arr=16;u.state='På väg mot '+pname(o.relay)+' · '+POST[o.post].toLowerCase();}
-  else if(o.type==='attack'&&u.air&&o.withWing&&!o.enemy.dead&&hokHold(u,o)){tx=o.hold.x;ty=o.hold.y;arr=25;u.state=o.hold.s;}
-  else if(o.type==='attack'&&u.air&&o.grp!=null&&!o.enemy.dead&&!o.support&&grpHold(u,o)){tx=o.hold.x;ty=o.hold.y;arr=25;u.state=o.hold.s;}
-  else if(o.type==='attack'&&u.air&&o.search&&!o.enemy.dead&&!o.enemy.visibleNow){
+  else if(o.type==='attack'&&u.air&&o.withWing&&!tgtGone(u,o.enemy)&&hokHold(u,o)){tx=o.hold.x;ty=o.hold.y;arr=25;u.state=o.hold.s;}
+  else if(o.type==='attack'&&u.air&&o.grp!=null&&!tgtGone(u,o.enemy)&&!o.support&&grpHold(u,o)){tx=o.hold.x;ty=o.hold.y;arr=25;u.state=o.hold.s;}
+  else if(o.type==='attack'&&u.air&&o.search&&!tgtGone(u,o.enemy)&&!o.enemy.visibleNow){
     /* an aircraft that cannot see its target where it was last seen circles the place where it may have moved (scoot distance) */
     if(G.time>o.search){say(u,'Hittar inte '+ename(o.enemy)+' kring senast kända plats. Avbryter.');u.orders.shift();u.path=null;u.orbit=null;return;}
     u.orbit={x:o.enemy.lx,y:o.enemy.ly};orbit(u,dt,o.searchR||55);u.state='Söker '+ename(o.enemy)+' kring senast kända plats';return;}
-  else if(o.type==='attack'){if(o.enemy.dead){attackDone(u);return;}if(kustStop(u,o))return;
+  else if(o.type==='attack'){if(tgtGone(u,o.enemy)){attackDone(u);return;}if(kustStop(u,o))return;
     if(hokDry(u,o.enemy))return;
     /* a VARG the wing went in without does not take the fight on alone: when none of the others is still on the target (they went to
        service or fell back), it breaks off and holds where it is (decided 24 okt, Magnus: VARG-4 came up after the other three had
@@ -4324,7 +4325,7 @@ function move(u,dt){
     if(!o.hooked){tx=w.x;ty=w.y;arr=TOW.hookR;u.state='På väg att koppla '+wlabel(w);}
     else if(o.x==null){u.path=null;u.state='Har '+wlabel(w)+' på släp · klicka för att dra, Lämna lasten här släpper';return;}
     else{tx=o.x;ty=o.y;arr=4;u.state='Bogserar '+wlabel(w)+' till '+sq(tx,ty);}}
-  else if(o.type==='blast'){const e=o.enemy;if(e.dead){u.orders.shift();u.path=null;return;}const p=kustPortal(e);if(Math.hypot(u.x-p.x,u.y-p.y)<6){blastKust(e,u,dt);return;}tx=p.x;ty=p.y;arr=4;u.state='På väg till porten till '+ename(e);}
+  else if(o.type==='blast'){const e=o.enemy;if(tgtGone(u,e)){u.orders.shift();u.path=null;return;}const p=kustPortal(e);if(Math.hypot(u.x-p.x,u.y-p.y)<6){blastKust(e,u,dt);return;}tx=p.x;ty=p.y;arr=4;u.state='På väg till porten till '+ename(e);}
   else if(o.type==='mast'){const st=o.s;if(!mastFree(st)){u.orders.shift();u.path=null;return;}tx=st.x;ty=st.y;arr=16;u.state='På väg att koppla in radiomasten';}
   else if(o.type==='demine'){const m=o.mine;if(m.cleared){u.orders.shift();u.path=null;return;}if(dist(u,m)<m.r+5||(o.sd&&dist(u,o.sd)<3)){workMine(m,u,dt);return;}/* mines are cleared by hand: BÄVER drives to the edge of the field */if(!o.sd||(u.waitT&&G.time<u.waitT))o.sd=mineSide(m,u);tx=o.sd.x;ty=o.sd.y;arr=2;u.state='På väg mot minfält '+m.id;}
   else if(o.type==='raze'){const st=o.s;if(st.dead){u.orders.shift();u.path=null;return;}tx=st.x;ty=st.y;arr=effRange(u)*.8;u.state='På väg mot '+slabel(st);}
@@ -4548,8 +4549,13 @@ const airSeen=e=>e.seen&&e.canAir&&(!e.dead||deadHid(e)),axk=e=>e.dead?e.ghost.x
 const kSeen=e=>e.seen&&(!e.dead||deadHid(e)),kView=e=>e.dead?Object.assign(Object.create(e),{lx:e.ghost.x,ly:e.ghost.y,hp:e.lhp??e.maxhp}):e,
   kFoes=pred=>{const r=[];for(const e of G.enemies)if(kSeen(e)&&pred(e))r.push(kView(e));return r;},wreckHid=w=>!!(w.of&&deadQuiet(w.of));
 /* issue 256: an own unit in contact, or a taken point, sees the place an enemy died, or the place where the chart still has it */
-function deadSeen(e){const K=KNOW.on,ps=[{id:'D'+e.id,kind:e.kind,cls:e.cls,x:e.x,y:e.y}];if(e.ghost)ps.push({id:'G'+e.id,kind:e.kind,cls:e.cls,x:e.ghost.x,y:e.ghost.y});
-  for(const P of ps){for(const u of G.units){if(u.dead||u.carried||!(K?contactOf(u):netOf(u)))continue;const r=Math.min(u.vision,u.air?HIDE_AIR*2:120)*.8;if(dist(u,P)<r&&sees(u,P))return true;}
+const deadPts=e=>{const ps=[{id:'D'+e.id,kind:e.kind,cls:e.cls,x:e.x,y:e.y}];if(e.ghost)ps.push({id:'G'+e.id,kind:e.kind,cls:e.cls,x:e.ghost.x,y:e.ghost.y});return ps;},
+  seesPt=(u,P)=>dist(u,P)<Math.min(u.vision,u.air?HIDE_AIR*2:120)*.8&&sees(u,P);
+/* issue 331 (Magnus 23 dec: "if we believe it is alive, we should be able to order an attack"): foeDead is an enemy the player knows is gone, what
+   the picks and the orders ask instead of e.dead; tgtGone ends unit u's order on it, also when u itself sees the place out of contact */
+const foeDead=e=>e.dead&&!deadHid(e),tgtGone=(u,e)=>e.dead&&(!deadHid(e)||deadPts(e).some(P=>seesPt(u,P)));
+function deadSeen(e){const K=KNOW.on;
+  for(const P of deadPts(e)){for(const u of G.units)if(!u.dead&&!u.carried&&(K?contactOf(u):netOf(u))&&seesPt(u,P))return true;
     for(const q of G.relays)if(q.captured&&dist(q,P)<(q.type==='radar'?RADAR_SEE:110))return true;}return false;}
 function lookedEmpty(e){const P={id:'L'+e.id,kind:e.kind,cls:e.cls,x:e.lx,y:e.ly};for(const u of G.units){if(u.dead||u.carried)continue;const r=Math.min(u.vision,u.air?HIDE_AIR*2:120)*.8;
     if(dist(u,P)<r&&sees(u,P))return true;}return false;}
@@ -4663,7 +4669,7 @@ function capReadV2(C){const dead=new Set();for(const u of G.units)if(u.dead)dead
     const last=h.length?h[h.length-1].t:-1;for(const s of a)if(s.t>last)h.push({t:s.t,x:s.x,y:s.y,kind:s.k,hp:s.hp,by:s.by,bys:s.bys||[s.by]});}
   const prev=C.seen;C.seen=new Map();
   for(const[id,h]of C.hist){let j=-1;for(let i=0;i<h.length;i++){const st=obsState(h[i]);h[i].st=st;if(st==='ok')j=i;}
-    const nh=[];for(let i=0;i<h.length;i++){const q=h[i];if(q.st==='dead'){capMute(C,q);continue;}if(i<j)continue;nh.push(q);}h.length=0;for(const q of nh)h.push(q);
+    const nh=[];for(let i=0;i<h.length;i++){const q=h[i];if(q.st==='dead'){capMute(C,q);continue;}if(i<j)continue;nh.push(q);}h.length=0;for(const q of nh)h.push(q);if(!h.length){C.hist.delete(id);continue;}/* issue 332: nothing left to wait for */
     if(j<0)continue;const s=h[0];
     const w=1-(G.time-s.t)/(CAP.keep+CAP.fixLag);if(w<=0){C.hist.delete(id);continue;}if(dead.has(id))continue;/* issue 247: a dead unit's history ages out as the others do, not kept for ever */C.seen.set(id,{id,x:s.x,y:s.y,t:s.t,kind:s.kind,hp:s.hp,w,by:s.rby});}
   for(const s of C.seen.values())if(!prev.has(s.id)){capReport(C,s);recEv('kapten',{d:'seen',u:s.id,x:r0(s.x),y:r0(s.y),by:s.by,age:r1(G.time-s.t)});}
@@ -5112,13 +5118,14 @@ function workStruct(st,u,dt){
 }
 /* issue 256 (Magnus 19 dec): the chart learns of a death only when we know of it. One that dies where it shows (e.shown) is known dead at once;
    one that dies unseen keeps its mark where it was last seen (e.ghost), fading as other unseen marks do, and its wreck is not drawn, until an
-   own unit in contact sees the place it died or the place it was last seen (deadSeen in step). Magnus 20 dec: 3D (sync3D draws it whole as
-   last seen), the log line, the blast and fire, and the field yard (issue 220) wait for that too. e.seen, e.lx and e.dead are set as before,
-   so targets, orders and the win are as before */
-function killEnemy(e,by){if(e.dead)return;e.knownDead=!!e.shown;if(!e.knownDead&&e.seen)e.ghost={x:e.lx,y:e.ly};e.dead=true;e.deadT=G.time;/* issue 188 */if(e.canAir)G.tver=(G.tver||0)+1;e.hp=0;e.visibleNow=false;e.seen=true;e.lx=e.x;e.ly=e.y;if(e.value>0){const w=addWreck(e.x,e.y,e.value,false,e.kind);w.of=e;}
+   own unit in contact sees the place it died or the place it was last seen (deadSeen in step). Issue 331 (Magnus 23 dec): it can be picked and
+   ordered attacked as if alive until then, and an attack order on it stands (foeDead, tgtGone). Magnus 20 dec: 3D (sync3D draws it whole as
+   last seen), the log line, the blast and fire, and the field yard (issue 220) wait for that too. e.seen and e.dead are set as before,
+   so what a unit picks as a target by itself, and the win, are as before */
+function killEnemy(e,by){if(e.dead)return;e.knownDead=!!e.shown;if(!e.knownDead&&e.seen)e.ghost={x:e.lx,y:e.ly};e.dead=true;e.deadT=G.time;/* issue 188 */if(e.canAir)G.tver=(G.tver||0)+1;e.hp=0;e.visibleNow=false;e.seen=true;if(!e.ghost){e.lx=e.x;e.ly=e.y;}/* issue 331: one that died unseen keeps its last reported place for the orders too, until deadKnown */if(e.value>0){const w=addWreck(e.x,e.y,e.value,false,e.kind);w.of=e;}
   /* issue 256 (Magnus 20 dec): unseen, the blast, the fire and the line "utslagen" wait until the place is seen (deadKnown); so does one never seen */
   if(e.knownDead){G.fx.push({k:'boom',x:e.x,y:e.y,t:0,ttl:1.1});deadKnown(e,by);}else e.deadBy=by?by.id:null;}
-function deadKnown(e,by){e.knownDead=true;if(e.canAir)G.tver=(G.tver||0)+1;/* issue 317: the flight paths may now pass where it stood */if(by===undefined)by=e.deadBy!=null&&G.units.find(u=>u.id===e.deadBy&&!u.dead)||null;
+function deadKnown(e,by){e.knownDead=true;e.lx=e.x;e.ly=e.y;if(e.canAir)G.tver=(G.tver||0)+1;/* issue 317: the flight paths may now pass where it stood */if(by===undefined)by=e.deadBy!=null&&G.units.find(u=>u.id===e.deadBy&&!u.dead)||null;
   if(WRECK_KINDS.enemy.has(e.kind)||e.kind==='turret')startFire(e.x,e.y,90+Math.random()*60,1,1.5);/* a destroyed vehicle burns on, as in the trailer */say(by,ENEMY[e.kind].label+' '+e.id+' utslagen.'+(e.value>0?' Vrak att bärga.':''));}
 /* a HÖK shot down in the air (Magnus 15 nov: an explosion, and the wreck falls to the ground): she blows up where she is hit and the
    wreck goes on from there with most of the speed she had, to the ground or the water. The wreck lies at the point of impact from the
@@ -5354,15 +5361,15 @@ const SPOT_HIGH=10;
    Offensiv, asks on Defensiv. An order the captain already chained to one of them is left as it is */
 function coverCheck(u,e){const ch=[e];let cur=e;
   for(let k=0;k<4;k++){const b=fireSpot(u,{enemy:cur});if(b.none)return ch.length>1?{ch:ch.slice(0,-1),free:false}:null;if(!b.exp)return ch.length>1?{ch,free:true}:null;
-    const f=G.enemies.filter(x=>!ch.includes(x)&&!x.dead&&x.seen&&x.canGround&&Math.hypot(b.x-x.lx,b.y-x.ly)<x.range+20).sort((p,q)=>Math.hypot(p.lx-cur.lx,p.ly-cur.ly)-Math.hypot(q.lx-cur.lx,q.ly-cur.ly))[0];
-    if(!f)return{ch:ch.length>1?ch:[e,G.enemies.find(x=>x!==e&&!x.dead&&x.seen&&x.canGround&&Math.hypot(b.x-x.lx,b.y-x.ly)<x.range+20)].filter(Boolean),free:false};ch.push(f);cur=f;}
+    const f=G.enemies.filter(x=>!ch.includes(x)&&kSeen(x)&&x.canGround&&Math.hypot(b.x-x.lx,b.y-x.ly)<x.range+20).sort((p,q)=>Math.hypot(p.lx-cur.lx,p.ly-cur.ly)-Math.hypot(q.lx-cur.lx,q.ly-cur.ly))[0];
+    if(!f)return{ch:ch.length>1?ch:[e,G.enemies.find(x=>x!==e&&kSeen(x)&&x.canGround&&Math.hypot(b.x-x.lx,b.y-x.ly)<x.range+20)].filter(Boolean),free:false};ch.push(f);cur=f;}
   return{ch,free:false};}
-function coverAsk(us,pk,append,po){const e=pk.enemy;if(e.dead||!e.canGround)return false;
+function coverAsk(us,pk,append,po){const e=pk.enemy;if(foeDead(e)||!e.canGround)return false;
   const tk=us.filter(u=>u.kind==='tank'&&!u.carried&&!u.rtb&&canHit(u,e,true));if(!tk.length)return false;
   const cc=coverCheck(tk[0],e);if(!cc||cc.ch.length<2)return false;const ch=cc.ch,seq=ch.slice().reverse();
   if(tk.some(u=>u.orders.some(q=>q.type==='attack'&&ch.includes(q.enemy)&&q.enemy!==e)))return false;
   const list=a=>a.length>1?a.slice(0,-1).join(', ')+' och '+a[a.length-1]:a[0];
-  const go=first=>{if(first){const live=seq.filter(x=>!x.dead);live.forEach((x,n)=>groupOrder({enemy:x,force:true,us},append||n>0,po));}else groupOrder({enemy:e,force:true,accept:true,us},append,po);};
+  const go=first=>{if(first){const live=seq.filter(x=>!foeDead(x));live.forEach((x,n)=>groupOrder({enemy:x,force:true,us},append||n>0,po));}else groupOrder({enemy:e,force:true,accept:true,us},append,po);};
   const off=tk.every(u=>u.post==='off'),who=tk[0];
   if(cc.free){const what=ch.length===2?ucf(ename(ch[1]))+' täcker '+ename(e)+'.':ucf(list(seq.map(ename)))+' täcker varandra i en linje.',
       plan=ch.length===2?'Tar '+ename(ch[1])+' först, sedan '+ename(e)+'.':'Tar dem från flanken: '+list(seq.map(x=>x.id))+'.';
@@ -5791,8 +5798,8 @@ function kustIsle(){const K=KUST_ISLE;if(!K.on||!G.harbor||!WORLD.landing||!WORL
   const lv=misCell((x,y,gx,gy)=>Math.hypot(x-a.x,y-a.y)>90&&Math.hypot(x-a.x,y-a.y)<140&&misOpen(gx,gy,1),(x,y,gx,gy)=>-(x-a.x)+h(gx,gy,2)*30);
   if(lv)G.enemies.push(makeEnemy({id:'KLV',kind:'aa',x:lv.x,y:lv.y}));
   G.kustIsle={id:'KB1',closed:best.closed,base,way:best.closed?null:best.d1,NR,open:false};}
-/* the fairway opens when the battery is gone: the navigator's circle is lifted and Birka may go to the harbour */
-function kustIsleTick(){const K=G.kustIsle;if(!K||K.open)return;const e=G.enemies.find(q=>q.id===K.id);if(e&&!e.dead)return;K.open=true;WORLD.navOut=null;say(null,'Kustartilleriet är utslaget. Farleden till hamnen är öppen för HMS Birka.');}
+/* the fairway opens when the battery is known to be gone (issue 333: one that died unseen says nothing until its place is seen): the navigator's circle is lifted and Birka may go to the harbour */
+function kustIsleTick(){const K=G.kustIsle;if(!K||K.open)return;const e=G.enemies.find(q=>q.id===K.id);if(e&&(!e.dead||deadQuiet(e)))return;K.open=true;WORLD.navOut=null;say(null,'Kustartilleriet är utslaget. Farleden till hamnen är öppen för HMS Birka.');}
 /* true while the battery shuts her way to the harbour altogether; says why when asked to */
 function kustShut(msg){const K=G.kustIsle;if(!K||K.open||!K.closed)return false;if(msg)say(null,'Farleden till hamnen är stängd av kustartilleriet. HMS Birka kan inte gå dit förrän BÄVER har sprängt det.');return true;}
 /* the mission's own clock: the crew found, the patrol sent, the cargo lost */
@@ -6185,7 +6192,7 @@ function scenSetup(){if(G.scen.def.kind==='ferry')return scenSetupF();const S=G.
   mk('KV','kraft',sit.kraft,guard.kraft);mk('OH','olja',sit.cist,guard.olja);
   /* the cisterns (issue 129, 4 nov): the four big ones count against the mission (def.cist.lose of them lost and it is failed), the small
      ones burn when shot but do not count */
-  let nb=0,ns=0;for(const t of sit.tanks){const s=scenStruct('cistern',t.big?'CI'+(++nb):'CS'+(++ns),t.x,t.y);s.a=t.a;s.big=t.big;s.r=t.r;s.hp=s.maxhp=t.big?OIL.bigHp:OIL.smallHp;}
+  let nb=0,ns=0;for(const t of sit.tanks){const s=scenStruct('cistern',t.big?'CI'+(++nb):'CS'+(++ns),t.x,t.y);s.a=t.a;s.big=t.big;s.grp=t.g;s.r=t.r;s.hp=s.maxhp=t.big?OIL.bigHp:OIL.smallHp;}
   /* the pump house is no longer a building that can be shot (Magnus 4 nov: it counted for nothing when it fell); mkOilWorks draws it and
      its cells stay shut below (no old saves kept in alpha, Magnus 4 nov) */
   /* the bunds and the pump house shut to vehicles, every cell under them and not only the one in the middle (Magnus 4 nov, provspel ö 3100
@@ -6915,12 +6922,12 @@ function lastPost(u){return u.orders.length?u.orders[u.orders.length-1].post:u.p
 function defaultOrder(u,pk,post){
   if(u.kind==='gadda')return gaddaOrder(u,pk,post);
   if(u.kind==='eng'&&pk.relay&&!pk.relay.captured)return{type:'capture',relay:pk.relay,post};
-  if(u.kind==='eng'&&pk.enemy&&pk.enemy.kind==='kust'&&!pk.enemy.dead)return{type:'blast',enemy:pk.enemy,post};/* the coast battery: a charge at its portal */
+  if(u.kind==='eng'&&pk.enemy&&pk.enemy.kind==='kust'&&!foeDead(pk.enemy))return{type:'blast',enemy:pk.enemy,post};/* the coast battery: a charge at its portal */
   if(pk.barrier&&!pk.barrier.cleared){if(u.kind==='eng')return{type:'clear',barrier:pk.barrier,post};const sd=barrierSide(pk.barrier,u);return{type:'move',x:sd.x,y:sd.y,post};}
   if(pk.mine&&!pk.mine.cleared){if(u.kind==='eng')return{type:'demine',mine:pk.mine,post};if(!u.air){const sd=mineSide(pk.mine,u);return{type:'move',x:sd.x,y:sd.y,post};}}
-  if((u.kind==='tank'||u.kind==='drone')&&pk.enemy&&!pk.enemy.dead&&canHit(u,pk.enemy,true))return{type:'attack',enemy:pk.enemy,post:'off'};
-  if(u.air&&pk.enemy&&!pk.enemy.dead){const e=pk.enemy,d=Math.hypot(u.x-e.lx,u.y-e.ly)||1,r=Math.min(u.vision*.8,d);return{type:'obs',x:e.lx+(u.x-e.lx)/d*r,y:e.ly+(u.y-e.ly)/d*r,post};}
-  if(u.kind==='scout'&&pk.enemy&&!pk.enemy.dead){const e=pk.enemy,d=Math.hypot(u.x-e.lx,u.y-e.ly)||1,r=Math.min(u.vision*.8,d);return{type:'obs',x:e.lx+(u.x-e.lx)/d*r,y:e.ly+(u.y-e.ly)/d*r,post};}
+  if((u.kind==='tank'||u.kind==='drone')&&pk.enemy&&!foeDead(pk.enemy)&&canHit(u,pk.enemy,true))return{type:'attack',enemy:pk.enemy,post:'off'};
+  if(u.air&&pk.enemy&&!foeDead(pk.enemy)){const e=pk.enemy,d=Math.hypot(u.x-e.lx,u.y-e.ly)||1,r=Math.min(u.vision*.8,d);return{type:'obs',x:e.lx+(u.x-e.lx)/d*r,y:e.ly+(u.y-e.ly)/d*r,post};}
+  if(u.kind==='scout'&&pk.enemy&&!foeDead(pk.enemy)){const e=pk.enemy,d=Math.hypot(u.x-e.lx,u.y-e.ly)||1,r=Math.min(u.vision*.8,d);return{type:'obs',x:e.lx+(u.x-e.lx)/d*r,y:e.ly+(u.y-e.ly)/d*r,post};}
   if(u.kind==='eng'&&pk.unit&&pk.unit!==u&&!pk.unit.dead&&!pk.unit.air&&(pk.unit.kind==='tank'||pk.unit.kind==='eng')&&pk.unit.hp<pk.unit.maxhp*repCap(u)-1)return{type:'repair',unit:pk.unit,post};
   if(u.kind==='eng'&&mastFree(pk.struct)&&!pk.raze)return{type:'mast',s:pk.struct,post};
   if(pk.struct&&!pk.struct.dead&&u.kind!=='scout')return u.kind==='eng'?{type:'demolish',s:pk.struct,post}:{type:'raze',s:pk.struct,post};
@@ -6969,7 +6976,7 @@ function netWarn(us,pt){if(G.netAll||!pt||pt.x==null||inNet(pt.x,pt.y))return;co
    take it up again: an order to two or more of a wing's units is the wing's order, Shift adds to it */
 function noteWing(us,pk,append,post){const W=G.wingOrd||(G.wingOrd={});
   for(const k in G.wings){if(us.filter(u=>G.wings[k].includes(u.id)).length<2)continue;if(!append||!W[k])W[k]={L:[]};W[k].L.push({pk,post});W[k].t=G.time;}}
-const pkLive=pk=>pk.enemy?!pk.enemy.dead:pk.relay?!pk.relay.captured:pk.struct?!pk.struct.dead:pk.barrier?!pk.barrier.cleared:pk.mine?!pk.mine.cleared:!!pk.world;
+const pkLive=pk=>pk.enemy?!foeDead(pk.enemy):pk.relay?!pk.relay.captured:pk.struct?!pk.struct.dead:pk.barrier?!pk.barrier.cleared:pk.mine?!pk.mine.cleared:!!pk.world;
 /* a unit of a wing that is done with service or field repair takes the wing's current group order; when the wing has none left
    (spent, or the rest stand idle) it joins the wing's leader. A HÖK goes back to covering the wing's vehicles. False when it has no
    wing to go back to; an order the captain queued for the unit alone during service is resumed instead (by the caller) */
@@ -6979,7 +6986,7 @@ function rejoinWing(u,pre){pre=pre||'';const k=wingOf(u.id);if(!k||u.kind==='mus
   /* not a mate parked on its pad or standing on Birka: joining it drove the unit onto the deck and up on a pad by it (Magnus 1 nov: two VARG on the same service pad) */
   const atShip=v=>v.parked||v.landed||onDeck(v.x,v.y),gnd=mates.filter(v=>!v.air&&!v.carried&&!v.rtb&&!atShip(v)&&!(v.orders[0]&&v.orders[0].toRep)),lead=gnd.find(v=>v.kind==='tank')||gnd[0]||null;
   if(u.kind==='drone'&&lead){const grp=gnd.map(v=>v.id);giveOrder(u,{type:'follow',unit:lead,post:u.post==='off'?'off':'def',escort:true,group:grp,cover:true},false,'mission');
-    const e=L.length?L[L.length-1].pk.enemy:null;if(e&&!e.dead&&canHit(u,e,true)&&u.ammo>=1)giveOrder(u,{type:'attack',enemy:e,post:'off',withWing:grp},false,'temp');
+    const e=L.length?L[L.length-1].pk.enemy:null;if(e&&!foeDead(e)&&canHit(u,e,true)&&u.ammo>=1)giveOrder(u,{type:'attack',enemy:e,post:'off',withWing:grp},false,'temp');
     say(u,pre+u.name+' återansluter till wing '+k+' och skyddar '+(grp.length>1?'wingen':lead.name)+'.');return true;}
   let n=0;for(const e of L){const o=defaultOrder(u,e.pk,e.post||(n?lastPost(u):u.post));if(!o)continue;
     if(o.type==='move'&&!u.air){const d=Math.hypot(u.x-o.x,u.y-o.y)||1,r=Math.min(12,d);o.x+=(u.x-o.x)/d*r;o.y+=(u.y-o.y)/d*r;}giveOrder(u,o,n>0);n++;}
@@ -7045,7 +7052,7 @@ function groupOrder(pk,append,postOverride){append=append||WSHIFT;
     /* (decided 14 okt) HÖK protects the wing as a whole, with its own stance; every new order to the wing reaches the HÖK as well.
        An explicit attack order to the wing makes every HÖK in it strike the target, whatever its stance (decided 18 okt, issue 32:
        HÖK are built Defensiv and VARG Offensiv, so a wing as built never struck together); the stance rules what it does on its own */
-    for(const h of cover){const own=h.post==='off'?'off':'def';let m=h.mission;const strike=pk.enemy&&!pk.enemy.dead&&canHit(h,pk.enemy,true)&&h.ammo>=1,grpIds=grp;if(dryFor(h,pk.enemy))dryTell(h,pk.enemy,true);/* issue 197 */
+    for(const h of cover){const own=h.post==='off'?'off':'def';let m=h.mission;const strike=pk.enemy&&!foeDead(pk.enemy)&&canHit(h,pk.enemy,true)&&h.ammo>=1,grpIds=grp;if(dryFor(h,pk.enemy))dryTell(h,pk.enemy,true);/* issue 197 */
       if(m&&m.type==='follow'&&m.escort&&m.cover){m.group=grp;m.unit=lead;m.post=own;}else m={type:'follow',unit:lead,post:own,escort:true,group:grp,cover:true};
       // Shift chains targets like waypoints: the strike joins the HÖK's own queue of strikes, the guarding stays its mission
       if(append){if(h.mission!==m){h.mission=m;}if(strike){const a={type:'attack',enemy:pk.enemy,post:'off',withWing:grpIds,grp:gid};if(!h.orders.length||h.orders[0]===h.mission){h.orders=[a];h.tempOn=true;h.path=null;}else h.orders.push(a);}continue;}
@@ -7059,10 +7066,10 @@ function groupOrder(pk,append,postOverride){append=append||WSHIFT;
     const post=postOverride||(append?lastPost(u):u.post);let o;
     if(u.kind==='gadda')o=gaddaOrder(u,pk,post,goff[gds.indexOf(u)],gtaken);
     else if(pk.relay&&u.kind==='eng'&&!pk.relay.captured)o={type:'capture',relay:pk.relay,post};
-    else if(u.kind==='eng'&&pk.enemy&&pk.enemy.kind==='kust'&&!pk.enemy.dead)o={type:'blast',enemy:pk.enemy,post};/* issue 169: as defaultOrder; a BÄVER in a wing blew up the coast battery only when alone */
+    else if(u.kind==='eng'&&pk.enemy&&pk.enemy.kind==='kust'&&!foeDead(pk.enemy))o={type:'blast',enemy:pk.enemy,post};/* issue 169: as defaultOrder; a BÄVER in a wing blew up the coast battery only when alone */
     else if(pk.barrier&&!pk.barrier.cleared&&u.kind==='eng')o={type:'clear',barrier:pk.barrier,post};
     else if(pk.mine&&!pk.mine.cleared&&u.kind==='eng')o={type:'demine',mine:pk.mine,post};
-    else if(pk.enemy&&!pk.enemy.dead&&(u.kind==='tank'||u.kind==='drone')&&canHit(u,pk.enemy,true))o={type:'attack',enemy:pk.enemy,post:'off',accept:!!pk.accept};
+    else if(pk.enemy&&!foeDead(pk.enemy)&&(u.kind==='tank'||u.kind==='drone')&&canHit(u,pk.enemy,true))o={type:'attack',enemy:pk.enemy,post:'off',accept:!!pk.accept};
     else if(u.kind==='eng'&&pk.unit&&pk.unit!==u&&!pk.unit.dead&&!pk.unit.air&&(pk.unit.kind==='tank'||pk.unit.kind==='eng')&&pk.unit.hp<pk.unit.maxhp*repCap(u)-1)o={type:'repair',unit:pk.unit,post};/* issue 169 */
     else if(pk.struct&&!pk.struct.dead){const only=pk.only||(us.some(v=>v.kind==='eng')?'eng':'gun');
       if(only==='eng'?u.kind==='eng':(u.kind==='tank'||u.kind==='drone'))o=u.kind==='eng'?(mastFree(pk.struct)&&!pk.raze?{type:'mast',s:pk.struct,post}:{type:'demolish',s:pk.struct,post}):{type:'raze',s:pk.struct,post};
@@ -7197,7 +7204,7 @@ function callIn(kind,pk,asMission,who){
     let o,what;
     if(pk.mine&&!pk.mine.cleared){o={type:'demine',mine:pk.mine,post:'def'};what='röjer minfält '+pk.mine.id;}
     else if(pk.barrier&&!pk.barrier.cleared){o={type:'clear',barrier:pk.barrier,post:'def'};what='spränger spärr '+pk.barrier.id;}
-    else if(pk.enemy&&pk.enemy.kind==='kust'&&!pk.enemy.dead){o={type:'blast',enemy:pk.enemy,post:'def'};what='spränger '+ename(pk.enemy)+' vid porten';}
+    else if(pk.enemy&&pk.enemy.kind==='kust'&&!foeDead(pk.enemy)){o={type:'blast',enemy:pk.enemy,post:'def'};what='spränger '+ename(pk.enemy)+' vid porten';}
     else if(pk.relay&&!pk.relay.captured){o={type:'capture',relay:pk.relay,post:'def'};what='tar '+pname(pk.relay);}
     else if(pk.unit&&pk.unit!==u&&!pk.unit.dead&&!pk.unit.air&&!pk.unit.carried&&(pk.unit.kind==='tank'||pk.unit.kind==='eng')&&pk.unit.hp<pk.unit.maxhp*repCap(u)-1){o={type:'repair',unit:pk.unit,post:'def'};what='lagar '+pk.unit.name;}
     else if(mastFree(pk.struct)){o={type:'mast',s:pk.struct,post:'def'};what='kopplar in radiomasten';}
@@ -7210,7 +7217,7 @@ function callIn(kind,pk,asMission,who){
     if(!hs.length){say(null,'Ingen HÖK redo för luftstöd (batteri eller service).',[{l:'Bygg HÖK',f:()=>queueBuild('drone')}]);return false;}
     {const dry=hs.filter(u=>dryFor(u,pk.enemy));if(dry.length){for(const u of dry)dryTell(u,pk.enemy);for(const u of dry)hs.splice(hs.indexOf(u),1);if(!hs.length)return false;}}/* issue 197: not called in against armour without robots */
     for(const u of hs){let o;
-      if(pk.enemy&&!pk.enemy.dead&&canHit(u,pk.enemy,true)&&u.ammo>=1)o={type:'attack',enemy:pk.enemy,post:'off'};
+      if(pk.enemy&&!foeDead(pk.enemy)&&canHit(u,pk.enemy,true)&&u.ammo>=1)o={type:'attack',enemy:pk.enemy,post:'off'};
       else if(pk.unit&&!pk.unit.air&&!pk.unit.dead)o={type:'follow',unit:pk.unit,post:'def',escort:true,group:escortGroup(pk.unit)};
       else o=Object.assign({type:'obs',post:'def'},W(tp));
       giveOrder(u,mk(o),false,cm);}
@@ -7222,7 +7229,7 @@ function callIn(kind,pk,asMission,who){
     if(!vs.length){say(null,'Ingen VARG ledig.',[{l:'Bygg VARG',f:()=>queueBuild('tank')}]);return false;}
     const offs=formation(vs.length,Math.atan2(tp.y-vs[0].y,tp.x-vs[0].x));
     vs.forEach((u,i)=>{let o;
-      if(pk.enemy&&!pk.enemy.dead&&canHit(u,pk.enemy))o={type:'attack',enemy:pk.enemy,post:'off'};
+      if(pk.enemy&&!foeDead(pk.enemy)&&canHit(u,pk.enemy))o={type:'attack',enemy:pk.enemy,post:'off'};
       else if(pk.barrier&&!pk.barrier.cleared){const sd=barrierSide(pk.barrier,u);o={type:'move',x:sd.x,y:sd.y,post:'def'};}
       else if(pk.mine&&!pk.mine.cleared){const sd=mineSide(pk.mine,u);o={type:'move',x:sd.x,y:sd.y,post:'def'};}
       else if(pk.struct&&!pk.struct.dead)o={type:'raze',s:pk.struct,post:'off'};
@@ -7450,7 +7457,7 @@ function testfall(id){const T=TESTFALL.find(t=>t.id===id);if(!T)return false;if(
   say(null,'Testfall: '+T.t+'. '+T.note+' Spelet står pausat; mellanslag startar.');return true;}
 function testfallDialog(){recAsk('Testfall ur testplanen. Spelet du har på gång avbryts; ett testfall startar pausat med en rad i loggen om vad du ska pröva.',[...TESTFALL.map(T=>[T.t,()=>testfall(T.id)]),['Avbryt',null]]);}
 if(typeof globalThis!=='undefined')globalThis.__BH={kFoes,kSeen,wreckHid,groundThreat,canSee,crewWay,missionOf,MIS_W,TLINE,tlBuild,tlAdd,KNOW,AIRSCOUT,contactOf,contactTick,contactFlush,dryFor,REC,recEv,MIS_CFG,crewPatT,gaddaExposed,gaddaHome,gaddaFoes,engageHold,resetFor,benchDone,BOOTQ,PHOTO,say,noContact,noNet,unscoutedNear,askText,askActs,wayCost,fireSpot,RTB_WAY,callHints,kustBoom,kustPortal,scenFit,krokPath,capPath,hullX,mastKeep,wreckWhy,spotFail,CAP,setCap,capTick,capRead,capUp,capLevel,capStation,capAlert,FERRY,FERRY_HULL,mkFerry,scenSitesF,scenFerryBerths,scenDrive,scenFerryLane,scenFerryRoad,scenFerryLand,scenFerryEta,scenFerryShut,scenOfKey,scenKeyOf,scenQuay,scenWet,BJORN,ENG2,isBj,armorF,buildLock,buildCost,startUpgrade,upgradable,applyV2,bjornSpot,krokPick,krokHookTarget,resolveShot,mineTick,unlocked,moveCarrier,updateEnemy,bargSpot,bargLine,setDefense,TANKER_HULL,OIL,scenBerths,mkCisternS,mkOilWorks,oilSegD,KUST_ISLE,KUST,kustIsle,kustShut,kustCone,inKustCone,kustSees,kustZero,kustIsleTick,misBrief,killEnemy,navHmap,depOK,shoot,mkKraftverk,mkCistern,mkPumphus,mkTanker,get WORLD(){return WORLD;},passTank,costFor,smooth,astarCells,lineOK,pathPost,snowFireK,FIRE_SNOW,birkaPatrol,BIRKA_PATROL,scenShipStart,scenShore,misCell,misOpen,misNear,SCEN,SCEN_CFG,scenTick,scenSites,scenTankerPlan,scenSetup,scenStepNow,scenFire,scenGoal,scenWin,selUnits,CREW,isCrew,crewCan,crewU,crewTick,crewBoard,crewOff,crewFetch,crewStill,crewTip,krokCrewLand,stowed,airR,RAMP,rampReach,onDeck,fetchTick,selfItems,playOn,gaddaGo,gaddaYield,gaddaBirkaMask,birkaSweep,unitById,gaddaFire,gaddaFirePt,musWait,ppLevels:n=>{if(EPP){EPP.N=n;EPP.w=0;}},banaHash,banaParse,banaWhen,gaddaRoute,gaddaPiece,drawDoctrine,MISSION,repairCand,fieldMedic,passLand,TOW,towOrder,towSafePt,towSet,towTick,towable,ENEMY_SHARE,shareTip,shareHint,get TF(){return TF;},CALLSIGN,callTag,nextCall,killUnit,BARG,bargLine,bargTime,misLimit,bargCover,misSeen,misTick,landWhy,landSpot,landScouted,landThreat,HOKLAND,aloft,elevOK,goRtb,getingAim,getingStrike,rKnown,groupAll,asmtOf,newGrp,hokAim,HOK_AA,WRING,harborGo,misBriefText:F=>misBriefText(F),briefFacts:()=>briefFacts(),hides,airSeeR,resSave,resLoad,resultOf,finishResult,resBest,get R3(){return R3;},get EFTER(){return EFTER;},get EPP(){return EPP;},get BENCH(){return BENCH;},benchNext:()=>benchNext(),endStealth:()=>endStealth(),showEnd:()=>showEnd(),capLog,capMute,restart3D:(...a)=>{restart(...a);startGame();},/* issue 173: tests/minne.js builds island after island */groundY:(x,z)=>groundY(x,z),get LANDING(){return WORLD.landing;},fxBoom:(...a)=>fxBoom(...a),fxFire:(...a)=>fxFire(...a),DECK_Y,CRANE,cranePose,gaddaShoal,krokDefault,haltSel,autoLift,damagedV,krokCanLift,repCap,cancelLift,launch,gaddaAt,gaddaBerth,gaddaNetPt,ROBOT,BOAT,gaddaPhys,WIN,COAST,checkWin,GADDA,gaddaFree,gaddaManual,CTRL,gaddaDown,gaddaTick,gaddaOrder,gaddaForm,gaddaRearm,gaddaSpot,seaPass,atBirkaSide,gaddaSeeR,get BENCH(){return BENCH;},get FEEDQ(){return FEEDQ;},get FEED(){return FEED;},benchStart,MINE_PLAN,setHigh,highG,moonVec,hiHit,hiReach,get GETING(){return GETING;},reachVs,knownLo,secureMask,airCover:(x,y)=>airCover(x,y),get GW(){return GW;},unitHOf:o=>hOf(o),FIRE,fireSpot,wayCost,coverCheck,krokLegsWant,get KROK_LEGS_R(){return KROK_LEGS_R;},wreckSafe,BIRKA_AIR,inBirka,BEACH_IN,beachBerth,birkaNav,navFree,navField,routeIn,routeOut,beachClear,routeArr,beachLine,NAV,beachState,beachGo,beached,berthed,birkaMoving,beachIcon:()=>beachIcon(),birkaR,knownSafe,enemyStep,KROK_BROKE,noRes,KROK_COST,heightAt,reedsOf,surroundData,sync3D,FOCUS,AREA,areaOK,areaKnown,MAST,mastFree,workMast,LOS,LOS_CALL,losCall,SUPPORT,HEIGHT_F,sees,losClear,hOf,RANGE_F,MOVE_DEF,WEAVE,saveState,applySave,graphEnc,graphDec,KAJ,isSecured,cellIdx,servicePads,moveCarrier:(x,y,a)=>moveCarrier(x,y,a),FOREST_HIDE,SHAPE_CFG,SCOOT,SIZE_ACC,startScoot,ENEMY,TYPES,ENGAGE,engageCalc,makeEnemy,counterattack,SHAPES,HARB,birkaClear,BIRKA_MOVE,harborTick,moveCarrier,validWorld,buildWorldTry,zoneAt,elevAt,titleRoute,titleDirector,taskMarks,setSel:ids=>setSel(ids),freePad,recycle,atBirka,recycleValue,START,sendToService,homeAt,ROVER,roverOut,roverBlast,roverKey:()=>roverKey(),CTRL,SUPPORT,coverAt,ENEMY_CFG,CARRIER,inNet,RADIO,linkAt,reachR,AUTOPAUSE,setPaused,callItems,canHit,dmgMult,requestSpot,spotPoint,spotterFor,testfall,get TESTFALL(){return TESTFALL;},islandName,cancelBuild,droneRocket,callIn,callCands,rtbSel,logRows,safeLZ,airDanger,krokHook,REP,computeLock,lockedAt,mineSide,queueBuild,obstacleFor,mineFound,winLevel,decorHit,startFire,setFollowMe,stopFollowMe,capturePoint,homeFor,makeUnit,krokOrder,addWreck,lookedEmpty,harborItem,airlift,killKrok,launchTest:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'cannon','f',true,0,'cannon');f.t=f.ttl*p;},launchTestE:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'e_shell','e',true,0);f.t=f.ttl*p;},orderKrok,killStruct,manualFire,aimTarget,airPath,makeKrok,INCOME,SVC_COST,SALVAGE,STRUCT,firingPoint:(u,e)=>firingPoint(u,e),buildWorld,astar,newGame,applySave,step,giveOrder,defaultOrder,shipPos,groupOrder,setSel,assignWing,selectWing,CTRL,eyesOn,sentBackIn,netReturnPt,airThreatR,rejoinWing,groupService,BEV_SPOT,shipLocal,deckSpot,get G(){return G;},get W(){return WORLD;},unitById,nearBirkaRamp,rampDown,clearBlocker,reachFrom,barrierSide,relayGuards,relayLocked,ENG_HOLD,CAP2,capHear,obsState,obsDelay,TURRET,ARMOR,inCone,turrCone,coneClamp,coneOf,armorSide,armorOf,armorWord,strikeSide,bunkerFaces,BUNK_AIM,PATROL,patrolBack,polyLen,RETAKE,RESERVE,capHeld,capRetake,capGather,shareNote,capHold,capRelease,varvLost,mineUnfind,marchStep,hullOf,capGatherStart,capSend};
-if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{decorHit,GH,CELL,DEEP,SHAL,BEACH,LAND,ROCK,WALL,/* the grid and its cell codes for the tests (issue 294) */vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,deadQuiet,deadKnown,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,logBtns,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,droneRocket,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
+if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{foeDead,tgtGone,pkLive,attackDone,decorHit,GH,CELL,DEEP,SHAL,BEACH,LAND,ROCK,WALL,/* the grid and its cell codes for the tests (issue 294) */vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,deadQuiet,deadKnown,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,logBtns,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,droneRocket,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
 
 function renderLog(){
   if(!hasDOM)return;logBtnK=logBtns();
@@ -7790,7 +7797,7 @@ function drawMap(ctx,w,h,small){
   if(HOV.el===mapC&&HOV.pk){const pk=HOV.pk,ring=(x,y,r,col,dash,txt,dy)=>{ctx.strokeStyle=col;ctx.lineWidth=2*k;ctx.setLineDash(dash?[6*k,4*k]:[]);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke();ctx.setLineDash([]);
       ctx.font=`700 ${8.5*k}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3*k;ctx.strokeStyle=PAPER;ctx.strokeText(txt,x,y-r-2*k+(dy||0)*k);ctx.fillStyle=col;ctx.fillText(txt,x,y-r-2*k+(dy||0)*k);};
     ctx.save();
-    if(pk.enemy&&pk.enemy.seen&&!pk.enemy.dead){const e=pk.enemy,x=e.lx,y=e.ly,ar=e.canAir?airR(e):0;
+    if(pk.enemy&&pk.enemy.seen&&!foeDead(pk.enemy)){const e=pk.enemy,x=e.lx,y=e.ly,ar=e.canAir?airR(e):0;
       if(e.canGround)ring(x,y,e.range,MAG,false,'mark '+e.range+' m');if(e.seaRange)ring(x,y,e.seaRange,MAG,false,'sjö '+e.seaRange+' m');
       if(ar&&(!e.canGround||ar!==e.range))ring(x,y,ar,MAG,true,'flyg '+ar+' m',ar===e.range?-10:0);
       if(e.kRange)ring(x,y,e.kRange,MAG,true,'KROK '+e.kRange+' m');}
@@ -8183,6 +8190,7 @@ function contactShadow(g,y,k){
    with a long sharp bow and a black bottom, a low faceted sensor ridge without windows, the sensor module with four lenses at the top of
    its slope, the mast with radome and whips, and the launcher aft on a grey plinth; the side's colour lies on the body's own faces. The
    launcher's lift and caps are kept on userData, as before */
+/* gallery: gadda begin (issue 332, proto/mkgalleri.py cuts here) */
 function mkGadda(THREE,o){o=o||{};const col=o.color!=null?o.color:0x2fb3a8,TAU=Math.PI*2,PI=Math.PI;
   /* the whole boat is drawn at 9.53 m and scaled up at the end to 10 % longer than the GÄDDA before it (9.39 m, Magnus 1 nov) */
   const SC=1.084;
@@ -8385,6 +8393,7 @@ function mkBjGear(){const B=VARG_GEO.bjG,np=B.slots*18,nw=7*18*3,ge=new THREE.Bu
   for(let s=0;s<2;s++){const pc=new THREE.Color(0x1b1c1e);for(let i=0;i<np;i++)C.push(pc.r,pc.g,pc.b);for(let i=0;i<7;i++)for(const[hx,k]of cols.slice(1)){const c=new THREE.Color(hx);for(let j=0;j<k;j++)C.push(c.r,c.g,c.b);}}
   ge.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(C.length),3));ge.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
   bjGear(ge,0,0);ge.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.8,0),6.5);return new THREE.Mesh(ge,vcMat());}
+/* gallery: gadda end (issue 332, proto/mkgalleri.py cuts here) */
 function mkUnitMesh(u){
   if(u.kind==='bjorn')u=Object.assign({},u,{kind:'tank',ty:'bjorn'});/* a model asked for by the build kind: the wrecks and the gallery */
   const g=new THREE.Group(),SK=unitSkin(),CS=svCall(u),v3=(x,y,z)=>new THREE.Vector3(x,y,z);/* CS: the call number, on the model (issue 114) */
@@ -8807,10 +8816,10 @@ function mkPumphus(){const g=new THREE.Group(),house=new THREE.Group(),pipes=new
   g.add(pipes);g.userData.pipes=pipes;
   return sh(bake(g,true));}
 /* small oil cistern (issue 129, Magnus 4 nov, the small tanks at Bergs and Stora Höggarn): 11 m across and 10 m high, a flat cone roof with
-   a rail, a straight ladder with a cage, a concrete ring at the foot; pale grey (a grey-green by place is not built, issue 264). No bund of its
+   a rail, a straight ladder with a cage, a concrete ring at the foot; pale grey, or grey-green for the second small group (issues 264 and 332). No bund of its
    own: its group has one. broken: no roof, the shell sooted from the top */
-function mkCisternS(broken){const g=new THREE.Group(),body=new THREE.Group(),R=OIL.smallTank,
-    SHELL=mat(broken?0x4a4745:0xd6d7d0),BAND=mat(broken?0x3a2622:0x9a3a2c),CONC=mat(0x8a8a84),STEEL=mat(0x6f777c),STEEL2=mat(0x4b5258),SOOT=MAT_D(0x151413);
+function mkCisternS(broken,green){const g=new THREE.Group(),body=new THREE.Group(),R=OIL.smallTank,
+    SHELL=mat(broken?0x4a4745:green?0x93a08a:0xd6d7d0),BAND=mat(broken?0x3a2622:0x9a3a2c),CONC=mat(0x8a8a84),STEEL=mat(0x6f777c),STEEL2=mat(0x4b5258),SOOT=MAT_D(0x151413);
   const add=(p,geo,m,x,y,z)=>{const o=mesh(geo,m,x,y,z);p.add(o);return o;};
   add(body,cyl(R+.3,R+.3,.5,24),CONC,0,.25,0);add(body,new THREE.CylinderGeometry(R,R,9.4,28,1,true),SHELL,0,5.1,0);add(body,new THREE.CylinderGeometry(R+.03,R+.03,.8,28,1,true),BAND,0,7.6,0);
   if(!broken){add(body,cyl(.6,R+.1,.9,28),SHELL,0,10.25,0);const rail=new THREE.Mesh(new THREE.TorusGeometry(R-.15,.04,3,24),STEEL);rail.rotation.x=PI/2;rail.position.y=10.75;body.add(rail);
@@ -9739,7 +9748,7 @@ function mkStructMesh(st){
     if(hash2(Math.round(st.x),Math.round(st.y),9)<.5){g.add(mesh(cyl(.08,.1,9,5),mat(0xf0f0ea),-6.5,4.5,-3));g.add(mesh(box(.05,.5,1.8),mat(0x2a5aa8),-6.5,8.6,-2.05));g.add(mesh(box(.06,.14,1.8),mat(0xf2c230),-6.5,8.6,-2.05));}}
   else if(st.kind==='depot'){g.add(mesh(box(15,5,9),mat(0x7a837e),0,2.5,0));g.add(mesh(box(15.4,.4,9.4),mat(0x4f5753),0,5.2,0));g.add(mesh(box(.2,3.6,4.5),mat(0x3c4440),7.6,1.8,0));for(const x of[-4,0,4])g.add(mesh(box(2,.7,.12),WM,x,3.9,4.52));for(const z of[-3,3])g.add(mesh(box(2,1.4,1.4),mat(0x6b6a3a),9.2,.7,z));}
   else if(st.kind==='fuel'){for(const x of[-4,4]){g.add(mesh(cyl(3.3,3.3,4.6,14),mat(0xcfc6b2),x,2.3,0));g.add(mesh(cyl(3.35,3.35,.6,14),mat(0xc27a2c),x,3.4,0));}const pp=mesh(cyl(.25,.25,8,6),mat(0x555555),0,.6,2.6);pp.rotation.z=PI/2;g.add(pp);}
-  else if(st.kind==='cistern'&&st.big===false)g.add(mkCisternS(false));
+  else if(st.kind==='cistern'&&st.big===false)g.add(mkCisternS(false,st.grp===2));
   else if(st.kind==='cistern')g.add(mkCistern(false));
   else{g.add(mesh(box(3,.6,3),mat(0x6b6f72),0,.3,0));g.add(mesh(cyl(.25,.7,22,4),mat(0xa8adb0),0,11,0));for(const y of[6,12,18]){const c=mesh(box(2.4-y*.06,.15,.15),mat(0xa8adb0),0,y,0);g.add(c);}/* the dish sits on the pole (issue 205, Magnus 14 nov, island 6795, checkpoint 8: "det hänger något i luften"; it was a hemisphere 0.6 m off the pole with nothing between, its round side out): a shallow dish with the open side out, on an arm from a clamp round the pole, and a feed on a strut in front of it */
     const d=mesh(new THREE.SphereGeometry(1.7,12,3,0,TAU,0,.7),MAT_D(0xe0e2e0),0,19,2.3);d.rotation.x=-PI/2;g.add(d);g.add(mesh(cyl(.4,.4,.34,8),mat(0x6b6f72),0,19,0));g.add(mesh(box(.16,.16,.5),mat(0x6b6f72),0,19,.38));
@@ -9779,11 +9788,13 @@ function autoLugs(o,bb){if(o.userData.slingPts)return;const p=o.position.clone()
 function krokBox(o){if(o.userData.kbox)return o.userData.kbox;const p=o.position.clone(),q=o.quaternion.clone(),pr=o.parent;if(pr)pr.remove(o);
   o.position.set(0,0,0);o.quaternion.identity();o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
   o.position.copy(p);o.quaternion.copy(q);if(pr)pr.add(o);return o.userData.kbox={c,h:sz.y,hx:sz.x/2,hz:sz.z/2};}
+/* gallery: legs begin (issue 332, proto/mkgalleri.py cuts here) */
 /* KROK's legs between folded (0) and down (1); the upper strut and the knee turn by their own share of the fold, the brace follows */
 const _lgI=new THREE.Quaternion(),_lgV=new THREE.Vector3(),_lgW=new THREE.Vector3(),_lgY=new THREE.Vector3(0,1,0);
 function krokLegs(ud,t){if(!ud.legDef)return;const e=1-t*t*(3-2*t);
   for(const L of ud.legDef){L.U.quaternion.copy(_lgI).slerp(L.qU,e);_lgV.copy(L.dU).applyQuaternion(L.U.quaternion);L.K.position.copy(L.hip).add(_lgV);L.K.quaternion.copy(_lgI).slerp(L.qK,e);
     _lgW.copy(L.dU).multiplyScalar(.62).applyQuaternion(L.U.quaternion).add(L.hip).sub(L.bA);const n=_lgW.length();L.B.position.copy(L.bA).addScaledVector(_lgW,.5);L.B.quaternion.setFromUnitVectors(_lgY,_lgW.normalize());L.B.scale.set(1,n,1);}}
+/* gallery: legs end (issue 332, proto/mkgalleri.py cuts here) */
 function krokSwing(ud,km,dtr,len){if(!SWING.on||!dtr){return;}const dt=Math.min(dtr,.05),p=km.position;
   if(!ud.pp){ud.pp=p.clone();ud.pv=new THREE.Vector3();ud.acc=new THREE.Vector3();ud.th=[0,0,0,0];}
   const v=p.clone().sub(ud.pp).divideScalar(dt);ud.pp.copy(p);
@@ -10867,7 +10878,7 @@ function seasonShader(sh,kind,map){Object.assign(sh.uniforms,SEASU);
   /* (prov 19 okt: the first try did nothing to see, since most of the main island's rock is in its colour map, not in this shader)
      first the colour map's granite drawn here: pink-grey and grey-green slabs and dark lichen fields, at the islet's own brightness */
   F.islet=`{vec3 c0=diffuseColor.rgb;float lum=dot(c0,vec3(.3333))/.53;float li=smoothstep(.35,.65,mdN(vSWP.xz/3.0+3.0+vSWP.y*.25));vec3 g=mix(vec3(.66,.63,.58),vec3(.6,.6,.56),li);
-      float ln=smoothstep(.58,.7,mdN(vSWP.xz/2.0+7.0-vSWP.y*.3))*.35;g=mix(g,vec3(.46,.46,.42),ln);/* toned down (prov 19 okt, Magnus: too much like camouflage) */diffuseColor.rgb=g*lum;}`+F.ground.split('diffuseColor.rgb=c;}')[0].replace('vec3 n3=normalize(vSWN);','vec3 n3=normalize(cross(dFdx(vSWP),dFdy(vSWP)));n3*=sign(n3.y+1e-4);')+'diffuseColor.rgb=c;}'+F.snowtop;
+      float ln=smoothstep(.58,.7,mdN(vSWP.xz/2.0+7.0-vSWP.y*.3))*.35;g=mix(g,vec3(.46,.46,.42),ln);/* toned down (prov 19 okt, Magnus: too much like camouflage) */diffuseColor.rgb=g*lum;}`+F.ground.split('diffuseColor.rgb=c;}')[0].split('length(vSWP-cameraPosition)').join('length((viewMatrix*vec4(vSWP,1.0)).xyz)')/* issue 330: a Lambert material gets no cameraPosition, so the tone steps and the lichen faded by the distance to the map's corner and never showed up close */.replace('vec3 n3=normalize(vSWN);','vec3 n3=normalize(cross(dFdx(vSWP),dFdy(vSWP)));n3*=sign(n3.y+1e-4);')+'diffuseColor.rgb=c;}'+F.snowtop;
   /* the gravel road as the ground, but its snow packed and the wheel tracks showing through (roadCol sets rdSnow) */
   F.road=F.ground.replace('/*road*/','*rdSnow');
   /* the setting for the ground (GROUND, issue 326): A looks its finer colour map up with sharp borders, B and C also lay the detail textures on
@@ -10897,15 +10908,87 @@ function seasonApply(doy){const S=seasonAt(doy);R3.season=S;R3.seasonDoy=doy;
 /* water: small moving waves bend the normals so the sun or moon leaves a glittering path; lighter towards the horizon;
    foam where it is shallow, from a depth map of the seabed (see setWaterDepth) */
 const WTOK=(()=>{try{const v=+BOOTQ.get("wtok");return v>0?v:1;}catch(_){return 1;}})();/* ?wtok= for comparing how much the faded waves widen the glint */
+/* how the sea is drawn is a setting (Vatten, issue 334, Magnus 25 Dec): 0 the water from before, A waves that follow the wind, read from a
+   wave texture (SEAW), B also whitecaps where they squeeze the surface together. The plane stays flat in all of them. ?vatten= in the
+   address wins over the saved choice */
+const SEA={k:'B',t:{'0':'som förut',A:'vågor efter vinden',B:'vågor och vita gäss'},wind:null};/* wind: a fixed wind 0.3 to 1 for stills and ?vind= */
+{let v=BOOTQ.get('vatten');if(v==null)try{v=localStorage.getItem('bh.vatten');}catch(_){}if(v!=null&&Object.prototype.hasOwnProperty.call(SEA.t,v))SEA.k=v;const w=+BOOTQ.get('vind');if(w>0)SEA.wind=clamp(w,.3,1);}
+function seaApply(){const m=R3&&R3.water&&R3.water.material;if(m)m.needsUpdate=true;}
+/* the wave texture (issue 334; eleven sine waves left two or three endless straight crests seen from the air, "math water", Magnus 25 Dec):
+   thousands of waves with random phases, their lengths within about a factor of three and their directions spread round the wind, summed
+   once with a Fourier transform. It repeats after n waves, and is read once for every layer: the same sea at four sizes, lam metres from
+   crest to crest, turned a from the wind, with the share w of the slope. Every spot holds the slope in two phases, a quarter of a wave
+   apart: the shader turns between them, so the crests run through their groups instead of the picture sliding along */
+const SEAW={N:512,n:34,wide:.28,spread:.55,max:3.6,L:[{lam:17,a:.12,w:.16},{lam:6.3,a:-.22,w:.27},{lam:2.35,a:.24,w:.3},{lam:.87,a:-.14,w:.27}],
+  slope2:1.435,/* the mean square slope of the old waves together, so the glitter keeps its spread */
+  cap:{l:1,by:[.3,1,.12]},/* the layer whose crests break, and how much the three longest layers add to it: its own by the height of the group, the others by their crests */
+  lee:[[0,.95],[.05,.8],[.25,.6],[.5,.35]],/* in the lee of land: how much of each layer is left close under the shore, and how far out (1 is SEA_LEE.far, on a square root scale) it is whole again */
+  thr:[4.2,2.1]};/* how high a wave must be to break, in the calmest and the roughest water (1 is about its usual size) */
+const seaOmega=k=>Math.sqrt(9.81*k);
+/* one line of a Fourier transform in place, length a power of two */
+function seaFFT(re,im,o,st,N){for(let i=1,j=0;i<N;i++){let b=N>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){const p=o+i*st,q=o+j*st;let t=re[p];re[p]=re[q];re[q]=t;t=im[p];im[p]=im[q];im[q]=t;}}
+  for(let l=2;l<=N;l<<=1){const h=l>>1,c=Math.cos(PI*2/l),s=Math.sin(PI*2/l);for(let i=0;i<N;i+=l){let wr=1,wi=0;for(let k=0;k<h;k++){const p=o+(i+k)*st,q=p+h*st,xr=re[q]*wr-im[q]*wi,xi=re[q]*wi+im[q]*wr;
+    re[q]=re[p]-xr;im[q]=im[p]-xi;re[p]+=xr;im[p]+=xi;const t=wr*c-wi*s;wi=wr*s+wi*c;wr=t;}}}}
+/* the slope along and across the wind, in phase (red, green) and a quarter of a wave later (blue, alpha), with a mean square of 1 */
+function seaWaves(){const W=SEAW,N=W.N,F=[0,1,2,3].map(()=>new Float32Array(N*N)),r=rng(334);let E=0;
+  for(let y=0;y<N;y++)for(let x=1;x<N/2;x++){const kz=y<N/2?y:y-N,n=Math.hypot(x,kz),l=Math.log(n/W.n)/W.wide,a=Math.atan2(kz,x)/W.spread;if(l*l>9||n>N/6)continue;
+    const m=Math.exp(-.25*(l*l+a*a))/n*Math.sqrt(-2*Math.log(1-r())),p=r()*PI*2,i=y*N+x;F[0][i]=m*Math.cos(p)*x/n;F[1][i]=m*Math.sin(p)*x/n;F[2][i]=m*Math.cos(p)*kz/n;F[3][i]=m*Math.sin(p)*kz/n;E+=m*m/2;}
+  for(const c of[0,2]){for(let y=0;y<N;y++)seaFFT(F[c],F[c+1],y*N,1,N);for(let x=0;x<N;x++)seaFFT(F[c],F[c+1],x,N,N);}
+  const d=new Uint8Array(N*N*4),g=127.5/W.max/Math.sqrt(E);for(let i=0;i<N*N;i++){d[i*4]=clamp(F[0][i]*g+128.5,0,255);d[i*4+1]=clamp(F[2][i]*g+128.5,0,255);d[i*4+2]=clamp(F[1][i]*g+128.5,0,255);d[i*4+3]=clamp(F[3][i]*g+128.5,0,255);}
+  return d;}
+let seaTexT=null;
+function seaTex(){if(seaTexT)return seaTexT;const t=seaTexT=new THREE.DataTexture(seaWaves(),SEAW.N,SEAW.N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t;}
+const SEA_GLSL=(()=>{const W=SEAW,f=x=>x<0?'('+x.toFixed(5)+')':x.toFixed(5),L=W.L.map(l=>{const k=PI*2/l.lam,om=seaOmega(k);return{...l,k,om,tile:l.lam*W.n,cg:om/2/k,c:Math.cos(l.a),s:Math.sin(l.a),A:Math.sqrt(W.slope2*l.w)};});
+  /* a group moves at half its waves' speed (deep water): the texture is moved with the group and the phase turns the other half */
+  const lee=`float wLee=1.0;{vec2 lu=(vWPos.xz/2200.0*uGrid+0.5)/(uGrid+1.0);if(uHasDepth>0.5&&lu.x>0.0&&lu.y>0.0&&lu.x<1.0&&lu.y<1.0)wLee=texture2D(uDepth,lu).a;}rough*=mix(0.55,1.0,smoothstep(0.0,0.8,wLee));`;
+  const waves=`vec2 wg=vec2(0.0);${L.map((l,i)=>`vec2 e${i}=vec2(${f(l.c)}*uWindDir.x-${f(l.s)}*uWindDir.y,${f(l.c)}*uWindDir.y+${f(l.s)}*uWindDir.x);
+      vec4 t${i}=(texture2D(uWaves,vec2(dot(vWPos.xz,e${i})-${f(l.cg)}*uTime,dot(vWPos.xz,vec2(-e${i}.y,e${i}.x)))/${f(l.tile)}+${f(i*.37)})-0.50196)*${f(W.max*2)};float g${i}=mix(${f(W.lee[i][0])},1.0,smoothstep(0.0,${f(W.lee[i][1])},wLee));t${i}*=g${i};float c${i}=cos(uTime*${f(l.om/2)}),s${i}=sin(uTime*${f(l.om/2)});
+      {vec2 q=(t${i}.xy*c${i}+t${i}.zw*s${i})*${f(l.A)};wg+=e${i}*q.x+vec2(-e${i}.y,e${i}.x)*q.y;}`).join('\n      ')}
+      wg*=wS;wVar=wS*wS*(${L.map((l,i)=>`${f(l.A*l.A)}*g${i}*g${i}*smoothstep(0.5,3.2,${f(l.k)}*wfp)`).join('+')});`;
+  /* whitecaps: where a group of waves is high its crests break, and what they leave lies still in the water while the crest runs on. The two
+     phases give both the height of the group here and how long ago its last crest passed (age: 0 at the crest, 1 when the next one comes),
+     so the foam starts sharply at the crest and thins out behind it, always along the wind, without a memory between frames. It is torn
+     into threads drawn out along the wind (Magnus 25 Dec), and every thread lasts its own time */
+  const cu=(i,a)=>`(t${i}.z*c${i}-t${i}.x*s${i})*${f(a)}`,cl=W.cap.l;
+  const caps=`float wCap=0.0;{float jH=length(t${cl}.xz)*${f(W.cap.by[cl])}+${W.cap.by.map((a,i)=>i===cl?'':cu(i,a)).filter(Boolean).join('+')};
+      float jT=mix(${W.thr[0].toFixed(3)},${W.thr[1].toFixed(3)},smoothstep(0.35,1.2,rough));
+      if(jH+0.65>jT){vec2 lw=vec2(dot(vWPos.xz,uWindDir),dot(vWPos.xz,vec2(-uWindDir.y,uWindDir.x)));lw.y+=(wNoise(lw*0.4)-0.5)*0.8;
+      jH+=(wNoise(lw*vec2(0.09,0.75)+23.0)-0.5)*1.3;/* a crest breaks in tongues, narrower than the foam behind them is long */
+      float jB=smoothstep(jT,jT+0.9,jH);if(jB>0.0){
+        float jF=smoothstep(0.2,0.9,wfp),jS=mix(wNoise(lw*vec2(0.3,2.1))*0.6+wNoise(lw*vec2(0.8,5.3)+11.0)*0.4,0.5,jF);
+        float jA=fract(0.25-atan(t${cl}.z*c${cl}-t${cl}.x*s${cl},t${cl}.x*c${cl}+t${cl}.z*s${cl})*0.159155+(wNoise(lw*vec2(0.5,1.3)+5.0)-0.5)*0.12);
+        float jL=smoothstep(0.0,0.03,jA)*(1.0-smoothstep(0.25,0.6+0.4*jS,jA));/* the thread's own time */
+        float jC=(1.0-smoothstep(0.05,0.16,jA))*smoothstep(0.0,0.03,jA);/* the breaking crest itself: nearly whole */
+        wCap=jB*max(jC*(0.6+0.5*wNoise(vWPos.xz*4.3)),jL*smoothstep(0.6-0.25*jB,0.82-0.2*jB,jS+0.2*(1.0-jA))*0.8);wCap=min(wCap,1.0);}}}`;
+  /* no whitecaps in the shelter: near a shore or up a cove (the depth map's blue and green channels) */
+  const draw=`if(wCap>0.0){float cS=1.0;vec2 cu=(vWPos.xz/2200.0*uGrid+0.5)/(uGrid+1.0);if(uHasDepth>0.5&&cu.x>0.0&&cu.y>0.0&&cu.x<1.0&&cu.y<1.0){vec3 cd=texture2D(uDepth,cu).rgb;cS=smoothstep(0.15,0.6,cd.b)*smoothstep(0.1,0.45,cd.g);}
+        outgoingLight=mix(outgoingLight,uFoam,wCap*cS*0.8);}`;
+  return{lee,waves,caps,draw};})();
+/* the lee (issue 334, Magnus 25 Dec: seen from above the waves came out from the shore as if there were no land there): for every point of
+   the water how far it is to land straight upwind, 0 at the shore and 1 at far metres or more, as the square root, since waves grow about
+   so. The mean of several directions round the wind, so a skerry shelters a short strip that closes behind it and an island a long one.
+   ev is the ground's height in a grid of nx x ny points st metres apart, dir where the wind blows */
+const SEA_LEE={far:450,ang:[-.6,-.4,-.2,0,.2,.4,.6],w:[.5,.75,.95,1,.95,.75,.5]};
+function seaLee(ev,nx,ny,st,dir){const n=nx*ny,out=new Float32Array(n),F=new Float32Array(n),L=SEA_LEE,sum=L.w.reduce((a,b)=>a+b,0);
+  L.ang.forEach((a,m)=>{const dx=Math.cos(dir+a),dy=Math.sin(dir+a),X=Math.abs(dx)>=Math.abs(dy),M=X?nx:ny,C=X?ny:nx,sM=X?1:nx,sC=X?nx:1,maj=X?dx:dy,sl=(X?dy:dx)/Math.abs(maj),len=st/Math.abs(maj),up=maj>0;
+    /* line by line away from the wind: the fetch is that of the point one step upwind, between two of the line before, and the step */
+    for(let q=0;q<M;q++){const i=up?q:M-1-q,p=up?i-1:i+1;for(let c=0;c<C;c++){const k=i*sM+c*sC;if(ev[k]>0){F[k]=0;continue;}if(!q){F[k]=L.far;continue;}
+      const u=c-sl;if(u<0||u>C-1){F[k]=L.far;continue;}const c0=Math.min(C-2,Math.floor(u)),f=u-c0,b=p*sM;F[k]=Math.min(L.far,F[b+c0*sC]*(1-f)+F[b+(c0+1)*sC]*f+len);}}
+    for(let k=0;k<n;k++)out[k]+=L.w[m]/sum*Math.sqrt(F[k]/L.far);});
+  /* the land takes its water neighbours' value, or a shore facing the wind got a calm rim from the blend between points */
+  for(let r=0;r<2;r++){const src=out.slice();for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i;if(!(ev[k]>0)||src[k]>0)continue;let t=0,c=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=nx||jj>=ny)continue;const v=src[jj*nx+ii];if(v>0){t+=v;c++;}}if(c)out[k]=t/c;}}
+  /* outside the grid the sea is open: eased in over the last 100 m, so the edge does not show */
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const e=clamp(Math.min(i,j,nx-1-i,ny-1-j)*st/100,0,1),k=j*nx+i;out[k]=lerp(1,out[k],e*e*(3-2*e));}
+  return out;}
 function mkWaterMat(){
   const m=new THREE.MeshPhongMaterial({color:0x21466f,transparent:true,opacity:.86,shininess:220,specular:0xdfe8ec});
   const U={uTime:{value:0},uWind:{value:.7},uWindDir:{value:new THREE.Vector2(1,0)},uHor:{value:new THREE.Color(0xa9bbc4)},uFoam:{value:new THREE.Color(0xe9f1f2)},uDepth:{value:null},uHasDepth:{value:0},uGrid:{value:new THREE.Vector2(1,1)},
-    uIce:{value:0},uFloe:{value:0},uChan:{value:Array.from({length:24},()=>new THREE.Vector2(-1e4,-1e4))},uChanN:{value:0}};
+    uWaves:{value:null},uIce:{value:0},uFloe:{value:0},uChan:{value:Array.from({length:24},()=>new THREE.Vector2(-1e4,-1e4))},uChanN:{value:0}};
   m.userData.U=U;
-  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
+  m.onBeforeCompile=sh=>{if(SEA.k!=='0')U.uWaves.value=seaTex();Object.assign(sh.uniforms,U);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vWPos;uniform float uTime,uHasDepth,uIce,uFloe,uWind;uniform vec2 uWindDir;uniform vec3 uHor,uFoam;uniform sampler2D uDepth;uniform vec2 uGrid;uniform vec2 uChan[24];uniform int uChanN;
+      varying vec3 vWPos;uniform float uTime,uHasDepth,uIce,uFloe,uWind;uniform vec2 uWindDir;uniform vec3 uHor,uFoam;uniform sampler2D uDepth;uniform vec2 uGrid;uniform vec2 uChan[24];uniform int uChanN;${SEA.k==='0'?'':'uniform sampler2D uWaves;'}
       ${NOISE_GLSL}
       /* the sea's own noise hashes without a sine (Hoskins' hash12 on cells wrapped at 289): a sine of large numbers is wrong on many
          phone GPUs, and the wind patches showed as squares with sharp edges over the whole sea on Android (Magnus 25 okt; the same
@@ -10931,7 +11014,7 @@ function mkWaterMat(){
          clouds' wind, makes the ripples stronger or weaker, so the sea gets rougher darker streaks and smooth glassy patches; uWind is the
          day's wind, from the island's weather */
       float wDist=length(vWPos-cameraPosition);vec2 wq=vWPos.xz-uWindDir*uTime*3.0;float wp=wNoise(mat2(0.8,-0.6,0.6,0.8)*wq/260.0)*0.55+wNoise(mat2(0.28,0.96,-0.96,0.28)*(wq-uWindDir*uTime*2.0)/115.0+17.0)*0.3+wNoise(mat2(-0.5,0.87,-0.87,-0.5)*wq/48.0+5.0)*0.15;/* three turned octaves, so no square grid shows */
-      float rough=uWind*mix(0.4,1.35,smoothstep(0.3,0.75,wp));diffuseColor.rgb*=mix(1.1,0.86,smoothstep(0.35,1.1,rough))*(1.0-0.04*wNoise(wq/37.0));/* rough water mirrors less of the bright sky: a little darker; calm a little lighter */
+      float rough=uWind*mix(0.4,1.35,smoothstep(0.3,0.75,wp));${SEA.k==='0'?'':SEA_GLSL.lee}diffuseColor.rgb*=mix(1.1,0.86,smoothstep(0.35,1.1,rough))*(1.0-0.04*wNoise(wq/37.0));/* rough water mirrors less of the bright sky: a little darker; calm a little lighter */
       /* the seven waves are pushed about by a slow noise so their crossings make no regular lattice in the glitter (Magnus 24 okt: round
          the sun's glitter the surface looked all alike) */
       vec2 wpw=vWPos.xz+(vec2(wNoise(vWPos.xz/45.0),wNoise(vWPos.xz/45.0+9.0))-0.5)*14.0;
@@ -10951,7 +11034,7 @@ function mkWaterMat(){
         l=1.0-wAA(0.55,wfp);wL+=0.30*l*l;l=1.0-wAA(0.9,wfp);wL+=0.40*l*l;l=1.0-wAA(1.7,wfp);wL+=0.42*l*l;l=1.0-wAA(2.9,wfp);wL+=0.41*l*l;
         l=1.0-wAA(4.7,wfp);wL+=0.32*l*l;l=1.0-wAA(8.3,wfp);wL+=0.25*l*l;l=1.0-wAA(12.1,wfp);wL+=0.23*l*l;l=1.0-wAA(6.1,wfp);wL+=0.30*l*l;l=1.0-wAA(9.7,wfp);wL+=0.24*l*l;}
       float wVar=wS*wS*wL*0.5;/* the slope variance of the waves too small to draw */
-      vec2 wg=(wgrad(wpw,uTime,wfp)+(d1*6.1*0.09*cos(dot(wpw,d1)*6.1-uTime*3.6)*wAA(6.1,wfp)+d2*9.7*0.05*cos(dot(wpw,d2)*9.7+uTime*4.6)*wAA(9.7,wfp))*wvA+(d3*6.1*0.09*cos(dot(wpw,d3)*6.1-uTime*3.6)*wAA(6.1,wfp)+d4*9.7*0.05*cos(dot(wpw,d4)*9.7+uTime*4.6)*wAA(9.7,wfp))*wvB)*0.06*rough/(1.0+wDist/320.0);
+      ${SEA.k==='0'?`vec2 wg=(wgrad(wpw,uTime,wfp)+(d1*6.1*0.09*cos(dot(wpw,d1)*6.1-uTime*3.6)*wAA(6.1,wfp)+d2*9.7*0.05*cos(dot(wpw,d2)*9.7+uTime*4.6)*wAA(9.7,wfp))*wvA+(d3*6.1*0.09*cos(dot(wpw,d3)*6.1-uTime*3.6)*wAA(6.1,wfp)+d4*9.7*0.05*cos(dot(wpw,d4)*9.7+uTime*4.6)*wAA(9.7,wfp))*wvB)*0.06*rough/(1.0+wDist/320.0);`:SEA_GLSL.waves+(SEA.k==='B'?'\n      '+SEA_GLSL.caps:'')}
       normal=normalize((viewMatrix*vec4(normalize(vec3(-wg.x,1.0,-wg.y)),0.0)).xyz);`)
     .replace('#include <lights_phong_fragment>',`#include <lights_phong_fragment>
       material.specularShininess=shininess/(1.0+shininess*wVar*${WTOK.toFixed(2)});/* Toksvig: the slope of the waves faded out above widens the glint, so the glitter keeps its spread */`)
@@ -10961,6 +11044,7 @@ function mkWaterMat(){
       {vec3 ds=reflectedLight.directSpecular;reflectedLight.directSpecular=ds/(1.0+1.1*ds);}`)
     .replace('#include <envmap_fragment>',`#include <envmap_fragment>
       {vec3 V=normalize(cameraPosition-vWPos);float fr=pow(1.0-clamp(V.y,0.0,1.0),6.0);outgoingLight=mix(outgoingLight,uHor,fr*0.32*(1.0+0.9*clamp(1.0-rough,0.0,1.0)));/* a calm patch mirrors the sky more */
+       ${SEA.k==='B'?SEA_GLSL.draw:''}
        if(uHasDepth>0.5){vec2 uv=(vWPos.xz/2200.0*uGrid+0.5)/(uGrid+1.0);
         if(uv.x>0.0&&uv.y>0.0&&uv.x<1.0&&uv.y<1.0){float dep=8.0-texture2D(uDepth,uv).r*16.0;
           float nz=0.55+0.45*sin(vWPos.x*0.37+uTime*0.5)*sin(vWPos.z*0.29-uTime*0.37)+0.25*sin(vWPos.x*1.3-vWPos.z*1.1+uTime);
@@ -11009,6 +11093,7 @@ function mkWaterMat(){
             float bits=raw*(1.0-open)*step(.62,sNoise(vWPos.xz/2.2));
             float floe=uFloe*(1.0-raw)*(1.0-smoothstep(2.5,5.5,dep))*step(.8,sNoise((vWPos.xz+uTime*vec2(.25,.1))/7.0));
             float k=max(max(ice,bits),floe);outgoingLight=mix(outgoingLight,iceC*(1.0-rim*.45),k);diffuseColor.a=max(diffuseColor.a,k);}}}}`);};
+  m.customProgramCacheKey=()=>'sea-'+SEA.k;
   return m;
 }
 // depth of the seabed for the foam: the terrain grid packed into a texture (8 m above to 8 m below the surface)
@@ -11029,7 +11114,8 @@ function setWaterDepth(){
       for(let j=j0;j!==j1;j+=dj)for(let i=i0;i!==i1;i+=di){const k=j*nx+i;for(const[oi,oj,c]of[[-di,0,st],[0,-dj,st],[-di,-dj,dg],[di,-dj,dg]]){const ii=i+oi,jj=j+oj;if(ii<0||jj<0||ii>=nx||jj>=ny)continue;const q=jj*nx+ii;if(D[q]+c<D[k])D[k]=D[q]+c;}}}return D;};
   const dLand=cham(k=>land[k]),dShore=cham(k=>W.ev[k]>0);/* the blue channel: the distance to any land, holms included, up to 100 m (the ice band) */
   for(const R of[12,20,30,40,55,70,85,100,120,140,165,195]){const dOut=cham(k=>dLand[k]>R);for(let k=0;k<nx*ny;k++)if(!land[k]&&CR[k]>R&&dOut[k]>R)CR[k]=R;}
-  for(let k=0;k<nx*ny;k++){const v=Math.round(clamp((W.ev[k]+8)/16,0,1)*255);data[k*4]=v;data[k*4+1]=CR[k]>200?255:Math.round(CR[k]/200*255);data[k*4+2]=Math.round(clamp(dShore[k]/100,0,1)*255);data[k*4+3]=255;}
+  const lee=seaLee(W.ev,nx,ny,st,CLOUD.dir);/* the alpha channel: the lee behind land */
+  for(let k=0;k<nx*ny;k++){const v=Math.round(clamp((W.ev[k]+8)/16,0,1)*255);data[k*4]=v;data[k*4+1]=CR[k]>200?255:Math.round(CR[k]/200*255);data[k*4+2]=Math.round(clamp(dShore[k]/100,0,1)*255);data[k*4+3]=Math.round(lee[k]*255);}
   if(U.uDepth.value)U.uDepth.value.dispose();
   const tx=new THREE.DataTexture(data,nx,ny,THREE.RGBAFormat);tx.magFilter=THREE.LinearFilter;tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;tx.needsUpdate=true;
   U.uDepth.value=tx;U.uHasDepth.value=1;U.uGrid.value.set(W.SX,W.SY);
@@ -11048,7 +11134,7 @@ function updateSky(){
   lerpHex(A[2],B[2],t,R3.hemi.color);lerpHex(A[3],B[3],t,R3.hemi.groundColor);R3.hemi.intensity=lerp(A[4],B[4],t);
   if(SE.snow>0)R3.hemi.groundColor.lerp(cA.setHex(0x9aa6c0),.55*SE.snow);/* snow lights up the night (and the shade by day) from below */
   lerpHex(A[5],B[5],t,R3.sun.color);R3.sun.intensity=lerp(A[6],B[6],t);
-  const n=lerp(A[7],B[7],t);R3.night=n;{const WU=R3.water.material.userData.U;if(WU){WU.uTime.value=performance.now()/1000;WU.uWind.value=film?.65:seaWind(G.seed||0,h);WU.uWindDir.value.set(Math.cos(CLOUD.dir),Math.sin(CLOUD.dir));}}
+  const n=lerp(A[7],B[7],t);R3.night=n;{const WU=R3.water.material.userData.U;if(WU){WU.uTime.value=performance.now()/1000;WU.uWind.value=film?.65:SEA.wind||seaWind(G.seed||0,h);WU.uWindDir.value.set(Math.cos(CLOUD.dir),Math.sin(CLOUD.dir));}}
   {const kf=SIKT_K[SIKT.k]||1,mf=SE.haze*clamp(1-Math.abs(h-7.5)/3.5,0,1);R3.mist=mf;/* autumn's morning mist: the fog comes closer, purely to look at */
     sc.fog.near=lerp(240,150,n)*kf*(1-.6*mf);sc.fog.far=lerp(1000,720,n)*kf*(1-.4*mf);if(PHOTO){sc.fog.near*=4;sc.fog.far*=2.8;}}
   {const WU=R3.water.material.userData.U;if(WU){R3.water.material.color.setHex(0x21466f).lerp(cA.setHex(0x52626a),SE.gray*.7);
@@ -11665,7 +11751,7 @@ function pick(kind,sx,sy){
   for(const kk of G.kroks){const d=near(kk.x,kk.y,unitY(kk,0));if(d<bd){bd=d;res.unit=null;res.krok=kk;}}
   if(!res.unit&&!res.krok){bd=thr;
     const su=selUnit();if(su)su.orders.forEach((o,i)=>{const p=orderPt(o);const d=near(p.x,p.y,groundY(p.x,p.y)+1);if(d<bd){bd=d;res.wp={u:su,i};}});
-    for(const e of G.enemies){if(e.dead||!e.seen)continue;const d=near(e.lx,e.ly,groundY(e.lx,e.ly)+2);if(d<bd){bd=d;res.enemy=e;res.wp=null;}}
+    for(const e of G.enemies){if(foeDead(e)||!e.seen)continue;const d=near(e.lx,e.ly,groundY(e.lx,e.ly)+2);if(d<bd){bd=d;res.enemy=e;res.wp=null;}}
     for(const r of G.relays){if(!rKnown(r))continue;const pb=pointBld(r);let d=near(r.x,r.y,groundY(r.x,r.y)+6);
       // in the 3D view the building can fill much of the screen: any part of it counts, and so does ground right next to it
       if(kind!=='map'){for(const q of [r,pb])for(const hh of [1,5,10]){const g=groundY(q.x,q.y)+hh,p0=toS(q.x,q.y,g),rp=Math.max(Math.hypot(toS(q.x+11,q.y,g).x-p0.x,toS(q.x+11,q.y,g).y-p0.y),Math.hypot(toS(q.x,q.y+11,g).x-p0.x,toS(q.x,q.y+11,g).y-p0.y));const dd=Math.hypot(p0.x-sx,p0.y-sy);if(dd<rp)d=Math.min(d,Math.min(dd,thr*.6));else d=Math.min(d,dd);}
@@ -11938,7 +12024,7 @@ function openWheel(sx,sy,pk,srcEl,pick){
     {const gs=selUnits().filter(v=>v.kind==='gadda'&&heard(v));if(gs.length){items.push({l:'Anfall (när någon ser målet)',f:()=>{const grp=newGrp();for(const v of gs)giveOrder(v,{type:'attack',enemy:e,post:'off',grp},WSHIFT);}});
       items.push({l:'Robot mot platsen (±'+String(GADDA.spread).replace('.',',')+' m)',f:()=>{for(const v of gs)giveOrder(v,{type:'strike',x:e.lx,y:e.ly,n:1,post:'off'},WSHIFT);}});}}
     /* the coast battery: BÄVER's charge at the portal, in the wheel as for a barrier (issue 165, Magnus 9 nov, ö 1364 kp1: only a click on the battery gave it, and nothing said so) */
-    if(e.kind==='kust'&&!e.dead&&selUnits().some(v=>v.kind==='eng'))items.push({l:'Spräng kustartilleriet',f:()=>{for(const v of noContact(selUnits().filter(v=>v.kind==='eng')))giveOrder(v,{type:'blast',enemy:e,post:wheelPost},WSHIFT);}});
+    if(e.kind==='kust'&&!foeDead(e)&&selUnits().some(v=>v.kind==='eng'))items.push({l:'Spräng kustartilleriet',f:()=>{for(const v of noContact(selUnits().filter(v=>v.kind==='eng')))giveOrder(v,{type:'blast',enemy:e,post:wheelPost},WSHIFT);}});
     {const gs=selUnits().filter(v=>v.kind==='scout'&&heard(v));if(gs.length&&getingCan(e))items.push({l:'Anfall med GETING (förbrukas)',danger:true,f:()=>{const g=gs.slice().sort((a,b)=>Math.hypot(a.x-e.lx,a.y-e.ly)-Math.hypot(b.x-e.lx,b.y-e.ly))[0];giveOrder(g,{type:'attack',enemy:e,post:'off',grp:newGrp()},false);}});}
     items.push({l:'Observera',f:()=>{for(const v of noContact(selUnits())){/* issue 272: not to a unit outside the net */const d=Math.hypot(v.x-e.lx,v.y-e.ly)||1,r=Math.min(v.vision*.8,d);giveOrder(v,{type:'obs',x:e.lx+(v.x-e.lx)/d*r,y:e.ly+(v.y-e.ly)/d*r,post:wheelPost},false);}}});
     items.push({l:e.avoid?'Sluta undvika':'Undvik',f:()=>{e.avoid=!e.avoid;for(const v of G.units)v.path=null;say(null,(e.avoid?'Alla enheter undviker ':'Undviker inte längre ')+ename(e)+'.');}});
@@ -12197,6 +12283,9 @@ function applyShadow(){if(!R3||PHOTO)return;const sh=R3.sun.shadow,n=SHAD_N[SHAD
 function setSkugg(k){SHAD.k=k;try{localStorage.setItem('bh.skugg',k);}catch(_){}$('bSkugg').textContent='Skuggor: '+SHAD_T[k];applyShadow();}
 $('bSkugg').addEventListener('click',()=>{const o=['av','lag','mellan','hog'],k=o[(o.indexOf(SHAD.k)+1)%4];setSkugg(k);say(null,'Skuggor '+SHAD_T[k]+'.');});
 /* how the ground is drawn (issue 326): enkel, A, B and C in turn, on the island at hand */
+function setVatten(k){SEA.k=k;try{localStorage.setItem('bh.vatten',k);}catch(_){}showVatten();seaApply();}
+function showVatten(){$('bVatten').textContent='Vatten: '+SEA.t[SEA.k];}
+$('bVatten').addEventListener('click',()=>{const o=['0','A','B'];setVatten(o[(o.indexOf(SEA.k)+1)%3]);say(null,'Vatten: '+SEA.t[SEA.k]+'.');});showVatten();
 function setMark(k){GROUND.k=k;try{localStorage.setItem('bh.mark',k);}catch(_){}showMark();gndApply();}
 function showMark(){$('bMark').textContent='Mark: '+GROUND.t[GROUND.k];}
 $('bMark').addEventListener('click',()=>{const o=['0','A','B','C'];setMark(o[(o.indexOf(GROUND.k)+1)%4]);say(null,GROUND.now()===GROUND.k?'Mark: '+GROUND.t[GROUND.k]+'.':'Mark: grafikkortet klarar bara den enkla.');});showMark();
@@ -12239,7 +12328,7 @@ const HOV={el:null,x:0,y:0,t:0,pk:null,ct:0,cpk:null};
 /* the pointer over a selected unit's order point that lies on a target (an attack on a bunker, a point to take) tells about the
    target, as it would without the order: the order point sits exactly on it and was picked first (issue 27) */
 function hoverOf(pk){if(!pk||!pk.wp)return pk;const o=pk.wp.u.orders[pk.wp.i];if(!o)return pk;
-  const t=(o.type==='attack'||o.type==='blast')&&o.enemy&&!o.enemy.dead?{enemy:o.enemy}:o.type==='capture'&&o.relay?{relay:o.relay}:o.type==='clear'&&o.barrier?{barrier:o.barrier}:o.type==='demine'&&o.mine?{mine:o.mine}:(o.type==='raze'||o.type==='demolish')&&o.s?{struct:o.s}:null;
+  const t=(o.type==='attack'||o.type==='blast')&&o.enemy&&!foeDead(o.enemy)?{enemy:o.enemy}:o.type==='capture'&&o.relay?{relay:o.relay}:o.type==='clear'&&o.barrier?{barrier:o.barrier}:o.type==='demine'&&o.mine?{mine:o.mine}:(o.type==='raze'||o.type==='demolish')&&o.s?{struct:o.s}:null;
   return t?Object.assign({},pk,{wp:null},t):pk;}
 const CALLKEY={KeyB:'eng',KeyH:'air',KeyV:'tank',KeyK:'krok'};
 function pointedPick(){if(G.mlook)return pick('cam',size.cam.w/2,size.cam.h/2);if(!HOV.el)return null;return pick(viewKind(HOV.el),HOV.x,HOV.y);}
@@ -12255,7 +12344,7 @@ function targetLabel(pk){return pk.mine?'MINFÄLT '+pk.mine.id:pk.barrier?'SPÄR
 function callHints(pk){
   if(pk.mine&&!pk.mine.cleared)return'B röjer';
   if(pk.barrier&&!pk.barrier.cleared)return'B spränger · V går fram';
-  if(pk.enemy&&!pk.enemy.dead)return pk.enemy.kind==='kust'?'B spränger · V anfaller':'H luftstöd · V anfaller';
+  if(pk.enemy&&!foeDead(pk.enemy))return pk.enemy.kind==='kust'?'B spränger · V anfaller':'H luftstöd · V anfaller';
   if(pk.relay&&!pk.relay.captured)return'B tar punkten';
   if(pk.struct&&!pk.struct.dead)return'B river · V skjuter';
   if(pk.wreck)return'K bärgar';
@@ -12272,7 +12361,7 @@ function callItems(pk,brief){const out=[],it=(l,k)=>{const uk0={eng:'eng',air:'d
     for(const v of cs.filter(v=>v!==def).slice(0,k==='eng'?2:3))out.push({l:v.name+' ('+Math.round(dist(v,tp))+' m'+(v.orders.length?', upptagen':'')+')',call:true,f:()=>callIn(k,pk,false,v)});};
   if(pk.mine&&!pk.mine.cleared)it('BÄVER röjer (B)','eng');
   else if(pk.barrier&&!pk.barrier.cleared)it('BÄVER spränger (B)','eng');
-  else if(pk.enemy&&!pk.enemy.dead){if(pk.enemy.kind==='kust')it('BÄVER spränger (B)','eng');else it('Luftstöd (H)','air');it('VARG anfaller (V)','tank');}
+  else if(pk.enemy&&!foeDead(pk.enemy)){if(pk.enemy.kind==='kust')it('BÄVER spränger (B)','eng');else it('Luftstöd (H)','air');it('VARG anfaller (V)','tank');}
   else if(pk.relay&&!pk.relay.captured)it('BÄVER tar (B)','eng');
   else if(pk.struct&&!pk.struct.dead)it('BÄVER river (B)','eng');
   else if(pk.wreck){}
@@ -14262,7 +14351,7 @@ function benchDone(){BENCH.on=false;BENCH.label='';BENCH.v=null;Math.random=BENC
     const meta=r=>(r.label?'etikett '+r.label+'  ':'')+r.date+'\ngrafik '+r.gpu+'\nskärm '+r.screen;
     /* issue 320: the card's time per pass, mean ms a frame */
     const passT=r=>r.rows.some(x=>x.pass&&x.pass.scene!=null)?'\n\nGPU PER PASS (ms per bildruta, medel)\n'+'scenario'.padEnd(26)+GPUP.L.map(l=>pad(l,8)).join('')+'\n'+r.rows.map(x=>x.name.padEnd(26)+GPUP.L.map(l=>pad(x.pass&&x.pass[l]!=null?f(x.pass[l],2):'-',8)).join('')).join('\n'):'';
-    BENCH.el._csv='BENCHMARK Uppdrag Arkipelag\nsiktavstånd '+SIKT_N[SIKT.k]+'  skuggor '+(R3&&R3.renderer.shadowMap.enabled&&R3.sun.castShadow?SHAD_T[SHAD.k]:'av')+'  mark '+GROUND.t[GROUND.now()]+'  efterbehandling '+(EFTER.on?((EFTER.bloom?'bloom ':'')+['','knee','aces'][EFTER.tm]+(EFTER.grade?' grade':'')).trim():'av')+'\nwebbläsare '+navigator.userAgent+
+    BENCH.el._csv='BENCHMARK Uppdrag Arkipelag\nsiktavstånd '+SIKT_N[SIKT.k]+'  skuggor '+(R3&&R3.renderer.shadowMap.enabled&&R3.sun.castShadow?SHAD_T[SHAD.k]:'av')+'  mark '+GROUND.t[GROUND.now()]+'  vatten '+SEA.t[SEA.k]+'  efterbehandling '+(EFTER.on?((EFTER.bloom?'bloom ':'')+['','knee','aces'][EFTER.tm]+(EFTER.grade?' grade':'')).trim():'av')+'\nwebbläsare '+navigator.userAgent+
       '\n\nDENNA KÖRNING  '+meta(run)+'\n'+tab(run)+passT(run)+(BENCH.long.length?'\n\nLÅNGA BILDRUTOR (över 40 ms, med förra bildrutans delar)\nscenario;sekund;gap_ms;sim;sjokort;3d;ljud;hud;nya_program;effekter\n'+BENCH.long.map(x=>[x.name,x.t,x.gap,...x.ph,x.prog,x.fx].join(';')).join('\n'):'\n\nLÅNGA BILDRUTOR inga över 40 ms')+'\n\nBASLINJE  '+(base?meta(base)+'\n'+tab(base):'(den här körningen är baslinjen)');
     BENCH.el.children[1].textContent=head+'\n'+lines.join('\n')+sum+passT(run)+(base?'':'\n(den här körningen är nu baslinjen)');BENCH.el._run=run;console.log(head+'\n'+lines.join('\n')+sum);};
   if(!BENCH.el){const el=document.createElement('div');el.id='benchOut';el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100;background:rgba(14,20,26,.96);color:#d8e2e6;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;border:1px solid rgba(160,190,200,.45);border-radius:8px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;';
@@ -14302,7 +14391,7 @@ function frameBody(now,P){
    cloud cover and camera. Without the culling the first still of a series kept the title camera's tiles and showed no trees */
 globalThis.__BHstill=o=>{if(!R3)return null;if(TITLE.on)startGame();if(OP.on){OP.on=false;$('opStage').hidden=true;placePanes();}
   /* stills are always drawn at full resolution: the dynamic resolution cut the later pictures of a series smaller (21 okt) */if(DYNRES.on||DYNRES.scale!==1){DYNRES.on=false;DYNRES.scale=1;applyRes();}
-  G.paused=true;R3.allOn=!!o.fyrar;/* stills can hold every flashing light in its lit phase */if(o.doy!=null)G.doy=o.doy;if(o.tod!=null)G.tod=o.tod;if(o.moln!=null)CLOUD.force=o.moln/100;if(G.activeView!=='cam'){G.activeView='cam';placePanes();}
+  G.paused=true;R3.allOn=!!o.fyrar;/* stills can hold every flashing light in its lit phase */if(o.doy!=null)G.doy=o.doy;if(o.tod!=null)G.tod=o.tod;if(o.moln!=null)CLOUD.force=o.moln/100;if(o.vind!=null)SEA.wind=o.vind;if(o.vatten!=null&&o.vatten!==SEA.k){SEA.k=o.vatten;seaApply();}if(G.activeView!=='cam'){G.activeView='cam';placePanes();}
   /* rel: true for the landing beach, 'birka' for Birka's own frame (x across, z forward), 'station' for the field station's plates
      (z out from the building through the plates, x across) */
   const L=WORLD.landing,P=(v,d)=>{if(!v)return d;if(v.rel==='birka'){const q=shipPos(v.x,v.z);return{x:q[0],y:v.y,z:q[1]};}

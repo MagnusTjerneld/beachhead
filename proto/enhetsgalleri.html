@@ -764,10 +764,10 @@ function mkPumphus(){const g=new THREE.Group(),house=new THREE.Group(),pipes=new
   g.add(pipes);g.userData.pipes=pipes;
   return sh(bake(g,true));}
 /* small oil cistern (issue 129, Magnus 4 nov, the small tanks at Bergs and Stora Höggarn): 11 m across and 10 m high, a flat cone roof with
-   a rail, a straight ladder with a cage, a concrete ring at the foot; pale grey (a grey-green by place is not built, issue 264). No bund of its
+   a rail, a straight ladder with a cage, a concrete ring at the foot; pale grey, or grey-green for the second small group (issues 264 and 332). No bund of its
    own: its group has one. broken: no roof, the shell sooted from the top */
-function mkCisternS(broken){const g=new THREE.Group(),body=new THREE.Group(),R=OIL.smallTank,
-    SHELL=mat(broken?0x4a4745:0xd6d7d0),BAND=mat(broken?0x3a2622:0x9a3a2c),CONC=mat(0x8a8a84),STEEL=mat(0x6f777c),STEEL2=mat(0x4b5258),SOOT=MAT_D(0x151413);
+function mkCisternS(broken,green){const g=new THREE.Group(),body=new THREE.Group(),R=OIL.smallTank,
+    SHELL=mat(broken?0x4a4745:green?0x93a08a:0xd6d7d0),BAND=mat(broken?0x3a2622:0x9a3a2c),CONC=mat(0x8a8a84),STEEL=mat(0x6f777c),STEEL2=mat(0x4b5258),SOOT=MAT_D(0x151413);
   const add=(p,geo,m,x,y,z)=>{const o=mesh(geo,m,x,y,z);p.add(o);return o;};
   add(body,cyl(R+.3,R+.3,.5,24),CONC,0,.25,0);add(body,new THREE.CylinderGeometry(R,R,9.4,28,1,true),SHELL,0,5.1,0);add(body,new THREE.CylinderGeometry(R+.03,R+.03,.8,28,1,true),BAND,0,7.6,0);
   if(!broken){add(body,cyl(.6,R+.1,.9,28),SHELL,0,10.25,0);const rail=new THREE.Mesh(new THREE.TorusGeometry(R-.15,.04,3,24),STEEL);rail.rotation.x=PI/2;rail.position.y=10.75;body.add(rail);

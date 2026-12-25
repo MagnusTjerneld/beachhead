@@ -106,7 +106,7 @@ if(seeds.length>1&&!process.env.T45_SERIAL&&!process.env.T45_CHILD){
   const {spawn}=require('child_process'),n=Math.max(1,+(process.env.T45_JOBS||require('os').cpus().length));const out=new Map();let next=0,live=0;
   const go=()=>{while(live<n&&next<seeds.length){const sd=seeds[next++];live++;let buf='';
     const c=spawn(process.execPath,[__filename,V,String(sd),String(lim)],{env:Object.assign({},process.env,{T45_CHILD:'1'})});
-    c.stdout.on('data',d=>buf+=d);c.stderr.on('data',d=>process.stderr.write(d));
-    c.on('close',()=>{live--;const line=buf.split('\n').find(l=>l.startsWith('{'));if(line){out.set(sd,JSON.parse(line));console.log(line);}else console.log('seed',sd,'failed');
+    c.stdout.on('data',d=>buf+=d);let err='';c.stderr.on('data',d=>{err=(err+d).slice(-2000);process.stderr.write(d);});c.on('error',e=>err+=e.message);
+    c.on('close',(code,sig)=>{live--;const line=buf.split('\n').find(l=>l.startsWith('{'));if(line){out.set(sd,JSON.parse(line));console.log(line);}else console.log('seed',sd,'failed: exit code '+code+(sig?', signal '+sig:'')+', last output: '+((err||buf).trim().split('\n').slice(-3).join(' | ').slice(-400)||'none'));/* issue 332: a seed failed under load without a word on why */
       if(out.size+(next-out.size-live)>=seeds.length&&!live&&next>=seeds.length)summary(seeds.map(s2=>out.get(s2)).filter(Boolean));else go();});}};go();
 }else{const rs=[];for(const s of seeds){const r=play(s,lim);rs.push(r);console.log(JSON.stringify(r));}if(!process.env.T45_CHILD)summary(rs);}

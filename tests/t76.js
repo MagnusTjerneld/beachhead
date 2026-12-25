@@ -3,7 +3,7 @@
 global.performance={now:()=>0};
 require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 B.newGame(7341);const G=B.G,W=B.W;G.running=true;G.netAll=true;for(const e of G.enemies)e.dead=true;
-const g=W.grid,land=(x,y)=>{const c=g[B.cellIdx(x,y)];return c===2||c===3;},hv=(x,y)=>Math.max(0,B.elevAt(x,y,W.seed,W.V));
+const g=W.grid,land=(x,y)=>{const c=g[B.cellIdx(x,y)];return c===B.BEACH||c===B.LAND;},hv=(x,y)=>Math.max(0,B.elevAt(x,y,W.seed,W.V));
 // a pair 90 to 120 m apart with the ground between, and on the line from the low one a spot where the bunker can be seen
 let A=null,T=null,P=null;let q=7;const rnd=()=>((q=(q*16807)%2147483647)/2147483647);
 for(let k=0;k<20000&&!P;k++){const x=300+rnd()*1600,y=300+rnd()*1600,a=rnd()*6.283,D=90+rnd()*30,x2=x+Math.cos(a)*D,y2=y+Math.sin(a)*D;if(!land(x,y)||!land(x2,y2))continue;

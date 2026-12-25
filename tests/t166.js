@@ -8,7 +8,7 @@ B.newGame(1185);const G=B.G;G.running=true;G.netAll=false;G.mines=[];G.units=[];
 const put=(k,x,y)=>{const u=B.makeUnit(k,x,y);G.units.push(u);return u;};
 // a point on land in the net and one on land well outside it
 let pin=null,pout=null;
-for(let y=20;y<2200-20&&!(pin&&pout);y+=20)for(let x=20;x<2200-20;x+=20){if(!B.passLand(B.cellIdx(x,y)))continue;
+for(let y=20;y<B.GW*B.CELL-20&&!(pin&&pout);y+=20)for(let x=20;x<B.GW*B.CELL-20;x+=20){if(!B.passLand(B.cellIdx(x,y)))continue;
   const n=B.inNet(x,y);if(n&&!pin&&B.inNet(x+40,y)&&B.inNet(x-40,y))pin={x,y};
   if(!n&&!pout&&!B.inNet(x+80,y)&&!B.inNet(x-80,y)&&!B.inNet(x,y+80)&&!B.inNet(x,y-80))pout={x,y};}
 ok(!!pin&&!!pout,'found land in the net and outside it');
