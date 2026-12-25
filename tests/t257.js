@@ -43,6 +43,11 @@ W.L.forEach((l,i)=>{const k=Math.PI*2/l.lam,om=Math.sqrt(9.81*k),m=out.A.f.match
 const old=[.55,.9*.7,1.7*.38,2.9*.22,4.7*.12,8.3*.06,12.1*.04,6.1*.09,9.7*.05],sq=a=>a.reduce((s,x)=>s+x*x,0);
 ok(Math.abs(W.L.reduce((s,l)=>s+l.w,0)-1)<1e-9&&Math.abs(W.slope2/(sq(old)/2)-1)<.02,'the slopes add up to the old waves\'');
 ok(W.L.every((l,i)=>!i||Math.abs(W.L[i-1].lam/l.lam%1-.5)<.49&&l.lam<W.L[i-1].lam),'each layer is smaller than the one before');
+ok(['0','A','B'].every(v=>/else diffuseColor\.a=mix\(diffuseColor\.a,1\.0,smoothstep\(2\.1/.test(out[v].f)),'outside the depth map the sea is as opaque as deep water, so the map\'s edge does not show (issue 335)');
+{const src=require('fs').readFileSync(__dirname+'/../index.html','utf8').replace(/\r/g,''),m=src.match(/const rim=k=>\{.*\};\n/),B3=require('./lib.js').game();let bad=0,ring=0,inner=0;
+  for(const seed of[1234,2024]){B3.newGame(seed);const W=B3.W,nx=W.SX+1,ny=W.SY+1,rim=new Function('W','nx','ny',m[0]+'return rim;')(W,nx,ny);
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,e=Math.min(i,j,nx-1-i,ny-1-j);if(rim(k)){ring++;if(e>=5)inner++;}else if(e<5&&W.ev[k]<=-5.9&&W.ev[k]>-8)bad++;}}
+  ok(m&&ring>0&&!bad&&!inner,'the 6 m ring at the edge of the map is read as deep, and nothing further in ('+ring+' points)');}
 // (e) the lee behind land (Magnus 25 Dec: the waves came out from the shore as if there were no land there)
 {const st=10,n=161,ev=new Float32Array(n*n).fill(-5),K=(x,y)=>y*n+x;for(let y=60;y<=100;y++)for(let x=40;x<=70;x++)ev[K(x,y)]=5;ev[K(40,30)]=2;/* an island 300 x 400 m and a skerry */
   const E=M.seaLee(ev,n,n,st,0),e=(x,y)=>E[K(x,y)];
