@@ -1,10 +1,10 @@
 // Issue 334 (Magnus 25 Dec): the setting Vatten: 0 the sea from before, A waves that follow the wind at the speed their length gives them,
 // B also whitecaps where they squeeze the surface together. A and B read the waves from a texture (eleven sine waves looked like maths from
-// the air). The shaders are put together here for every variant; the texture itself, the layers' speed and their total slope (the glitter's spread).
+// the air). The shaders are put together here for every variant; the texture itself, the layers' speed, their total slope (the glitter's spread) and the lee behind land.
 const THREE=require('three');const fs=require('fs'),path=require('path');const L=require('./lib.js');L.seed();const{ok,done}=L.head();
 const src=L.source(),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('not found: '+a);return src.slice(i,j)+'\n';};
-const make=(q,saved)=>new Function('THREE','BOOTQ','localStorage','R3',"const PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v,NOISE_GLSL='';\n"+src.match(/^function rng\(.*$/m)[0]+'\n'+cut('const WTOK=','// depth of the seabed for the foam')+'return{SEA,SEAW,SEA_GLSL,seaOmega,seaApply,seaWaves,seaTex,mkWaterMat,R3};')
+const make=(q,saved)=>new Function('THREE','BOOTQ','localStorage','R3',"const lerp=(a,b,t)=>a+(b-a)*t,PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v,NOISE_GLSL='';\n"+src.match(/^function rng\(.*$/m)[0]+'\n'+cut('const WTOK=','// depth of the seabed for the foam')+'return{SEA,SEAW,SEA_GLSL,seaOmega,seaApply,seaWaves,seaTex,seaLee,SEA_LEE,mkWaterMat,R3};')
   (THREE,new Map(Object.entries(q||{})),{getItem:()=>saved,setItem(){}},{});
 
 // (a) the choice
@@ -16,7 +16,7 @@ ok(/id="bVatten"/.test(html)&&/localStorage\.setItem\('bh\.vatten'/.test(src)&&/
 const M=make(),W=M.SEAW,out={};
 for(const v of['0','A','B']){M.SEA.k=v;const m=M.mkWaterMat(),P=THREE.ShaderLib.phong,sh={uniforms:{},vertexShader:P.vertexShader,fragmentShader:P.fragmentShader};m.onBeforeCompile(sh);out[v]={f:sh.fragmentShader,key:m.customProgramCacheKey(),u:Object.keys(sh.uniforms).sort().join(),tex:sh.uniforms.uWaves.value};}
 ok(['0','A','B'].every(v=>!/undefined|\$\{|NaN|Infinity/.test(out[v].f)&&(out[v].f.match(/vec2 wg=/g)||[]).length===1),'no loose ends, and the slope is made once in each');
-ok(/wgrad\(wpw,uTime,wfp\)\+/.test(out['0'].f)&&!/uWaves|wCap/.test(out['0'].f)&&out['0'].tex===null,'0 has the waves from before and nothing of the new, not even the texture');
+ok(/wgrad\(wpw,uTime,wfp\)\+/.test(out['0'].f)&&!/uWaves|wCap|wLee/.test(out['0'].f)&&out['0'].tex===null,'0 has the waves from before and nothing of the new, not even the texture');
 ok((out.A.f.match(/texture2D\(uWaves/g)||[]).length===W.L.length&&!/wCap/.test(out.A.f)&&!/wgrad\(wpw/.test(out.A.f)&&(out.B.f.match(/texture2D\(uWaves/g)||[]).length===W.L.length&&/float wCap/.test(out.B.f)&&/wCap\*cS/.test(out.B.f),'A reads the wave texture once a layer, B also has the whitecaps, from the same reads, and their shelter');
 ok(!/--|\+-|\*-/.test(M.SEA_GLSL.waves+M.SEA_GLSL.caps),'no two signs in a row (a negative number after a minus does not compile)');
 ok(out.A.tex&&out.A.tex===out.B.tex&&out.A.tex.generateMipmaps&&out.A.tex.wrapS===THREE.RepeatWrapping,'one texture for both, repeating and with smaller copies for the distance');
@@ -43,5 +43,17 @@ W.L.forEach((l,i)=>{const k=Math.PI*2/l.lam,om=Math.sqrt(9.81*k),m=out.A.f.match
 const old=[.55,.9*.7,1.7*.38,2.9*.22,4.7*.12,8.3*.06,12.1*.04,6.1*.09,9.7*.05],sq=a=>a.reduce((s,x)=>s+x*x,0);
 ok(Math.abs(W.L.reduce((s,l)=>s+l.w,0)-1)<1e-9&&Math.abs(W.slope2/(sq(old)/2)-1)<.02,'the slopes add up to the old waves\'');
 ok(W.L.every((l,i)=>!i||Math.abs(W.L[i-1].lam/l.lam%1-.5)<.49&&l.lam<W.L[i-1].lam),'each layer is smaller than the one before');
+// (e) the lee behind land (Magnus 25 Dec: the waves came out from the shore as if there were no land there)
+{const st=10,n=161,ev=new Float32Array(n*n).fill(-5),K=(x,y)=>y*n+x;for(let y=60;y<=100;y++)for(let x=40;x<=70;x++)ev[K(x,y)]=5;ev[K(40,30)]=2;/* an island 300 x 400 m and a skerry */
+  const E=M.seaLee(ev,n,n,st,0),e=(x,y)=>E[K(x,y)];
+  ok(e(72,80)<.3&&e(80,80)>e(72,80)&&e(95,80)>e(80,80)&&e(118,80)>.95,'behind the island the water is sheltered and the waves grow on the way out ('+[72,80,95,118].map(x=>e(x,80).toFixed(2)).join(', ')+')');
+  ok(e(38,80)>.99&&e(40,80)>.9,'the shore facing the wind has its full waves right up to the land');
+  ok(e(42,30)<e(60,30)&&e(60,30)>.85&&e(55,10)>.99,'a skerry shelters only a short strip');
+  let jump=0;for(let x=72;x<n;x++)for(let y=1;y<n;y++)if(ev[K(x,y)]<0&&ev[K(x,y-1)]<0)jump=Math.max(jump,Math.abs(e(x,y)-e(x,y-1)));ok(jump<.3,'the edge of the shelter is soft (at most '+jump.toFixed(2)+' between two points)');
+  const Q=M.seaLee(ev,n,n,st,Math.PI);ok(Q[K(38,80)]<.3&&Q[K(72,80)]>.99,'the shelter follows the wind: blowing the other way it lies on the other side');
+  const R=M.seaLee(ev,n,n,st,Math.PI/2);ok(R[K(55,102)]<.3&&R[K(55,58)]>.99,'and across');
+  let rim=1;for(let i=0;i<n;i++)rim=Math.min(rim,Q[K(0,i)],E[K(n-1,i)]);ok(rim>.999,'open sea at the edge of the grid, so it does not show');
+  ok(E.every(v=>v>=0&&v<=1),'always between 0 and 1');}
+ok(W.lee.length===W.L.length&&W.lee.every((v,i)=>!i||v[0]>W.lee[i-1][0]&&v[1]<W.lee[i-1][1]),'the longer the wave, the less is left in the lee and the further out it is whole');
 ok(W.thr[1]<W.thr[0],'the rougher the water, the easier the waves break');
 done();
