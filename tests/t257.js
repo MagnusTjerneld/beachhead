@@ -55,5 +55,13 @@ ok(W.L.every((l,i)=>!i||Math.abs(W.L[i-1].lam/l.lam%1-.5)<.49&&l.lam<W.L[i-1].la
   let rim=1;for(let i=0;i<n;i++)rim=Math.min(rim,Q[K(0,i)],E[K(n-1,i)]);ok(rim>.999,'open sea at the edge of the grid, so it does not show');
   ok(E.every(v=>v>=0&&v<=1),'always between 0 and 1');}
 ok(W.lee.length===W.L.length&&W.lee.every((v,i)=>!i||v[0]>W.lee[i-1][0]&&v[1]<W.lee[i-1][1]),'the longer the wave, the less is left in the lee and the further out it is whole');
+{/* the foam's age (Magnus 25 Dec: the whitecaps stretch along the wind): from the two phases at one spot, 0 when a crest is there and growing until the next. The shader's own expression, run here */
+  const l=W.cap.l,c=W.L[l],om=Math.sqrt(9.81*Math.PI*2/c.lam),m=out.B.f.match(/float jA=fract\(0\.25-atan\((.*?),(t\d\.x\*c\d\+t\d\.z\*s\d)\)\*0\.159155/);
+  const age=m&&new Function('t','c','s','const t'+l+'=t,c'+l+'=c,s'+l+'=s;const v=.25-Math.atan2('+m[1]+','+m[2]+')*.159155;return v-Math.floor(v);');
+  /* one wave running with the wind: in phase cos(kx), a quarter later sin(kx), as seaWaves lays them down */
+  const at0=(kx,p)=>age({x:Math.cos(kx),z:Math.sin(kx)},Math.cos(p),Math.sin(p));
+  ok(m&&[.1,.3,.6,.9].every(b=>Math.abs(at0(Math.PI/2-b*Math.PI*2,0)-b)<1e-3),'behind a crest, against the wind, the foam is older the further away');
+  ok(m&&[.1,.3,.6,.9].every(b=>Math.abs(at0(Math.PI/2,b*Math.PI*2)-b)<1e-3),'and in one spot it ages from the moment the crest passes');
+  ok(/dot\(vWPos\.xz,uWindDir\)/.test(out.B.f)&&!/float wCap/.test(out.A.f),'the threads lie along the wind');}
 ok(W.thr[1]<W.thr[0],'the rougher the water, the easier the waves break');
 done();
