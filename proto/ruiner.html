@@ -18,8 +18,8 @@ input{flex:1;min-width:80px;accent-color:#d8541c;height:40px}#t{width:4.2em;text
 <div id="mode"></div><div id="who"></div><div id="look"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// Test bench for burnt houses (issue 325): the cottages, the villas and the boathouse burn down to a charred ruin instead of being squashed.
-// Built by node proto/ruiner.js from this file and the game's own houses and ruins (CABIN, cabinParts, mkVilla, mkShed, burnParts, burnVilla) in ../index.html.
+// Test bench for burnt houses (issue 325): the cottages, the villas, the boathouse and the farm's buildings burn down to a charred ruin instead of being squashed.
+// Built by node proto/ruiner.js from this file and the game's own houses and ruins (CABIN, cabinParts, mkVilla, mkShed, mkFarm, burnParts, burnVilla) in ../index.html.
 const PI=Math.PI,GEOS=new Map(),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 let GLOW=null;const winMatFor=()=>GLOW||(GLOW=new THREE.MeshLambertMaterial()),sh=g=>g;
 const FALU=0x8e2b1f,TRIM=0xf0ece0;
@@ -78,13 +78,19 @@ function mkVilla(v){const g=new THREE.Group(),TR=mat(TRIM),GL=winMatFor(v.x,v.y)
     g.add(mesh(box(5,.3,8),mat(0x7a6650),9,.55,0));g.add(mesh(cyl(.25,.25,2.6,8),mat(0x5a5a5a),-3,7.2,2));}
   g.rotation.y=-v.a;g.position.set(v.x,Math.max(0,v.h)-.1,v.y);return sh(g);}
 function mkShed(){const g=new THREE.Group();g.add(mesh(box(5,3.2,4),mat(FALU),0,1.6,0));roofOn(g,5.6,4,3.8,0x34343a,5,3.2,FALU);g.add(mesh(box(.12,2.2,1.8),mat(0x6a2018),2.52,1.1,0));for(const[x,z]of[[-2.5,-2],[2.5,-2],[-2.5,2],[2.5,2]])g.add(mesh(box(.22,3.2,.22),mat(TRIM),x,1.6,z));return g;}
+function mkFarm(kind,x0,y0){const g=new THREE.Group(),WM=winMatFor(x0,y0);
+  if(kind==='shed'){g.add(mesh(box(8,3.2,5.5),mat(FALU),0,1.6,0));roofOn(g,8.6,5.5,3.9,0x34343a,8,3.2,FALU);g.add(mesh(box(.15,2.4,2.4),mat(0x6a2018),4.05,1.2,0));g.add(mesh(box(.16,2.6,.2),mat(TRIM),4.06,1.3,1.3));g.add(mesh(box(.16,2.6,.2),mat(TRIM),4.06,1.3,-1.3));for(const[x,z]of[[-4,-2.75],[4,-2.75],[-4,2.75],[4,2.75]])g.add(mesh(box(.3,3.2,.3),mat(TRIM),x,1.6,z));}
+  else{g.add(mesh(box(10,4,8),mat(FALU),0,2,0));roofOn(g,10.6,8,4.9,0x2f2f34,10,4,FALU);g.add(mesh(box(1,2.4,1),mat(0x8a8478),3,6,2));for(const[x,z]of[[-5,-4],[5,-4],[-5,4],[5,4]])g.add(mesh(box(.32,4,.32),mat(TRIM),x,2,z));for(const x of[-3,0,3]){g.add(mesh(box(1.5,1.5,.12),mat(TRIM),x,2.4,4.02));g.add(mesh(box(1.1,1.1,.15),WM,x,2.4,4.06));}
+    if(hash2(Math.round(x0),Math.round(y0),9)<.5){g.add(mesh(cyl(.08,.1,9,5),mat(0xf0f0ea),-6.5,4.5,-3));g.add(mesh(box(.05,.5,1.8),mat(0x2a5aa8),-6.5,8.6,-2.05));g.add(mesh(box(.06,.14,1.8),mat(0xf2c230),-6.5,8.6,-2.05));}}
+  return g;}
+function hash2(ix,iy,s){let h=(Math.imul(ix,374761393)+Math.imul(iy,668265263)+Math.imul(s,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296;}
 function rng(seed){let a=seed|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 /* BURNT HOUSES (issue 325): a house that is hit burns down to a charred ruin. Magnus chose the look on the bench proto/ruiner.html,
    which reads this code. Everything is a box, a gable or the like in instanced meshes. A part has a
    pose A (the house) and a pose B (the ruin), each [x,y,z,sx,sy,sz,rx,rz,ry], and colours a and b; it moves between t0 and t1 and blackens
    between c0 and c1 (seconds after the hit). The ruin's walls stand inside the house's wall box from the start, so nothing is swapped:
    the roof falls in and becomes the fallen roof, the wall box sinks to a floor of ash and uncovers the burnt walls, which crumble. */
-const RFIRE={c:{roof:[22,28],crumble:[29,62],black:[1,18]},v:{roof:[30,38],crumble:[39,85],black:[1,24]},s:{roof:[13,18],crumble:[18,40],black:[1,11]}};
+const RFIRE={c:{roof:[22,28],crumble:[29,62],black:[1,18]},v:{roof:[30,38],crumble:[39,85],black:[1,24]},s:{roof:[13,18],crumble:[18,40],black:[1,11]},l:{roof:[20,27],crumble:[27,60],black:[1,16]},g:{roof:[27,35],crumble:[36,78],black:[1,22]}};/* cottage, villa, boathouse, and the farm's barn (lada) and dwelling (gård) */
 const RCHAR=[0x1b1917,0x24201d,0x2e2925],RASH=0x3b3835,RSOOT=0x6a5a50,RSTONE=0x77736b;
 const ruinMix=(a,b,t)=>{let o=0;for(const s of[16,8,0])o|=Math.round(lerp(a>>s&255,b>>s&255,t))<<s;return o;};
 function burnParts(c){const T=CABIN[c.type]||CABIN.torp,L=T.L,W=T.W,H=T.H,pal=T.pal[c.pal%T.pal.length],R=rng(c.seed||7),out=[],[r0,r1]=RFIRE.c.roof,[k0,k1]=RFIRE.c.crumble,ch=()=>RCHAR[Math.floor(R()*3)];
@@ -137,13 +143,14 @@ function burnParts(c){const T=CABIN[c.type]||CABIN.torp,L=T.L,W=T.W,H=T.H,pal=T.
    mesh, and burns by the same rules as the cottages, on a longer clock for a villa and a shorter one for a boathouse. What stands at the
    end follows what the house is built of: the wooden villas keep their foundation and a tall chimney, the modern one its masonry ground
    floor with a piece of the slab, the black one the steel round its glass front, and the boathouse the ribs of the boat inside. */
-const VILLA={klassisk:{L:12,W:9,y0:.4,H:7},rod:{L:11,W:8,y0:.4,H:5.6},modern:{L:14,W:9,y0:.4,H:3.6},svart:{L:13,W:8,y0:.4,H:5},bod:{L:5,W:4,y0:0,H:3.2}};
+const VILLA={klassisk:{L:12,W:9,y0:.4,H:7},rod:{L:11,W:8,y0:.4,H:5.6},modern:{L:14,W:9,y0:.4,H:3.6},svart:{L:13,W:8,y0:.4,H:5},bod:{L:5,W:4,y0:0,H:3.2},lada:{L:8,W:5.5,y0:0,H:3.2},gard:{L:10,W:8,y0:0,H:4}};
+const BURNS={bod:'s',lada:'l',gard:'g'},burnType=(k,h)=>k==='v'?h.style:k==='s'?'bod':k==='l'?'lada':'gard';/* a type's key in RFIRE when it is not a villa, and the other way round */
 function ruinFlat(g,GL){return g.children.map(o=>{const q=o.geometry,P=q.parameters,s=o.scale,r=o.rotation,t=q.type;
   const[m,S]=q===gableGeo()?['g',[1,1,1]]:q===gableGeo(true)?['h',[1,1,1]]:t==='ConeGeometry'?['c',[P.radius,P.height,P.radius]]:t==='CylinderGeometry'?['y',[P.radiusTop,P.height,P.radiusTop]]:[o.material===GL?'w':o.material.transparent?'q':'p',[P.width,P.height,P.depth]];
   return{m,a:o.material.color.getHex(),A:[o.position.x,o.position.y,o.position.z,S[0]*s.x,S[1]*s.y,S[2]*s.z,r.x,r.z,r.y]};});}
-const houseParts=c=>ruinFlat(c.type==='bod'?mkShed():mkVilla({x:c.x,y:c.y||0,a:0,h:0,style:c.type,col:c.pal}),winMatFor(c.x,c.y||0));
-const burnFloor=t=>t==='bod'?.26:t==='modern'||t==='svart'?.62:.7;/* the ash floor's top */
-function burnVilla(c){const V=VILLA[c.type],{L,W,y0,H}=V,F=c.type==='bod'?RFIRE.s:RFIRE.v,src=houseParts(c),R=rng(c.seed||7),out=[],[r0,r1]=F.roof,[k0,k1]=F.crumble,ch=()=>RCHAR[Math.floor(R()*3)],wood=c.type==='klassisk'||c.type==='rod',bod=c.type==='bod',mas=c.type==='modern';
+const houseParts=c=>ruinFlat(c.type==='bod'?mkShed():c.type==='lada'?mkFarm('shed',c.x,c.y||0):c.type==='gard'?mkFarm('house',c.x,c.y||0):mkVilla({x:c.x,y:c.y||0,a:0,h:0,style:c.type,col:c.pal}),winMatFor(c.x,c.y||0));
+const burnFloor=t=>BURNS[t]?.26:t==='modern'||t==='svart'?.62:.7;/* the ash floor's top */
+function burnVilla(c){const V=VILLA[c.type],{L,W,y0,H}=V,F=RFIRE[BURNS[c.type]||'v'],src=houseParts(c),R=rng(c.seed||7),out=[],[r0,r1]=F.roof,[k0,k1]=F.crumble,ch=()=>RCHAR[Math.floor(R()*3)],gard=c.type==='gard',lada=c.type==='lada',wood=c.type==='klassisk'||c.type==='rod'||gard,bod=c.type==='bod',mas=c.type==='modern';
   const add=(m,A,B,a,b,t0,t1,o)=>out.push({m,A,B,a,b,t0,t1,c0:F.black[0],c1:F.black[1],...o}),still=(A,a,o)=>add('p',A,A,a,a,0,0,o);
   const body=src[0].a,tower=src.some(q=>q.m==='c'),fl=burnFloor(c.type),holes={x1:[],'x-1':[],z1:[],'z-1':[]};let nr=0;
   for(const{m,A,a}of src){const[x,y,z,sx,sy,sz]=A,deck=x-sx/2>L/2-.2&&sx>1,gone=[x*.72,fl-.1,z*.72,sx*.75,.05,sz*.75,0,0,0];
@@ -152,6 +159,7 @@ function burnVilla(c){const V=VILLA[c.type],{L,W,y0,H}=V,F=c.type==='bod'?RFIRE.
     if(m==='q'){const s=F.black[1]*(.35+R()*.3);add('q',A,[x,y-sy/2,z,sx,.02,sz,0,0,0],a,a,s,s+.5,{until:s+.5});continue;}/* the glass falls out */
     if(m==='g'||m==='h'){add(m,A,[x,fl-.12,z,sx*.85,.05,sz*.85,0,0,A[8]],a,RCHAR[1],r0,r1);continue;}
     if(m==='c'){add('c',A,[-L/2+2.3,fl+.55,W/2-2.5,sx*.8,1.5,sz*.8,.35,.3,A[8]],a,ruinMix(a,0x1d1b19,.75),r0+3,r1+3);continue;}/* the tower's spire */
+    if(x<-L/2-1){if(m==='y')add('y',A,A,a,ruinMix(a,0x2a2220,.35),0,0);else{const s=F.black[1]*.5;add(m,A,[x,y-1,z,sx,sy*.2,sz*.6,0,0,.6],a,0x1b1917,s-3,s,{until:s});}continue;}/* the farm's flagpole stands, sooted; its flag burns off */
     if(m==='y'){add('y',A,[x+1.2,fl+.3,z-1.6,sx,sy,sz,1.5,.2,.6],a,0x3b3634,r0,r1);const h=4.3;add('y',[x,fl+h/2,z,sx*.9,h,sz*.9,0,0,0],[x,fl+h/2,z,sx*.9,h,sz*.9,.05,-.05,0],0x3b3634,0x453a33,r1,k1);still([x,fl+.4,z,.8,.9,.7,0,0,.2],0x33302f);continue;}/* the stove pipe */
     if(deck){if(y<1)add('p',A,[x,y-.12,z,sx*.98,sy*.8,sz*.97,0,-.02,0],a,RCHAR[2],r0,k1);
       else add('p',A,[x-.2,1.25,z+.2,sx*.9,.16,sz*.7,.12,-.22,.1],a,ruinMix(a,0x1d1b19,.8),r0-4,r0-2);continue;}/* the terrace, and the glazed veranda's roof on it */
@@ -180,13 +188,17 @@ function burnVilla(c){const V=VILLA[c.type],{L,W,y0,H}=V,F=c.type==='bod'?RFIRE.
           if(!h)break;lo=h.top;if(lo>=T)break;}}}};
   const tz=z=>tower&&z>W/2-3,tx=x=>tower&&x<-L/2+3,tall=y0+H+3,ro=y0+H,slab=mas?(s,ax)=>u=>ax==='x'?s<0&&u<-W/2+4.6?1:.62+R()*.34:s<0&&u<-L/2+5.2?1:.62+R()*.34:()=>null;
   for(const s of[-1,1]){wall(L-.1,(u,y,w,h,d,t)=>[u,y,s*(W/2-.12),w,h,d,t||0,0,0],holes['z'+s],u=>s>0&&tx(u)?tall:ro-.03,slab(s,'z'));
-    const xs=bod&&s>0?[{x:0,w:1.8,y:0,top:2.2}]:holes['x'+s];wall(W-.4,(u,y,w,h,d,t)=>[s*(L/2-.12),y,u,d,h,w,0,t||0,0],xs,u=>s<0&&tz(u)?tall:ro-.03,slab(s,'x'));}
+    const xs=bod&&s>0?[{x:0,w:1.8,y:0,top:2.2}]:lada&&s>0?[{x:0,w:2.4,y:0,top:2.4}]:holes['x'+s];wall(W-.4,(u,y,w,h,d,t)=>[s*(L/2-.12),y,u,d,h,w,0,t||0,0],xs,u=>s<0&&tz(u)?tall:ro-.03,slab(s,'x'));}
   if(tower){wall(2.7,(u,y,w,h,d,t)=>[-L/2+1.5+u,y,W/2-2.86,w,h,d,t||0,0,0],[],()=>tall);wall(2.7,(u,y,w,h,d,t)=>[-L/2+2.86,y,W/2-1.5+u,d,h,w,0,t||0,0],[],()=>tall);}
-  if(!wood)still([0,bod?.1:.25,0,L+.16,bod?.2:.5,W+.16,0,0,0],RSTONE,{from:bod?r0:r0});
+  if(!wood||gard)still([0,y0?.25:.1,0,L+.16,y0?.5:.2,W+.16,0,0,0],RSTONE,{from:r0});
   if(mas){still([-4.35,3.99,-2.3,5,.28,4.2,0,0,0],0x3d3a38);/* the piece of the slab that holds, with what is left of the wooden storey on it */
     for(let i=0;i<9;i++){const h=.3+R()*R()*2.4,x=i<6?-6.2+i*.8:-6.35,z=i<6?-4.3:-3.6+(i-6)*.9;add('p',[x,5.6,z,.5,2.9,.12,0,0,i<6?0:PI/2],[x,4.13+h/2,z,.5,h,.12,(R()-.5)*.1,0,i<6?0:PI/2],RCHAR[0],ch(),r0,r1+R()*20);}
     for(let i=0;i<7;i++)still([(R()-.5)*1+.2,3.7-i*.12,-4+i*.55,.05,.05,1.2,.3,0,R()],0x54453c,{from:r1});}/* bent reinforcement bars */
   if(c.type==='svart'){still([6.3,5.28,0,.16,.18,7.5,0,0,0],0x4a3a30);for(const z of[-3.7,3.7])still([6.3,2.85,z,.16,4.9,.16,0,0,0],0x4a3a30);}
+  if(lada){/* the timber frame inside, one bay still whole, the burnt hay, and the iron of a hay cart */
+    for(let i=0;i<4;i++){const x=-3+i*2,whole=i===1;for(const s of[-1,1]){const h=whole?2.95:.7+R()*1.7;add('p',[x,1.48,s*1.55,.2,2.95,.2,0,0,0],[x,h/2,s*1.55,.2,h,.2,(R()-.5)*.08,(R()-.5)*.08,0],RCHAR[0],ch(),k0+R()*8,k1-R()*12);}if(whole){still([x,2.95,0,.18,.18,3.5,0,0,0],RCHAR[1]);still([x,2.45,-1.1,.12,1.2,.12,.8,0,0],RCHAR[0]);}}
+    for(let i=0;i<5;i++)still([-2.6+R()*1.2,fl+.12+R()*.22,-.9+R()*1.6,1.2+R()*.8,.35,1+R()*.7,(R()-.5)*.2,(R()-.5)*.2,R()*PI],i%2?RASH:0x4a453e);
+    for(const[x,z,rx,rz]of[[2.1,-1.1,PI/2,0],[2.4,.75,PI/2-.25,0],[1.2,1.25,.18,.1]])add('y',[x,rx>1?fl+.55:fl+.12,z,.58,.07,.58,rx,rz,0],[x,rx>1?fl+.55:fl+.12,z,.58,.07,.58,rx,rz,0],0x4a3a30,0x4a3a30,0,0);still([2.25,fl+.55,-.2,.1,.1,1.9,.02,0,.1],0x4a3a30);}
   if(bod){/* the boat: a keel, a stem and pairs of ribs */
     const b=(x,y,z,sx,sy,sz,rx,rz)=>still([x+.45,y,z-.1,sx,sy,sz,rx||0,rz||0,0],ruinMix(ch(),0x5a4c40,.45));b(-.1,.36,0,3.1,.14,.12);b(1.58,.8,0,.12,1.05,.12,0,-.4);
     for(let i=0;i<7;i++){const x=-1.6+i*.48,q=i<5?1:1-(i-4)*.28;for(const s of[-1,1]){const l=(.75+R()*.35)*(i===2&&s>0?.45:1);b(x,.38+l*.4,s*(.06+l*.31)*q,.09,l,.09,s*.68*q);}}
@@ -202,12 +214,14 @@ function burnVilla(c){const V=VILLA[c.type],{L,W,y0,H}=V,F=c.type==='bod'?RFIRE.
 /* the drawing, as in the game's mkCabins and cabinAt: one instanced mesh per kind of part */
 let ren,scene,cam,sun,hemi,ground,houses=[],K,scorch=[];const st={t:0,mode:'ruin',who:'cottages',play:true,snow:false,dusk:false};
 /* id, name, set, the game's type, x, turned, the colour, seconds and size of the game's fire, how the game squashes it today (least height, seconds) */
-const SETS=[['cottages','Cottages'],['villas','Villas, boathouse']];
+const SETS=[['cottages','Cottages'],['villas','Villas, boathouse'],['farm','Farm']];
 const HOUSES=[...[['torp','Torp',0],['sextio','Sextio',2],['ahus','A-hus',0],['modern','Modern',2],['veranda','Veranda',2]].map(([id,name,pal],i)=>({id,name,set:'cottages',type:id,x:(i-2)*17,ry:0,pal,seed:11+i*7,dur:110,size:1,min:.12,sq:60,r:9.5,d:18,F:RFIRE.c,H:CABIN[id].H||3})),
-  ...[['v-klassisk','Classic villa','klassisk',0,-40],['v-rod','Red villa','rod',0,-18],['v-modern','Modern villa','modern',0,4],['v-svart','Black villa','svart',0,27],['bod','Boathouse','bod',0,42]].map(([id,name,type,pal,x],i)=>{const b=type==='bod',V=VILLA[type];return{id,name,set:'villas',type,x,ry:1.15,pal,seed:23+i*9,dur:b?90:150,size:b?.8:1.5,min:b?.15:.12,sq:b?40:70,r:b?6:14,d:b?14:32,F:b?RFIRE.s:RFIRE.v,H:V.y0+V.H};})];
+  ...[['v-klassisk','Classic villa','klassisk',0,-40],['v-rod','Red villa','rod',0,-18],['v-modern','Modern villa','modern',0,4],['v-svart','Black villa','svart',0,27],['bod','Boathouse','bod',0,42]].map(([id,name,type,pal,x],i)=>{const b=type==='bod',V=VILLA[type];return{id,name,set:'villas',type,x,ry:1.15,pal,seed:23+i*9,dur:b?90:150,size:b?.8:1.5,min:b?.15:.12,sq:b?40:70,r:b?6:14,d:b?14:32,F:b?RFIRE.s:RFIRE.v,H:V.y0+V.H};}),
+  /* today: the farm's building was gone at the hit, with loose blocks in its place; the bench shows the house squashed instead */
+  ...[['gard','Farmhouse','gard',-10,130,1.2,12,26],['lada','Barn','lada',9,130,.85,9.5,22]].map(([id,name,type,x,dur,size,r,d],i)=>({id,name,set:'farm',type,x,ry:1.15,pal:0,seed:61+i*9,dur,size,min:.12,sq:50,r,d,F:RFIRE[BURNS[type]],H:VILLA[type].H}))];
 const HOUSE=id=>HOUSES.find(h=>h.id===id),shown=h=>st.who===h.set||st.who===h.id;
 const euler=(d,p)=>{d.position.set(p[0],p[1],p[2]);d.rotation.set(p[6],p[8],p[7]);d.scale.set(p[3],p[4],p[5]);d.updateMatrix();};
-function build(){for(const k in K||{})scene.remove(K[k]);houses=HOUSES.map(c=>c.set==='villas'?{c,P:burnVilla(c),old:houseParts(c)}:{c,P:burnParts(c),old:cabinParts(c).map(q=>({m:q[0]==='d'?'p':q[0],A:q.slice(2),a:q[0]==='d'?0x3a3430:q[1]===3?0x8a7356:CABIN[c.type].pal[c.pal%CABIN[c.type].pal.length][q[1]]}))});
+function build(){for(const k in K||{})scene.remove(K[k]);houses=HOUSES.map(c=>c.set!=='cottages'?{c,P:burnVilla(c),old:houseParts(c)}:{c,P:burnParts(c),old:cabinParts(c).map(q=>({m:q[0]==='d'?'p':q[0],A:q.slice(2),a:q[0]==='d'?0x3a3430:q[1]===3?0x8a7356:CABIN[c.type].pal[c.pal%CABIN[c.type].pal.length][q[1]]}))});
   const n={p:0,g:0,w:0,h:0,c:0,y:0,q:0};for(const h of houses)for(const l of[h.P,h.old])for(const q of l)n[q.m]++;
   const im=(g,m,n)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.castShadow=o.receiveShadow=true;if(n){o.setColorAt(0,CO);o.instanceColor.array.fill(1);}scene.add(o);return o;},B=new THREE.BoxGeometry(1,1,1);
   K={p:im(B,new THREE.MeshLambertMaterial({color:0xffffff}),n.p),g:im(gableGeo(),new THREE.MeshLambertMaterial({color:0xffffff}),n.g),w:im(B,new THREE.MeshLambertMaterial({color:0x3a4650,emissive:0xffc060,emissiveIntensity:.12}),n.w),h:im(gableGeo(true),new THREE.MeshLambertMaterial({color:0xffffff}),n.h),c:im(new THREE.ConeGeometry(1,1,4),new THREE.MeshLambertMaterial({color:0xffffff}),n.c),y:im(new THREE.CylinderGeometry(1,1,1,8),new THREE.MeshLambertMaterial({color:0xffffff}),n.y),q:im(B,new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.42}),n.q)};K.q.castShadow=false;}
@@ -246,12 +260,12 @@ function draw(w,h){cam.position.set(orb.x+Math.cos(orb.a)*Math.cos(orb.e)*orb.d,
 /* for proto/ruiner.js: the times worth a picture, and a still of one house at time t */
 window.shots=()=>HOUSES.map(({id,F,min,sq})=>({id,black:F.black[1]*.66,fall:(F.roof[0]+F.roof[1])/2+.5,crumble:(F.crumble[0]+F.crumble[1])/2,today:sq*(1-min)*.8}));
 window.counts=()=>houses.map(h=>h.c.id+' '+h.P.length+' parts, '+h.old.length+' today').join('; ');
-window.still=(who,t,mode,o)=>{Object.assign(st,{who,t,mode,play:false,snow:false,dusk:false},o);const h=HOUSE(who);Object.assign(orb,{a:who==='villas'?-1.7:-1.95,e:.42,d:h?h.d:who==='villas'?100:78,x:h?h.x:0,y:h&&h.d>20?2.6:1.6},o&&o.orb);look();ren.setPixelRatio(1);ren.setSize(innerWidth,innerHeight);draw(innerWidth,innerHeight);return ren.domElement.toDataURL('image/png');};
+window.still=(who,t,mode,o)=>{Object.assign(st,{who,t,mode,play:false,snow:false,dusk:false},o);const h=HOUSE(who);Object.assign(orb,{a:who==='villas'?-1.7:-1.95,e:.42,d:h?h.d:who==='villas'?100:who==='farm'?46:78,x:h?h.x:0,y:h&&h.d>20?2.6:1.6},o&&o.orb);look();ren.setPixelRatio(1);ren.setSize(innerWidth,innerHeight);draw(innerWidth,innerHeight);return ren.domElement.toDataURL('image/png');};
 {const $=i=>document.getElementById(i);
   if(typeof THREE==='undefined')$('msg').textContent='The 3D library did not load. Check the connection and reload.';
   else{init();const q=new URLSearchParams(location.search);if(q.has('still')){document.body.className='still';window.ready=true;}else{
     const size=()=>{ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.setSize(innerWidth,innerHeight);};addEventListener('resize',size);size();
-    const fit=()=>{const h=HOUSE(st.who),as=innerWidth/innerHeight,q=st.who==='villas'?1.5:1;orb.d=h?h.d/18*clamp(24*1.2/as,24,52):q*clamp(74*1.7/as,60,190);orb.x=h?h.x:0;orb.y=h&&h.d>20?2.6:1.6;orb.a=st.who==='villas'?-1.7:-1.95;};
+    const fit=()=>{const h=HOUSE(st.who),as=innerWidth/innerHeight,q=st.who==='villas'?1.5:st.who==='farm'?.6:1;orb.d=h?h.d/18*clamp(24*1.2/as,24,52):q*clamp(74*1.7/as,60,190);orb.x=h?h.x:0;orb.y=h&&h.d>20?2.6:1.6;orb.a=st.who==='villas'?-1.7:-1.95;};
     const btn=(box,L,on,go)=>{const B=L.map(([v,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{go(v);up();};$(box).append(b);return[v,b];}),up=()=>B.forEach(([v,b])=>b.setAttribute('aria-pressed',on(v)));up();};
     btn('mode',[['ruin','New ruin'],['today','As in the game today']],v=>st.mode===v,v=>st.mode=v);
     btn('who',[...SETS,...HOUSES.map(h=>[h.id,h.name])],v=>st.who===v,v=>{st.who=v;fit();});btn('look',[['snow','Snow'],['dusk','Dusk']],v=>st[v],v=>{st[v]=!st[v];look();});
