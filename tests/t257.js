@@ -68,5 +68,11 @@ ok(W.lee.length===W.L.length&&W.lee.every((v,i)=>!i||v[0]>W.lee[i-1][0]&&v[1]<W.
   ok(m&&[.1,.3,.6,.9].every(b=>Math.abs(at0(Math.PI/2-b*Math.PI*2,0)-b)<1e-3),'behind a crest, against the wind, the foam is older the further away');
   ok(m&&[.1,.3,.6,.9].every(b=>Math.abs(at0(Math.PI/2,b*Math.PI*2)-b)<1e-3),'and in one spot it ages from the moment the crest passes');
   ok(/dot\(vWPos\.xz,uWindDir\)/.test(out.B.f)&&!/float wCap/.test(out.A.f),'the threads lie along the wind');}
+{/* far away the crest gives way to the wave's mean foam (Magnus 25 Dec: blinking in the farthest whitecaps): the mean in SEAW is the one the shader's own profile gives, so a whitecap keeps its light on the way out */
+  const F=out.B.f,ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);},ex=(n)=>{const m=F.match(new RegExp('float '+n+'=([^;]+);'));return m&&m[1];},LL=ex('jL'),CC=ex('jC'),w=F.match(/wCap=jB\*mix\((max\(.*?\*0\.8\)),/);
+  let r=7;const R=()=>(r=r*16807%2147483647)/2147483647,vn=()=>{const u=ss(0,1,R()),v=ss(0,1,R());return(R()*(1-u)+R()*u)*(1-v)+(R()*(1-u)+R()*u)*v;};
+  const p=LL&&CC&&w&&new Function('jB','jA','jS','jK','jE','smoothstep','max','const jL='+LL+',jC='+CC+';return '+w[1]+';'),mean=b=>{let s=0;for(let i=0;i<60000;i++)s+=p(b,R(),vn()*.6+vn()*.4,vn(),.03,ss,Math.max);return s/60000;};
+  const d=p?[.2,.5,1].map(b=>Math.abs(mean(b)-W.cap.mean[0]-W.cap.mean[1]*b)):[9];ok(d.every(q=>q<.03),'a far whitecap has the mean light of a near one (at most '+Math.max(...d).toFixed(3)+' off)');
+  ok(/jW=smoothstep\(0\.04,0\.3,jP\)/.test(F)&&/max\(wA,wC\)\);/.test(F)&&W.cap.out[0]<W.cap.out[1],'the crest is gone from the picture before a pixel is a third of a wave, and all foam at '+W.cap.out[1]+' m a pixel');}
 ok(W.thr[1]<W.thr[0],'the rougher the water, the easier the waves break');
 done();

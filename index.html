@@ -10940,7 +10940,7 @@ function seaApply(){const m=R3&&R3.water&&R3.water.material;if(m)m.needsUpdate=t
    apart: the shader turns between them, so the crests run through their groups instead of the picture sliding along */
 const SEAW={N:512,n:34,wide:.28,spread:.55,max:3.6,L:[{lam:17,a:.12,w:.16},{lam:6.3,a:-.22,w:.27},{lam:2.35,a:.24,w:.3},{lam:.87,a:-.14,w:.27}],
   slope2:1.435,/* the mean square slope of the old waves together, so the glitter keeps its spread */
-  cap:{l:1,by:[.3,1,.12]},/* the layer whose crests break, and how much the three longest layers add to it: its own by the height of the group, the others by their crests */
+  cap:{l:1,by:[.3,1,.12],mean:[.19,.17],out:[6,18]},/* the layer whose crests break, and how much the three longest layers add to it: its own by the height of the group, the others by their crests. mean: the foam over a whole wave, at the lowest crest that breaks and how much more at the highest; out: the pixel in metres where the whitecaps begin to fade and are gone */
   lee:[[0,.95],[.05,.8],[.25,.6],[.5,.35]],/* in the lee of land: how much of each layer is left close under the shore, and how far out (1 is SEA_LEE.far, on a square root scale) it is whole again */
   thr:[4.2,2.1]};/* how high a wave must be to break, in the calmest and the roughest water (1 is about its usual size) */
 const seaOmega=k=>Math.sqrt(9.81*k);
@@ -10969,16 +10969,27 @@ const SEA_GLSL=(()=>{const W=SEAW,f=x=>x<0?'('+x.toFixed(5)+')':x.toFixed(5),L=W
      so the foam starts sharply at the crest and thins out behind it, always along the wind, without a memory between frames. It is torn
      into threads drawn out along the wind (Magnus 25 Dec), and every thread lasts its own time */
   const cu=(i,a)=>`(t${i}.z*c${i}-t${i}.x*s${i})*${f(a)}`,cl=W.cap.l;
+  /* far away a pixel is larger than what it draws, and foam no wider than a pixel blinks when crest or camera moves (Magnus 25 Dec): each part
+     gives way to its own mean as the pixel, wA metres along the wind and wC across, grows past it. First the threads and tongues, then the
+     crest, so that a far whitecap is a pale streak that lives as long as its group of waves; furthest out there is none */
   const caps=`float wCap=0.0;{float jH=length(t${cl}.xz)*${f(W.cap.by[cl])}+${W.cap.by.map((a,i)=>i===cl?'':cu(i,a)).filter(Boolean).join('+')};
-      float jT=mix(${W.thr[0].toFixed(3)},${W.thr[1].toFixed(3)},smoothstep(0.35,1.2,rough));
-      if(jH+0.65>jT){vec2 lw=vec2(dot(vWPos.xz,uWindDir),dot(vWPos.xz,vec2(-uWindDir.y,uWindDir.x)));lw.y+=(wNoise(lw*0.4)-0.5)*0.8;
-      jH+=(wNoise(lw*vec2(0.09,0.75)+23.0)-0.5)*1.3;/* a crest breaks in tongues, narrower than the foam behind them is long */
-      float jB=smoothstep(jT,jT+0.9,jH);if(jB>0.0){
-        float jF=smoothstep(0.2,0.9,wfp),jS=mix(wNoise(lw*vec2(0.3,2.1))*0.6+wNoise(lw*vec2(0.8,5.3)+11.0)*0.4,0.5,jF);
-        float jA=fract(0.25-atan(t${cl}.z*c${cl}-t${cl}.x*s${cl},t${cl}.x*c${cl}+t${cl}.z*s${cl})*0.159155+(wNoise(lw*vec2(0.5,1.3)+5.0)-0.5)*0.12);
-        float jL=smoothstep(0.0,0.03,jA)*(1.0-smoothstep(0.25,0.6+0.4*jS,jA));/* the thread's own time */
-        float jC=(1.0-smoothstep(0.05,0.16,jA))*smoothstep(0.0,0.03,jA);/* the breaking crest itself: nearly whole */
-        wCap=jB*max(jC*(0.6+0.5*wNoise(vWPos.xz*4.3)),jL*smoothstep(0.6-0.25*jB,0.82-0.2*jB,jS+0.2*(1.0-jA))*0.8);wCap=min(wCap,1.0);}}}`;
+      vec2 lw=vec2(dot(vWPos.xz,uWindDir),dot(vWPos.xz,vec2(-uWindDir.y,uWindDir.x)));
+      #if __VERSION__>=300||defined(GL_OES_standard_derivatives)
+      float wA=fwidth(lw.x),wC=fwidth(lw.y);
+      #else
+      float wA=wfp,wC=wfp;
+      #endif
+      float jT=mix(${W.thr[0].toFixed(3)},${W.thr[1].toFixed(3)},smoothstep(0.35,1.2,rough)),jO=1.0-smoothstep(${W.cap.out[0].toFixed(1)},${W.cap.out[1].toFixed(1)},max(wA,wC));
+      if(jO>0.0&&jH+0.65>jT){lw.y+=(wNoise(lw*0.4)-0.5)*0.8;
+      float jG=smoothstep(0.3,1.2,max(wA*0.09,wC*0.75));jH+=(wNoise(lw*vec2(0.09,0.75)+23.0)-0.5)*1.3*(1.0-jG);/* a crest breaks in tongues, narrower than the foam behind them is long */
+      float jB=smoothstep(jT-0.35*jG,jT+0.9+0.35*jG,jH);if(jB>0.0){
+        float jS=mix(wNoise(lw*vec2(0.3,2.1)),0.5,smoothstep(0.4,1.6,max(wA*0.3,wC*2.1)))*0.6+mix(wNoise(lw*vec2(0.8,5.3)+11.0),0.5,smoothstep(0.4,1.6,max(wA*0.8,wC*5.3)))*0.4;
+        float jA=fract(0.25-atan(t${cl}.z*c${cl}-t${cl}.x*s${cl},t${cl}.x*c${cl}+t${cl}.z*s${cl})*0.159155+(wNoise(lw*vec2(0.5,1.3)+5.0)-0.5)*0.12*(1.0-smoothstep(0.4,1.6,max(wA*0.5,wC*1.3))));
+        float jP=wA/${f(W.L[cl].lam)},jW=smoothstep(0.04,0.3,jP),jE=0.03+min(jP,0.1);/* the pixel in shares of a wave */
+        float jL=smoothstep(0.0,jE,jA)*(1.0-smoothstep(0.25,0.6+0.4*jS,jA));/* the thread's own time */
+        float jC=(1.0-smoothstep(0.05,0.13+jE,jA))*smoothstep(0.0,jE,jA);/* the breaking crest itself: nearly whole */
+        float jK=mix(wNoise(vWPos.xz*4.3),0.5,smoothstep(0.4,1.6,max(wA,wC)*4.3));
+        wCap=jB*mix(max(jC*(0.6+0.5*jK),jL*smoothstep(0.6-0.25*jB,0.82-0.2*jB,jS+0.2*(1.0-jA))*0.8),${W.cap.mean[0].toFixed(3)}+${W.cap.mean[1].toFixed(3)}*jB,jW);wCap=min(wCap,1.0)*jO;}}}`;
   /* no whitecaps in the shelter: near a shore or up a cove (the depth map's blue and green channels) */
   const draw=`if(wCap>0.0){float cS=1.0;vec2 cu=(vWPos.xz/2200.0*uGrid+0.5)/(uGrid+1.0);if(uHasDepth>0.5&&cu.x>0.0&&cu.y>0.0&&cu.x<1.0&&cu.y<1.0){vec3 cd=texture2D(uDepth,cu).rgb;cS=smoothstep(0.15,0.6,cd.b)*smoothstep(0.1,0.45,cd.g);}
         outgoingLight=mix(outgoingLight,uFoam,wCap*cS*0.8);}`;
