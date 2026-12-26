@@ -2317,7 +2317,7 @@ function selectKrok(k){setSel([]);G.selK=k.id;}
    click, a frame or a wing key takes camera 1, unless it is marked with a right click in the list (noCam, long press on a phone), Shift
    is held, or you are driving a unit by hand. A wing goes to its first unmarked unit; choosing only marked units leaves the camera */
 const SELCAM={on:true};
-const FADE={on:true,crown:.25,trunk:.6,pad:3,half:.5,U:{uFadeCam:{value:null},uFadeR:{value:0},uFadeH:{value:.5}}};/* thinned vegetation round the camera; see fadeMat */
+const FADE={on:true,crown:.25,trunk:.6,pad:3,max:80/* m: further off than any camera behind a unit, with the wheel all the way out (76 m); beyond it nothing is thinned */,half:.5,U:{uFadeCam:{value:null},uFadeR:{value:0},uFadeH:{value:.5}}};/* thinned vegetation round the camera; see fadeMat */
 function selCam(ev){if(!SELCAM.on||!hasDOM||G.ctrl||ev&&ev.shiftKey)return;
   const u=G.selK?unitById(G.selK):G.selIds.map(unitById).find(v=>v&&!v.dead&&!v.noCam&&!v.carried);
   if(u&&!u.dead&&!u.noCam&&G.cam!==u.id)setCam(u.id);}
@@ -11871,10 +11871,10 @@ function cam2Pip(R,k,chase){const sz=R.getSize(new THREE.Vector2()),W=sz.x,H=sz.
 function renderAgain(r,cam){const s=R3.scene,a=s.autoUpdate;s.autoUpdate=false;try{r.render(s,cam);}finally{s.autoUpdate=a;}}
 /* the main view itself, without the unit's own model while it looks down from under it */
 function renderMain(){const m=downSwapped()?downMesh(downUnit()):null;if(m)m.visible=false;fadeSet();drawMain(R3.scene,R3.cam);FADE.U.uFadeR.value=0;if(m)m.visible=true;}
-/* the radius of the thinning (FADE): the camera's distance to the unit it follows plus FADE.pad, 0 (off) in the photo mode, the film,
+/* the radius of the thinning (FADE): the camera's distance to the unit it follows plus FADE.pad, 0 (off) in the photo mode, the film, the title, the opening, the benchmark,
    the downward GETING view and when the flag is off; the other views are always drawn with 0 */
-function fadeSet(){const U=FADE.U;U.uFadeR.value=0;U.uFadeH.value=FADE.half;if(!FADE.on||PHOTO||FILM.on||!U.uFadeCam.value)return;const u=unitById(G.cam);if(!u||u.dead||u.kind==='scout'&&G.camDown)return;
-  const c=R3.cam.position,y=(u.alt!=null?u.alt:Math.max(0,groundY(u.x,u.y)))+1.5;/* u.alt is the height over the sea already (issue 270: the ground was counted twice) */U.uFadeCam.value.copy(c);U.uFadeR.value=Math.hypot(c.x-u.x,c.y-y,c.z-u.y)+FADE.pad;}
+function fadeSet(){const U=FADE.U;U.uFadeR.value=0;U.uFadeH.value=FADE.half;if(!FADE.on||PHOTO||FILM.on||TITLE.on||OP.on||BENCH.v||!U.uFadeCam.value)return;/* the title, the opening and the benchmark have cameras of their own, far from the unit: the radius was 1 231 m and the whole island was thinned (Magnus 26 Dec) */const u=unitById(G.cam);if(!u||u.dead||u.kind==='scout'&&G.camDown)return;
+  const c=R3.cam.position,y=(u.alt!=null?u.alt:Math.max(0,groundY(u.x,u.y)))+1.5;/* u.alt is the height over the sea already (issue 270: the ground was counted twice) */const r=Math.hypot(c.x-u.x,c.y-y,c.z-u.y)+FADE.pad;U.uFadeCam.value.copy(c);U.uFadeR.value=r<=FADE.max?r:0;}
 /* efterbehandling (issue 87, Magnus 28 okt, i main samma dag): ?efter=knee eller aces, bloom, grade. Scenen ritas till en
    buffert med flyttal (med kantutjämning där WebGL2 finns), så att ljus över vitt finns kvar, och ett sista steg lägger på bloom,
    tonkurva och färgton på hela bilden, också på våra egna shaders (vatten, himmel, mark). knee låter allt under 0,75 vara som förut och
