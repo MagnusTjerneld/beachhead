@@ -4,6 +4,7 @@
 //   node proto/grafik.js                              builds proto/grafik.html (under a second)
 //   node proto/grafik.js out.jpg [scenes] [looks]     and a contact sheet, today beside each look (scenes: beach,evening,forest,high,birka,shore,dawn,
 //                                                     night,winter; looks: today,light,rec,full, or effects joined with +, such as shad+ao); about 5 s a picture
+//   GB_W=1280 (width) GB_WIND=.9 GB_COV=40 (cloud cover, %) GB_FINE=1 (clouds as sharp as in the live page) GB_V='{"ex":1}' (values) before the command
 const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
 let g=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace(/\r/g,'');
 const src=fs.readFileSync(path.join(__dirname,'grafik.src.js'),'utf8').replace(/\r/g,'');
@@ -22,6 +23,6 @@ const W=+process.env.GB_W||800,H=Math.round(W*.5625);
   await p.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file:'))return r.continue();if(u.includes('three.min.js'))return r.fulfill({path:three,contentType:'text/javascript'});r.abort();});
   await p.addInitScript(()=>{const f=window.requestAnimationFrame;window.requestAnimationFrame=g=>window.__boot&&window.__boot.warm?0:f(g);});/* no frames of its own: the software renderer would never be idle */
   await p.goto(require('url').pathToFileURL(page).href+'?nointro&seed='+(process.env.GB_SEED||1234),{waitUntil:'commit'});await p.waitForFunction(()=>window.__GBstill&&window.__boot&&__boot.warm&&!document.getElementById('boot').offsetParent,null,{timeout:180000,polling:300});
-  const im=[];for(const s of scenes)for(const l of looks){const o={scene:s,...(await p.evaluate(l=>({today:1,light:1,rec:1,full:1})[l],l)?{preset:l}:{on:l.split('+').map(x=>x.split(':')[0])})};if(process.env.GB_V)o.v=JSON.parse(process.env.GB_V);if(process.env.GB_COV)o.cov=+process.env.GB_COV;const t=Date.now();im.push([await p.evaluate(o=>__GBstill(o),o),s+' '+l]);console.log(s,l,Date.now()-t,'ms');}
+  const im=[];for(const s of scenes)for(const l of looks){const o={scene:s,...(await p.evaluate(l=>({today:1,light:1,rec:1,full:1})[l],l)?{preset:l}:{on:l.split('+').map(x=>x.split(':')[0])})};if(process.env.GB_V)o.v=JSON.parse(process.env.GB_V);if(process.env.GB_COV)o.cov=+process.env.GB_COV;if(process.env.GB_WIND)o.wind=+process.env.GB_WIND;if(process.env.GB_FINE)o.fine=1;const t=Date.now();im.push([await p.evaluate(o=>__GBstill(o),o),s+' '+l]);console.log(s,l,Date.now()-t,'ms');}
   const jpg=await p.evaluate(async([im,W,H,C])=>{const c=document.createElement('canvas');c.width=W*C;c.height=H*Math.ceil(im.length/C);const g=c.getContext('2d');let k=0;for(const[u,t]of im){const i=new Image();i.src=u;await i.decode();const x=k%C*W,y=Math.floor(k/C)*H;g.drawImage(i,x,y,W,H);g.font='15px sans-serif';g.fillStyle='rgba(0,0,0,.55)';g.fillRect(x,y,g.measureText(t).width+14,23);g.fillStyle='#fff';g.fillText(t,x+7,y+16);k++;}return c.toDataURL('image/jpeg',.88);},[im,W,H,looks.length]);
   fs.writeFileSync(out,Buffer.from(jpg.split(',')[1],'base64'));console.log(out,bad?bad+' errors':'no errors');await b.close();process.exit(bad?1:0);})();

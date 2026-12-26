@@ -62,7 +62,9 @@ const GBG={
   float clD(vec2 p,float h){float b=clB(p);if(b<=0.)return 0.;float e=texture2D(tCl,(p*6.3+uCl.yz*7.)/(9000.*uClS)+vec2(h*.11,h*.043)).g;return smoothstep(0.,.16,b-.62*h*h-.2*e*(.25+h));}
   float clSh(vec3 w){if(sD.y<.03)return 1.;return 1.-smoothstep(.0,.16,clB(w.xz+sD.xz*(uCl.w-w.y)/max(sD.y,.12)));}`,
  /* the clouds are kept as a picture of the whole sky (flat colours as square roots, alpha how much they hide), two of them fading over */
- cmap:`uniform sampler2D tM0,tM1;uniform float uMf;vec4 clMap(vec3 d){if(d.y<.004)return vec4(0.);vec2 u=d.xz/(1.+d.y)/1.02*.5+.5;vec4 c=mix(texture2D(tM0,u),texture2D(tM1,u),uMf);return vec4(c.rgb*c.rgb*4.,c.a);}`,
+ cmap:`uniform sampler2D tM0,tM1;uniform float uMf,uMn;vec4 clMap(vec3 d){if(d.y<.004)return vec4(0.);vec2 u=d.xz/(1.+d.y)/1.02*.5+.5;vec4 c=mix(texture2D(tM0,u),texture2D(tM1,u),uMf);return vec4(c.rgb*c.rgb*4.,c.a);}
+  /* the same, smeared over w radians, from the picture's smaller copies */
+  vec4 clSoft(vec3 d,float w){if(d.y<.004)return vec4(0.);vec2 u=d.xz/(1.+d.y)/1.02*.5+.5;float l=log2(max(1.,w*uMn*.49/(1.+d.y)));vec4 c=mix(texture2DLodEXT(tM0,u,l),texture2DLodEXT(tM1,u,l),uMf);return vec4(c.rgb*c.rgb*4.,c.a);}`,
  sun:`uniform highp sampler2D tS;uniform mat4 mS;uniform float shR;uniform vec3 lD;
   float sunTap(vec3 q,float b){return step(q.z-b,texture2D(tS,q.xy).r);}
   float sunAt(vec3 w){vec3 q=(mS*vec4(w,1.)).xyz;if(q.x<0.||q.y<0.||q.x>1.||q.y>1.||q.z>1.)return 1.;return sunTap(q,.00025);}`};
@@ -95,6 +97,7 @@ const GBS={
   /* with antialiasing the depth is read a part of a pixel off its middle and the look lands between two, so a height is only good to a pixel and a half; the game's own map of the seabed says where the sea is */
   float hTol(float z){return .1+z*3.4*length(cU)*px.y;}
   bool seaAt(vec3 w,float z){if(abs(w.y)>.15+hTol(z))return false;vec2 u=(w.xz/2200.*gN+.5)/(gN+1.);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return true;return texture2D(tG,u).r*16.-8.<.03;}
+  vec3 skyS(vec3 d,float w){vec3 c=skyL(d);if(kCm>0.){vec4 m=clSoft(d,w);c=c*(1.-m.a)+m.rgb;}return c;}
   vec3 skyC(vec3 d){vec3 c=skyL(d);if(kCm>0.){vec4 m=clMap(d);c=c*(1.-m.a)+m.rgb;}return c;}
   void main(){float d=texture2D(tD,vUv).r;vec3 c=texture2D(tC,vUv).rgb;if(!(dot(c,c)<1e8))c=vec3(0.);vec3 r=ray(vUv);float z=vz(d);vec3 p=r*z,w=cP+p,o;
    if(d>=1.){o=lin(c);
@@ -110,7 +113,7 @@ const GBS={
     /* a wire or a mast thinner than a pixel is mostly the sky behind it: left as it is */
     {float zx=min(zAt(vUv+vec2(px.x,0.)),zAt(vUv-vec2(px.x,0.))),zy=min(zAt(vUv+vec2(0.,px.y)),zAt(vUv-vec2(0.,px.y)));if(max(zx,zy)>z*1.25+4.){rt=mix(rt,vec3(1.),.8);if(zx>z*1.25+4.)c=mix(c,(texture2D(tC,vUv+vec2(px.x,0.)).rgb+texture2D(tC,vUv-vec2(px.x,0.)).rgb)*.5,.55*smoothstep(200.,500.,z));}}c*=rt;o=lin(c);
     if(sea&&kR>0.){float fd=1./(1.+dist/90.);vec2 q=w.xz-wD*uT*1.3;vec4 a=texture2D(tW,q/210.)-.502,b=texture2D(tW,vec2(q.y,-q.x)/61.+uT*.004)-.502;vec2 g=(a.xy*cos(uT*.9)+a.zw*sin(uT*.9)+b.xy*cos(uT*1.7)+b.zw*sin(uT*1.7))*(.012+.045*wind)*kRW*(.25+.75*fd);
-     vec3 N=normalize(vec3(-g.x,1.,-g.y)),R=reflect(V,N);float j=ign(gl_FragCoord.xy);R.y=abs(R.y)+.008;R=normalize(R);float F=seaF(dot(-V,N))*(1.-.35*wind*(1.-fd));float sp=(.03+.1*wind)*kRW;vec3 m=vec3(0.);/* the small waves smear the mirror image upwards: four looks, no noise */for(int i=0;i<4;i++)m+=skyC(normalize(R+vec3(0.,sp*(float(i)+.3)/3.3,0.)))*.25;float hit=0.;vec2 hu;float t=1.2,pt=0.,ht=0.;
+     vec3 N=normalize(vec3(-g.x,1.,-g.y)),R=reflect(V,N);float j=ign(gl_FragCoord.xy);R.y=abs(R.y)+.008;R=normalize(R);float F=seaF(dot(-V,N))*(1.-.35*wind*(1.-fd));float sp=(.03+.1*wind)*kRW;vec3 m=vec3(0.);/* the small waves smear the mirror image upwards. Each look is as soft as the step to the next, or the clouds lie as four copies on each other */for(int i=0;i<5;i++)m+=skyS(normalize(R+vec3(0.,sp*float(i)*.25,0.)),sp*.5)*(i==0||i==4?.125:.25);float hit=0.;vec2 hu;float t=1.2,pt=0.,ht=0.;
      t*=1.+j*.12;
      for(int i=0;i<30;i++){vec4 k=vp*vec4(p+R*t,1.);if(k.w<=0.)break;vec2 u=k.xy/k.w*.5+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)break;float e=texture2D(tD,u).r,y=vz(e);if(e<1.&&k.w>y+.05&&k.w<y+2.+t*.3&&cP.y+(ray(u)*y).y>hTol(y)){hit=1.;break;}pt=t;t*=1.24;if(t>900.)break;}
      if(hit>.5){for(int i=0;i<5;i++){float h=(pt+t)*.5;vec4 k=vp*vec4(p+R*h,1.);vec2 u=k.xy/k.w*.5+.5;if(k.w>zAt(u)+.05)t=h;else pt=h;}vec4 k=vp*vec4(p+R*t,1.);hu=k.xy/k.w*.5+.5;
@@ -201,8 +204,8 @@ function gbSunMap(){const r=R3.renderer,now=performance.now();if(!GB.lD0)GB.lD0=
   s.background=bg;s.overrideMaterial=om;r.shadowMap.autoUpdate=au;s.onBeforeRender=ob;for(const[g,v]of keep)g.visible=v;for(const[o,c]of ic)o.instanceColor=c;
   GB.mS.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(C.projectionMatrix).multiply(C.matrixWorldInverse);}
 /* ---------- the clouds' picture of the sky: a sixteenth of it a frame, then a slow change over from the last one ---------- */
-function gbClouds(P,all){if(!gbOn('cloud'))return;const N=GB.still?896:2048,U=GB.skyM.uniforms;let C=GB.C;if(!C){C=GB.C={t:[0,1,2].map(()=>new THREE.WebGLRenderTarget(N,N,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter})),i:0,n:0};all=true;}
-  const one=()=>{const t=C.t[2],q=N/4;if(!C.i)C.u={cP:P.clone(),uCl:U.uCl.value.clone(),cSun:U.cSun.value.clone(),cAmb:U.cAmb.value.clone(),sD:sunDir.clone()};t.scissorTest=true;t.scissor.set(C.i%4*q,(C.i>>2)*q,q,q);gbPass(GB.M.clouds,{tSky:GB.tSky,uB0:GB.b0,uAH:GB.v.airH,tCl:GB.tCl,uClS:GB.v.clS,...C.u},t);
+function gbClouds(P,all){if(!gbOn('cloud'))return;const N=GB.still&&!GB.fine?896:2048,U=GB.skyM.uniforms;let C=GB.C;if(!C){C=GB.C={t:[0,1,2].map(()=>new THREE.WebGLRenderTarget(N,N,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false})),i:0,n:0};all=true;}
+  const one=()=>{const t=C.t[2],q=N/4;t.texture.generateMipmaps=C.i===15;/* the smaller copies once, when the picture is whole */if(!C.i)C.u={cP:P.clone(),uCl:U.uCl.value.clone(),cSun:U.cSun.value.clone(),cAmb:U.cAmb.value.clone(),sD:sunDir.clone()};t.scissorTest=true;t.scissor.set(C.i%4*q,(C.i>>2)*q,q,q);gbPass(GB.M.clouds,{tSky:GB.tSky,uB0:GB.b0,uAH:GB.v.airH,tCl:GB.tCl,uClS:GB.v.clS,...C.u},t);
     if(++C.i===16){C.i=0;C.t=[C.t[1],C.t[2],C.t[0]];C.n++;return true;}return false;};
   gbT('clouds');if(all){C.i=0;while(!one());}else one();U.tM0.value=C.t[all?1:0].texture;U.tM1.value=C.t[1].texture;U.uMf.value=all?1:C.i/16;}
 /* ---------- the new look on, and today's back ---------- */
@@ -233,7 +236,7 @@ function gbDraw(scene,cam,to){const r=R3.renderer;r.getDrawingBufferSize(_ppv);c
   if(gbOn('ao')){gbT('ao');gbPass(M.ao,{...C,R:V.aoR,K:V.aoK},R.ao);gbPass(M.blur,{...C,t:R.ao.texture,dir:new THREE.Vector2(half.x,0)},R.ao2);gbPass(M.blur,{...C,t:R.ao2.texture,dir:new THREE.Vector2(0,half.y)},R.ao);}
   const mi=gbOn('mist')||gbOn('shaft');if(mi){gbT('air');gbPass(M.air,{...C,sL:sun,aL:GB.skyAv,mK:gbOn('mist')?V.mistK:0,mH:V.mistH,sK:gbOn('shaft')?V.shaftK:0,clK:cs},R.air);gbPass(M.blur,{...C,t:R.air.texture,dir:new THREE.Vector2(half.x,0)},R.air2);gbPass(M.blur,{...C,t:R.air2.texture,dir:new THREE.Vector2(0,half.y)},R.air);}
   const H=R3.hemi,hc=c=>new THREE.Vector3(c.r,c.g,c.b);
-  gbT('light');gbPass(M.light,{...C,tC:R.sc.texture,tAO:R.ao.texture,tA:R.air.texture,tW:seaTex(),tG:wu.uDepth.value,gN:wu.uGrid.value,kCm:gbOn('cloud')?1:0,tM0:SU.tM0.value,tM1:SU.tM1.value,uMf:SU.uMf.value,hS:hc(H.color).multiplyScalar(H.intensity),hG:hc(H.groundColor).multiplyScalar(H.intensity),sC:hc(R3.sun.color).multiplyScalar(R3.sun.intensity),
+  gbT('light');gbPass(M.light,{...C,tC:R.sc.texture,tAO:R.ao.texture,tA:R.air.texture,tW:seaTex(),tG:wu.uDepth.value,gN:wu.uGrid.value,kCm:gbOn('cloud')?1:0,tM0:SU.tM0.value,tM1:SU.tM1.value,uMf:SU.uMf.value,uMn:GB.C?GB.C.t[0].width:1,hS:hc(H.color).multiplyScalar(H.intensity),hG:hc(H.groundColor).multiplyScalar(H.intensity),sC:hc(R3.sun.color).multiplyScalar(R3.sun.intensity),
     kAO:gbOn('ao')?1:0,kSh:gbOn('shad')&&R3.sun.castShadow?V.shadK:0,kCl:cs,kR:gbOn('refl')?V.reflK:0,kRW:V.reflW,kAir:gbOn('air')?1:0,kMi:mi?1:0,ice:clamp((wu.uIce.value||0)*1.2,0,1),mN:R3.sun.shadow.matrix,hasN:R3.sun.castShadow?1:0,vp:new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,vr)},R.lit);
   if(gbOn('bloom')){gbT('bloom');const B=GB.B,p=t=>new THREE.Vector2(1/t.width,1/t.height);gbPass(B.pre,{t:R.lit.texture,px:p(R.lit),th:1.25},R.dn[0]);for(let i=1;i<6;i++)gbPass(B.dn,{t:R.dn[i-1].texture,px:p(R.dn[i-1])},R.dn[i]);let s=R.dn[5];for(let i=4;i>=0;i--){gbPass(B.upm,{t:s.texture,cur:R.dn[i].texture,px:p(s)},R.up[i]);s=R.up[i];}}
   const L=gbOn('lens');gbT('final');gbPass(M.fin,{t:R.lit.texture,bl:R.up[0].texture,px:C.px,blK:gbOn('bloom')?V.blK:0,ex:V.ex*(1+.5*(R3.night||0)),sat:V.sat,green:V.green,con:V.con,curve:V.curve|0,on:gbOn('grade')?1:0,grain:L?V.grain:0,vig:L?V.vig:0,shp:L?V.shp:0,uT:time},to||null);
@@ -319,6 +322,6 @@ function gbReadout(now){if(!GB.p||GB.p.hidden||now-(GB.rT||0)<400)return;const d
   const b=(gbOn('air')?GB.b0:0)+(gbOn('mist')?GB.v.mistK*.045*.45*Math.exp(-5/GB.v.mistH):0),k=Math.round(Math.exp(-b*280)*100);GB.con.textContent=GB.on.size?'A target at 280 m, the longest reach on the ground, keeps '+k+' % of its contrast.'+(k<60?' That is low: the enemy sees you as if the air were clear.':''):'';GB.con.style.color=k<60&&GB.on.size?'#ff9a7a':'';
   if(GB.v0&&GB.rB.tod)GB.rB.tod();}
 /* a picture for the builder's contact sheet */
-globalThis.__GBstill=o=>{GB.still=true;GB.boot=null;if(!GB.stage)gbPanel();if(paneCam.parentElement!==GB.stage){GB.stage.appendChild(paneCam);fitPanes();}GB.p.hidden=true;GB.open.hidden=true;if(!GB.ready){gbInit();gbUnits();}
+globalThis.__GBstill=o=>{GB.still=true;GB.fine=!!o.fine;/* the clouds' picture as large as in the live page */GB.boot=null;if(!GB.stage)gbPanel();if(paneCam.parentElement!==GB.stage){GB.stage.appendChild(paneCam);fitPanes();}GB.p.hidden=true;GB.open.hidden=true;if(!GB.ready){gbInit();gbUnits();}
   GB.on=new Set(o.on||GBP[o.preset||'rec'].on);GB.v={...GBD,...(GBP[o.preset]||{}).v,...o.v};GB.wipe=!!o.split;GB.split=o.split||0;gbScene(o.scene);if(o.tod!=null)G.tod=o.tod;if(o.cov!=null)CLOUD.force=o.cov/100;if(o.wind)SEA.wind=o.wind;
   const go=()=>{sync3D(.016);gbCam();updateSky();cloudTick();gbCam();treeCull(R3.cam,true);if(GB.cut!==1)drawMain(R3.scene,R3.cam);};GB.cut=1;go();GB.cut=true;GB.shT=-1e9;/* the first settles the season, the second is the picture */go();return R3.renderer.domElement.toDataURL('image/jpeg',.9);};globalThis.__GB=GB;
