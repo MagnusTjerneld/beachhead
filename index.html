@@ -7943,7 +7943,11 @@ function lampLight(){const C=THREE.ShaderChunk,SL=THREE.ShaderLib.lambert;if(C._
   const nl=L.slice(0,i)+'#if NUM_POINT_LIGHT_SHADOWS > 0\n'+pt+'#else\n'+lamp(pt)+'#endif\n'+lamp(sp)+L.slice(j);
   /* all three or none: a part left out would lose the lamps altogether */
   if(i<0||j<0||nl.indexOf('vLampFront +=')<0||nf.indexOf('vec3 lamp')<0||nv.indexOf('vLampFront')<0){console.warn('lampLight: three.js shader chunks differ, lamps stay shadowed');return;}
-  SL.vertexShader=nv;SL.fragmentShader=nf;C.lights_lambert_vertex=nl;}
+  /* the light sums are read inside the triangle (centroid, WebGL2). With antialiasing they were read at the pixel's middle also where the triangle only
+     touches its edge, and on a bar thinner than a pixel that is far outside it: below zero or many times too bright. The screen's 8 bits hid it, but in the
+     float buffer of Ljus och luft the far radio mast glittered in black and white (issue 338, Magnus 26 Dec) */
+  const cen=s=>'#if __VERSION__ >= 300\n#define CENTROID centroid\n#else\n#define CENTROID\n#endif\n'+s.replace(/varying vec3 (vLight|vIndirect|vLamp)(Front|Back);/g,'CENTROID varying vec3 $1$2;');
+  SL.vertexShader=cen(nv);SL.fragmentShader=cen(nf);C.lights_lambert_vertex=nl;}
 function sh(g){g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});return g;}
 /* detailed models stay cheap (decided 14 okt): every fixed part of a model is merged into one geometry per material when the model is
    built, so a vehicle costs a handful of draw calls however many parts it has. Parts that move (turrets, guns, rotors, the rocket,
@@ -11820,7 +11824,7 @@ const LKS={
     is met as often as it is wide, each pixel starts at its own place between two steps, and rblur evens the pixels out. Alpha is how much of
     the mirror image is something else than sky, below zero where there is no sea */
  refl:LKG.cam+LKG.sky+LKG.sea+`uniform sampler2D tC;uniform mat4 vp;uniform float kAir;vec2 mid(vec2 u){return(floor(u/px)+.5)*px;}
-  void main(){gl_FragColor=vec4(0.,0.,0.,-1.);vec2 v0=mid(vUv);float d=texture2D(tD,v0).r;if(d>=1.)return;vec3 r=ray(v0);float z=vz(d);vec3 w=cP+r*z;if(!seaAt(w,z))return;
+  void main(){gl_FragColor=vec4(0.,0.,0.,-1.);vec2 v0=mid(vUv+px*.25);float d=texture2D(tD,v0).r;if(d>=1.)return;vec3 r=ray(v0);float z=vz(d);vec3 w=cP+r*z;if(!seaAt(w,z))return;
    z=-cP.y/min(r.y,-1e-5);vec3 p=r*z;w=cP+p;float dist=length(p);vec3 N=waveN(w.xz,1./(1.+dist/90.)),R=reflect(p/dist,N);R.y=abs(R.y)+.008;R=normalize(R);gl_FragColor=vec4(0.);
    vec4 a=vp*vec4(p,1.),e=vp*vec4(R,0.);float T=900.;if(e.w<0.)T=min(T,(a.w-1.)/-e.w);if(T<=0.)return;vec4 b=a+e*T;vec2 s0=a.xy/a.w,s1=b.xy/b.w,ds=s1-s0;float i0=1./a.w,i1=1./b.w,F=1.;
    if(abs(ds.x)>1e-5)F=min(F,((ds.x>0.?1.:-1.)-s0.x)/ds.x);if(abs(ds.y)>1e-5)F=min(F,((ds.y>0.?1.:-1.)-s0.y)/ds.y);if(F<=0.)return;
@@ -11830,16 +11834,31 @@ const LKS={
    if(hit<.5)return;float ka=pk,kb=k;for(int i=0;i<4;i++){float h=(ka+kb)*.5;vec2 u=mid((s0+ds*h)*.5+.5);if(1./mix(i0,i1,h)>zAt(u)+.05)kb=h;else ka=h;}
    vec2 hu=mid((s0+ds*kb)*.5+.5);float zh=zAt(hu),zr=1./mix(i0,i1,kb);if(cP.y+ray(hu).y*zh<hTol(zh)||abs(zr-zh)>3.+zh*.05)return;
    vec2 m=min(hu,1.-hu);float ed=smoothstep(0.,.06,min(m.x,m.y));vec3 hc=min(lin(texture2D(tC,hu).rgb),vec3(5.));if(!(dot(hc,hc)<1e4))return;if(kAir>0.)hc=mix(skyL(R),hc,airT(w.y,R.y,length(ray(hu)*zh-p)));
-   gl_FragColor=vec4(hc*ed,ed);}`,
+   gl_FragColor=vec4(hc*ed,1.+floor(clamp(log2(1.+length(ray(hu)*zh-p))*6.,0.,61.))+ed*.95);}`,
+ /* the mirror image settles over the last pictures: a ray that hits in one picture and misses in the next made the reflections of boats flicker (Magnus
+    26 Dec). A mirrored thing is seen where its image under the water would be, so that is where the last picture is asked, held to what this one
+    shows around the pixel, so that a boat drags no ghost behind it. kH is how much of the last picture is kept, 0 after a cut */
+ rhist:LKG.cam+`uniform sampler2D t,tH;uniform mat4 vH;uniform vec3 cH;uniform float kH;
+  vec4 un(vec4 q){return q.a<1.?vec4(q.rgb,min(q.a,0.)):vec4(q.rgb,fract(q.a)/.95);}
+  void main(){vec4 q=texture2D(t,vUv),c=un(q);if(q.a<0.){gl_FragColor=q;return;}vec4 lo=c,hi=c;float D=q.a>=1.?floor(q.a)-1.:99.;
+   for(int i=0;i<9;i++){vec4 s=texture2D(t,vUv+(vec2(mod(float(i),3.),floor(float(i)/3.))-1.)*px*2.);if(s.a<0.)continue;vec4 u=un(s);lo=min(lo,u);hi=max(hi,u);if(q.a<1.&&s.a>=1.)D=min(D,floor(s.a)-1.);}
+   vec3 r=ray(vUv),p=r*(-cP.y/min(r.y,-1e-5));vec4 h=vH*vec4(p+normalize(p)*(D>98.?600.:exp2((D+.5)/6.)-1.)+cP-cH,1.);vec2 u=h.xy/max(h.w,1e-3)*.5+.5;float k=kH;
+   if(h.w<=0.||u.x<0.||u.y<0.||u.x>1.||u.y>1.)k=0.;vec4 o=texture2D(tH,u);if(o.a<0.)k=0.;gl_FragColor=mix(c,clamp(o,lo,hi),k);}`,
  rblur:`varying vec2 vUv;uniform sampler2D t;uniform vec2 dir;void main(){vec4 c=texture2D(t,vUv);if(c.a<0.){gl_FragColor=c;return;}vec4 s=vec4(0.);float W=0.;for(int i=-4;i<=4;i++){vec4 q=texture2D(t,vUv+dir*float(i));if(q.a<0.)continue;float w=exp(-float(i*i)*.2);s+=q*w;W+=w;}gl_FragColor=s/max(W,1e-4);}`,
  light:LKG.cam+LKG.sky+LKG.cloud+LKG.sun+LKG.cmap+LKG.sea+`uniform sampler2D tC,tAO,tA,tR;uniform float kCm;uniform vec3 hS,hG,sC;uniform float kAO,kSh,kCl,kR,kAir,kMi,ice;uniform mat4 mN;uniform float hasN;
   vec4 up(sampler2D t,float z){vec2 h=px*1.0;vec4 s=vec4(0.);float W=0.;for(int i=0;i<4;i++){vec2 u=vUv+(vec2(mod(float(i),2.),floor(float(i)*.5))*2.-1.)*h;float w=1./(.05+abs(zAt(u)-z)/(z*.01+.05));s+=texture2D(t,u)*w;W+=w;}return s/W;}
   vec3 skyS(vec3 d,float w){vec3 c=skyL(d);if(kCm>0.){vec4 m=clSoft(d,w);c=c*(1.-m.a)+m.rgb;}return c;}
   vec3 skyC(vec3 d){vec3 c=skyL(d);if(kCm>0.){vec4 m=clMap(d);c=c*(1.-m.a)+m.rgb;}return c;}
   void main(){float d=texture2D(tD,vUv).r;vec3 c=texture2D(tC,vUv).rgb;if(!(dot(c,c)<1e8))c=vec3(0.);vec3 r=ray(vUv);float z=vz(d);vec3 p=r*z,w=cP+p,o;
-   if(d>=1.){o=lin(c);
-    /* a far mast covers part of this pixel although its depth says sky: the haze must take that part too, and changes nothing where it is only sky */
-    if(kAir>0.){float e=min(min(texture2D(tD,vUv+vec2(px.x,0.)).r,texture2D(tD,vUv-vec2(px.x,0.)).r),min(texture2D(tD,vUv+vec2(0.,px.y)).r,texture2D(tD,vUv-vec2(0.,px.y)).r));if(e<1.){vec3 q=r*vz(e);float l=length(q);vec3 V=q/l,a=airT(cP.y,V.y,l);o=o*a+skyC(vec3(V.x,max(V.y,.012),V.z))*(1.-a);}}}
+   /* a far mast is bars thinner than a pixel, and whether the one depth of a pixel is the bar's or the sky's changes with every small movement. So a
+      pixel among them is treated the same either way, by how much sky is around it (th): no shadow or occlusion of its own, the haze in front of
+      the nearest of them with the sky behind, and a colour evened out over as many pixels as the bars are too thin (issue 338, the mast glittered) */
+   float th=0.,zn=1e9;if(d>=1.||z>120.){float sk=d>=1.?1.:0.,dn=d;for(int i=0;i<12;i++){float a=float(i)*2.39996,q=texture2D(tD,vUv+vec2(cos(a),sin(a))*(1.2+float(i)*.32)*px).r;if(q>=1.)sk+=1.;dn=min(dn,q);}
+    zn=vz(dn);if(dn<1.&&zn>120.)th=smoothstep(.3,.6,sk/13.);
+    if(th>0.){float bar=zn*2.*length(cU)*px.y,k=th*smoothstep(.12,.4,bar);if(k>0.){vec3 s=vec3(0.);float W=0.;for(int i=0;i<9;i++){vec2 e=vec2(mod(float(i),3.),floor(float(i)/3.))-1.;float q=exp(-dot(e,e)*.5);vec3 a=texture2D(tC,vUv+e*1.4*px).rgb;if(!(dot(a,a)<1e8))continue;s+=a*q;W+=q;}if(W>0.)c=mix(c,s/W,k);}}}
+   /* a bit of wire that no depth around tells of is a dark speck alone in the sky: it takes the sky's colour. Stars and lamps are brighter than the sky and stay */
+   if(d>=1.&&th<=0.){vec3 e=max(texture2D(tC,vUv+vec2(px.x,0.)).rgb,texture2D(tC,vUv-vec2(px.x,0.)).rgb),f=max(texture2D(tC,vUv+vec2(0.,px.y)).rgb,texture2D(tC,vUv-vec2(0.,px.y)).rgb);e=min(e,f);if(dot(e,e)<1e8)c=max(c,e);}
+   if(d>=1.){o=lin(c);if(kAir>0.&&th>0.){float l=length(r)*zn;vec3 V=normalize(r),a=airT(cP.y,V.y,l);o=mix(o,o*a+skyC(vec3(V.x,max(V.y,.012),V.z))*(1.-a),th);}}
    else{bool sea=seaAt(w,z);if(sea){z=-cP.y/min(r.y,-1e-5);p=r*z;w=cP+p;}vec3 n=sea?vec3(0.,1.,0.):nrm(vUv,p);float dist=length(p);vec3 V=p/dist;
     /* the light on this point as the game drew it, and as it should be: H from the sky, S from the sun */
     vec3 H=mix(hG,hS,.5*n.y+.5),S=sC*max(dot(n,lD),0.);float s=1.;
@@ -11847,13 +11866,12 @@ const LKS={
     float nw=0.;if(hasN>.5){vec3 q=(mN*vec4(w,1.)).xyz;float e=min(min(q.x,1.-q.x),min(q.y,1.-q.y));nw=q.z<1.?smoothstep(0.,.15,e):0.;}
     float was=mix(1.,s,nw),is=mix(1.,s,max(kSh,nw))*(kCl>0.?mix(1.,clSh(w),kCl):1.),ao=kAO>0.&&!sea?up(tAO,z).r:1.;
     vec3 rt=(H*ao+S*is)/max(H+S*was,vec3(1e-3));if(sea)rt=mix(vec3(1.),rt,.55);
-    /* a wire or a mast thinner than a pixel is mostly the sky behind it: left as it is */
-    {float zx=min(zAt(vUv+vec2(px.x,0.)),zAt(vUv-vec2(px.x,0.))),zy=min(zAt(vUv+vec2(0.,px.y)),zAt(vUv-vec2(0.,px.y)));if(max(zx,zy)>z*1.25+4.){rt=mix(rt,vec3(1.),.8);if(zx>z*1.25+4.)c=mix(c,(texture2D(tC,vUv+vec2(px.x,0.)).rgb+texture2D(tC,vUv-vec2(px.x,0.)).rgb)*.5,.55*smoothstep(200.,500.,z));}}c*=rt;o=lin(c);
+    rt=mix(rt,vec3(1.),th);c*=rt;o=lin(c);
     if(sea&&kR>0.){float fd=1./(1.+dist/90.);vec3 N=waveN(w.xz,fd),R=reflect(V,N);R.y=abs(R.y)+.008;R=normalize(R);float F=seaF(dot(-V,N))*(1.-.35*wind*(1.-fd)),sp=(.03+.1*wind)*kRW;vec3 m=vec3(0.);
      /* the small waves smear the mirror image upwards. Each look is as soft as the step to the next, or the clouds lie as four copies on each other */for(int i=0;i<5;i++)m+=skyS(normalize(R+vec3(0.,sp*float(i)*.25,0.)),sp*.5)*(i==0||i==4?.125:.25);
      vec4 rf=vec4(0.);float W=0.;for(int i=0;i<4;i++){vec4 q=texture2D(tR,vUv+(vec2(mod(float(i),2.),floor(float(i)*.5))*2.-1.)*px);if(q.a>=0.){rf+=q;W+=1.;}}if(W>0.){rf/=W;m=m*(1.-min(rf.a,1.))+rf.rgb;}
      o=mix(o,m,clamp(F*kR*(1.-ice),0.,1.));}
-    if(kAir>0.){vec3 a=airT(cP.y,V.y,dist);o=o*a+skyL(normalize(vec3(V.x,max(V.y,.012),V.z)))*(1.-a);}}
+    if(kAir>0.){vec3 a=airT(cP.y,V.y,dist);vec3 b=normalize(vec3(V.x,max(V.y,.012),V.z));o=o*a+(th>0.?mix(skyL(b),skyC(b),th):skyL(b))*(1.-a);}}
    if(kMi>0.){vec4 a=up(tA,z);o=o*a.a+max(a.rgb,vec3(-o*.5));}
    /* one lamp must not outshine the whole glow */gl_FragColor=vec4(clamp(o,0.,5.),1.);}`,
  fin:`varying vec2 vUv;uniform sampler2D t,bl;uniform vec2 px;uniform float blK,ex,sat,green,con,grain,vig,shp,uT,on;uniform int curve;
@@ -11917,7 +11935,7 @@ function lkInit(){const r=R3.renderer,vs='varying vec2 vUv;void main(){vUv=uv;gl
 function lkSize(w,h){const F=(d,W=w,H=h)=>({type:THREE.HalfFloatType,format:THREE.RGBAFormat,depthBuffer:d,stencilBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
   if(LK.R)for(const t of Object.values(LK.R).flat())if(t){if(t.depthTexture)t.depthTexture.dispose();t.dispose();}
   const R=LK.R={},ms=R3.renderer.capabilities.isWebGL2;R.sc=new THREE.WebGLMultisampleRenderTarget(w,h,F(true));R.sc.samples=LK.still?2:4;R.sc.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);
-  const a=Math.max(1,w>>1),b=Math.max(1,h>>1),T=(x,y)=>new THREE.WebGLRenderTarget(x,y,F(false));R.ao=T(a,b);R.ao2=T(a,b);R.air=T(a,b);R.air2=T(a,b);R.rf=T(a,b);R.rf2=T(a,b);R.lit=T(w,h);R.dn=[];R.up=[];let x=w,y=h;for(let i=0;i<6;i++){x=Math.max(1,x>>1);y=Math.max(1,y>>1);R.dn.push(T(x,y));R.up.push(i<5?T(x,y):null);}LK.w=w;LK.h=h;}
+  const a=Math.max(1,w>>1),b=Math.max(1,h>>1),T=(x,y)=>new THREE.WebGLRenderTarget(x,y,F(false));R.ao=T(a,b);R.ao2=T(a,b);R.air=T(a,b);R.air2=T(a,b);R.rf=T(a,b);R.rf2=T(a,b);R.rh=[T(a,b),T(a,b)];LK.hOk=false;R.lit=T(w,h);R.dn=[];R.up=[];let x=w,y=h;for(let i=0;i<6;i++){x=Math.max(1,x>>1);y=Math.max(1,y>>1);R.dn.push(T(x,y));R.up.push(i<5?T(x,y):null);}LK.w=w;LK.h=h;}
 /* the benchmark's column for each pass (issue 320), and the graphics bench's own clock (LK.clock) */
 function lkT(n){if(LK.clock)LK.clock(n);if(n)gpMark(R3.renderer,n);}
 function lkPass(m,u,to){for(const k in u)if(m.uniforms[k])m.uniforms[k].value=u[k];LK.quad.material=m;const r=R3.renderer;r.setRenderTarget(to);r.render(LK.B.scene,LK.B.cam);}
@@ -11956,8 +11974,10 @@ function lkSkyTick(){const S=R3.sky.material===LK.skyM?LK.sky0.uniforms:R3.sky.m
 /* ---------- one picture in the new look ---------- */
 function lkDraw(scene,cam,to){const r=R3.renderer;if(!LK.ready)lkInit();r.getDrawingBufferSize(_ppv);const w=_ppv.x|0,h=_ppv.y|0;if(LK.w!==w||LK.h!==h)lkSize(w,h);
   const R=LK.R,V=LK.v,M=LK.M,sc=r.getScissorTest(),au=r.shadowMap.autoUpdate;r.setScissorTest(false);r.info.autoReset=false;r.info.reset();
-  cam.updateMatrixWorld();if(LK.isle!==R3.seed){LK.isle=R3.seed;LK.cut=true;}lkSkyTick();lkLook(true);if(!LK.still||LK.cut)lkClouds(cam.position,LK.cut);LK.cut=false;if(lkOn('shad')||lkOn('shaft')||lkOn('mist'))lkSunMap();
-  lkT('scene');r.setRenderTarget(R.sc);r.render(scene,cam);r.shadowMap.autoUpdate=false;
+  cam.updateMatrixWorld();if(LK.isle!==R3.seed){LK.isle=R3.seed;LK.cut=true;}const cut=LK.cut;lkSkyTick();lkLook(true);if(!LK.still||cut)lkClouds(cam.position,cut);LK.cut=false;if(lkOn('shad')||lkOn('shaft')||lkOn('mist'))lkSunMap();
+  /* the signs and marks that show through everything are not part of the air: they are drawn last, on the finished picture, as they always looked */
+  const tags=[];scene.traverseVisible(o=>{if(o.isSprite&&!o.material.depthTest)tags.push(o);});for(const o of tags)o.visible=false;
+  lkT('scene');r.setRenderTarget(R.sc);r.render(scene,cam);r.shadowMap.autoUpdate=false;for(const o of tags)o.visible=true;
   const e=cam.matrixWorld.elements,ty=1/cam.projectionMatrix.elements[5],tx=1/cam.projectionMatrix.elements[0],P=cam.position.clone().setFromMatrixPosition(cam.matrixWorld);
   const vr=cam.matrixWorldInverse.clone().setPosition(0,0,0),sun=lkLin(R3.sun.color).multiplyScalar(Math.min(1.4,R3.sun.intensity)),SU=LK.skyM.uniforms,wu=R3.water.material.userData.U,time=performance.now()/1000%3600;
   const C={tD:R.sc.depthTexture,cP:P,cR:new THREE.Vector3(e[0],e[1],e[2]).multiplyScalar(tx),cU:new THREE.Vector3(e[4],e[5],e[6]).multiplyScalar(ty),cF:new THREE.Vector3(-e[8],-e[9],-e[10]),nf:new THREE.Vector2(cam.near,cam.far),px:new THREE.Vector2(1/w,1/h),asp:cam.aspect,
@@ -11966,14 +11986,19 @@ function lkDraw(scene,cam,to){const r=R3.renderer;if(!LK.ready)lkInit();r.getDra
   const half=new THREE.Vector2(2/w,2/h);
   if(lkOn('ao')){lkT('ao');lkPass(M.ao,{...C,R:V.aoR,K:V.aoK},R.ao);lkPass(M.blur,{...C,t:R.ao.texture,dir:new THREE.Vector2(half.x,0)},R.ao2);lkPass(M.blur,{...C,t:R.ao2.texture,dir:new THREE.Vector2(0,half.y)},R.ao);}
   const mi=lkOn('mist')||lkOn('shaft');if(mi){lkT('air');lkPass(M.air,{...C,sL:sun,aL:LK.skyAv,mK:lkOn('mist')?V.mistK:0,mH:V.mistH,sK:lkOn('shaft')?V.shaftK:0,clK:cs},R.air);lkPass(M.blur,{...C,t:R.air.texture,dir:new THREE.Vector2(half.x,0)},R.air2);lkPass(M.blur,{...C,t:R.air2.texture,dir:new THREE.Vector2(0,half.y)},R.air);}
+  if(!lkOn('refl'))LK.hOk=false;
   const sea={tW:seaTex(),tG:wu.uDepth.value,gN:wu.uGrid.value,kRW:V.reflW},re=lkOn('refl')&&(wu.uIce.value||0)<.8;
-  if(re){lkT('refl');lkPass(M.refl,{...C,...sea,tC:R.sc.texture,kAir:lkOn('air')?1:0,vp:new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,vr)},R.rf);lkPass(M.rblur,{t:R.rf.texture,dir:new THREE.Vector2(half.x,0)},R.rf2);
+  if(re){lkT('refl');lkPass(M.refl,{...C,...sea,tC:R.sc.texture,kAir:lkOn('air')?1:0,vp:new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,vr)},R.rf);
+    const vp=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,vr),now=performance.now(),jump=!LK.hP||LK.hP.distanceTo(P)>12;lkPass(M.rhist,{...C,t:R.rf.texture,tH:R.rh[1].texture,vH:LK.hV||vp,cH:LK.hP||P,kH:LK.hOk&&!cut&&!jump?Math.exp(-Math.min(250,now-LK.hT)/110):0},R.rh[0]);R.rh.reverse();LK.hV=vp;LK.hP=P;LK.hT=now;LK.hOk=true;
+    lkPass(M.rblur,{t:R.rh[1].texture,dir:new THREE.Vector2(half.x,0)},R.rf2);
     lkPass(M.rblur,{t:R.rf2.texture,dir:new THREE.Vector2(0,Math.max(half.y,Math.round((.03+.1*wu.uWind.value)*V.reflW*.014/half.y)*half.y))},R.rf);}
   const H=R3.hemi,hc=c=>new THREE.Vector3(c.r,c.g,c.b);
   lkT('light');lkPass(M.light,{...C,...sea,tR:R.rf.texture,tC:R.sc.texture,tAO:R.ao.texture,tA:R.air.texture,kCm:lkOn('cloud')?1:0,tM0:SU.tM0.value,tM1:SU.tM1.value,uMf:SU.uMf.value,uMn:LK.C?LK.C.t[0].width:1,hS:hc(H.color).multiplyScalar(H.intensity),hG:hc(H.groundColor).multiplyScalar(H.intensity),sC:hc(R3.sun.color).multiplyScalar(R3.sun.intensity),
     kAO:lkOn('ao')?1:0,kSh:lkOn('shad')&&R3.sun.castShadow?V.shadK:0,kCl:cs,kR:re?V.reflK:0,kAir:lkOn('air')?1:0,kMi:mi?1:0,ice:clamp((wu.uIce.value||0)*1.2,0,1),mN:R3.sun.shadow.matrix,hasN:R3.sun.castShadow?1:0},R.lit);
   const bl=lkOn('bloom')&&!EFTER.cut;if(bl){lkT('bloom');const B=LK.B,p=t=>new THREE.Vector2(1/t.width,1/t.height);lkPass(B.pre,{t:R.lit.texture,px:p(R.lit),th:1.25},R.dn[0]);for(let i=1;i<6;i++)lkPass(B.dn,{t:R.dn[i-1].texture,px:p(R.dn[i-1])},R.dn[i]);let s=R.dn[5];for(let i=4;i>=0;i--){lkPass(B.upm,{t:s.texture,cur:R.dn[i].texture,px:p(s)},R.up[i]);s=R.up[i];}}
   const L=lkOn('lens');lkT('final');lkPass(M.fin,{t:R.lit.texture,bl:R.up[0].texture,px:C.px,blK:bl?V.blK:0,ex:V.ex*(1+.5*(R3.night||0)),sat:V.sat,green:V.green,con:V.con,curve:V.curve|0,on:lkOn('grade')?1:0,grain:L?V.grain:0,vig:L?V.vig:0,shp:L?V.shp:0,uT:time},to||null);
+  if(tags.length){const bg=scene.background,ob=scene.onBeforeRender,ac=r.autoClear,m=cam.layers.mask;scene.background=null;scene.onBeforeRender=()=>{};r.autoClear=false;cam.layers.set(6);for(const o of tags)o.layers.enable(6);
+    r.setRenderTarget(to||null);r.render(scene,cam);for(const o of tags)o.layers.disable(6);cam.layers.mask=m;r.autoClear=ac;scene.background=bg;scene.onBeforeRender=ob;}
   lkLook(false);r.setRenderTarget(null);r.shadowMap.autoUpdate=au;r.info.autoReset=true;r.setScissorTest(sc);}
 function drawHud(ctx,w,h){
   ctx.clearRect(0,0,w,h);

@@ -29,4 +29,8 @@ for(const k in P){const code=P[k].replace(/\/\*[^]*?\*\//g,''),u=[...code.matchA
   Object.assign(M.LK,{skyM:'new',sky0:'old'});M.LK.U.uSway.value=new THREE.Vector4();const look=new Function('R3','LK','lkOn',cut('function lkLook(','function lkSkyTick(')+'return lkLook;')(R3,M.LK,k=>M.LK.on.has(k));
   look(true);const on=S.fog.far>1e6&&R3.sun.intensity===1&&R3.sky.material==='new'&&!R3.clouds.g.visible&&M.LK.U.uSway.value.z>0;look(false);
   ok(on&&S.fog.near===240&&S.fog.far===1000&&R3.sun.intensity===.8&&R3.hemi.intensity===.7&&R3.sky.material==='old'&&R3.clouds.g.visible&&M.LK.U.uSway.value.z===0,'fog, light, sky, clouds and wind are changed for the picture and put back');}
+// (e) nothing flickers in motion: the light on a bar thinner than a pixel is read inside its triangle, and the mirror image settles over some pictures, but starts anew after a cut
+{const T={ShaderChunk:{...THREE.ShaderChunk},ShaderLib:{lambert:{...THREE.ShaderLib.lambert}}};new Function('THREE',cut('function lampLight(){','\nfunction sh(g)')+'lampLight();')(T);const S=T.ShaderLib.lambert,n=s=>(s.match(/CENTROID varying vec3 v(Light|Indirect|Lamp)(Front|Back);/g)||[]).length;
+  ok(n(S.vertexShader)===6&&n(S.fragmentShader)===6&&!/^\s*varying vec3 v(Light|Indirect|Lamp)/m.test(S.vertexShader+S.fragmentShader),'all six light sums are read inside the triangle, in both halves of the shader');}
+ok(/kH:LK\.hOk&&!cut&&!jump\?/.test(src)&&/LK\.hOk=false/.test(cut('function lkSize(','\nfunction lkT('))&&/clamp\(o,lo,hi\)/.test(P.rhist),'the last mirror image is not used after a cut, a jump or a new size, and is held to what this one shows');
 done();
