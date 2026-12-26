@@ -10,3 +10,4 @@ tests/.runtimes.json
 /*.jpg
 *-kontrollpunkter/
 tests/g2.js.*.tmp
+proto/grafik.html

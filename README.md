@@ -30,7 +30,7 @@ python3 -m http.server 8000
 | `index.html` | Hela spelet: världsgenerering, simulering, sjökort, 3D, ljud och gränssnitt |
 | `music/theme.mp3` | Temat, spelas bara på titel- och slutskärmen |
 | `tests/` | Huvudlösa tester i Node och ett röktest i webbläsaren |
-| `proto/` | Enhetsgalleriet: `enhetsgalleri.src.html` är sidan, och `python3 proto/mkgalleri.py` bygger `enhetsgalleri.html` med spelets egna modeller och värden, så att galleriet alltid visar det som finns i spelet. `bjorn01_forlaga.png` är Magnus bild som BJÖRN:s modell byggs efter (issue 154) |
+| `proto/` | Enhetsgalleriet: `enhetsgalleri.src.html` är sidan, och `python3 proto/mkgalleri.py` bygger `enhetsgalleri.html` med spelets egna modeller och värden, så att galleriet alltid visar det som finns i spelet. `bjorn01_forlaga.png` är Magnus bild som BJÖRN:s modell byggs efter (issue 154) `grafik.src.js` and `grafik.js` build the graphics bench (issue 338), the real game with new light, air, sky, clouds and reflections to switch on and off; `node proto/grafik.js` writes `grafik.html`, which is not committed. |
 
 ## Kort om spelet
 
