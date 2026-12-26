@@ -1,4 +1,4 @@
-// Issue 338 (26 Dec): the setting Ljus och luft, the new light and air: off from the start, the saved choice and the address, what it asks of
+// Issue 338 (26 Dec): the setting Ljus och luft, the new light and air: on from the start, the saved choice and the address, what it asks of
 // the graphics card, that the haze never hides what the rules let the player see, and that every pass gets the values it asks for.
 const THREE=require('three');const fs=require('fs'),path=require('path');const L=require('./lib.js');L.seed();const{ok,done}=L.head();
 const src=L.source(),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
@@ -7,8 +7,8 @@ const make=(q,saved,o={})=>{const SIKT={k:o.sikt||'lang'},R3={mist:o.mist||0,ren
   return new Function('THREE','BOOTQ','localStorage','R3','SIKT','FILM','SIKT_K',cut('const LK=','function lkSway(')+'return{LK,lkCan,lkNow,lkVis,lkFar,lkSet};')({...THREE,WebGLMultisampleRenderTarget:1},new Map(q!=null?[['ljus',q]]:[]),{getItem:()=>saved??null},R3,SIKT,FILM,{lang:1,medel:.75,kort:.55});};
 
 // (a) the choice
-ok(make().LK.k==='0'&&!make().lkNow(),'off from the start');
-ok(make(null,'R').LK.k==='R'&&make('0','R').LK.k==='0'&&make('L').LK.k==='L'&&make(null,'toString').LK.k==='0','the saved choice is used, the address wins over it, and an unknown value is ignored');
+ok(make().LK.k==='R'&&make().lkNow(),'nytt from the start');
+ok(make(null,'R').LK.k==='R'&&make('0','R').LK.k==='0'&&make('L').LK.k==='L'&&!make('0').lkNow()&&make(null,'toString').LK.k==='R','the saved choice is used, the address wins over it, and an unknown value is ignored');
 ok(make('R').lkNow()&&!make('R',null,{gl2:false}).lkNow()&&!make('R',null,{ext:false}).lkNow(),'on, but not without WebGL2 or a card that draws to a float buffer');
 ok(!make('R',null,{film:true}).lkNow(),'the trailer keeps its look');
 {const M=make('R');M.lkSet('0');const off=!M.lkNow();M.lkSet('L');ok(off&&M.lkNow()&&!M.LK.on.has('refl')&&M.LK.on.has('shad'),'it is switched on the island at hand, and the lighter one has no reflections');}

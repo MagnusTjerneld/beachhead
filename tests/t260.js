@@ -1,4 +1,4 @@
-// Issue 339 (26 Dec): the setting Träd, naturliga: off from the start, how the trees grow (heights that the flying and the sight rules count with,
+// Issue 339 (26 Dec): the setting Träd, naturliga: on from the start, how the trees grow (heights that the flying and the sight rules count with,
 // parts in the order of their rank, no loose numbers), how they thin out with the distance, and where undergrowth may stand.
 const THREE=require('three');const fs=require('fs'),path=require('path');const L=require('./lib.js');L.seed();const{ok,done}=L.head();
 const src=L.source(),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
@@ -7,7 +7,7 @@ const V=new Function('THREE',"const PI=Math.PI,TAU=PI*2,WW=400,WH=400,clamp=(v,a
   +'return{VEG,VEG_SP,VEG_LOW,VEG_LAYERS,vegShape,vegQ,vegCover,vegBare,vegLowGeo,vegOn,gl:v=>{R3={renderer:{capabilities:{isWebGL2:v}}};}};')(THREE);
 
 // (a) the choice
-ok(/const TREES=\{k:'B',t:\{[^}]*C:'naturliga'\}/.test(src),'naturliga is there to choose, and B is still on from the start');
+ok(/const TREES=\{k:'C',t:\{[^}]*C:'naturliga'\}/.test(src),'naturliga is on from the start');
 V.gl(false);const no=V.vegOn();V.gl(true);ok(!no&&V.vegOn(),'and it needs WebGL2');
 ok(/id="bTrad"[^>]*Naturliga/.test(html)&&/träd \(hur träden ritas[^)]*naturliga/.test(html),'the button and the help text tell of it');
 

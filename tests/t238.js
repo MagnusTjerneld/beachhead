@@ -21,7 +21,7 @@ for(const[b,f,key,addr,rd]of ROWS){
     B.ls[0]();ok(R.st[f].on===false&&R.ls.w[1]===key+'=0'&&B.attr['aria-pressed']==='false',b+': and off again, '+key+'=0');}
   const at=(store,ad,init)=>run(store,ad,init).st[f].on;
   if(rd==='q'){ok(at({[key]:'0'},{},true)===false&&at({[key]:'1'},{},false)===true&&at({},{},true)===true,b+': the saved value is read, a saved 0 respected');ok(at({[key]:'0'},{[addr]:'1'},true)===true,b+': ?'+addr+' wins over the saved one');}
-  if(rd==='v'){ok(at({[key]:'1'},{},false)===true&&at({},{},true)===false,b+': the saved value is the value');ok(at({[key]:'1'},{[addr]:'0'},false)===false&&at({},{[addr]:'1'},false)===true,b+': ?'+addr+'=0 or =1 is the value');}
+  if(rd==='v'){ok(at({[key]:'1'},{},false)===true&&at({[key]:'0'},{},true)===false&&at({},{},true)===true&&at({},{},false)===false,b+': the saved value is the value, and with none the flag stays');ok(at({[key]:'1'},{[addr]:'0'},false)===false&&at({},{[addr]:'1'},false)===true,b+': ?'+addr+'=0 or =1 is the value');}
   if(rd==='know'){ok(at({[key]:'0'},{},true)===false&&at({[key]:'0'},{know:''},false)===true&&at({[key]:'1'},{know:'0'},true)===false,b+': saved, and ?know alone is on, ?know=0 off');}
   if(rd===null){ok(at({[key]:'1'},{},false)===false&&at({[key]:'0'},{},true)===true,b+': nothing saved is read at start');}}
 done();
