@@ -4,7 +4,7 @@ const THREE=require('three');const fs=require('fs'),path=require('path');const L
 const src=L.source(),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('not found: '+a);return src.slice(i,j)+'\n';},line=a=>cut(a,'\n');
 const make=(q,saved,gl2=true)=>new Function('THREE','BOOTQ','localStorage','R3',"const PI=Math.PI,TAU=PI*2,GW=60,GH=60,CELL=10,WW=600,WH=600,M_HALL=1,M_AKER=4,M_HAGE=5,SHAL=1,BEACH=2,ROCK=3,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;\n"
-  +line('function rng(seed)')+line('function hash2(')+line('const SEASU=')+cut('const NOISE_GLSL=',"/* the season's values into the uniforms")
+  +line('function rng(seed)')+line('function hash2(')+line('const SEASU=')+cut('const NOISE_GLSL=',"/* the season's values into the uniforms")+'const LK={U:{uSway:{value:null}}};'+cut('function lkSway(','/* ---------- shader parts')
   +'return{TREES,TREEU,GROUND,treesApply,folTile,folTex,FOL_N,seasonMat,R3};')(THREE,new Map(q?[['trad',q]]:[]),{getItem:()=>saved,setItem(){}},{renderer:{capabilities:{isWebGL2:gl2}},scene:new THREE.Scene()});
 
 // (a) the choice
@@ -16,10 +16,11 @@ ok(/id="bTrad"/.test(html)&&/localStorage\.setItem\('bh\.trad'/.test(src)&&/trä
 // (b) the shaders, for every kind of tree and variant
 const M=make(),LA=THREE.ShaderLib.lambert,KIND=[['birch','ball'],['conifer','cone'],['conifer','ball'],['birch','bush'],['conifer','bush']],code=t=>t.replace(/\/\*[^]*?\*\//g,'');
 const comp=(kind,tree)=>{const sh={uniforms:{},vertexShader:LA.vertexShader,fragmentShader:LA.fragmentShader},m=M.seasonMat(new THREE.MeshLambertMaterial(),kind,'',tree);m.onBeforeCompile(sh);return{f:code(sh.fragmentShader),v:code(sh.vertexShader),key:m.customProgramCacheKey(),u:Object.keys(sh.uniforms).sort().join(),a2c:m.alphaToCoverage};};
+/* the wind's sway (issue 338) lies in every tree's shader and is off, uSway.z=0, with Ljus och luft som förut */const noSway=v=>v.replace('\nuniform vec4 uSway;','').replace(/\n  #ifdef USE_INSTANCING\n  if\(uSway[^]*?#endif\n  (?=#include <project_vertex>)/,'');
 const out={};for(const v of['0','A','B']){M.TREES.k=v;for(const[k,t]of KIND)out[v+k+t]=comp(k,t);}
 const all=Object.values(out),each=f=>KIND.every(([k,t])=>f(['0','A','B'].map(v=>out[v+k+t]),k,t));
 ok(all.every(q=>!/undefined|\$\{|NaN/.test(q.f+q.v)),'no loose ends in the shaders');
-ok(each(([o],k)=>o.f===comp(k).f&&o.v===comp(k).v&&!/uFol/.test(o.f)),'enkla is the shader from before');
+ok(each(([o],k)=>o.f===comp(k).f&&noSway(o.v)===comp(k).v&&!/uFol/.test(o.f)),'enkla is the shader from before');
 ok(each(([,a,b])=>/texture(2D|Grad)\(uFol/.test(a.f)&&!/discard/.test(a.f)&&/if\(al<\.03\)discard/.test(b.f)),'A has the leaves, B also leaves some out at the rim');
 ok(each(([o,a,b])=>!o.a2c&&!a.a2c&&b.a2c),'and only B hands the edge over to the smoothing');
 ok(each(q=>new Set(q.map(x=>x.u)).size===1&&new Set(q.map(x=>x.key)).size===3)&&new Set(all.map(q=>q.key)).size===all.length,'each has its own program, and the variants of one have the same uniforms (three.js keeps only the last ones)');

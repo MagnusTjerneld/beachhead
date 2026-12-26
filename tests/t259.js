@@ -1,0 +1,32 @@
+// Issue 338 (26 Dec): the setting Ljus och luft, the new light and air: off from the start, the saved choice and the address, what it asks of
+// the graphics card, that the haze never hides what the rules let the player see, and that every pass gets the values it asks for.
+const THREE=require('three');const fs=require('fs'),path=require('path');const L=require('./lib.js');L.seed();const{ok,done}=L.head();
+const src=L.source(),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('not found: '+a);return src.slice(i,j)+'\n';};
+const make=(q,saved,o={})=>{const SIKT={k:o.sikt||'lang'},R3={mist:o.mist||0,renderer:{capabilities:{isWebGL2:o.gl2!==false},extensions:{get:()=>o.ext!==false?{}:null}}},FILM={on:!!o.film};
+  return new Function('THREE','BOOTQ','localStorage','R3','SIKT','FILM','SIKT_K',cut('const LK=','function lkSway(')+'return{LK,lkCan,lkNow,lkVis,lkFar,lkSet};')({...THREE,WebGLMultisampleRenderTarget:1},new Map(q!=null?[['ljus',q]]:[]),{getItem:()=>saved??null},R3,SIKT,FILM,{lang:1,medel:.75,kort:.55});};
+
+// (a) the choice
+ok(make().LK.k==='0'&&!make().lkNow(),'off from the start');
+ok(make(null,'R').LK.k==='R'&&make('0','R').LK.k==='0'&&make('L').LK.k==='L'&&make(null,'toString').LK.k==='0','the saved choice is used, the address wins over it, and an unknown value is ignored');
+ok(make('R').lkNow()&&!make('R',null,{gl2:false}).lkNow()&&!make('R',null,{ext:false}).lkNow(),'on, but not without WebGL2 or a card that draws to a float buffer');
+ok(!make('R',null,{film:true}).lkNow(),'the trailer keeps its look');
+{const M=make('R');M.lkSet('0');const off=!M.lkNow();M.lkSet('L');ok(off&&M.lkNow()&&!M.LK.on.has('refl')&&M.LK.on.has('shad'),'it is switched on the island at hand, and the lighter one has no reflections');}
+ok(/id="bLjus"/.test(html)&&/localStorage\.setItem\('bh\.ljus'/.test(src)&&/ljus och luft \(hur ljuset, himlen och diset ritas/.test(html),'the button, the saving and the help text are there');
+
+// (b) the haze: what the rules let you see at 280 m stays visible, and the trees reach as far as before or further
+for(const sikt of['lang','medel','kort'])for(const mist of[0,.5,1]){const M=make('R',null,{sikt,mist}),k=Math.exp(-3.912/(M.lkVis()*1000)*280);
+  ok(k>=.6&&M.lkFar()>=1000*{lang:1,medel:.75,kort:.55}[sikt]*(1-.4*mist)-1,sikt+', morning mist '+mist+': '+Math.round(k*100)+' % of the contrast left at 280 m, trees to '+Math.round(M.lkFar())+' m');}
+
+// (c) the passes: no loose ends, and every uniform is given a value by lkDraw or lkClouds
+const P=new Function(cut('const LKG=','/* ---------- textures made once')+'return LKS;')(),feed=cut('function lkClouds(','\nfunction drawHud(')+cut('function ppPass(','{');
+for(const k in P){const code=P[k].replace(/\/\*[^]*?\*\//g,''),u=[...code.matchAll(/uniform\s+(?:highp\s+)?\w+\s+([^;]+);/g)].flatMap(m=>m[1].split(',').map(x=>x.trim())),body=code.replace(/uniform[^;]+;/g,'');
+  const miss=u.filter(n=>new RegExp('\\b'+n+'\\b').test(body)&&!new RegExp('[{,.\\s]'+n+'[:,}=]').test(feed));
+  ok(!/undefined|\$\{|NaN/.test(code)&&(code.match(/\{/g)||[]).length===(code.match(/\}/g)||[]).length&&new Set(u).size===u.length&&!miss.length,'the pass '+k+': '+u.length+' values, all given'+(miss.length?' MISSING '+miss:''));}
+
+// (d) the look is put back after every picture, so that the live pictures and the old look are what they were
+{const S={fog:{near:240,far:1000}},R3={scene:S,sun:{intensity:.8},hemi:{intensity:.7},clouds:{g:{visible:true}},sky:{material:'old'},water:{material:{userData:{U:{uWindDir:{value:{x:1,y:0}},uWind:{value:.5}}}}}},M=make('R');
+  Object.assign(M.LK,{skyM:'new',sky0:'old'});M.LK.U.uSway.value=new THREE.Vector4();const look=new Function('R3','LK','lkOn',cut('function lkLook(','function lkSkyTick(')+'return lkLook;')(R3,M.LK,k=>M.LK.on.has(k));
+  look(true);const on=S.fog.far>1e6&&R3.sun.intensity===1&&R3.sky.material==='new'&&!R3.clouds.g.visible&&M.LK.U.uSway.value.z>0;look(false);
+  ok(on&&S.fog.near===240&&S.fog.far===1000&&R3.sun.intensity===.8&&R3.hemi.intensity===.7&&R3.sky.material==='old'&&R3.clouds.g.visible&&M.LK.U.uSway.value.z===0,'fog, light, sky, clouds and wind are changed for the picture and put back');}
+done();
