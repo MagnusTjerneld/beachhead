@@ -10840,7 +10840,7 @@ const GD_ROCK=GDG=>GDG.slice(0,GDG.indexOf('/* rd: how much'))+`
 /* how the trees are drawn is a setting (Träd, issue 337, Magnus 25 Dec: the trees were what was left of the polygon look): 0 as before, one colour
    on flat faces; A leaves and needles from a texture, with round light; B also an uneven outline, where the leaves at the crown's rim are left out.
    The shapes and the number of triangles are the same in all of them. ?trad= in the address wins over the saved choice. A and B need WebGL2 */
-const TREES={k:'C',t:{'0':'enkla',A:'lövverk',B:'lövverk och ojämn kontur',C:'naturliga'},now(){/* how the plain models are drawn: with C (issue 339) they are left to the small pictures and the trailer, as in B */return R3&&R3.renderer&&!R3.renderer.capabilities.isWebGL2?'0':TREES.k==='C'?'B':TREES.k;}};
+const TREES={k:'C',t:{'0':'enkla',A:'lövverk',B:'lövverk och ojämn kontur',C:'naturliga'},now(){/* how the plain models are drawn: with C (issue 339) they are left to the small pictures, as in B */return R3&&R3.renderer&&!R3.renderer.capabilities.isWebGL2?'0':TREES.k==='C'?'B':TREES.k;}};
 {let v=BOOTQ.get('trad');if(v==null)try{v=localStorage.getItem('bh.trad');}catch(_){}if(v!=null&&Object.prototype.hasOwnProperty.call(TREES.t,v))TREES.k=v;}
 const TREEU={uFol:{value:null}};
 function treesApply(){if(R3&&R3.scene)R3.scene.traverse(o=>{const m=o.material;if(m&&m.userData&&m.userData.tree){m.alphaToCoverage=TREES.now()==='B';m.needsUpdate=true;}});}
@@ -10972,8 +10972,8 @@ function vegInit(){VEG.U.uVegT.value=vegTex();VEG.U.uVegCam.value=new THREE.Vect
       VEG.geo[k].push(VEG.band.map(d=>{const g=new THREE.BufferGeometry();for(const n in A)g.setAttribute(n,A[n]);g.setIndex(ix);g.setDrawRange(0,S.upto(vegQ(d)*1.12));return g;}));}});}
 function vegIsle(){const st=R3.stat;if(VEG.g&&VEG.g.parent)VEG.g.parent.remove(VEG.g);for(const T of VEG.isle&&VEG.isle.T||[])for(const m of T.m)m.dispose();if(VEG.low)for(const m of VEG.low.m)m.dispose();const g=VEG.g=new THREE.Group(),L=new Map(),d=new THREE.Object3D(),c=new THREE.Color();g.name='veg';
   /* the kind as plant() in buildStatic reads it */const kindOf=t=>t.k||(hash2(Math.round(t.x*5),Math.round(t.y*5),47)<.15?'birch':hash2(Math.round(t.x*3),Math.round(t.y*3),41)<(t.s<1.1?.62:.38)?'pine':'spruce');
-  const add=(k,t)=>{const h=hash2(Math.round(t.x*9),Math.round(t.y*9),339),v=Math.floor(h*VEG_SP[k].n),q=k+v;if(!L.has(q))L.set(q,{k,v,t:[]});L.get(q).t.push(t);},free=b=>!(WORLD._onQuay&&WORLD._onQuay(b));
-  for(const t of WORLD.trees)add(kindOf(t),t);for(const b of(WORLD.bushes||[]).filter(free))add('bush',b);for(const b of(WORLD.junipers||[]).filter(free))add('juniper',b);
+  const add=(k,t)=>{const h=hash2(Math.round(t.x*9),Math.round(t.y*9),339),v=Math.floor(h*VEG_SP[k].n),q=k+v;if(!L.has(q))L.set(q,{k,v,t:[]});L.get(q).t.push(t);},free=b=>!(WORLD._onQuay&&WORLD._onQuay(b))&&open(b),open=b=>!FILM.on||!filmClearAt(b.x,b.y)/* the trailer's clearings (filmClearings) */;
+  for(const t of WORLD.trees)if(open(t))add(kindOf(t),t);for(const b of(WORLD.bushes||[]).filter(free))add('bush',b);for(const b of(WORLD.junipers||[]).filter(free))add('juniper',b);
   const T=[];for(const{k,v,t}of L.values()){const n=t.length,M=new Float32Array(n*16),C=new Float32Array(n*3),X=new Float32Array(n*4),br=k!=='spruce'&&k!=='pine'&&k!=='juniper',low=k==='bush'||k==='juniper';
     t.forEach((q,i)=>{const h=hash2(Math.round(q.x),Math.round(q.y),53),w=hash2(Math.round(q.x),Math.round(q.y),57),y=low?q.h-.05:groundY(q.x,q.y),s=low?q.s*.9:q.s;d.position.set(q.x,y,q.y);d.rotation.set(0,w*TAU,0);d.scale.set(s*(.9+h*.2),s,s*(.9+h*.2));d.updateMatrix();d.matrix.toArray(M,i*16);X.set([q.x,y,q.y,q.s],i*4);
       if(k==='bush')c.setRGB(q.r,q.sp/8,0);else if(br)c.setRGB(h,TREE_SP[k]/8,0);else{c.setHex(k==='pine'?0x5d7a48:k==='juniper'?0x587350:0x4a6a3d);c.offsetHSL((h-.5)*.03,(w-.5)*.08,(h-.5)*.05);}c.toArray(C,i*3);});
@@ -10991,7 +10991,7 @@ function vegFill(cam,far,all){const t0=performance.now(),I=VEG.isle,p=cam.positi
     for(let b=0;b<=Z;b++){const m=T.m[b];m.count=n[b];m.visible=n[b]>0;if(n[b]){m.instanceMatrix.updateRange.count=n[b]*16;m.instanceMatrix.needsUpdate=true;m.instanceColor.updateRange.count=n[b]*3;m.instanceColor.needsUpdate=true;}}}
   VEG.ms=performance.now()-t0;}
 /* called last in treeCull: the main view gets the new trees instead of the tiles, every other view the tiles */
-function vegCull(cam,main,far){const on=main&&vegOn()&&!FILM.on&&!!R3.stat;if(R3.bushM)for(const m of R3.bushM)m.visible=!on;if(!on){if(VEG.g)VEG.g.visible=false;return;}
+function vegCull(cam,main,far){const on=main&&vegOn()&&!!R3.stat;if(R3.bushM)for(const m of R3.bushM)m.visible=!on;if(!on){if(VEG.g)VEG.g.visible=false;return;}
   if(!VEG.geo)vegInit();if(!VEG.isle||VEG.isle.L!==WORLD.trees||VEG.isle.st!==R3.stat)vegIsle();VEG.g.visible=true;VEG.far=far;for(const t of R3.treeTiles)t.g.visible=false;VEG.U.uVegCam.value.set(cam.position.x,cam.position.y,cam.position.z,VEG.d0);vegFill(cam,far);vegLow(cam);}
 /* every tree into the island's shadow map (lkSunMap), with the few large twigs of the furthest band */
 function vegSun(r,C){VEG.g.visible=true;const s=R3.scene,lv=VEG.low.g.visible,u=VEG.U.uVegCam.value,k=u.clone(),hid=[],bg=s.background,ac=r.autoClear;vegFill(R3.cam,0,true);u.set(1e6,0,0,VEG.d0);for(const T of VEG.isle.T)for(const m of T.m){m.layers.enable(8);m.material=VEG.dep[T.br?1:0];}
@@ -11025,7 +11025,9 @@ function vegSquare(i,j){const S=VEG.lowS,W=WORLD,r=rng((i*73856093^j*19349663^W.
     if(c[1]-Math.max(c[0],c[2])<.02)continue;/* bare ground in the colour map */const f=t===1?[.95,1.2,.8]:t===2?[.8,1.05,.75]:[1,1.04,.92],z=.86+s*.28;for(const e of d.matrix.elements)O.M.push(e);O.C.push(c[0]*f[0]*z,c[1]*f[1]*z,c[2]*f[2]*z);}
   return out.map(o=>({M:new Float32Array(o.M),C:new Float32Array(o.C)}));}
 function vegLow(cam){const L=VEG.low,S=VEG.lowS,p=cam.position,R=VEG.lowR,up=p.y-groundY(clamp(p.x,0,WW),clamp(p.z,0,WH));L.g.visible=up<R*.9;if(!L.g.visible)return;const U=VEG.U.uVegU.value;let k=0;
-  for(const u of G.units||[]){if(k>=VEG.nU)break;if(u.dead||u.carried||u.air&&!u.landed||Math.hypot(u.x-p.x,u.y-p.z)>R+5)continue;U[k++].set(u.x,u.y,u.kind==='mus'?1:3.4);}for(;k<VEG.nU;k++)U[k].set(1e6,1e6,1);
+  for(const u of G.units||[]){if(k>=VEG.nU)break;if(u.dead||u.carried||u.air&&!u.landed||Math.hypot(u.x-p.x,u.y-p.z)>R+5)continue;U[k++].set(u.x,u.y,u.kind==='mus'?1:3.4);}
+  /* the trailer's actors press the grass down as the units do */if(FILM.on)for(const q in FILM.act){if(k>=VEG.nU)break;const m=FILM.act[q],o=m.position;if(m.visible&&Math.hypot(o.x-p.x,o.z-p.z)<R+5&&o.y-fGround(o.x,o.z)<1.5)U[k++].set(o.x,o.z,q==='mus'?1:3.4);}
+  for(;k<VEG.nU;k++)U[k].set(1e6,1e6,1);
   const i0=Math.floor(p.x/S),j0=Math.floor(p.z/S),e=cam.matrixWorld.elements,key=i0+','+j0+','+Math.round(e[8]*8)+','+Math.round(e[10]*8)+','+Math.round(p.x/4)+','+Math.round(p.z/4);if(key===L.key)return;L.key=key;const n=[0,0,0],r=Math.ceil(R/S),t0=performance.now();let late=false;
   if(!VEG.ring){VEG.ring=[];for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)VEG.ring.push([i,j]);VEG.ring.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));}/* the nearest first */
   for(const[di,dj]of VEG.ring){const i=i0+di,j=j0+dj,cx=(i+.5)*S-p.x,cz=(j+.5)*S-p.z;if(Math.hypot(cx,cz)>R+S*.5)continue;if(cx*-e[8]+cz*-e[10]<-S*1.1-Math.max(0,up)*.6)continue;/* behind the camera */const q=i+','+j;let Q=L.sq.get(q);if(!Q){if(!VEG.all&&performance.now()-t0>1.5){late=true;continue;}/* a little a frame, or the picture stutters */Q=vegSquare(i,j);VEG.sqMs=performance.now()-t0;L.sq.set(q,Q);}
@@ -11922,7 +11924,7 @@ function drawMain(scene,cam){const r=R3.renderer;if(lkNow()){lkDraw(scene,cam);r
   r.shadowMap.autoUpdate=keep;r.info.autoReset=true;r.setScissorTest(sc);}
 /* ---------- the new light and air (issue 338, Magnus 26 Dec: "let me test the recommendations in the game") ----------
    Inställningar, Ljus och luft: som förut, nytt (from the start since 26 Dec, Magnus), or nytt lättare for a slower graphics card. ?ljus=0, L or R wins over the
-   saved choice. The main view only: the live pictures, the small downward view, KAMERA 2 and the trailer keep the old look. One frame:
+   saved choice. The main view and the trailer (26 Dec, Magnus): the live pictures, the small downward view and KAMERA 2 keep the old look. One frame:
      sunmap   the whole island's depth seen from the sun, drawn again when the sun has moved or some seconds have passed
      scene    the game's scene to a float buffer with a depth texture, without its own fog, clouds and sky
      ao       half size: how closed in each point is, from the depth
@@ -11939,7 +11941,7 @@ try{const v=BOOTQ.get('ljus')??localStorage.getItem('bh.ljus');if(Object.keys(LK
 /* a float buffer with a depth texture takes WebGL2 and a card that can draw to it */
 function lkCan(){if(LK.can==null&&R3){const r=R3.renderer;LK.can=!!(r.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget&&(r.extensions.get('EXT_color_buffer_float')||r.extensions.get('EXT_color_buffer_half_float')));}return!!LK.can;}
 const lkLin=v=>v.clone().copyGammaToLinear(v,2.2),lkLum=c=>.2126*c.r+.7152*c.g+.0722*c.b;
-const lkNow=()=>LK.on.size>0&&!LK.hold&&!FILM.on&&lkCan();
+const lkNow=()=>LK.on.size>0&&!LK.hold&&lkCan();
 /* how far one sees in the haze, km: Siktavstånd and the autumn's morning mist pull it in, but a target at 280 m, the longest reach on the
    ground, always keeps over 60 % of its contrast (the rules let you see it). Trees are drawn as far as the haze leaves anything of them */
 const lkVis=()=>Math.max(Math.min(LK.v.vis,2.3),LK.v.vis*(SIKT_K[SIKT.k]||1)**3*(1-.7*(R3.mist||0)));
@@ -14047,7 +14049,7 @@ function filmClearings(){if(!R3)return;FILM.zones=null;const m=new THREE.Matrix4
     if(filmClearAt(v.x,v.z)){o.setMatrixAt(i,zero);ch=true;}}if(ch)o.instanceMatrix.needsUpdate=true;});}
   // the loose things: each instanced mesh with the list it was built from
   for(const [o,L] of R3.looseM||[]){let ch=false;L.forEach((q,i)=>{if(!q.m&&filmClearAt(q.x,q.y,q.r||q.s||0)){o.setMatrixAt(i,zero);ch=true;}});if(ch)o.instanceMatrix.needsUpdate=true;}
-  G.wrecks=G.wrecks.filter(w=>!filmClearAt(w.x,w.y,w.kind==='hulk'?5:2));}
+  G.wrecks=G.wrecks.filter(w=>!filmClearAt(w.x,w.y,w.kind==='hulk'?5:2));if(VEG.isle)VEG.isle.L=null;/* the natural trees are set out again without those in the clearings (vegIsle) */LK.shT=-1e9;}
 /* the click (or Enter or space): load the score, warm every shot up behind the veil so no shader compiles mid-film, then play */
 function filmClick(){if(FILM.state!=='idle'&&FILM.state!=='done')return;audInit();const c=AUD.ctx;if(!c)return;FILM.state='load';$('tPress').textContent='LADDAR';
   const go=()=>{filmWarm();filmSeed(FILM.seed);for(const k in FILM.act)FILM.act[k].visible=false;filmClear();FILM.i=-1;
@@ -14055,8 +14057,8 @@ function filmClick(){if(FILM.state!=='idle'&&FILM.state!=='done')return;audInit(
     const g=c.createGain();g.gain.value=.9;g.connect(c.destination);FILM.gain=g;FILM.src=filmMusic(c,g,t0,1,MUS.buf);
     FILM.state='play';FILM.t=-.25;};
   const wait=()=>{if(MUS.buf)go();else if(MUS.failed){FILM.state='idle';$('tPress').textContent='MUSIKEN GICK INTE ATT LADDA';}else setTimeout(wait,100);};wait();}
-function filmWarm(){const keep=FILM.t;for(let i=0;i<FILM_SHOTS.length;i++){filmSeek(filmShotT(i)+.6);filmCam(.05);filmCam(.05);updateSky();filmLight();R3.renderer.compile(R3.scene,R3.cam);R3.renderer.render(R3.scene,R3.cam);}
-  filmClear();FILM.t=keep;FILM.i=-1;}
+function filmWarm(){const keep=FILM.t;for(let i=0;i<FILM_SHOTS.length;i++){filmSeek(filmShotT(i)+.6);filmCam(.05);filmCam(.05);updateSky();filmLight();R3.renderer.compile(R3.scene,R3.cam);VEG.all=true;/* the grass of every shot is planted here, not as it plays */treeCull(R3.cam,true);drawMain(R3.scene,R3.cam);}
+  VEG.all=false;filmClear();FILM.t=keep;FILM.i=-1;}
 function filmSeek(t){FILM.t=t;FILM.i=-1;filmClear();}
 function filmClear(){debClear('film');FX.parts.length=0;for(const q of FX.tr){R3.scene.remove(q.m);q.m.material.dispose();}FX.tr.length=0;
   for(const q of FX.ms)R3.scene.remove(q.m);FX.ms.length=0;FX.lts.length=0;FILM.fires.length=0;}
@@ -14068,7 +14070,7 @@ function filmCam(dtr){
   if(FILM.state==='play'&&t>=FILM_END+1.5){FILM.state='done';$('tPress').textContent='SPELA IGEN';$('tPress').hidden=false;$('title').classList.remove('clean');filmSaveBtn(true);}
   let i=0;while(i<FILM_SHOTS.length-1&&t>=filmShotT(i+1))i++;const S=FILM_SHOTS[i],t0=filmShotT(i),dur=(i<FILM_SHOTS.length-1?filmShotT(i+1):FILM_END)-t0;
   $('title').classList.toggle('filmlogo',FILM.on);
-  if(i!==FILM.i){FILM.i=i;filmClear();FILM.S={first:true};FILM.useMovers=false;filmMapShow(false);if(S.birka!==false)filmBirka(null);G.ramp=null;G.harbor.secured=S.birka===false;
+  if(i!==FILM.i){FILM.i=i;LK.cut=true;LK.shT=-1e9;/* a new camera: the new light's clouds, shadows and reflections start afresh */filmClear();FILM.S={first:true};FILM.useMovers=false;filmMapShow(false);if(S.birka!==false)filmBirka(null);G.ramp=null;G.harbor.secured=S.birka===false;
     updateSky();/* the light of the new shot's hour at once, so the lamps are not lit a few frames into it (Magnus: a small jump in the harbour) */
     if(S.id!=='logga'){$('logoWrap').hidden=true;if(FILM.state==='play')$('title').classList.add('clean');}}
   for(const k in FILM.act)FILM.act[k].visible=false;FILM.useMovers=false;FILM.fov=40;FILM.sunEl=null;FILM.fadeA=0;FILM.hideBeaver=i>=2&&i<24;
@@ -14093,9 +14095,12 @@ const FILM_SUN=[[17.72,.2],[18,.16],[18.15,.11],[18.3,.05],[18.5,-.03],[18.8,-.1
 function filmSunEl(h){const T=FILM_SUN;let i=0;while(i<T.length-2&&T[i+1][0]<=h)i++;const a=T[i],b=T[i+1];return lerp(a[1],b[1],clamp((h-a[0])/(b[0]-a[0]),0,1));}
 function filmLight(){const h=G.tod,up=clamp((18.45-h)/.45,0,1);
   {const P=R3.points[0];P.castShadow=FILM.fires.some(f=>Math.abs(P.position.x-f.x)<.01&&Math.abs(P.position.z-f.z)<.01);}/* only a fire casts (filmShadowLight) */
-  if(R3.night>=.6)return;
-  const el=FILM.sunEl??filmSunEl(h),hx=vDir.x,hz=vDir.z,hl=Math.hypot(hx,hz)||1,le=Math.max(el,.055),c=Math.cos(le);
-  vDir.set(hx/hl*c,Math.sin(le),hz/hl*c);/* (shading: never below 3 degrees) */R3.sun.intensity*=lerp(1,1.45,up);R3.hemi.intensity*=lerp(1,.8,up);
+  /* the sun stands still within a shot and moves at the cuts: the island's long shadows (lkSunMap) are drawn again in steps, and at this height a
+     step moves the end of a tree's shadow several metres (26 Dec) */
+  const Z=FILM.S||{},K=Z.sun&&Z.sun.k===FILM.sunEl?Z.sun:Z.sun={k:FILM.sunEl,el:FILM.sunEl??(R3.night>=.6?Math.asin(sunDir.y):filmSunEl(h)),x:sunDir.x,z:sunDir.z};
+  const el=K.el,hx=K.x,hz=K.z,hl=Math.hypot(hx,hz)||1,le=Math.max(el,.055),c=Math.cos(le);
+  sunDir.set(hx/hl*Math.cos(el),Math.sin(el),hz/hl*Math.cos(el));/* the new sky, its clouds and reflections read the same sun as the disc, also as the harbour shot goes over to night (the sky jumped there) */
+  if(R3.night>=.6)return;vDir.set(hx/hl*c,Math.sin(le),hz/hl*c);/* (shading: never below 3 degrees) */R3.sun.intensity*=lerp(1,1.45,up);R3.hemi.intensity*=lerp(1,.8,up);
   const f=R3.lookAt;R3.sun.position.set(f.x+vDir.x*450,f.y+vDir.y*450,f.z+vDir.z*450);
   if(R3.sky){const U=R3.sky.material.uniforms,ce=Math.cos(el);U.uSunDir.value.set(hx/hl*ce,Math.sin(el),hz/hl*ce);U.uSunVis.value=clamp((el+.03)/.06,0,1);}}
 

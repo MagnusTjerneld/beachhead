@@ -33,6 +33,8 @@ ok(Math.max(...near)<4500&&Math.max(...far)<260,'triangles: at most '+Math.max(.
 {const B=V.vegBare({roads:[[{x:50,y:200},{x:350,y:200}]],lanes:[],structs:[{x:100,y:80}],landing:{x:330,y:330}}),at=(x,y)=>B.B[(y>>1)*B.n+(x>>1)];ok(at(200,200)&&at(200,203)&&!at(200,212)&&at(100,86)&&!at(100,100)&&at(330,300)&&!at(20,20),'the roads, the houses and the landing are kept clear');
   const s=cut('function vegLow(cam)','\nfunction ')+cut('function vegBare(','\nfunction ')+cut('function vegSquare(','\nfunction ');ok(/G\.units/.test(s)&&!/enem|patrol|mine/i.test(s.replace(/\/\*[^]*?\*\//g,'')),'only the player\'s own units press the grass down');
   ok(V.vegLowGeo().every(g=>Math.max(...g.attributes.position.array)<1),'and no plant is a metre tall');}
-/* the small views and the trailer keep the plain trees */
-ok(/const on=main&&vegOn\(\)&&!FILM\.on/.test(src)&&/vegCull\(cam,main,far\);\}/.test(src),'only the main view draws them');
+/* the small views keep the plain trees; the trailer has the natural ones since 26 Dec (Magnus), without those in its clearings, and the grass gives way to its actors */
+ok(/const on=main&&vegOn\(\)&&!!R3\.stat/.test(src)&&/vegCull\(cam,main,far\);\}/.test(src),'only the main view and the trailer draw them');
+{const I=cut('function vegIsle(){','\nfunction vegFill(');ok(/open=b=>!FILM\.on\|\|!filmClearAt\(b\.x,b\.y\)/.test(I)&&/if\(open\(t\)\)add\(/.test(I)&&/&&open\(b\)/.test(I)&&/VEG\.isle\.L=null/.test(cut('function filmClearings(','\nfunction filmWarm(')),'no trees, bushes or junipers in the trailer\'s clearings');
+  ok(/FILM\.on\)for\(const q in FILM\.act\)/.test(cut('function vegLow(cam)','\nfunction ')),'the trailer\'s actors press the grass down');}
 done();

@@ -10,7 +10,13 @@ const make=(q,saved,o={})=>{const SIKT={k:o.sikt||'lang'},R3={mist:o.mist||0,ren
 ok(make().LK.k==='R'&&make().lkNow(),'nytt from the start');
 ok(make(null,'R').LK.k==='R'&&make('0','R').LK.k==='0'&&make('L').LK.k==='L'&&!make('0').lkNow()&&make(null,'toString').LK.k==='R','the saved choice is used, the address wins over it, and an unknown value is ignored');
 ok(make('R').lkNow()&&!make('R',null,{gl2:false}).lkNow()&&!make('R',null,{ext:false}).lkNow(),'on, but not without WebGL2 or a card that draws to a float buffer');
-ok(!make('R',null,{film:true}).lkNow(),'the trailer keeps its look');
+ok(make('R',null,{film:true}).lkNow()&&!make('0',null,{film:true}).lkNow(),'the trailer follows the setting (Magnus 26 Dec)');
+// the trailer's sun: the same for the sky, the disc and the shading, still within a shot, and no jump as a shot goes over to night
+{const vDir=new THREE.Vector3(),sunDir=new THREE.Vector3(),raw=new THREE.Vector3(),U={uSunDir:{value:new THREE.Vector3()},uSunVis:{value:0}},FILM={fires:[],sunEl:null,S:{}},G={tod:18},R3={points:[{position:vDir}],night:0,sun:{intensity:1,position:new THREE.Vector3()},hemi:{intensity:1},lookAt:new THREE.Vector3(),sky:{material:{uniforms:U}}};
+  const light=new Function('G','R3','FILM','vDir','sunDir','clamp','lerp',cut('const FILM_SUN=','\n/* ---- Spara video')+'return filmLight;')(G,R3,FILM,vDir,sunDir,(v,a,b)=>Math.min(b,Math.max(a,v)),(a,b,t)=>a+(b-a)*t);
+  const at=(h,n)=>{G.tod=h;R3.night=n;const a=(h-12)*.26;raw.set(-Math.sin(a),.2-(h-17)*.1,Math.cos(a)).normalize();sunDir.copy(raw);vDir.copy(raw);light();return sunDir.clone();};
+  const a=at(18,0),b=at(18.1,0);ok(a.distanceTo(b)<1e-9&&Math.abs(Math.asin(a.y)-.16)<1e-6&&U.uSunDir.value.distanceTo(sunDir)<1e-9&&vDir.distanceTo(sunDir)<1e-9,'the sun stands still within a shot, at the film\'s own height, for the sky, the disc and the shading');
+  FILM.S={};const c=at(18.1,0);ok(c.distanceTo(a)>.01,'and moves at the cut');FILM.S={};const d=at(18.7,.55),e=at(18.8,.65);ok(d.distanceTo(e)<1e-9,'no jump in the sky as the shot goes over to night');FILM.S={};ok(at(20,.9).distanceTo(raw)<1e-6,'a shot at night has the hour\'s own sun, far below the horizon');}
 {const M=make('R');M.lkSet('0');const off=!M.lkNow();M.lkSet('L');ok(off&&M.lkNow()&&!M.LK.on.has('refl')&&M.LK.on.has('shad'),'it is switched on the island at hand, and the lighter one has no reflections');}
 ok(/id="bLjus"/.test(html)&&/localStorage\.setItem\('bh\.ljus'/.test(src)&&/ljus och luft \(hur ljuset, himlen och diset ritas/.test(html),'the button, the saving and the help text are there');
 
