@@ -12061,10 +12061,14 @@ const LKS={
      over it. The way through it is worked out piece by piece from the height at both ends, not sampled, so it does not flicker. uF: density, height,
      and how much it may hide out to 280 m and far away; uF2: how much of it there is over land and over the sea */
   float fogI(float h){return h<0.?h:uF.y*(1.-exp(-h/uF.y));}
-  vec2 fogH(vec3 w){vec2 a=texture2D(tF,w.xz/2200.).rg;return vec2(w.y-a.x,mix(uF2.y,uF2.x,a.y));}
-  float fogA(vec3 V,float D){float far=min(D,1500.),od=0.,h=fogH(cP).x,t=0.;for(int i=0;i<10;i++){float e=far*pow((float(i)+1.)/10.,1.7);vec3 w=cP+V*e,m=cP+V*(e+t)*.5;vec2 g=fogH(w);float k=g.x,q=k-h;q=abs(q)<.02?exp(-max(h,0.)/uF.y):(fogI(k)-fogI(h))/q;
-     if(q>1e-4){vec2 u=m.xz-wD*uT*1.1;float n=texture2DLodEXT(tCl,u/1100.,0.).r*.6+texture2DLodEXT(tCl,u/310.,0.).g*.4;od+=q*(e-t)*g.y*(.08+1.6*smoothstep(.35,.85,n));}h=k;t=e;}
-   float cap=mix(uF.z,uF.w,smoothstep(290.,750.,D));return cap*(1.-exp(-od*uF.x/cap));}
+  vec2 fogH(vec3 w){vec2 a=texture2DLodEXT(tF,w.xz/2200.,0.).rg;return vec2(w.y-a.x,mix(uF2.y,uF2.x,a.y));}
+  /* seen from height (hi) the banks are wide and soft and hardly there over water, or their edges read as ice floes (Magnus 27 Dec); looking down one
+     sees through it, and the pieces are spent on the last stretch, where the fog is */
+  float fogA(vec3 V,float D){float h=fogH(cP).x,hi=smoothstep(5.,35.,h),dn=hi*smoothstep(.04,.35,-V.y),far=min(D,mix(1500.,6000.,hi)),t=V.y<0.?max(0.,far-(uF.y*6.+12.)/-V.y)*hi:0.,s0=t,od=0.;if(t>0.)h=fogH(cP+V*t).x;
+   for(int i=0;i<10;i++){float e=s0+(far-s0)*pow((float(i)+1.)/10.,mix(1.7,1.,hi));vec3 w=cP+V*e,m=cP+V*(e+t)*.5;vec2 g=fogH(w);float k=g.x,q=k-h;q=abs(q)<.02?exp(-max(h,0.)/uF.y):(fogI(k)-fogI(h))/q;
+     if(q>1e-4){vec2 u=m.xz-wD*uT*1.1;float l=texture2DLodEXT(tF,m.xz/2200.,0.).g,n=texture2DLodEXT(tCl,u/1100.,3.*hi).r*.6+texture2DLodEXT(tCl,u/mix(310.,620.,hi),3.*hi).g*.4,b=.08+1.6*smoothstep(.35,.85,n);
+      b=mix(b,mix(.75,.2+1.1*smoothstep(.2,.95,n),l),hi);od+=q*(e-t)*g.y*b*(1.-dn*mix(.85,.35,l));}h=k;t=e;}
+   float cap=mix(uF.z,uF.w,smoothstep(290.,750.,D));return cap*(1.-exp(-od*uF.x/cap))*(1.-hi*smoothstep(1500.,5000.,D));}
   void main(){float fv=1.,fd=1e4;float d=texture2D(tD,vUv).r;vec3 c=texture2D(tC,vUv).rgb;if(!(dot(c,c)<1e8))c=vec3(0.);vec3 r=ray(vUv);float z=vz(d);vec3 p=r*z,w=cP+p,o;
    /* a far mast is bars thinner than a pixel, and whether the one depth of a pixel is the bar's or the sky's changes with every small movement. So a
       pixel among them is treated the same either way, by how much sky is around it (th): no shadow or occlusion of its own, the haze in front of
