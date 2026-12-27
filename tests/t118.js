@@ -1,11 +1,11 @@
-// Issue 90 (Magnus 30 okt and 3 nov): the coast artillery as a part of the island, behind the flag KUST_ISLE (off by default).
+// Issue 90 (Magnus 30 okt and 3 nov): the coast artillery as a part of the island, behind the flag KUST_ISLE (on by default since 26 Dec).
 // Off: the island, the enemies and the records are as before. On: a battery between the beach and the harbour where the coast allows it,
 // none where it does not; Birka is denied the harbour while a shut fairway lives, goes round it outside its reach where there is a way
 // round, and may go when it is blown up; the briefing names the fairway.
 global.performance={now:()=>0};
 require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const K=B.KUST_ISLE;
-ok(K.on===0,'the flag is off by default');
+ok(K.on===1,'the flag is on by default');K.on=0;
 // off: nothing is added to the world
 const SEEDS=[1001,1003,1008,3019,2024];
 for(const s of SEEDS){B.newGame(s);const G=B.G,W=B.WORLD;

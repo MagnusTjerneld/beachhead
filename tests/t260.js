@@ -1,4 +1,4 @@
-// Issue 339 (26 Dec): the setting Träd, naturliga: off from the start, how the trees grow (heights that the flying and the sight rules count with,
+// Issue 339 (26 Dec): the setting Träd, naturliga: on from the start, how the trees grow (heights that the flying and the sight rules count with,
 // parts in the order of their rank, no loose numbers), how they thin out with the distance, and where undergrowth may stand.
 const THREE=require('three');const fs=require('fs'),path=require('path');const L=require('./lib.js');L.seed();const{ok,done}=L.head();
 const src=L.source(),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
@@ -7,7 +7,7 @@ const V=new Function('THREE',"const PI=Math.PI,TAU=PI*2,WW=400,WH=400,clamp=(v,a
   +'return{VEG,VEG_SP,VEG_LOW,VEG_LAYERS,vegShape,vegQ,vegCover,vegBare,vegLowGeo,vegOn,gl:v=>{R3={renderer:{capabilities:{isWebGL2:v}}};}};')(THREE);
 
 // (a) the choice
-ok(/const TREES=\{k:'B',t:\{[^}]*C:'naturliga'\}/.test(src),'naturliga is there to choose, and B is still on from the start');
+ok(/const TREES=\{k:'C',t:\{[^}]*C:'naturliga'\}/.test(src),'naturliga is on from the start');
 V.gl(false);const no=V.vegOn();V.gl(true);ok(!no&&V.vegOn(),'and it needs WebGL2');
 ok(/id="bTrad"[^>]*Naturliga/.test(html)&&/träd \(hur träden ritas[^)]*naturliga/.test(html),'the button and the help text tell of it');
 
@@ -33,6 +33,8 @@ ok(Math.max(...near)<4500&&Math.max(...far)<260,'triangles: at most '+Math.max(.
 {const B=V.vegBare({roads:[[{x:50,y:200},{x:350,y:200}]],lanes:[],structs:[{x:100,y:80}],landing:{x:330,y:330}}),at=(x,y)=>B.B[(y>>1)*B.n+(x>>1)];ok(at(200,200)&&at(200,203)&&!at(200,212)&&at(100,86)&&!at(100,100)&&at(330,300)&&!at(20,20),'the roads, the houses and the landing are kept clear');
   const s=cut('function vegLow(cam)','\nfunction ')+cut('function vegBare(','\nfunction ')+cut('function vegSquare(','\nfunction ');ok(/G\.units/.test(s)&&!/enem|patrol|mine/i.test(s.replace(/\/\*[^]*?\*\//g,'')),'only the player\'s own units press the grass down');
   ok(V.vegLowGeo().every(g=>Math.max(...g.attributes.position.array)<1),'and no plant is a metre tall');}
-/* the small views and the trailer keep the plain trees */
-ok(/const on=main&&vegOn\(\)&&!FILM\.on/.test(src)&&/vegCull\(cam,main,far\);\}/.test(src),'only the main view draws them');
+/* the small views keep the plain trees; the trailer has the natural ones since 26 Dec (Magnus), without those in its clearings, and the grass gives way to its actors */
+ok(/const on=main&&vegOn\(\)&&!!R3\.stat/.test(src)&&/vegCull\(cam,main,far\);\}/.test(src),'only the main view and the trailer draw them');
+{const I=cut('function vegIsle(){','\nfunction vegFill(');ok(/open=b=>!FILM\.on\|\|!filmClearAt\(b\.x,b\.y\)/.test(I)&&/if\(open\(t\)\)add\(/.test(I)&&/&&open\(b\)/.test(I)&&/VEG\.isle\.L=null/.test(cut('function filmClearings(','\nfunction filmWarm(')),'no trees, bushes or junipers in the trailer\'s clearings');
+  ok(/FILM\.on\)for\(const q in FILM\.act\)/.test(cut('function vegLow(cam)','\nfunction ')),'the trailer\'s actors press the grass down');}
 done();

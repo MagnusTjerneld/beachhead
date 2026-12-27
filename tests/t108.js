@@ -11,8 +11,8 @@ const cut=(a,b)=>{const i=src.indexOf(a);if(i<0)throw new Error('missing '+a);co
 global.document={createElement:()=>({width:0,height:0,getContext:()=>new Proxy({},{get:()=>()=>({addColorStop(){}}),set:()=>true})})};
 
 // (a) the shadow choice: the table, the storage key, the menu button and what applyShadow does to a light
-{const tbl=/const SHAD=\{k:'mellan'\},SHAD_N=\{av:0,lag:1024,mellan:2048,hog:4096\}/.test(src);ok(tbl,'the shadow levels are av 0, låg 1024, mellan 2048 (the default, as before), hög 4096');
-  ok(/id="bSkugg"/.test(html)&&/localStorage\.setItem\('bh\.skugg'/.test(src)&&/localStorage\.getItem\('bh\.skugg'\)/.test(src),'there is a menu button and the choice is kept in localStorage (read and written inside try)');
+{const tbl=/const SHAD=\{k:'hog'\},SHAD_N=\{av:0,lag:1024,mellan:2048,hog:4096\}/.test(src);ok(tbl,'the shadow levels are av 0, låg 1024, mellan 2048, hög 4096 (the default since 26 Dec)');
+  ok(/id="bSkugg"/.test(html)&&/localStorage\.setItem\('bh\.skugg2'/.test(src)&&/localStorage\.getItem\('bh\.skugg2'\)/.test(src),'there is a menu button and the choice is kept in localStorage (read and written inside try)');
   ok(/sun\.castShadow=true;sun\.shadow\.mapSize\.set\(2048,2048\)/.test(src),'the start values are still the old ones: shadows on, 2048');
   ok(/skuggor \(av, låg, mellan eller hög/.test(html),'the help text describes the setting');
   const fnSrc=cut('function applyShadow(){','\nfunction setSkugg');

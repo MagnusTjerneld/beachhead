@@ -1,5 +1,5 @@
-// Issues 336 and 337 (25 Dec): the setting Träd with three variants (0 enkla, A leaves and needles, B also an uneven outline; B from the
-// start), changed on the island at hand, and the neighboring islands' coarser ground pattern, which follows the setting Mark.
+// Issues 336 and 337 (25 Dec): the setting Träd with three variants (0 enkla, A leaves and needles, B also an uneven outline; since
+// 26 Dec naturliga, issue 339, is the one from the start), changed on the island at hand, and the neighboring islands' coarser ground pattern, which follows the setting Mark.
 const THREE=require('three');const fs=require('fs'),path=require('path');const L=require('./lib.js');L.seed();const{ok,done}=L.head();
 const src=L.source(),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('not found: '+a);return src.slice(i,j)+'\n';},line=a=>cut(a,'\n');
@@ -8,8 +8,8 @@ const make=(q,saved,gl2=true)=>new Function('THREE','BOOTQ','localStorage','R3',
   +'return{TREES,TREEU,GROUND,treesApply,folTile,folTex,FOL_N,seasonMat,R3};')(THREE,new Map(q?[['trad',q]]:[]),{getItem:()=>saved,setItem(){}},{renderer:{capabilities:{isWebGL2:gl2}},scene:new THREE.Scene()});
 
 // (a) the choice
-ok(make().TREES.k==='B','B from the start');
-ok(make(null,'A').TREES.k==='A'&&make('0','A').TREES.k==='0'&&make(null,'toString').TREES.k==='B','the saved choice is used, the address wins over it, and an unknown value is ignored');
+ok(make().TREES.k==='C','naturliga (C, issue 339) from the start');
+ok(make(null,'A').TREES.k==='A'&&make('0','A').TREES.k==='0'&&make(null,'toString').TREES.k==='C','the saved choice is used, the address wins over it, and an unknown value is ignored');
 ok(make(null,'B',false).TREES.now()==='0','without WebGL2 the trees are enkla');
 ok(/id="bTrad"/.test(html)&&/localStorage\.setItem\('bh\.trad'/.test(src)&&/träd \(hur träden ritas/.test(html),'the button, the saving and the help text are there');
 

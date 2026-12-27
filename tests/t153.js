@@ -6,7 +6,7 @@ const run=(n)=>{for(let i=0;i<n;i++)B.step(.05);};
 let G;
 function fresh(sd){B.newGame(sd);G=B.G;G.running=true;G.netAll=true;G.mines=[];G.known.fill(1);G.knownV++;B.LOS.on=false;G.krokAuto=false;G.units=[];G.enemies=[];return G;}
 const put=(k,x,y)=>{const u=B.makeUnit(k,x,y);G.units.push(u);return u;};
-ok(B.SELCAM&&B.SELCAM.on===false,'Kameran följer valet is off by default');
+ok(B.SELCAM&&B.SELCAM.on===true,'Kameran följer valet is on by default');
 
 // an AA site everyone stays clear of: no safe spotting point, GETING named and offered first when nearest
 fresh(5756);

@@ -8,7 +8,7 @@ const GBX=[
  ['bal','Sun against sky','Today the sky gives as much light as the sun, so shade is hardly darker than light.',[['sunK','Sun',.6,2,.05],['skyK','Sky',.3,1.2,.05]]],
  ['ao','Ambient occlusion','Darkens the sky light where a place is closed in: under crowns, along walls, round tracks and hulls.',[['aoK','Strength',0,2,.05],['aoR','Reach, m',.5,12,.5]]],
  ['air','Distance haze','Replaces the grey wall at 1000 m. Haze follows distance and height and takes the colour of the sky behind it.',[['vis','Visibility, km',2,60,1],['airH','Height of the haze, m',50,1500,50]]],
- ['mist','Mist banks','Low mist over water and hollows, drifting with the wind.',[['mistK','Density',0,1,.02],['mistH','Height, m',2,40,1]]],
+ ['mist','Ground fog','Lies on the ground, thickest in hollows, in banks that drift with the wind. In the game the hour, the season and the wind decide how much; here it is always there.',[['mistK','Density',0,1,.02],['mistH','Height, m',.5,12,.5]]],
  ['shaft','Light shafts','Sun through trees and gaps in the clouds, seen in the haze and mist.',[['shaftK','Strength',0,3,.1]]],
  ['sky','Sky from the real sun height','The colours are computed from how air scatters sunlight, at the game\'s own brightness.',[['skyB','Brightness',.5,1.6,.05]]],
  ['cloud','Clouds with volume','Replaces the flat polygon clouds. Cover follows the island or the slider under Conditions.',[['clH','Base height, m',400,2500,50],['clS','Size',.4,2.5,.1]]],
@@ -20,7 +20,7 @@ const GBX=[
  ['lens','Drone camera','Grain, darker corners and a little sharpening, as from a small sensor.',[['grain','Grain',0,1,.05],['vig','Dark corners',0,1,.05],['shp','Sharpening',0,1,.05]]]];
 const GBD={...LK.v};
 const GBP={today:{name:'Today',on:[]},light:{name:'Light',on:LK.sets.L,v:{}},rec:{name:'Recommended',on:LK.sets.R,v:{}},full:{name:'Everything',on:GBX.map(x=>x[0]),v:{}}};
-const GB=Object.assign(LK,{on:new Set(LK.sets.R),mode:'bench',split:0,wipe:false,run:true,preset:'rec',T:{ext:null,q:[],ms:{},cur:null},orb:null,sceneId:'beach',clock:gbClock});
+const GB=Object.assign(LK,{on:new Set(LK.sets.R),mode:'bench',split:0,wipe:false,run:true,preset:'rec',T:{ext:null,q:[],ms:{},cur:null},orb:null,sceneId:'beach',fog:1,clock:gbClock});
 /* ---------- time on the graphics card, pass by pass ---------- */
 function gbClock(n){const T=GB.T,gl=R3.renderer.getContext();if(T.ext===null)T.ext=gl.getExtension('EXT_disjoint_timer_query_webgl2')||false;if(!T.ext||DIAG.on||BENCH.on)return;
   if(T.cur){gl.endQuery(T.ext.TIME_ELAPSED_EXT);T.q.push(T.cur);T.cur=null;}
@@ -102,9 +102,9 @@ function gbMark(){for(const k in GB.pB)GB.pB[k].setAttribute('aria-pressed',Stri
 function gbSync(){if(!GB.p)return;gbMark();for(const k in GB.sB)GB.sB[k].setAttribute('aria-pressed',String(GB.sceneId===k));for(const k in GB.cB)GB.cB[k].checked=GB.on.has(k);for(const k in GB.rB)GB.rB[k]();GB.wB.setAttribute('aria-pressed',String(GB.wipe));GB.wh.hidden=!GB.wipe;GB.wh.style.left=GB.split*100+'%';}
 function gbReadout(now){if(!GB.p||GB.p.hidden||now-(GB.rT||0)<400)return;const dt=now-(GB.rT||now);GB.rT=now;GB.fn=(GB.fn||0);const T=GB.T,M=T.ms,g=k=>M[k]&&now-M[k].t<3000?M[k].v:0,f=v=>v.toFixed(2)+' ms';
   const sum=['clouds','scene','ao','refl','air','light','bloom','final'].reduce((a,k)=>a+g(k),0);
-  GB.read.textContent=T.ext===false?'This browser gives no time from the graphics card. Chrome or Edge on a computer does.':(sum?'Graphics card: '+f(sum)+' a picture'+(M.today?', today\'s look '+f(M.today.v):' (turn on Side by side, or hold, to time today\'s look too)')+'. '+[['scene','scene'],['clouds','clouds'],['ao','occlusion'],['refl','reflections'],['air','mist'],['light','light'],['bloom','glow'],['final','final']].filter(q=>g(q[0])).map(q=>q[1]+' '+g(q[0]).toFixed(2)).join(', ')+'.':M.today?'Today\'s look: '+f(M.today.v)+' a picture.':'');
-  for(const[k,q]of[['ao','ao'],['refl','refl'],['mist','air'],['cloud','clouds'],['bloom','bloom']])GB.costs[k].textContent=GB.on.has(k)&&g(q)?f(g(q)):'';GB.costs.shad.textContent=lkOn('shad')&&M.sunmap?f(M.sunmap.v)+' now and then':'';
-  const b=(lkOn('air')?GB.b0:0)+(lkOn('mist')?GB.v.mistK*.045*.45*Math.exp(-5/GB.v.mistH):0),k=Math.round(Math.exp(-b*280)*100);GB.con.textContent=GB.on.size?'A target at 280 m, the longest reach on the ground, keeps '+k+' % of its contrast.'+(k<60?' That is low: the enemy sees you as if the air were clear.':''):'';GB.con.style.color=k<60&&GB.on.size?'#ff9a7a':'';
+  GB.read.textContent=T.ext===false?'This browser gives no time from the graphics card. Chrome or Edge on a computer does.':(sum?'Graphics card: '+f(sum)+' a picture'+(M.today?', today\'s look '+f(M.today.v):' (turn on Side by side, or hold, to time today\'s look too)')+'. '+[['scene','scene'],['clouds','clouds'],['ao','occlusion'],['refl','reflections'],['air','shafts'],['light','light'],['bloom','glow'],['final','final']].filter(q=>g(q[0])).map(q=>q[1]+' '+g(q[0]).toFixed(2)).join(', ')+'.':M.today?'Today\'s look: '+f(M.today.v)+' a picture.':'');
+  for(const[k,q]of[['ao','ao'],['refl','refl'],['shaft','air'],['cloud','clouds'],['bloom','bloom']])GB.costs[k].textContent=GB.on.has(k)&&g(q)?f(g(q)):'';GB.costs.shad.textContent=lkOn('shad')&&M.sunmap?f(M.sunmap.v)+' now and then':'';
+  const k=Math.round(Math.exp(-(lkOn('air')?GB.b0:0)*280)*(lkOn('mist')?1-lkFogCap():1)*100);GB.con.textContent=GB.on.size?'A target at 280 m, the longest reach on the ground, keeps '+k+' % of its contrast.'+(k<60?' That is low: the enemy sees you as if the air were clear.':''):'';GB.con.style.color=k<60&&GB.on.size?'#ff9a7a':'';
   if(GB.v0&&GB.rB.tod)GB.rB.tod();}
 /* a picture for the builder's contact sheet */
 globalThis.__GBstill=o=>{GB.still=true;GB.fine=!!o.fine;/* the clouds' picture as large as in the live page */GB.boot=null;if(!GB.stage)gbPanel();if(paneCam.parentElement!==GB.stage){GB.stage.appendChild(paneCam);fitPanes();}GB.p.hidden=true;GB.open.hidden=true;if(!GB.staged){GB.staged=true;gbUnits();}
