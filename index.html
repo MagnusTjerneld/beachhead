@@ -504,7 +504,7 @@ body.selcam .ru.nocam .rn span::after{content:' ⊘';opacity:.75;font-weight:400
       <li><span class="em">Eskortera:</span> högerklicka på en egen enhet med HÖK valda. Eskorten ligger över gruppen och spanar framför den (en wing räknas som grupp). På Offensiv söker den egna mål nära gruppen, på övriga hållningar ger den sig på det som skjuter på gruppen. Mål som skyddas av bunker eller luftvärn den inte kan slå ut lämnas. Faller den eskorterade byter eskorten till någon annan i gruppen. Under halva skrovet drar den sig tillbaka för reparation och återvänder sedan.</li>
       <li><span class="em">Orderkö:</span> Skift+klick lägger till order, också på ett val i hjulet; kön syns under enhetens namn och varje order kan tas bort. Enhetskorten visar hållningen enheten har i sin order just nu: triangel för Offensiv, fyrkant för Defensiv.</li>
       <li><span class="em">HÖK landar (issue 72):</span> med HÖK vald finns Landa i orderhjulet på en punkt. Klicket anger ett område: varje HÖK letar själv upp närmaste lämpliga plats inom 40 m, minst 10 m från de andra. En plats är öppen och någorlunda plan mark där all mark inom 100 m är spanad (från vilken höjd som helst), utanför räckvidden för alla kända fiender med 25 m marginal, utan tät skog, inga trädkronor över rotorn och högst två träd inom 10 m, och ingen byggnad intill. Finns ingen sådan plats inom 40 m är valet grått med skälet. HÖK flyger dit, sätter sig på benen och står med rotorerna på tomgång. Batteriet räknas ned tio gånger långsammare än i luften, så den kan vakta en punkt länge, men den syns och kan beskjutas som en markenhet, och luftvärnet når den inte. Den lyfter av sig själv när en fiende kommer inom synhåll eller när den träffas, och då lyfter wingens andra landade HÖK med den och återansluter till wingen; den lyfter också vid varje ny order (också Skift+klick, Stopp och när du tar kontroll).</li>
-      <li><span class="em">Dygn:</span> varje ö har ett eget datum under året 2032 och en egen starttid, oftast dagsljus, ibland gryning, skymning eller natt, och klockan går (en timme på fyra minuter). Solen står som i skärgården den dagen: låg och kort på vintern, högt och länge på sommaren, och midsommarnatten blir aldrig riktigt mörk. Månen står där den står den natten 2032, med rätt fas: skära, halvmåne eller fullmåne, och syns blek också på dagen; vid nymåne, och när månen är nere, är natten något mörkare. Havet följer öns väder: krusigt och mörkare i stråk när det blåser och är mulet, nästan blankt en klar kväll, och vindfläckarna driver med molnen. Årstiden syns i landskapet: snö och is på vintern, fjolårsgräs och isflak på våren, vass i de skyddade vikarna som är grön på sommaren och halmgul resten av året, ljusgröna björkar i maj, höstfärger i oktober, och fritidsbåtarna är ute bara under säsongen. När en runda börjar skrivs uppdraget ut över kameran (ön, position, datum-tid-grupp och nästa soluppgång eller solnedgång), efter titelskärmen och Ny ö med en inflygning mot Birka; spelet står pausat under tiden, och klick eller tangent hoppar över. Natten är mörkblå med strålkastare, upplysta fönster och brinnande vrak. Molnen driver sakta från väster. Knappen +3 h spolar fram.</li>
+      <li><span class="em">Dygn:</span> varje ö har ett eget datum under året 2032 och en egen starttid, oftast dagsljus, ibland gryning, skymning eller natt, och klockan går (en timme på fyra minuter). Solen står som i skärgården den dagen: låg och kort på vintern, högt och länge på sommaren, och midsommarnatten blir aldrig riktigt mörk. Månen står där den står den natten 2032, med rätt fas: skära, halvmåne eller fullmåne, och syns blek också på dagen; vid nymåne, och när månen är nere, är natten något mörkare. Havet följer öns väder: krusigt och mörkare i stråk när det blåser och är mulet, nästan blankt en klar kväll, och vindfläckarna driver med molnen. Klara, lugna nätter kyls marken av, och då lägger sig markdimma i sänkor och över ängar tills solen värmer bort den, oftast på hösten; är luften mycket kallare än havet ryker havet. Dimman syns bara med det nya ljuset (Ljus och luft) och ändrar inte hur långt någon ser. Årstiden syns i landskapet: snö och is på vintern, fjolårsgräs och isflak på våren, vass i de skyddade vikarna som är grön på sommaren och halmgul resten av året, ljusgröna björkar i maj, höstfärger i oktober, och fritidsbåtarna är ute bara under säsongen. När en runda börjar skrivs uppdraget ut över kameran (ön, position, datum-tid-grupp och nästa soluppgång eller solnedgång), efter titelskärmen och Ny ö med en inflygning mot Birka; spelet står pausat under tiden, och klick eller tangent hoppar över. Natten är mörkblå med strålkastare, upplysta fönster och brinnande vrak. Molnen driver sakta från väster. Knappen +3 h spolar fram.</li>
       <li>Kameran är för upplevelsen. Klicka på den lilla vyn för att byta plats.</li>
     </ul>
     <p class="tdim">© 2026 Magnus Tjerneld. Alla rättigheter förbehållna. Spelet får inte kopieras eller publiceras på annan plats utan tillstånd. Att spela in, strömma och lägga upp videor och skärmbilder är fritt, liksom att dela trailern.</p>
@@ -11933,10 +11933,10 @@ function drawMain(scene,cam){const r=R3.renderer;if(lkNow()){lkDraw(scene,cam);r
      bloom, final   glow, then exposure, colours and the tone curve
    The game's shaders work in display colours. The light pass keeps to that for the shadows (they are ratios of the game's own light) and goes
    over to linear light for haze, reflections, glow and the tone curve. The graphics bench (proto/grafik.js) puts a panel with every value on
-   top of this code; mist, shafts and lens are only switched on there. */
-const LK={t:{'0':'som förut',L:'nytt, lättare',R:'nytt'},sets:{'0':[],L:['shad','bal','air','sky','cloud','clsh','grade'],R:['shad','bal','ao','air','sky','cloud','clsh','refl','sway','bloom','grade']},
-  k:'R',on:new Set(),v:{shadK:1,shadS:1.4,sunK:1.25,skyK:.85,aoK:1,aoR:4,vis:14,airH:500,mistK:.25,mistH:9,shaftK:1,skyB:1,clH:1000,clS:1,clshK:.7,reflK:.9,reflW:1,swayK:1,blK:.35,curve:1,ex:1.05,sat:1,green:.45,con:1.04,grain:.25,vig:.35,shp:.3},
-  U:{uSway:{value:null}},hold:false,still:false,fine:false,cut:true,shT:-1e9,ready:false,clock:null};
+   top of this code; shafts and lens are only switched on there. */
+const LK={t:{'0':'som förut',L:'nytt, lättare',R:'nytt'},sets:{'0':[],L:['shad','bal','air','mist','sky','cloud','clsh','grade'],R:['shad','bal','ao','air','mist','sky','cloud','clsh','refl','sway','bloom','grade']},
+  k:'R',on:new Set(),v:{shadK:1,shadS:1.4,sunK:1.25,skyK:.85,aoK:1,aoR:4,vis:14,airH:500,mistK:.3,mistH:2.2,shaftK:1,skyB:1,clH:1000,clS:1,clshK:.7,reflK:.9,reflW:1,swayK:1,blK:.35,curve:1,ex:1.05,sat:1,green:.45,con:1.04,grain:.25,vig:.35,shp:.3},
+  U:{uSway:{value:null}},fog:null/* the ground fog held at a share, for stills and the bench */,hold:false,still:false,fine:false,cut:true,shT:-1e9,ready:false,clock:null};
 try{const v=BOOTQ.get('ljus')??localStorage.getItem('bh.ljus');if(Object.keys(LK.t).includes(v))LK.k=v;}catch(_){}LK.on=new Set(LK.sets[LK.k]);
 /* a float buffer with a depth texture takes WebGL2 and a card that can draw to it */
 function lkCan(){if(LK.can==null&&R3){const r=R3.renderer;LK.can=!!(r.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget&&(r.extensions.get('EXT_color_buffer_float')||r.extensions.get('EXT_color_buffer_half_float')));}return!!LK.can;}
@@ -11945,11 +11945,26 @@ const lkNow=()=>LK.on.size>0&&!LK.hold&&lkCan();
 /* how far one sees in the haze, km: Siktavstånd and the autumn's morning mist pull it in, but a target at 280 m, the longest reach on the
    ground, always keeps over 60 % of its contrast (the rules let you see it). Trees are drawn as far as the haze leaves anything of them */
 const lkVis=()=>Math.max(Math.min(LK.v.vis,2.3),LK.v.vis*(SIKT_K[SIKT.k]||1)**3*(1-.7*(R3.mist||0)));
+/* the air (Magnus 27 Dec: "let the engine decide on it based on the weather/temp"): the temperature follows the date, the hour and the cloud, and each
+   island has its own warm or cold, dry or damp day. On a clear, calm night the ground cools below the air, and when it passes the dew point there
+   is ground fog, which burns off as the sun climbs; autumn is damp and spring dry. Air much colder than the sea makes the sea smoke, where there is
+   no ice. To look at only: who sees what is as before. ?dimma=0 to 100 holds the fog. h is hours from noon, el the sun's height in degrees */
+function airNow(doy,h,el,cov,wind,ice,w1,w2){const y=(d)=>Math.cos((doy-d)/366*TAU),s=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
+  const mean=8-9.5*y(35)+(w1-.5)*8,T=mean+(3.6-2*y(0))*(1-.7*cov)*Math.cos((h-2.5)/24*TAU),sea=Math.max(.5,8.5-8.5*y(60)),dew=mean-(4-2.2*y(310))+(w2-.5)*3;
+  const night=lerp(1-s(4,16,el),1-s(-4,6,el),clamp(h/3+.5,0,1)),calm=1-.75*s(.45,.95,wind),ground=T-4*(1-.85*cov)*night*calm;
+  return{T,sea,dew,ground,land:s(-.5,3.5,dew-ground)*(.25+.75*night)*calm,smoke:s(5,12,sea-T)*(1-ice)*(1-.4*s(.6,1,wind))};}
+function lkFog(){if(LK.fog!=null)return[LK.fog,LK.fog*.6];if(FILM.on){const k=lerp(.75,1,clamp((G.tod-17.7)/.8,0,1));return[k,k*.35];}
+  const n=sunDay(G.doy).noon,r=rng(((G.seed||0)|0)*7927+31),A=LK.air=airNow(G.doy,((G.tod-n)%24+36)%24-12,Math.asin(clamp(sunDir.y,-1,1))*180/PI,cloudCover(G.seed||0),R3.water.material.userData.U.uWind.value,(R3.season&&R3.season.ice)||0,r(),r());
+  return[A.land,Math.max(A.land*.5,A.smoke)];}
+try{const v=BOOTQ.get('dimma');if(v!=null&&v!=='')LK.fog=clamp(+v/100||0,0,1);}catch(_){}
+/* how much of what lies behind it the fog may hide: with the haze a target at 280 m keeps at least 60 % of its contrast (the rules let you see it);
+   further off, where nobody is seen from the ground, it closes up. The trailer has no such rule */
+const lkFogCap=()=>FILM.on?.6:clamp(1-.62/Math.exp(-(LK.on.has('air')?3.912/(lkVis()*1000):3.912/60000)*280),.02,.5);
 const lkFar=()=>Math.min({lang:2600,medel:1800,kort:1150}[SIKT.k]||2600,Math.max(550,lkVis()*650));
 /* the setting changed: the buffers are given back when the look is turned off */
 function lkSet(k){LK.k=k;LK.on=new Set(LK.sets[k]);LK.cut=true;LK.shT=-1e9;if(!LK.on.size)lkFree();}
 function lkFree(){if(LK.R){for(const t of Object.values(LK.R).flat())if(t){if(t.depthTexture)t.depthTexture.dispose();t.dispose();}LK.R=null;LK.w=LK.h=0;}
-  if(LK.sm){LK.sm.depthTexture.dispose();LK.sm.dispose();LK.sm=null;}if(LK.C){for(const t of LK.C.t)t.dispose();LK.C=null;}}
+  if(LK.sm){LK.sm.depthTexture.dispose();LK.sm.dispose();LK.sm=null;}if(LK.fogT){LK.fogT.dispose();LK.fogT=null;}if(LK.C){for(const t of LK.C.t)t.dispose();LK.C=null;}}
 function lkSway(sh,tree){if(!LK.U.uSway.value)LK.U.uSway.value=new THREE.Vector4(1,0,0,0);sh.uniforms.uSway=LK.U.uSway;
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec4 uSway;').replace('#include <project_vertex>',`
   #ifdef USE_INSTANCING
@@ -12005,15 +12020,14 @@ const LKS={
     vec2 u=mid(v0+vec2(cos(a)/asp,sin(a))*r*s);float e=texture2D(tD,u).r;if(e>=1.)continue;vec3 q=ray(u)*vz(e)-p;float l=dot(q,q);o+=max(0.,(dot(n,q)-bi)/sqrt(l+1e-4)-.1)*(1.-smoothstep(rr*rr*.4,rr*rr*1.8,l));}
   float v=clamp(1.-o/16.*2.6*K,0.,1.);gl_FragColor=vec4(vec3(mix(v,1.,smoothstep(500.,900.,z))),1.);}`,
  blur:LKG.cam+`uniform sampler2D t;uniform vec2 dir;void main(){float z=zAt(vUv),W=0.;vec4 s=vec4(0.);for(int i=-3;i<=3;i++){vec2 u=vUv+dir*float(i);float w=exp(-float(i*i)*.16)*exp(-abs(zAt(u)-z)/(z*.02+.15));s+=texture2D(t,u)*w;W+=w;}gl_FragColor=s/max(W,1e-4);}`,
- /* mist banks and shafts: each step's own mist, lit by the sky and by the sun where the sunmap and the clouds let it through */
- air:LKG.cam+LKG.sky+LKG.cloud+LKG.sun+`uniform vec3 sL,aL;uniform float mK,mH,sK,uT,clK;uniform vec2 wD;
+ /* light shafts: the haze of each step, lit by the sun where the sunmap and the clouds let it through */
+ air:LKG.cam+LKG.sky+LKG.cloud+LKG.sun+`uniform vec3 sL;uniform float sK,clK;
   void main(){float d=texture2D(tD,vUv).r;vec3 r=ray(vUv);float rl=length(r),far=min(vz(d)*rl,1100.);r/=rl;if(r.y<-.0005)far=min(far,-cP.y/r.y);
-   float g=ign(gl_FragCoord.xy),T=1.,c=dot(r,lD),ph=.25*(1.-.5)/pow(1.5-1.4142*c,1.5)+.06;vec3 L=vec3(0.);float t0=0.;
+   float g=ign(gl_FragCoord.xy),c=dot(r,lD),ph=.25*(1.-.5)/pow(1.5-1.4142*c,1.5)+.06;vec3 L=vec3(0.);
    for(int i=0;i<22;i++){float f=(float(i)+g)/22.,t=far*f*f,dt=far*(pow((float(i)+1.)/22.,2.)-pow(float(i)/22.,2.));vec3 w=cP+r*t;
-    float m=0.;if(mK>0.&&w.y<mH*5.){vec2 q=w.xz-wD*uT*1.6;float n=texture2D(tCl,q/1400.).r*.6+texture2D(tCl,q/330.+w.y*.004).g*.4;m=mK*.045*exp(-max(w.y,0.)/mH)*smoothstep(.3,.8,n);}
     float b=uB0*exp(-max(w.y,0.)/uAH),v=sunAt(w)*(clK>0.?mix(1.,clSh(w),clK):1.);
-    L+=T*dt*(m*(aL+sL*ph*v)+b*sK*sL*ph*(v-.35)*2.);T*=exp(-m*dt);}
-   gl_FragColor=vec4(L,T);}`,
+    L+=dt*b*sK*sL*ph*(v-.35)*2.;}
+   gl_FragColor=vec4(L,1.);}`,
  /* what stands over the sea, mirrored, at half size: the look follows the mirrored ray in even steps over the picture, so that a thin crane
     is met as often as it is wide, each pixel starts at its own place between two steps, and rblur evens the pixels out. Alpha is how much of
     the mirror image is something else than sky, below zero where there is no sea */
@@ -12039,11 +12053,19 @@ const LKS={
    vec3 r=ray(vUv),p=r*(-cP.y/min(r.y,-1e-5));vec4 h=vH*vec4(p+normalize(p)*(D>98.?600.:exp2((D+.5)/6.)-1.)+cP-cH,1.);vec2 u=h.xy/max(h.w,1e-3)*.5+.5;float k=kH;
    if(h.w<=0.||u.x<0.||u.y<0.||u.x>1.||u.y>1.)k=0.;vec4 o=texture2D(tH,u);if(o.a<0.)k=0.;gl_FragColor=mix(c,clamp(o,lo,hi),k);}`,
  rblur:`varying vec2 vUv;uniform sampler2D t;uniform vec2 dir;void main(){vec4 c=texture2D(t,vUv);if(c.a<0.){gl_FragColor=c;return;}vec4 s=vec4(0.);float W=0.;for(int i=-4;i<=4;i++){vec4 q=texture2D(t,vUv+dir*float(i));if(q.a<0.)continue;float w=exp(-float(i*i)*.2);s+=q*w;W+=w;}gl_FragColor=s/max(W,1e-4);}`,
- light:LKG.cam+LKG.sky+LKG.cloud+LKG.sun+LKG.cmap+LKG.sea+`uniform sampler2D tC,tAO,tA,tR;uniform float kCm;uniform vec3 hS,hG,sC;uniform float kAO,kSh,kCl,kR,kAir,kMi,ice;uniform mat4 mN;uniform float hasN;
+ light:LKG.cam+LKG.sky+LKG.cloud+LKG.sun+LKG.cmap+LKG.sea+`uniform sampler2D tC,tAO,tA,tR;uniform float kCm;uniform sampler2D tF;uniform vec4 uF;uniform vec2 uF2;uniform vec3 hS,hG,sC,sL,aL;uniform float kAO,kSh,kCl,kR,kAir,kMi,ice;uniform mat4 mN;uniform float hasN;
   vec4 up(sampler2D t,float z){vec2 h=px*1.0;vec4 s=vec4(0.);float W=0.;for(int i=0;i<4;i++){vec2 u=vUv+(vec2(mod(float(i),2.),floor(float(i)*.5))*2.-1.)*h;float w=1./(.05+abs(zAt(u)-z)/(z*.01+.05));s+=texture2D(t,u)*w;W+=w;}return s/W;}
   vec3 skyS(vec3 d,float w){vec3 c=skyL(d);if(kCm>0.){vec4 m=clSoft(d,w);c=c*(1.-m.a)+m.rgb;}return c;}
   vec3 skyC(vec3 d){vec3 c=skyL(d);if(kCm>0.){vec4 m=clMap(d);c=c*(1.-m.a)+m.rgb;}return c;}
-  void main(){float d=texture2D(tD,vUv).r;vec3 c=texture2D(tC,vUv).rgb;if(!(dot(c,c)<1e8))c=vec3(0.);vec3 r=ray(vUv);float z=vz(d);vec3 p=r*z,w=cP+p,o;
+  /* ground fog: it lies over an evened-out ground (tF, lkFogMap), so that hollows fill and hilltops stand clear, in drifting banks, and thins with height
+     over it. The way through it is worked out piece by piece from the height at both ends, not sampled, so it does not flicker. uF: density, height,
+     and how much it may hide out to 280 m and far away; uF2: how much of it there is over land and over the sea */
+  float fogI(float h){return h<0.?h:uF.y*(1.-exp(-h/uF.y));}
+  vec2 fogH(vec3 w){vec2 a=texture2D(tF,w.xz/2200.).rg;return vec2(w.y-a.x,mix(uF2.y,uF2.x,a.y));}
+  float fogA(vec3 V,float D){float far=min(D,1500.),od=0.,h=fogH(cP).x,t=0.;for(int i=0;i<10;i++){float e=far*pow((float(i)+1.)/10.,1.7);vec3 w=cP+V*e,m=cP+V*(e+t)*.5;vec2 g=fogH(w);float k=g.x,q=k-h;q=abs(q)<.02?exp(-max(h,0.)/uF.y):(fogI(k)-fogI(h))/q;
+     if(q>1e-4){vec2 u=m.xz-wD*uT*1.1;float n=texture2DLodEXT(tCl,u/1100.,0.).r*.6+texture2DLodEXT(tCl,u/310.,0.).g*.4;od+=q*(e-t)*g.y*(.08+1.6*smoothstep(.35,.85,n));}h=k;t=e;}
+   float cap=mix(uF.z,uF.w,smoothstep(290.,750.,D));return cap*(1.-exp(-od*uF.x/cap));}
+  void main(){float fv=1.,fd=1e4;float d=texture2D(tD,vUv).r;vec3 c=texture2D(tC,vUv).rgb;if(!(dot(c,c)<1e8))c=vec3(0.);vec3 r=ray(vUv);float z=vz(d);vec3 p=r*z,w=cP+p,o;
    /* a far mast is bars thinner than a pixel, and whether the one depth of a pixel is the bar's or the sky's changes with every small movement. So a
       pixel among them is treated the same either way, by how much sky is around it (th): no shadow or occlusion of its own, the haze in front of
       the nearest of them with the sky behind, and a colour evened out over as many pixels as the bars are too thin (issue 338, the mast glittered) */
@@ -12060,12 +12082,13 @@ const LKS={
     float nw=0.;if(hasN>.5){vec3 q=(mN*vec4(w,1.)).xyz;float e=min(min(q.x,1.-q.x),min(q.y,1.-q.y));nw=q.z<1.?smoothstep(0.,.15,e):0.;}
     float was=mix(1.,s,nw),is=mix(1.,s,max(kSh,nw))*(kCl>0.?mix(1.,clSh(w),kCl):1.),ao=kAO>0.&&!sea?up(tAO,z).r:1.;
     vec3 rt=(H*ao+S*is)/max(H+S*was,vec3(1e-3));if(sea)rt=mix(vec3(1.),rt,.55);
-    rt=mix(rt,vec3(1.),th);c*=rt;o=lin(c);
+    rt=mix(rt,vec3(1.),th);c*=rt;o=lin(c);fv=mix(.55,1.,is);fd=dist;
     if(sea&&kR>0.){float fd=1./(1.+dist/90.);vec3 N=waveN(w.xz,fd),R=reflect(V,N);R.y=abs(R.y)+.008;R=normalize(R);float F=seaF(dot(-V,N))*(1.-.35*wind*(1.-fd)),sp=(.03+.1*wind)*kRW;vec3 m=vec3(0.);
      /* the small waves smear the mirror image upwards. Each look is as soft as the step to the next, or the clouds lie as four copies on each other */for(int i=0;i<5;i++)m+=skyS(normalize(R+vec3(0.,sp*float(i)*.25,0.)),sp*.5)*(i==0||i==4?.125:.25);
      vec4 rf=vec4(0.);float W=0.;for(int i=0;i<4;i++){vec4 q=texture2D(tR,vUv+(vec2(mod(float(i),2.),floor(float(i)*.5))*2.-1.)*px);if(q.a>=0.){rf+=q;W+=1.;}}if(W>0.){rf/=W;m=m*(1.-min(rf.a,1.))+rf.rgb;}
      o=mix(o,m,clamp(F*kR*(1.-ice),0.,1.));}
     if(kAir>0.){vec3 a=airT(cP.y,V.y,dist);vec3 b=normalize(vec3(V.x,max(V.y,.012),V.z));o=o*a+(th>0.?mix(skyL(b),skyC(b),th):skyL(b))*(1.-a);}}
+   if(uF.x>0.){vec3 V=normalize(r),b=normalize(vec3(V.x,max(V.y,.012),V.z));float a=fogA(V,fd);if(a>0.)o=mix(o,mix(skyL(b),aL,.4)+sL*min(.125/pow(1.5-1.4142*dot(V,lD),1.5)+.06,.7)*fv,a);}
    if(kMi>0.){vec4 a=up(tA,z);o=o*a.a+max(a.rgb,vec3(-o*.5));}
    /* one lamp must not outshine the whole glow */gl_FragColor=vec4(clamp(o,0.,5.),1.);}`,
  fin:`varying vec2 vUv;uniform sampler2D t,bl;uniform vec2 px;uniform float blK,ex,sat,green,con,grain,vig,shp,uT,on;uniform int curve;
@@ -12146,6 +12169,12 @@ function lkSunMap(){const r=R3.renderer,now=performance.now();if(!LK.lD0)LK.lD0=
   lkT('sunmap');r.setRenderTarget(LK.sm);r.clear();r.render(s,C);s.overrideMaterial=null;if(vg)vegSun(r,C);
   s.background=bg;s.overrideMaterial=om;r.shadowMap.autoUpdate=au;s.onBeforeRender=ob;for(const[g,v]of keep)g.visible=v;for(const[o,c]of ic)o.instanceColor=c;
   LK.mS.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(C.projectionMatrix).multiply(C.matrixWorldInverse);}
+/* ---------- the ground the fog lies on: heights every 14 m, evened out over some 30 m, but nowhere more than 3 m over the real ground ---------- */
+function fogGround(hAt,N,S){const A=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)A[j*N+i]=Math.max(0,hAt((i+.5)/N*S,(j+.5)/N*S));
+  let B=A;for(const[dx,dy]of[[1,0],[0,1]]){const C=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0,W=0;for(let k=-5;k<=5;k++){const w=Math.exp(-k*k/9),x=clamp(i+dx*k,0,N-1),y=clamp(j+dy*k,0,N-1);s+=B[y*N+x]*w;W+=w;}C[j*N+i]=s/W;}B=C;}
+  return B.map((b,k)=>Math.min(b,A[k]+3));}
+function lkFogMap(){if(LK.fogW===R3.stat&&LK.fogT)return;LK.fogW=R3.stat;const N=160,H=fogGround(groundY,N,WW),d=new Uint16Array(N*N*4),hf=THREE.DataUtils.toHalfFloat;for(let k=0;k<N*N;k++){d[k*4]=hf(H[k]);d[k*4+1]=hf(clamp(H[k]/1.2,0,1));}
+  if(!LK.fogT){const t=LK.fogT=new THREE.DataTexture(d,N,N,THREE.RGBAFormat,THREE.HalfFloatType);t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;}else LK.fogT.image.data.set(d);LK.fogT.needsUpdate=true;}
 /* ---------- the clouds' picture of the sky: a sixteenth of it a frame, then a slow change over from the last one ---------- */
 function lkClouds(P,all){if(!lkOn('cloud'))return;const N=LK.still&&!LK.fine?896:2048,U=LK.skyM.uniforms;let C=LK.C;if(!C){C=LK.C={t:[0,1,2].map(()=>new THREE.WebGLRenderTarget(N,N,{depthBuffer:false,stencilBuffer:false,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false})),i:0,n:0};all=true;}
   const one=()=>{const t=C.t[2],q=N/4;t.texture.generateMipmaps=C.i===15;/* the smaller copies once, when the picture is whole */if(!C.i)C.u={cP:P.clone(),uCl:U.uCl.value.clone(),cSun:U.cSun.value.clone(),cAmb:U.cAmb.value.clone(),sD:sunDir.clone()};t.scissorTest=true;t.scissor.set(C.i%4*q,(C.i>>2)*q,q,q);lkPass(LK.M.clouds,{tSky:LK.tSky,uB0:LK.b0,uAH:LK.v.airH,tCl:LK.tCl,uClS:LK.v.clS,...C.u},t);
@@ -12168,7 +12197,7 @@ function lkSkyTick(){const S=R3.sky.material===LK.skyM?LK.sky0.uniforms:R3.sky.m
 /* ---------- one picture in the new look ---------- */
 function lkDraw(scene,cam,to){const r=R3.renderer;if(!LK.ready)lkInit();r.getDrawingBufferSize(_ppv);const w=_ppv.x|0,h=_ppv.y|0;if(LK.w!==w||LK.h!==h)lkSize(w,h);
   const R=LK.R,V=LK.v,M=LK.M,sc=r.getScissorTest(),au=r.shadowMap.autoUpdate;r.setScissorTest(false);r.info.autoReset=false;r.info.reset();
-  cam.updateMatrixWorld();if(LK.isle!==R3.seed){LK.isle=R3.seed;LK.cut=true;}const cut=LK.cut;lkSkyTick();lkLook(true);if(!LK.still||cut)lkClouds(cam.position,cut);LK.cut=false;if(lkOn('shad')||lkOn('shaft')||lkOn('mist'))lkSunMap();
+  cam.updateMatrixWorld();if(LK.isle!==R3.seed){LK.isle=R3.seed;LK.cut=true;}const cut=LK.cut;lkSkyTick();lkLook(true);if(!LK.still||cut)lkClouds(cam.position,cut);LK.cut=false;if(lkOn('shad')||lkOn('shaft'))lkSunMap();const fog=lkOn('mist')?lkFog():[0,0];if(fog[0]+fog[1]>0)lkFogMap();
   /* the signs and marks that show through everything are not part of the air: they are drawn last, on the finished picture, as they always looked */
   const tags=[];scene.traverseVisible(o=>{if(o.isSprite&&!o.material.depthTest)tags.push(o);});for(const o of tags)o.visible=false;
   lkT('scene');r.setRenderTarget(R.sc);r.render(scene,cam);r.shadowMap.autoUpdate=false;for(const o of tags)o.visible=true;
@@ -12179,7 +12208,7 @@ function lkDraw(scene,cam,to){const r=R3.renderer;if(!LK.ready)lkInit();r.getDra
   const cs=lkOn('clsh')&&lkOn('cloud')?V.clshK:0;
   const half=new THREE.Vector2(2/w,2/h);
   if(lkOn('ao')){lkT('ao');lkPass(M.ao,{...C,R:V.aoR,K:V.aoK},R.ao);lkPass(M.blur,{...C,t:R.ao.texture,dir:new THREE.Vector2(half.x,0)},R.ao2);lkPass(M.blur,{...C,t:R.ao2.texture,dir:new THREE.Vector2(0,half.y)},R.ao);}
-  const mi=lkOn('mist')||lkOn('shaft');if(mi){lkT('air');lkPass(M.air,{...C,sL:sun,aL:LK.skyAv,mK:lkOn('mist')?V.mistK:0,mH:V.mistH,sK:lkOn('shaft')?V.shaftK:0,clK:cs},R.air);lkPass(M.blur,{...C,t:R.air.texture,dir:new THREE.Vector2(half.x,0)},R.air2);lkPass(M.blur,{...C,t:R.air2.texture,dir:new THREE.Vector2(0,half.y)},R.air);}
+  const mi=lkOn('shaft');if(mi){lkT('air');lkPass(M.air,{...C,sL:sun,sK:V.shaftK,clK:cs},R.air);lkPass(M.blur,{...C,t:R.air.texture,dir:new THREE.Vector2(half.x,0)},R.air2);lkPass(M.blur,{...C,t:R.air2.texture,dir:new THREE.Vector2(0,half.y)},R.air);}
   if(!lkOn('refl'))LK.hOk=false;
   const sea={tW:seaTex(),tG:wu.uDepth.value,gN:wu.uGrid.value,kRW:V.reflW},re=lkOn('refl')&&(wu.uIce.value||0)<.8;
   if(re){lkT('refl');lkPass(M.refl,{...C,...sea,tC:R.sc.texture,kAir:lkOn('air')?1:0,vp:new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,vr)},R.rf);
@@ -12188,7 +12217,7 @@ function lkDraw(scene,cam,to){const r=R3.renderer;if(!LK.ready)lkInit();r.getDra
     lkPass(M.rblur,{t:R.rf2.texture,dir:new THREE.Vector2(0,Math.max(half.y,Math.round((.03+.1*wu.uWind.value)*V.reflW*.014/half.y)*half.y))},R.rf);}
   const H=R3.hemi,hc=c=>new THREE.Vector3(c.r,c.g,c.b);
   lkT('light');lkPass(M.light,{...C,...sea,tR:R.rf.texture,tC:R.sc.texture,tAO:R.ao.texture,tA:R.air.texture,kCm:lkOn('cloud')?1:0,tM0:SU.tM0.value,tM1:SU.tM1.value,uMf:SU.uMf.value,uMn:LK.C?LK.C.t[0].width:1,hS:hc(H.color).multiplyScalar(H.intensity),hG:hc(H.groundColor).multiplyScalar(H.intensity),sC:hc(R3.sun.color).multiplyScalar(R3.sun.intensity),
-    kAO:lkOn('ao')?1:0,kSh:lkOn('shad')&&R3.sun.castShadow?V.shadK:0,kCl:cs,kR:re?V.reflK:0,kAir:lkOn('air')?1:0,kMi:mi?1:0,ice:clamp((wu.uIce.value||0)*1.2,0,1),mN:R3.sun.shadow.matrix,hasN:R3.sun.castShadow?1:0},R.lit);
+    kAO:lkOn('ao')?1:0,kSh:lkOn('shad')&&R3.sun.castShadow?V.shadK:0,kCl:cs,kR:re?V.reflK:0,kAir:lkOn('air')?1:0,kMi:mi?1:0,sL:sun,aL:LK.skyAv,tF:LK.fogT||null,uF:new THREE.Vector4(fog[0]+fog[1]>0?V.mistK*.1:0,V.mistH,lkFogCap(),FILM.on?.85:.75),uF2:new THREE.Vector2(...fog),ice:clamp((wu.uIce.value||0)*1.2,0,1),mN:R3.sun.shadow.matrix,hasN:R3.sun.castShadow?1:0},R.lit);
   const bl=lkOn('bloom')&&!EFTER.cut;if(bl){lkT('bloom');const B=LK.B,p=t=>new THREE.Vector2(1/t.width,1/t.height);lkPass(B.pre,{t:R.lit.texture,px:p(R.lit),th:1.25},R.dn[0]);for(let i=1;i<6;i++)lkPass(B.dn,{t:R.dn[i-1].texture,px:p(R.dn[i-1])},R.dn[i]);let s=R.dn[5];for(let i=4;i>=0;i--){lkPass(B.upm,{t:s.texture,cur:R.dn[i].texture,px:p(s)},R.up[i]);s=R.up[i];}}
   const L=lkOn('lens');lkT('final');lkPass(M.fin,{t:R.lit.texture,bl:R.up[0].texture,px:C.px,blK:bl?V.blK:0,ex:V.ex*(1+.5*(R3.night||0)),sat:V.sat,green:V.green,con:V.con,curve:V.curve|0,on:lkOn('grade')?1:0,grain:L?V.grain:0,vig:L?V.vig:0,shp:L?V.shp:0,uT:time},to||null);
   if(tags.length){const bg=scene.background,ob=scene.onBeforeRender,ac=r.autoClear,m=cam.layers.mask;scene.background=null;scene.onBeforeRender=()=>{};r.autoClear=false;cam.layers.set(6);for(const o of tags)o.layers.enable(6);
@@ -14966,7 +14995,7 @@ function frameBody(now,P){
    cloud cover and camera. Without the culling the first still of a series kept the title camera's tiles and showed no trees */
 globalThis.__BHstill=o=>{if(!R3)return null;if(TITLE.on)startGame();if(OP.on){OP.on=false;$('opStage').hidden=true;placePanes();}
   /* stills are always drawn at full resolution: the dynamic resolution cut the later pictures of a series smaller (21 okt) */if(DYNRES.on||DYNRES.scale!==1){DYNRES.on=false;DYNRES.scale=1;applyRes();}
-  G.paused=true;R3.allOn=!!o.fyrar;/* stills can hold every flashing light in its lit phase */if(o.doy!=null)G.doy=o.doy;if(o.tod!=null)G.tod=o.tod;if(o.moln!=null)CLOUD.force=o.moln/100;if(o.vind!=null)SEA.wind=o.vind;if(o.vatten!=null&&o.vatten!==SEA.k){SEA.k=o.vatten;seaApply();}if(o.trad!=null&&o.trad!==TREES.k){TREES.k=o.trad;treesApply();}if(o.mark!=null&&o.mark!==GROUND.k){GROUND.k=o.mark;gndApply();}if(G.activeView!=='cam'){G.activeView='cam';placePanes();}
+  G.paused=true;R3.allOn=!!o.fyrar;/* stills can hold every flashing light in its lit phase */if(o.doy!=null)G.doy=o.doy;if(o.tod!=null)G.tod=o.tod;if(o.moln!=null)CLOUD.force=o.moln/100;if(o.dimma!=null)LK.fog=o.dimma/100;if(o.vind!=null)SEA.wind=o.vind;if(o.vatten!=null&&o.vatten!==SEA.k){SEA.k=o.vatten;seaApply();}if(o.trad!=null&&o.trad!==TREES.k){TREES.k=o.trad;treesApply();}if(o.mark!=null&&o.mark!==GROUND.k){GROUND.k=o.mark;gndApply();}if(G.activeView!=='cam'){G.activeView='cam';placePanes();}
   /* rel: true for the landing beach, 'birka' for Birka's own frame (x across, z forward), 'station' for the field station's plates
      (z out from the building through the plates, x across) */
   const L=WORLD.landing,P=(v,d)=>{if(!v)return d;if(v.rel==='birka'){const q=shipPos(v.x,v.z);return{x:q[0],y:v.y,z:q[1]};}

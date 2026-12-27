@@ -4,7 +4,7 @@
 // more than about 60 pictures takes over two minutes and needs a yes first (CLAUDE.md).
 //   node tests/stills.js arstider [ut.jpg]        built-in series: arstider (9 dates at noon), manader (12 months at noon), ar (12 months x 6 hours), vinter
 //   node tests/stills.js serie.json [ut.jpg]      your own: {seed, cols, w, h, photo (no labels, far fog), title, rowLabels, colLabels, shots:[{label, datum:'12-21', klocka:'08:30',
-//                                                 moln, cam:{rel,x,y,z}, look:{rel,x,y,z}}]}; rel = relative to the landing beach,
+//                                                 moln, dimma (0 to 100), cam:{rel,x,y,z}, look:{rel,x,y,z}}]}; rel = relative to the landing beach,
 //                                                 a missing y = that high over the ground (camUp, lookUp); rel:'birka' is Birka's own frame
 //                                                 (x across, z forward), rel:'station' the field station's plates (z out through them); rel:'central' the command post's building with world axes; rel:'radar' the radar station's yard and rel:'radarmast' its mast's foot, with world axes;
 //                                                 form (the island's shape, as ?form=); scen (a scenario, as ?scen=, issue 129); uppdrag (the mission, as ?uppdrag=; rel:'kust' is then the coast battery's frame, z out to sea); prep (in the series or a shot) is JavaScript run in the page first, with B = __BH and G = __BH.G

@@ -4,7 +4,7 @@ const THREE=require('three');const fs=require('fs'),path=require('path');const L
 const src=L.source(),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('not found: '+a);return src.slice(i,j)+'\n';};
 const make=(q,saved,o={})=>{const SIKT={k:o.sikt||'lang'},R3={mist:o.mist||0,renderer:{capabilities:{isWebGL2:o.gl2!==false},extensions:{get:()=>o.ext!==false?{}:null}}},FILM={on:!!o.film};
-  return new Function('THREE','BOOTQ','localStorage','R3','SIKT','FILM','SIKT_K',cut('const LK=','function lkSway(')+'return{LK,lkCan,lkNow,lkVis,lkFar,lkSet};')({...THREE,WebGLMultisampleRenderTarget:1},new Map(q!=null?[['ljus',q]]:[]),{getItem:()=>saved??null},R3,SIKT,FILM,{lang:1,medel:.75,kort:.55});};
+  return new Function('THREE','BOOTQ','localStorage','R3','SIKT','FILM','SIKT_K','clamp','lerp','TAU',cut('const LK=','function lkSway(')+'return{LK,lkCan,lkNow,lkVis,lkFar,lkSet,lkFogCap,airNow};')({...THREE,WebGLMultisampleRenderTarget:1},new Map(q!=null?[['ljus',q]]:[]),{getItem:()=>saved??null},R3,SIKT,FILM,{lang:1,medel:.75,kort:.55},(v,a,b)=>Math.min(b,Math.max(a,v)),(a,b,t)=>a+(b-a)*t,2*Math.PI);};
 
 // (a) the choice
 ok(make().LK.k==='R'&&make().lkNow(),'nytt from the start');
@@ -22,7 +22,18 @@ ok(/id="bLjus"/.test(html)&&/localStorage\.setItem\('bh\.ljus'/.test(src)&&/ljus
 
 // (b) the haze: what the rules let you see at 280 m stays visible, and the trees reach as far as before or further
 for(const sikt of['lang','medel','kort'])for(const mist of[0,.5,1]){const M=make('R',null,{sikt,mist}),k=Math.exp(-3.912/(M.lkVis()*1000)*280);
-  ok(k>=.6&&M.lkFar()>=1000*{lang:1,medel:.75,kort:.55}[sikt]*(1-.4*mist)-1,sikt+', morning mist '+mist+': '+Math.round(k*100)+' % of the contrast left at 280 m, trees to '+Math.round(M.lkFar())+' m');}
+  ok(k>=.6&&M.lkFar()>=1000*{lang:1,medel:.75,kort:.55}[sikt]*(1-.4*mist)-1,sikt+', morning mist '+mist+': '+Math.round(k*100)+' % of the contrast left at 280 m, trees to '+Math.round(M.lkFar())+' m');
+  const f=k*(1-M.lkFogCap());ok(f>=.6||M.lkFogCap()<=.0201&&f>=.6*.98,'and with the thickest ground fog '+Math.round(f*100)+' %');}
+
+// (b2) ground fog, decided by the weather (Magnus 27 Dec): clear, calm nights and dawns, most in autumn, never at midday in summer; wind and cloud keep it away, and cold air over open water makes the sea smoke
+{const A=make().airNow,at=(o={})=>A(o.doy??290,o.h??-6,o.el??0,o.cov??.1,o.wind??.4,o.ice??0,o.w1??.5,o.w2??.5);
+  ok(at().land>.7,'a clear, calm October dawn: fog '+at().land.toFixed(2)+', air '+at().T.toFixed(1)+' degrees');ok(at({wind:.95}).land<at().land*.3&&at({cov:.95}).land<at().land*.5,'wind or cloud keeps most of it away');
+  ok(at({doy:196,h:1,el:52}).land<.01&&at({h:1,el:21}).land<.01,'none in the middle of the day');ok(at({w2:0}).land<at({w2:1}).land,'a dry island has less than a damp one');
+  ok(at({doy:125,h:-9,el:-8}).land<at({h:-9,el:-20}).land,'spring is drier than autumn');ok(at({doy:20,h:0,el:8}).T<4&&at({doy:205,h:2,el:48}).T>17,'January is cold and July warm: '+at({doy:20,h:0,el:8}).T.toFixed(0)+' and '+at({doy:205,h:2,el:48}).T.toFixed(0)+' degrees');
+  const w={doy:345,h:-4,el:-5,w1:0};ok(at(w).smoke>.5&&at({...w,ice:1}).smoke===0&&at({doy:196}).smoke===0,'a cold December morning the sea smokes, but not through ice and not in summer');
+  let j=0;for(const doy of[15,120,196,290,345])for(let h=-12;h<12;h+=.05){const e=x=>-5+25*Math.cos(x/24*2*Math.PI);j=Math.max(j,Math.abs(at({doy,h,el:e(h)}).land-at({doy,h:h+.05,el:e(h+.05)}).land));}const mid=Math.abs(at({h:-12,el:-30}).land-at({h:12,el:-30}).land);ok(j<.06&&mid<1e-6,'it comes and goes slowly, over midnight too');}
+{const g=new Function('clamp',cut('function fogGround(','\nfunction lkFogMap(')+'return fogGround;')((v,a,b)=>Math.min(b,Math.max(a,v))),N=40,hAt=(x,y)=>x<100?-5:20-(Math.hypot(x-300,y-200)<30?6:0)+(Math.hypot(x-300,y-60)<20?15:0),H=g(hAt,N,400),q=(x,y)=>H[Math.floor(y/10)*N+Math.floor(x/10)];
+  ok(q(20,200)<.5&&q(300,200)>14.5&&q(300,60)<33&&H.every((v,k)=>v<=Math.max(0,hAt((k%N+.5)*10,(Math.floor(k/N)+.5)*10))+3.001),'the fog fills a hollow, leaves a hilltop clear and lies at the water over the sea');}
 
 // (c) the passes: no loose ends, and every uniform is given a value by lkDraw or lkClouds
 const P=new Function(cut('const LKG=','/* ---------- textures made once')+'return LKS;')(),feed=cut('function lkClouds(','\nfunction drawHud(')+cut('function ppPass(','{');
