@@ -140,10 +140,10 @@ function contactShadow(g,y,k){
   if(b.isEmpty())return g;k=k||1;const m=new THREE.Mesh(BLOB.geo,BLOB.mat);m.scale.set((b.max.x-b.min.x)*1.15*k,1,(b.max.z-b.min.z)*1.45*k);
   m.position.set((b.min.x+b.max.x)/2,y,(b.min.z+b.max.z)/2);m.castShadow=false;m.receiveShadow=false;m.userData.noShadow=true;m.renderOrder=2;g.add(m);g.userData.blob=m;g.userData.blobY=y;return g;}
 /* KROK's legs between folded (0) and down (1). On the way up the pistons slide into the sleeves first (L.slide, as a share of the leg), and then the leg turns back at the
-   hip and the knee by their own share of the fold; down again in the opposite order. The brace follows the sleeve (L.brace). A leg without a piston only folds */
+   hip and the knee by their own share of the fold; down again in the opposite order. The brace follows the sleeve (L.brace). A leg without a piston only folds. c: how far the pistons are pressed in by KROK's weight on the ground */
 const _lgI=new THREE.Quaternion(),_lgV=new THREE.Vector3(),_lgW=new THREE.Vector3(),_lgY=new THREE.Vector3(0,1,0);
-function krokLegs(ud,t){if(!ud.legDef)return;const sm=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);};
-  for(const L of ud.legDef){const e=sm(L.slide?1-t/.62:1-t),k=L.slide?L.slide*sm((1-t)/.45):0;L.U.quaternion.copy(_lgI).slerp(L.qU,e);if(L.S)L.S.position.copy(L.dU).multiplyScalar(-k);
+function krokLegs(ud,t,c){if(!ud.legDef)return;const sm=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);};
+  for(const L of ud.legDef){const e=sm(L.slide?1-t/.62:1-t),k=Math.max(L.slide?L.slide*sm((1-t)/.45):0,c||0);L.U.quaternion.copy(_lgI).slerp(L.qU,e);if(L.S)L.S.position.copy(L.dU).multiplyScalar(-k);
     _lgV.copy(L.dU).multiplyScalar(1-k).applyQuaternion(L.U.quaternion);L.K.position.copy(L.hip).add(_lgV);L.K.quaternion.copy(_lgI).slerp(L.qK,e);
     _lgW.copy(L.dU).multiplyScalar(L.brace||.62).applyQuaternion(L.U.quaternion).add(L.hip).sub(L.bA);const n=_lgW.length();L.B.position.copy(L.bA).addScaledVector(_lgW,.5);L.B.quaternion.setFromUnitVectors(_lgY,_lgW.normalize());L.B.scale.set(1,n,1);}}
 function mkGadda(THREE,o){o=o||{};const col=o.color!=null?o.color:0x2fb3a8,TAU=Math.PI*2,PI=Math.PI;

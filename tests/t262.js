@@ -22,4 +22,7 @@ const tail=Math.min(...up.filter(l=>l.aft).map(l=>l.x0));ok(tail>=hull.min.x-.05
 ok(up.every(l=>l.z>=1.12),'up: the wheels lie outside the hull\'s sides ('+up.map(l=>l.z.toFixed(2)).join(', ')+' m from the middle)');
 {let first=null,done2=null,last=-1,mono=true;for(let t=1;t>=0;t-=.02){const p=pose(t)[0];if(first==null&&p.ang>.02)first=p.in;if(p.in<last-1e-9)mono=false;last=p.in;}ok(mono&&first>.25,'on the way up the piston slides in first: '+Math.round(first/.38*100)+' % in when the leg starts to fold');}
 ok(ud.legDef.every(l=>l.slide<.5&&l.brace<=.54),'the brace holds on to the sleeve and not to the piston');
+/* on the ground (KROK lands for a downed crew): its wheels stand on it, and the pistons give a little under the weight */
+{const S=+/KROK_STAND=([\d.]+)/.exec(src)[1],w=+/KROK_STAND-(\.\d+)/.exec(src)[1];ok(Math.abs(dn[0].lo+S)<.03,'the wheels reach '+(-dn[0].lo).toFixed(2)+' m down, and KROK_STAND is '+S);
+  K(ud,1,w/1.92);g.updateMatrixWorld(true);const lo=Math.min(...ud.legDef.map(l=>new THREE.Box3().setFromObject(l.K).min.y))+S-w;ok(Math.abs(lo)<.04,'landed: the wheels stand on the ground ('+lo.toFixed(2)+' m) with the pistons '+Math.round(w*100)+' cm in');}
 done();

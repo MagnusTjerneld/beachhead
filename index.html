@@ -685,7 +685,7 @@ const KROK_COST=150,KROK_BUILD=20,KROK_MAX=4;
 /* the legs come down before a pickup, before setting down and at service, and are up in flight (Magnus 21 okt): within KROK_LEGS_R
    of the vehicle or pile it is going for, of the place a vehicle is to be set down, of its spot with a pile on the hook or for
    repair, and while coupling or setting down low */
-const KROK_LEGS_R=80,KROK_LEGS_T=2;/* 1.5 s before the wheels retract (issue 342) */
+const KROK_LEGS_R=80,KROK_LEGS_T=2,KROK_STAND=3.29;/* 1.5 s before the wheels retract (issue 342) */
 function krokLegsWant(k){if(k.low||k.mAct||k.landed)return 1;const o=k.orders[0];let p=null;
   if(o&&o.type==='lift'&&!k.cargo&&o.unit)p=o.unit;else if(o&&o.type==='salvage'&&!k.cargo)p=o.wreck;else if(!o&&!k.cargo&&k.target&&(k.state==='out'||k.state==='hook'))p=k.target;
   else if(o&&o.type==='drop'&&k.cargo)p=o.dp||o.tp||o;else if(!o&&!k.cargo&&k.carry&&k.state==='back'&&k.pad)p=k.pad;
@@ -9953,10 +9953,10 @@ function krokBox(o){if(o.userData.kbox)return o.userData.kbox;const p=o.position
   o.position.copy(p);o.quaternion.copy(q);if(pr)pr.add(o);return o.userData.kbox={c,h:sz.y,hx:sz.x/2,hz:sz.z/2};}
 /* gallery: legs begin (issue 332, proto/mkgalleri.py cuts here) */
 /* KROK's legs between folded (0) and down (1). On the way up the pistons slide into the sleeves first (L.slide, as a share of the leg), and then the leg turns back at the
-   hip and the knee by their own share of the fold; down again in the opposite order. The brace follows the sleeve (L.brace). A leg without a piston only folds */
+   hip and the knee by their own share of the fold; down again in the opposite order. The brace follows the sleeve (L.brace). A leg without a piston only folds. c: how far the pistons are pressed in by KROK's weight on the ground */
 const _lgI=new THREE.Quaternion(),_lgV=new THREE.Vector3(),_lgW=new THREE.Vector3(),_lgY=new THREE.Vector3(0,1,0);
-function krokLegs(ud,t){if(!ud.legDef)return;const sm=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);};
-  for(const L of ud.legDef){const e=sm(L.slide?1-t/.62:1-t),k=L.slide?L.slide*sm((1-t)/.45):0;L.U.quaternion.copy(_lgI).slerp(L.qU,e);if(L.S)L.S.position.copy(L.dU).multiplyScalar(-k);
+function krokLegs(ud,t,c){if(!ud.legDef)return;const sm=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x);};
+  for(const L of ud.legDef){const e=sm(L.slide?1-t/.62:1-t),k=Math.max(L.slide?L.slide*sm((1-t)/.45):0,c||0);L.U.quaternion.copy(_lgI).slerp(L.qU,e);if(L.S)L.S.position.copy(L.dU).multiplyScalar(-k);
     _lgV.copy(L.dU).multiplyScalar(1-k).applyQuaternion(L.U.quaternion);L.K.position.copy(L.hip).add(_lgV);L.K.quaternion.copy(_lgI).slerp(L.qK,e);
     _lgW.copy(L.dU).multiplyScalar(L.brace||.62).applyQuaternion(L.U.quaternion).add(L.hip).sub(L.bA);const n=_lgW.length();L.B.position.copy(L.bA).addScaledVector(_lgW,.5);L.B.quaternion.setFromUnitVectors(_lgY,_lgW.normalize());L.B.scale.set(1,n,1);}}
 /* gallery: legs end (issue 332, proto/mkgalleri.py cuts here) */
@@ -11691,7 +11691,7 @@ function unitY(u,dtr){
   const g=groundY(u.x,u.y);
   if(u.craneH!=null&&!u.carried)return u.craneH;/* GÄDDA on Birka's crane */
   if(u.dive){/* a GETING diving: straight down the line to where it strikes */const D=u.dive,d=Math.hypot(D.x-u.x,D.y-u.y),g=groundY(u.x,u.y);if(D.a0==null){D.a0=u.alt==null?g+gAlt(u):u.alt;D.d0=Math.max(1,d);}u.alt=g+Math.max(0,D.a0-g)*Math.min(1,d/D.d0);return u.alt;}
-  if(u.landed){const want=g+(u.kind==='krok'?.3:.75);u.alt=u.alt==null?want:lerp(u.alt,want,Math.min(1,1.5*(dtr||0)));return u.alt;}/* HÖK down on its legs on open ground (issue 72) */
+  if(u.landed){const want=g+(u.kind==='krok'?KROK_STAND-.16:.75);/* KROK: on its wheels, the pistons a little in (it stood 3 m down in the ground, issue 342) */u.alt=u.alt==null?want:lerp(u.alt,want,Math.min(1,1.5*(dtr||0)));return u.alt;}/* HÖK down on its legs on open ground (issue 72) */
   if(u.air||u.kind==='krok'){const pq=u.onPad&&padPt(u),want=pq?pq.y3+(u.kind==='scout'?.15:u.kind==='drone'?(u.pad.key==='ship'?.43:.75):.3):/* HÖK 04B stands on its legs, which reach 0.73 m down: on the plates at the field station y3 is the slab's top, on Birka 0.32 m over the deck (prov 24 okt: at 0.3 the legs went through the plates, then at 0.75 everywhere she hovered over Birka's deck) */u.kind==='krok'?flyAlt(u.x,u.y,u.low?15:30,u.low?3:6):flyAlt(u.x,u.y,u.kind==='scout'?gAlt(u):24,u.kind==='scout'?4:6);u.alt=u.alt==null?want:lerp(u.alt,want,Math.min(1,1.5*(dtr||0)));return u.alt;}
   /* a hovercraft's skirt rests on the surface (fixed 16 okt: the whole model stood 0.45 m up, and over the water at night a lit strip
      showed between the skirt and its shadow, so VARG seemed to float); it bobs a few centimetres */
@@ -11776,7 +11776,7 @@ function sync3D(dtr){r3SweepTick();
   for(const ke of G.kroks){let km=R3.kroks.get(ke.id);if(!km){km=mkUnitMesh(ke);D.add(km);R3.kroks.set(ke.id,km);}
     km.position.set(ke.x,unitY(ke,dtr),ke.y);km.rotation.y=-ke.heading;for(const sp of km.userData.spin)sp[0].rotation[sp[1]]+=sp[2]*dtr;km.userData.cable.visible=true;krokBlow(ke,km);km.visible=!ke.dead;krokLoad3D(ke,km,dtr);
     /* the intro's landing flies its KROK itself, legs included (titleLandingApply) */
-    if(!(TITLE.on&&TITLE.land&&TITLE.land.k===ke)){const ud=km.userData,w=krokLegsWant(ke);ud.legT=ud.legT==null?w:clamp(ud.legT+Math.sign(w-ud.legT)*dtr/KROK_LEGS_T,0,1);krokLegs(ud,ud.legT);}}
+    if(!(TITLE.on&&TITLE.land&&TITLE.land.k===ke)){const ud=km.userData,w=krokLegsWant(ke);ud.legT=ud.legT==null?w:clamp(ud.legT+Math.sign(w-ud.legT)*dtr/KROK_LEGS_T,0,1);krokLegs(ud,ud.legT,ke.landed?clamp((KROK_STAND-km.position.y+groundY(ke.x,ke.y))/1.92,0,.12):0);}}
   /* a KROK that has left G.kroks (dead, taken away after 4 s) loses its model too, as the units do (issue 271: it stayed in the scene,
      hidden, until the island changed); it has gone invisible at its death already, so there is nothing to blow apart here */
   for(const[id,km]of R3.kroks)if(!G.kroks.some(k=>k.id===id)){D.remove(km);R3.kroks.delete(id);}
