@@ -35,9 +35,9 @@ const stSrc=(src,n)=>{const a=src.indexOf('\nconst '+n+'=');if(a<0)throw new Err
 const imgData=(w,h)=>({width:w|0,height:h|0,data:new Uint8ClampedArray(Math.max(0,(w|0)*(h|0)*4))});
 const cv=()=>({width:0,height:0,getContext:()=>new Proxy({},{get:(t,p)=>p==='createRadialGradient'||p==='createLinearGradient'||p==='createPattern'?()=>({addColorStop(){}})
   :p==='createImageData'?(w,h)=>typeof w==='object'?imgData(w.width,w.height):imgData(w,h):p==='getImageData'?(x,y,w,h)=>imgData(w,h):p==='measureText'?s=>({width:String(s).length*6}):()=>{},set:()=>true})});
-// ret: what to return (names, comma list); setR3 is always added. extra: functions further down the file; consts: single line consts further down
+// ret: what to return (names, comma list); setR3 is always added. extra: functions further down the file; consts: single line consts further down; blocks: [from,to] pieces further down
 function models(THREE,ret,o){o=o||{};const m=marks();global.document={createElement:cv};if(typeof globalThis.Path2D==='undefined')globalThis.Path2D=function(){return new Proxy({},{get:()=>()=>{}});};/* the chart's lines (issue 306) */
-  const body=(m.src.slice(0,m.i)+'\n'+m.src.slice(m.R0,m.k)+(o.extra||[]).map(n=>fnSrc(m.src,n)).join('')+(o.consts||[]).map(n=>stSrc(m.src,n)).join(''))
+  const body=(m.src.slice(0,m.i)+'\n'+m.src.slice(m.R0,m.k)+(o.extra||[]).map(n=>fnSrc(m.src,n)).join('')+(o.consts||[]).map(n=>stSrc(m.src,n)).join('')+(o.blocks||[]).map(([a,b])=>{const i=m.src.indexOf(a),j=m.src.indexOf(b,i);if(i<0||j<0)throw new Error('block not found: '+a);return m.src.slice(i,j);}).join('\n'))
     .replace('(function(){','').split('\n').filter(l=>!l.startsWith("if(typeof globalThis!=='undefined')globalThis.__BH=")).join('\n')
     +'\nreturn{'+ret+',setR3:o=>{R3=o;}};\n';
   return new Function('THREE',body)(THREE);}
