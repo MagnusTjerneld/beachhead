@@ -1,4 +1,4 @@
-/* ================= VARG'S PAINT BENCH (built by proto/vargpaint.js from this file and index.html) =================
+/* ================= VARG'S PAINT BENCH (issue 344, built by proto/vargpaint.js from this file and index.html) =================
    Three VARG side by side in the real game's light: the game's own today (01B, Magnus's design, issue 110), the same model with a painted surface, and the painted
    one with finer shapes inside the same outline. The paint's shader is KROK's (lvMat in index.html); the sheet (VG, vg...) and the finer model (mkVarg) are here. */
 /* ---------- the sheet: every side of the hull and of the turret has its own area, 128 pixels a metre (160 on the model, which is drawn at 0.8) ---------- */
@@ -67,7 +67,7 @@ function vgPaint(rd){const t0=performance.now(),N=VG.N,S=VG.S,O=VG.opt,K=unitSki
   /* the skirt, four segments of rubberised cloth side by side: seams, a clamped upper edge, fingers cut at the foot, dust and salt from below */
   {const Q=VGR.skirt,W=Q.w/Q.seg,im=c.createImageData(Q.w,Q.h),hm=h.createImageData(Q.w,Q.h);for(let y=0;y<Q.h;y++)for(let x=0;x<Q.w;x++){const o=(y*Q.w+x)*4,t=1-y/Q.h,u=(x%W)/W,a=nz.at(x*1.3+7,y*1.3),b=nz.at(x*4,y*.8+50),d=nz.at(x*.6+300,y*.6+(x/W|0)*70);
       let v=44+a*22+b*7,dust=O.wear?clamp((.62-t)*1.5+(d-.5)*1.3,0,1)*.6+(t>.8?clamp(d-.35,0,1)*.3:0):0;const e=Math.min(u,1-u)*W;let k=.5;if(e<3){v*=.55;k=.3;}else if(e<9){v*=1.18;k=.62;}/* the seam and its doubled edge */
-      if(t<.36){const f=(u*7)%1,q=Math.min(f,1-f)*W/7;if(q<1.7){v*=.4;k=.2;}}if(Math.abs(t-.37)<.012){v*=.7;k=.35;}if(t>.80&&t<.825){v*=.6;k=.3;}if(t>.86){const f=Math.abs((u*6)%1-.5);if(f<.09&&Math.abs(t-.9)<.022){v=95;k=.8;}}
+      if(t<.36){const f=(u*7)%1,q=Math.min(f,1-f)*W/7;if(q<1.7){v*=.4;k=.2;}}if(Math.abs(t-.37)<.012){v*=.7;k=.35;}if(t>.80&&t<.825){v*=.6;k=.3;}
       const du=sn>.5?[188,190,190]:[128,118,94];im.data[o]=v+(du[0]-v)*dust;im.data[o+1]=v*1.01+(du[1]-v)*dust;im.data[o+2]=v*1.03+(du[2]-v)*dust;im.data[o+3]=hm.data[o+3]=255;hm.data[o]=hm.data[o+1]=hm.data[o+2]=clamp(k+(a-.5)*.12,0,1)*255;G[(y+Q.py)*N+x+Q.px]=(.16-dust*.12)*255;}
     c.putImageData(im,Q.px,Q.py);h.putImageData(hm,Q.px,Q.py);}
   /* the patches for the other parts, in greys that the part's own colour shines through */
@@ -81,8 +81,8 @@ function vgPaint(rd){const t0=performance.now(),N=VG.N,S=VG.S,O=VG.opt,K=unitSki
   VG.key=K.key;VG.C=C;VG.H=H;VG.ms=performance.now()-t0;}
 /*VG-MAT*/
 /* ---------- a finished model gets the sheet: every flat piece finds its side of the hull or the turret, the skirt its segment, other parts a patch by their colour ---------- */
-function vgDress(g){const K=unitSkin(),hx=v=>'#'+new THREE.Color(v).getHexString(),A=new THREE.Color(K.a),B=new THREE.Color(K.b),tone={[hx(K.a)]:[1,1,1],[hx(K.b)]:[B.r/A.r,B.g/A.g,B.b/A.b]},kind={'#232629':'metal','#3b4046':'metal','#4e565d':'metal','#7d7a72':'metal','#2a2c2f':'metal','#1a1b1d':'rubber','#15181c':'glass'},done=[],pl=vPlan(1.3),Q=VGR.skirt;
-  /* the skirt's outline from its foot up, to lay the cloth along it */const pr=[[-.3,.06],[.1,0],[.3,.06],[.45,.28],[.49,.52],[.42,.8],[.24,1.02],[-.1,1.12],[-.4,1.12]],al=[0];for(let i=1;i<pr.length;i++)al.push(al[i-1]+Math.hypot(pr[i][0]-pr[i-1][0],pr[i][1]-pr[i-1][1]));
+function vgDress(g,plan){const K=unitSkin(),hx=v=>'#'+new THREE.Color(v).getHexString(),A=new THREE.Color(K.a),B=new THREE.Color(K.b),tone={[hx(K.a)]:[1,1,1],[hx(K.b)]:[B.r/A.r,B.g/A.g,B.b/A.b]},kind={'#232629':'metal','#3b4046':'metal','#4e565d':'metal','#7d7a72':'metal','#2a2c2f':'metal','#1a1b1d':'rubber','#15181c':'glass'},done=[],pl=plan||vPlan(1.3),Q=VGR.skirt;
+  /* the skirt's outline from its foot up, to lay the cloth along it */const pr=[[-.3,.06],[.1,0],[.3,.06],[.45,.28],[.49,.52],[.42,.8],[.24,1.02],[-.1,1.12],[-.24,1.12]],al=[0];for(let i=1;i<pr.length;i++)al.push(al[i-1]+Math.hypot(pr[i][0]-pr[i-1][0],pr[i][1]-pr[i-1][1]));
   const along=(o,y)=>{let b=9,v=0;for(let i=1;i<pr.length;i++){const[ax,ay]=pr[i-1],dx=pr[i][0]-ax,dy=pr[i][1]-ay,t=clamp(((o-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1),d=Math.hypot(o-ax-dx*t,y-ay-dy*t);if(d<b){b=d;v=al[i-1]+(al[i]-al[i-1])*t;}}return v/al[al.length-1];};
   g.traverse(o=>{if(o.isMesh&&o.material===vcMat())done.push(o);});
   for(const o of done){const ge=o.geometry,P=ge.attributes.position,C=ge.attributes.color,c=new THREE.Color(),U=new Float32Array(P.count*2),X=new Float32Array(P.count*3),Y=new Float32Array(P.count*3),part=o.parent===g.userData.tur?'tur':o.parent===g?'hull':null;
@@ -102,8 +102,17 @@ function vgDress(g){const K=unitSkin(),hx=v=>'#'+new THREE.Color(v).getHexString
     C.needsUpdate=true;ge.setAttribute('lUv',new THREE.BufferAttribute(U,2));ge.setAttribute('lTx',new THREE.BufferAttribute(X,3));ge.setAttribute('lTy',new THREE.BufferAttribute(Y,3));o.material=vgMat();}
   return g;}
 /* ---------- the finer model ---------- */
-/* VARG 01B (Magnus's design, issue 110) with finer shapes inside the same outline: the footprint, the turret's place and turning point, the gun's height and length, the
+/* VARG 01B (Magnus's design, issue 110) with finer shapes inside the same outline: the length, the turret's place and turning point, the gun's height and length, the
    panels in the unit's colour, the flag, the number and the lifting lugs are where they were */
+/* the skirt's outline, narrower than 01B's (Magnus 28 Dec: "slightly less wide"): 0.3 m on each side, taken from the empty deck, the hull as it was */
+const VGW=2.85;
+/* the fans' height: 0.11 m over 01B's, so that the ring clears the hull's roof */
+const VGF=3.36;
+function vgPlan(step){const half=[[4.4,0],[4.4,1.7],[3.4,VGW]],r=.85,pts=[];
+  for(let a=0;a<=4;a++){const t=a/4*PI/2;half.push([-3.6-Math.sin(t)*r,VGW-r+Math.cos(t)*r]);}
+  half.push([-4.45,0]);const full=half.concat(half.slice(1,-1).reverse().map(([x,z])=>[x,-z]),[half[0]]);
+  for(let i=0;i<full.length-1;i++){const[x0,z0]=full[i],[x1,z1]=full[i+1],L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/step));for(let j=0;j<n;j++)pts.push([x0+(x1-x0)*j/n,z0+(z1-z0)*j/n]);}
+  return pts;}
 const VARG2={};
 function mkVarg(g,u,SK,CS){const V=(x,y,z)=>new THREE.Vector3(x,y,z),HULL=mat(SK.a),HULL2=mat(SK.b),RING=mat(SK.c),DK=mat(0x232629),GR=mat(0x3b4046),SKIRT=mat(0x1b1c1e),RUB=mat(0x1a1b1d),T=mat(u.color),GUN=mat(0x4e565d),MET=mat(0x7d7a72),SEN=mat(0x15181c),RED=mat(0xb8382a),YEL=mat(0xe8b224);
   const add=(to,geo,m,x,y,z)=>{const o=mesh(geo,m,x,y,z);to.add(o);return o;},rod=(to,p,q,r0,r1,m,n)=>{const d=V(0,0,0).subVectors(q,p),o=mesh(cyl(r1,r0,Math.round(d.length()*1000)/1000,n||6),m);o.position.copy(p).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());to.add(o);return o;};
@@ -115,28 +124,41 @@ function mkVarg(g,u,SK,CS){const V=(x,y,z)=>new THREE.Vector3(x,y,z),HULL=mat(SK
   const lathe=(R,n)=>{const L=new THREE.LatheGeometry(R.map(([r,y])=>new THREE.Vector2(r,y)),n);L.rotateZ(-PI/2);return L;};/* turned to lie along x, the profile's height towards the bow */
   if(!VARG2.skirt){
     /* the skirt: cloth swept along the old plan, smooth within a segment and pinched at every joint */
-    const pl=vPlan(1.3),N=pl.length,pr=[[-.3,.06],[.1,0],[.3,.06],[.45,.28],[.49,.52],[.42,.8],[.24,1.02],[-.1,1.12],[-.4,1.12]],nrm=i=>{const a=pl[(i-1+N)%N],b=pl[(i+1)%N],p=pl[i%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]);let x=(b[1]-a[1])/l,z=-(b[0]-a[0])/l;if(x*p[0]+z*p[1]<0){x=-x;z=-z;}return[x,z];},pos=[],nor=[];
+    const pl=vgPlan(1.3),N=pl.length,pr=[[-.3,.06],[.1,0],[.3,.06],[.45,.28],[.49,.52],[.42,.8],[.24,1.02],[-.1,1.12],[-.24,1.12]],nrm=i=>{const a=pl[(i-1+N)%N],b=pl[(i+1)%N],p=pl[i%N],l=Math.hypot(b[0]-a[0],b[1]-a[1]);let x=(b[1]-a[1])/l,z=-(b[0]-a[0])/l;if(x*p[0]+z*p[1]<0){x=-x;z=-z;}return[x,z];},pos=[],nor=[];
     for(let i=0;i<N;i++){const a=pl[i],b=pl[(i+1)%N],na=nrm(i),nb=nrm((i+1)%N),G=[],I=[],M=5,W=pr.length;for(let j=0;j<M;j++){const t=j/(M-1),k=[.76,.95,1,.95,.76][j],x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;let nx=na[0]+(nb[0]-na[0])*t,nz=na[1]+(nb[1]-na[1])*t;const l=Math.hypot(nx,nz);nx/=l;nz/=l;for(const[o,y]of pr){const q=o>0?o*k:o;G.push(x+nx*q,y,z+nz*q);}}
       for(let j=0;j<M-1;j++)for(let w=0;w<W-1;w++){const e=j*W+w;I.push(e,e+W,e+1,e+1,e+W,e+W+1);}let ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(G,3));ge.setIndex(I);ge.computeVertexNormals();/* outwards */const p=ge.attributes.position,m=ge.attributes.normal,c=(M>>1)*W+4;if(m.getX(c)*na[0]+m.getZ(c)*na[1]<0){for(let e=0;e<I.length;e+=3)[I[e+1],I[e+2]]=[I[e+2],I[e+1]];ge.setIndex(I);ge.computeVertexNormals();}ge=ge.toNonIndexed();pos.push(...ge.attributes.position.array);nor.push(...ge.attributes.normal.array);}
     const s=VARG2.skirt=new THREE.BufferGeometry();s.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));s.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));VARG2.pl=pl;VARG2.nrm=nrm;
-    const sh2=new THREE.Shape(pl.map(([x,z])=>new THREE.Vector2(x,z)));VARG2.deck=new THREE.ExtrudeGeometry(sh2,{depth:.12,bevelEnabled:false});VARG2.deck.rotateX(PI/2);VARG2.deck.translate(0,1.08,0);
+    const sh2=new THREE.Shape(pl.map(([x,z])=>new THREE.Vector2(x,z)));VARG2.deck=new THREE.ExtrudeGeometry(sh2,{depth:.12,bevelEnabled:false});VARG2.deck.rotateX(PI/2);VARG2.deck.translate(0,1.04,0);
+    /* the deck round the hull: a plate from the hull's foot out to the rail for every length of cloth, so that the plates' joints, the clamps and the skirt's seams are one line */
+    const foot=[[-3.95,-2.35],[2.4,-2.35],[3.85,-2.05],[3.85,2.05],[2.4,2.35],[-3.95,2.35]],near=([x,z])=>{let b=1e9,o=null;foot.forEach((A,i)=>{const B=foot[(i+1)%foot.length],dx=B[0]-A[0],dz=B[1]-A[1],t=clamp(((x-A[0])*dx+(z-A[1])*dz)/(dx*dx+dz*dz),0,1),q=[A[0]+dx*t,A[1]+dz*t],d=Math.hypot(q[0]-x,q[1]-z);if(d<b){b=d;o=q;}});return o;};
+    const off=(i,o)=>{const a=pl[(i-1+N)%N],b=pl[i%N],c=pl[(i+1)%N],l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),k=1/Math.sqrt((1+((b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1]))/(l1*l2))/2),[nx,nz]=nrm(i);return[b[0]+nx*o*k,b[1]+nz*o*k];};
+    VARG2.off=off;VARG2.inn=pl.map((q,i)=>near(off(i,-.2)));
+    /* the rail that holds the cloth's edge, mitred at every joint */
+    const rs=[[-.2,1.09],[-.2,1.15],[-.175,1.175],[.0,1.175],[.03,1.15],[.03,1.07]];VARG2.rail=pl.map((q,i)=>{const P=[];for(let w=0;w<rs.length-1;w++){const v=(j,e)=>{const[x,z]=off(j,rs[e][0]);return V(x,rs[e][1],z);},a=v(i,w),b=v(i+1,w),c=v(i+1,w+1),d=v(i,w+1);P.push(a,b,c,a,c,d);}const m0=off(i,-.09),m1=off(i+1,-.09),c=V((m0[0]+m1[0])/2,1.1,(m0[1]+m1[1])/2);return vFaces(P,()=>c);});
     /* the hull: 01B's corners, each cut to a narrow edge that catches the light */
     const mir=h=>[...h.map(([z,y,d])=>[-z,y,d]),[0,h.top],...h.slice().reverse()],M=Object.assign([[2.28,1.05],[2.35,1.13],[2.35,1.69],[2.29,1.8],[1.83,2.19],[1.68,2.257]],{top:2.4}),Mi=Object.assign([[2.2,1.07],[2.27,1.15],[2.27,1.67],[2.21,1.77],[1.78,2.13],[1.64,2.19]],{top:2.33}),B=Object.assign([[1.98,1.05,-.45],[2.05,1.1,-.45],[2.05,1.27,-.45],[1.99,1.33,-.4],[1.62,1.475,-.05],[1.5,1.505,0]],{top:1.72});
     VARG2.hull=vLoft([[-3.95,mir(Mi)],[-3.87,mir(M)],[2.4,mir(M)],[4.3,mir(B)]]);
     /* the turret, its hips and roof edges cut the same way */
     const tm=h=>[...h.map(([z,y])=>[-z,y]),...h.slice().reverse()],Tr=[[1.12,-.42],[1.17,-.37],[1.335,0],[1.32,.09],[.99,.455],[.92,.5]],Ti=[[1.06,-.36],[1.1,-.31],[1.26,0],[1.245,.08],[.94,.41],[.88,.44]],Tf=[[.73,-.38],[.765,-.345],[.845,-.03],[.83,.03],[.52,.262],[.48,.28]];VARG2.tur=vLoft([[-2.0,tm(Ti)],[-1.92,tm(Tr)],[.75,tm(Tr)],[1.75,tm(Tf)]]);
-    const Fr=[[1.9,2.05],[2.4,1.6],[2.78,2.9],[2.52,3.25],[2.2,2.95]],Fi=[[1.98,2.12],[2.38,1.72],[2.7,2.88],[2.5,3.16],[2.26,2.9]],Ff=[[2.0,2.05],[2.4,1.65],[2.7,2.45],[2.5,2.7],[2.3,2.5]];VARG2.fair=[1,-1].map(sz=>vLoft([[-3.75,Fi],[-3.68,Fr],[-3.15,Fr],[-2.7,Ff]].map(([x,q])=>[x,q.map(([z,y])=>[sz*z,y])])));
+    /* what carries the fans is cut to the ring's curve, with nothing inside it (Magnus 28 Dec: the blades went through their base): a cradle across the deck, and a fairing on each side */
+    const arc=(sz,a0,a1,n)=>Array.from({length:n+1},(_,k)=>{const a=a0+(a1-a0)*k/n;return[sz*1.4+Math.cos(a)*1.1,VGF-Math.sin(a)*1.1];}),ext=(q,x0,x1,b)=>{const e=new THREE.ExtrudeGeometry(new THREE.Shape(q.map(([z,y])=>new THREE.Vector2(z,y))),{depth:x1-x0-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:1,curveSegments:1});e.translate(0,0,-x1+b);e.rotateY(-PI/2);return e;};
+    const am=.755,an=2.51;VARG2.cradle=ext([[-2.2,2.15],[2.2,2.15],...arc(1,am,an,9),...arc(-1,PI-an,PI-am,9)],-3.85,-2.75,.04);
+    VARG2.fair=[1,-1].map(sz=>ext([[1.95,2.05],[2.4,1.6],[2.78,2.9],[2.62,VGF+.02],...arc(1,.04,1.15,7)].map(([z,y])=>[sz*z,y]),-3.75,-3.0,.05));
+    VARG2.fairF=[1,-1].map(sz=>vLoft([[-3.05,[[2.02,2.12],[2.4,1.68],[2.7,2.62],[2.58,2.74],[2.32,2.46]]],[-2.62,[[2.08,2.05],[2.36,1.76],[2.5,2.2],[2.42,2.3],[2.24,2.24]]]].map(([x,q])=>[x,q.map(([z,y])=>[sz*z,y])])));
     /* the fan: a ring with a rolled lip in front, and a blade twisted from the root to the tip */
     VARG2.duct=lathe([[1.0,-.28],[1.13,-.28],[1.17,-.2],[1.19,.05],[1.2,.18],[1.17,.26],[1.1,.29],[1.03,.25],[1.0,.14],[.985,-.05],[1.0,-.28]],30);VARG2.lip=lathe([[1.185,.19],[1.205,.2],[1.18,.268],[1.16,.262]],30);
     const sec=(w,t,tw)=>{const c=Math.cos(tw),s=Math.sin(tw);return[[-.5,0],[-.2,.5],[.2,.4],[.5,0],[.2,-.3],[-.2,-.4]].map(([a,b])=>[a*w*c-b*t*s,a*w*s+b*t*c]);};VARG2.blade=vLoft([[.2,sec(.24,.08,1.0)],[.55,sec(.36,.07,.72)],[.86,sec(.33,.05,.5)]]);VARG2.tip=vLoft([[.86,sec(.334,.054,.5)],[.965,sec(.27,.04,.44)]]);for(const b of[VARG2.blade,VARG2.tip])b.rotateZ(PI/2);
-    VARG2.spin=lathe([[.0,.34],[.1,.3],[.19,.17],[.24,0],[.25,-.24],[.2,-.32],[0,-.32]],14);
+    VARG2.spin=lathe([[.0,.34],[.1,.3],[.19,.17],[.24,0],[.25,-.2],[.2,-.27],[0,-.27]],14);
     /* the gun: a sleeve in four lengths with clamps between, and the fume extractor */
     VARG2.bar=lathe([[.0,-1.95],[.215,-1.95],[.215,-1.72],[.19,-1.7],[.188,-.75],[.205,-.74],[.205,-.68],[.185,-.67],[.183,-.1],[.25,-.02],[.255,.42],[.18,.5],[.175,1.2],[.192,1.21],[.192,1.27],[.165,1.28],[.16,1.95]],14);
     VARG2.eye=new THREE.TorusGeometry(.12,.035,5,9);VARG2.cap=lathe([[0,.11],[.12,.105],[.27,.05],[.3,-.02],[.32,-.16]],14);}
   slingLugs(g,[[2,2.25,1.7],[2,2.25,-1.7],[-2.65,2.6,1.62],[-2.65,2.6,-1.62]]);
   add(g,VARG2.skirt,SKIRT);add(g,VARG2.deck,mat(0x2a2c2f));add(g,VARG2.hull,HULL);const O=[0,1.4,0];
-  /* clamps that hold the skirt's upper edge, one at every joint and one between */
-  for(let i=0;i<VARG2.pl.length;i++){const a=VARG2.pl[i],[nx,nz]=VARG2.nrm(i),k=add(g,box(.16,.09,.26),GR,a[0]+nx*.06,1.13,a[1]+nz*.06);k.rotation.y=-Math.atan2(nz,nx);}
+  /* the deck's plates, the rail with its bolts at an even pitch, and a clamp across the rail on every joint, gripping the seam below it */
+  {const TREAD=mat('#'+new THREE.Color(SK.a).multiplyScalar(.62).getHexString()),N=VARG2.pl.length;for(let i=0;i<N;i++){const a=VARG2.off(i,-.2),b=VARG2.off(i+1,-.2),c=VARG2.inn[(i+1)%N],d=VARG2.inn[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),y=1.075,e=.022/L;add(g,VARG2.rail[i],GR);
+    plate(g,[[a[0],y,a[1]],[b[0],y,b[1]],[c[0],y,c[1]],[d[0],y,d[1]]],[e,1-e],[0,1],.03,TREAD,[(a[0]+c[0])/2,0,(a[1]+c[1])/2],.012);
+    const n=Math.max(1,Math.round(L/.3)-1),p=VARG2.off(i,-.09),q=VARG2.off(i+1,-.09),ry=-Math.atan2(b[1]-a[1],b[0]-a[0]);for(let k=1;k<=n;k++){const t=k/(n+1);add(g,box(.05,.025,.05),MET,p[0]+(q[0]-p[0])*t,1.183,p[1]+(q[1]-p[1])*t).rotation.y=ry;}
+    const[nx,nz]=VARG2.nrm(i),at=(l,h,w,o,yy)=>{const k=add(g,box(l,h,w),DK,VARG2.pl[i][0]+nx*o,yy,VARG2.pl[i][1]+nz*o);k.rotation.y=-Math.atan2(nz,nx);};at(.44,.05,.12,-.03,1.185);at(.05,.2,.12,.19,1.1);}}
   for(const s of[-1,1]){
     /* bolted armour on the sides and the chamfers, the unit's colour on the same panels as before */
     const side=[[-3.87,1.13,s*2.35],[2.4,1.13,s*2.35],[2.4,1.69,s*2.35],[-3.87,1.69,s*2.35]],ch=[[-3.87,1.8,s*2.29],[2.4,1.8,s*2.29],[2.4,2.19,s*1.83],[-3.87,2.19,s*1.83]],bow=[[2.4,2.257,s*1.68],[4.3,1.505,s*1.5],[4.3,1.72,0],[2.4,2.4,0]],bs=[[2.4,1.13,s*2.35],[3.85,1.1,s*2.05],[3.85,1.27,s*2.05],[2.4,1.69,s*2.35]];
@@ -148,30 +170,29 @@ function mkVarg(g,u,SK,CS){const V=(x,y,z)=>new THREE.Vector3(x,y,z),HULL=mat(SK
     const fl=svFlag(.6,s);fl.position.set(-1.62,1.44,s*2.41);g.add(fl);
     /* the bow: lamps in deep housings with a guard, towing eyes */
     add(g,cbox(.34,.32,.84,.05),DK,4.19,1.24,s*1.3);add(g,box(.06,.13,.6),R3.lampMat,4.36,1.25,s*1.3);for(const z of[-.16,.16])add(g,box(.05,.28,.03),DK,4.385,1.25,s*(1.3+z));const e=add(g,VARG2.eye,MET,4.3,1.2,s*.55);e.rotation.y=PI/2;add(g,box(.08,.14,.3),DK,4.24,1.2,s*.55);
-    /* the breakwater across the bow, and a handrail along the walkway */
-    const bw=add(g,box(.05,.2,1.5),HULL,3.96,1.785,s*.752);bw.rotation.set(s*.137,s*.06,-.3);rod(g,V(2.25,2.55,s*1.62),V(.35,2.55,s*1.62),.018,.018,MET);for(const x of[2.2,1.3,.4])rod(g,V(x,2.24,s*1.64),V(x,2.55,s*1.62),.016,.016,MET,5);
+    /* the breakwater across the bow, and a grab rail along the walkway, below the turret's sweep */
+    const bw=add(g,box(.05,.2,1.5),HULL,3.96,1.785,s*.752);bw.rotation.set(s*.137,s*.06,-.3);rod(g,V(2.25,2.36,s*1.6),V(.35,2.36,s*1.6),.018,.018,MET);for(const x of[2.2,1.3,.4])rod(g,V(x,2.24,s*1.62),V(x,2.36,s*1.6),.016,.016,MET,5);
     /* a tow cable along the chamfer behind the turret */
     rod(g,V(-2.45,2.13,s*2.03),V(-1.35,2.13,s*2.03),.032,.032,RUB);rod(g,V(-1.35,2.13,s*2.03),V(-1.2,2.24,s*1.9),.032,.032,RUB);for(const x of[-2.3,-1.5])add(g,box(.07,.12,.12),DK,x,2.13,s*2.02);
     /* the fans' mounts, with a rib and a cooling slot */
-    add(g,VARG2.fair[s>0?0:1],HULL2);for(const x of[-3.52,-3.3,-3.08]){const q=add(g,box(.07,.5,.05),DK,x,2.28,s*2.62);q.rotation.x=s*-.285;}}
+    add(g,VARG2.fair[s>0?0:1],HULL2);add(g,VARG2.fairF[s>0?0:1],HULL2);for(const x of[-3.52,-3.3,-3.08]){const q=add(g,box(.07,.5,.05),DK,x,2.28,s*2.62);q.rotation.x=s*-.285;}}
   /* the driver's place taken by sensors: a low hood on the bow with three glass eyes */
   add(g,cbox(.5,.16,.7,.05),HULL2,2.72,2.34,0).rotation.z=-.36;for(const z of[-.2,0,.2])add(g,box(.03,.08,.13),SEN,2.965,2.26,z).rotation.z=-.36;
   /* the stern: a hatch with hinges, a wheel to lock it and a step, louvres, lamps with guards, a rubbing strip and towing eyes */
   {const X=-3.95;add(g,cbox(.12,.66,1.16,.04),HULL2,X-.01,1.6,0);for(const s of[-1,1]){add(g,box(.08,.12,.14),MET,X-.07,1.32,s*.42);const st=[[X,1.24,s*.86],[X,1.24,s*1.94],[X,1.76,s*1.94],[X,1.76,s*.86]];plate(g,st,[0,1],[0,1],.05,DK,[0,1.5,s*1.4],.04);for(let i=0;i<4;i++){const q=add(g,box(.07,.05,.94),GR,X-.055,1.34+i*.105,s*1.4);q.rotation.z=.5;}
       add(g,cbox(.1,.2,.4,.03),DK,X-.02,1.62,s*2.12);add(g,box(.05,.12,.3),RED,X-.075,1.62,s*2.12);const e=add(g,VARG2.eye,MET,X-.24,1.12,s*.75);e.rotation.y=PI/2;add(g,box(.2,.14,.12),DK,X-.13,1.12,s*.75);}
     const w=add(g,new THREE.TorusGeometry(.13,.02,5,12),MET,X-.13,1.7,0);w.rotation.y=PI/2;add(g,box(.1,.03,.26),MET,X-.12,1.7,0);add(g,cbox(.24,.18,4.5,.04),RUB,X-.08,1.13,0);}
-  /* the engine deck: two louvred intakes with a frame, two exhausts, stowage on each side */
-  add(g,cbox(1.7,.36,3.6,.06),HULL2,-1.95,2.42,0);add(g,cbox(1.1,.5,4.4,.07),GR,-3.3,2.45,0);
-  for(const s of[-1,1]){add(g,box(1.0,.05,.96),DK,-1.98,2.615,s*.62);for(let i=0;i<6;i++){const q=add(g,box(.05,.1,.88),GR,-2.4+i*.17,2.65,s*.62);q.rotation.z=-.6;}for(const z of[.12,1.12])add(g,box(1.06,.09,.05),HULL2,-1.98,2.64,s*z);
-    add(g,cbox(1.15,.3,.36,.05),HULL2,-1.85,2.68,s*1.42);add(g,box(.03,.1,.12),DK,-1.265,2.7,s*1.42);for(const x of[-2.2,-1.5])add(g,box(.05,.32,.38),RUB,x,2.68,s*1.42);
+  /* the engine deck: two louvred intakes flush with the roof, so that the turret turns clear above them, and behind its reach a step with two exhausts */
+  add(g,cbox(.5,.36,3.6,.06),HULL2,-2.6,2.37,0);add(g,VARG2.cradle,GR);
+  for(const s of[-1,1]){const w=new THREE.Group();w.position.set(-1.78,2.2,s*1.0);w.position.y=2.4-.0851*1.0;w.rotation.x=s*.0849;g.add(w);add(w,box(1.0,.02,.92),DK,0,.008,0);for(let i=0;i<7;i++)add(w,box(.05,.035,.86),GR,-.42+i*.14,.016,0).rotation.z=-.3;for(const z of[-.46,.46])add(w,box(1.08,.05,.05),HULL2,0,.008,z);for(const x of[-.52,.52])add(w,box(.05,.05,.92),HULL2,x,.008,0);
     const ex=rod(g,V(-2.72,2.6,s*.35),V(-2.72,2.95,s*.35),.1,.1,DK,10);add(g,cyl(.075,.075,.02,10),SEN,-2.72,2.955,s*.35);
     add(g,cyl(.05,.07,.2,8),DK,-2.62,2.7,s*1.25);rod(g,V(-2.62,2.75,s*1.25),V(-2.66,4.62,s*1.27),.026,.012,DK,5);}
   /* the two fans: a ring with a rolled lip and a yellow warning edge, six twisted blades with yellow tips, five stays, a hub, three rudders on a rod */
-  const FY=3.25;for(const s of[-1,1]){const z=s*1.4;add(g,VARG2.duct,RING,-3.3,FY,z);add(g,VARG2.lip,YEL,-3.3,FY,z);const fan=new THREE.Group();fan.position.set(-3.3,FY,z);fan.rotation.x=s>0?0:.5;g.add(fan);(g.userData.spin||(g.userData.spin=[])).push([fan,'x',10]);
+  const FY=VGF;for(const s of[-1,1]){const z=s*1.4;add(g,VARG2.duct,RING,-3.3,FY,z);add(g,VARG2.lip,YEL,-3.3,FY,z);const fan=new THREE.Group();fan.position.set(-3.3,FY,z);fan.rotation.x=s>0?0:.5;g.add(fan);(g.userData.spin||(g.userData.spin=[])).push([fan,'x',10]);
     for(let i=0;i<6;i++){const arm=new THREE.Group();arm.rotation.x=i/6*TAU;arm.add(mesh(VARG2.blade,DK));arm.add(mesh(VARG2.tip,YEL));fan.add(arm);}
     add(g,VARG2.spin,GR,-3.3,FY,z);for(let i=0;i<5;i++){const a=i/5*TAU+.3;rod(g,V(-3.52,FY+Math.cos(a)*.18,z+Math.sin(a)*.18),V(-3.5,FY+Math.cos(a)*1.02,z+Math.sin(a)*1.02),.035,.03,GR,5);}
     for(const dz of[-.55,0,.55]){const h=dz?.78:.95,q=vLoft([[-4.16,[[-.008,-h],[-.008,h],[.008,h],[.008,-h]]],[-3.7,[[-.045,-h],[-.045,h],[.045,h],[.045,-h]]],[-3.6,[[-.02,-h],[-.02,h],[.02,h],[.02,-h]]]]);add(g,q,HULL2,0,FY-.03,z+dz);}for(const y of[-.62,.62])rod(g,V(-3.72,FY+y,z-.82),V(-3.72,FY+y,z+.82),.028,.028,MET);}
-  add(g,cbox(.6,1.5,.32,.06),GR,-3.3,3.1,0);add(g,box(.03,.14,.14),RED,-3.62,3.7,0);
+  add(g,cbox(.6,1.5,.32,.06),GR,-3.3,3.21,0);add(g,box(.03,.14,.14),RED,-3.62,3.81,0);
   /* the turret: bolted armour on its cheeks and sides, a sensor box, sights, a rack at the back, the mantlet, the gun and its machine gun */
   const t=new THREE.Group(),Z=[0,0,0];t.position.set(.15,2.82,0);add(t,cyl(1.0,1.06,.2,24),GR,-.2,-.42,0);add(t,VARG2.tur,HULL);
   for(const s of[-1,1]){const up=[[-1.92,.09,s*1.32],[.75,.09,s*1.32],[.75,.455,s*.99],[-1.92,.455,s*.99]],lo=[[-1.92,-.37,s*1.17],[.75,-.37,s*1.17],[.75,0,s*1.335],[-1.92,0,s*1.335]],ck=[[.75,.09,s*1.32],[1.75,.03,s*.83],[1.75,.262,s*.52],[.75,.455,s*.99]],cl=[[.75,-.37,s*1.17],[1.75,-.345,s*.765],[1.75,-.03,s*.845],[.75,0,s*1.335]];
@@ -195,7 +216,7 @@ function mkVarg(g,u,SK,CS){const V=(x,y,z)=>new THREE.Vector3(x,y,z),HULL=mat(SK
 const KB={on:new Set(['a','b','c']),names:{a:'Today',b:'Today, painted',c:'Finer, painted'},m:{},scene:'ground',aim:.35,spin:true,ang:0};
 const kbTri=g=>{let t=0,d=0;g.traverse(o=>{if(o.isMesh&&o.visible){d++;t+=o.geometry.index?o.geometry.index.count/3:o.geometry.attributes.position.count/3;}});return[Math.round(t),d];};
 /* one VARG as the game builds it (mkUnitMesh's last step): merged, painted, with its shadow on the ground, at 0.8 */
-function vargNew(u){const g=new THREE.Group();mkVarg(g,u,unitSkin(),svCall(u));const r=sh(bake(g,true));vgDress(r);contactShadow(r,.02-HOVER_Y);r.scale.setScalar(.8);return r;}
+function vargNew(u){const g=new THREE.Group();mkVarg(g,u,unitSkin(),svCall(u));const r=sh(bake(g,true));vgDress(r,VARG2.pl);contactShadow(r,.02-HOVER_Y);r.scale.setScalar(.8);return r;}
 function kbBuild(){for(const k in KB.m)R3.scene.remove(KB.m[k]);vgPaint(R3.renderer);const mk=n=>({kind:'tank',num:n,color:TYPES.tank.color||'#6f8fb8',heading:0,turret:0}),us=G.units.find(u=>u.kind==='tank'),q=n=>({...mk(n),color:us?us.color:KB.col||(KB.col=__BH.makeUnit('tank',0,0).color)}),A=mkUnitMesh(q(1)),B=vgDress(mkUnitMesh(q(2))),C=vargNew(q(3));KB.m={a:A,b:B,c:C};KB.tri={a:kbTri(A),b:kbTri(B),c:kbTri(C)};for(const k in KB.m)R3.scene.add(KB.m[k]);KB.sk=unitSkin().key;if(KB.info)kbInfo();}
 /* a flat open place near the landing beach, 60 m long */
 function kbSpot(){if(KB.at)return KB.at;const L=WORLD.landing,sv=new THREE.Vector3();sunVec(doyOf(6,10),10,sv);const az=Math.atan2(sv.z,sv.x),stuff=[];for(const k of['trees','walls','bushes','junipers','ridgeStones','coastStones'])for(const q of WORLD[k]||[])if(Math.abs(q.x-L.x)<520&&Math.abs(q.y-L.y)<520)stuff.push([q.x,q.y,k==='trees'?2:1]);for(const k in WORLD.decor)if(Array.isArray(WORLD.decor[k]))for(const q of WORLD.decor[k])if(q&&q.x!=null)stuff.push([q.x,q.y,12]);
