@@ -9,12 +9,12 @@ GitHub issues are the project's plan and decision log (Magnus 20 Dec: the design
 - The tab "Beslutslogg" is an archive up to and including 19 Dec 2026. Do not write in it.
 - If it is unclear whether something is a decision or just an idea: ask, or write it as an open question on the issue (label `question`).
 
-## The direction: a stealth game
+## The direction: an action game with tactical depth
 
-The game is a stealth game, not an action game (Magnus 11 Nov, issue 186). Judge proposals and changes against three principles:
+An action game with tactical depth. Early on you are weak, so avoiding unnecessary detection is how you survive and choose your fights. As your force grows, open combat becomes a real option (Magnus 28 Dec, issue 186; it replaces "a stealth game, not an action game" from 11 Nov). Judge proposals and changes against three principles:
 
-- Short, deadly fights are the reward for a prepared attack. They are not lengthened; what should take time is the reconnaissance and the choice of route.
-- Being detected should cost, and it should be visible before it strikes. Warning and readability weigh more than the strength of counterattacks.
+- A prepared attack is rewarded with a short, deadly fight, above all early, when the reconnaissance and the choice of route are what should take time. Later, with a stronger force, fights may be bigger and last longer.
+- Being detected should cost, most of all early, and it should be visible before it strikes. A strong force can choose to take that cost. Warning and readability weigh more than the strength of counterattacks.
 - The enemy knows only what it has seen, and that reaches its command with a delay.
 
 Issue 186 holds the work order (seven packages, each with its own issue: 187, 188, 189, 167, 190, 191, and 98 with 152) and the section "Så tar du vid" (how to take over). Take one package at a time, in a branch, behind a flag. The values in the packages' issues are first guesses: ask the questions under "Avgörs av Magnus" (decided by Magnus) before they are locked, and do not turn a flag on by default until the package is measured and playtested by him. The bots do not sneak, so their numbers show what a change costs, not whether it is fun.
