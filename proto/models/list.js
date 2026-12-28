@@ -1,4 +1,9 @@
 /* ================= the list ================= */
+const KBX={title:'Model bench',head:'The painted models',key:'kbModels',names:{a:'Before 28 Dec',b:'In the game now'},intro:'Each model as it was and as it is in the game since 28 Dec: finer shapes and paint, same size and same moving parts. An answer below is for something you want changed.',
+  sides:[['us','Ours'],['them','The enemy\'s']],togs:[['camo','Camouflage'],['text','Markings and warning stripes'],['wear','Wear, dirt and mud'],['rel','Relief in the light'],['sheen','Satin sheen']],
+  get:k=>PMK.opt[k]??true,set(k,v){PMK.opt[k]=v;if(k==='rel')LV.uLr.value=+v;else if(k==='sheen')LV.uLs.value=+v;else return true;},
+  prep(q){const L=PMK.L[q.L];if(!L.A)pkLayout(L);pkPaint(L,R3.renderer);KBX.L=L;},info(){const L=KBX.L;return'The sheet is '+L.W+' by '+L.H+' pixels, '+(1000/L.px).toFixed(0)+' mm a pixel, drawn in '+Math.round(L.ms)+' ms. One sheet serves every one of the kind.';},
+  line(){const L=KBX.L;return'sheet '+L.W+'x'+L.H+' '+L.px.toFixed(0)+' px/m '+Math.round(L.ms)+' ms outside '+(L.out||0);},sheet(){const L=KBX.L;return[L.C,L.Hc];}};
 const KBC='#5fb6cc',kbU=(k,n,o)=>Object.assign({kind:k,num:n,color:KB.col||(KB.col=__BH.makeUnit('tank',0,0).color)},o);
 const KBL=[
   {id:'bjorn',L:'bjorn',side:'us',name:'BJÖRN',a:()=>mkUnitOld(kbU('bjorn',1)),b:()=>mkUnitMesh(kbU('bjorn',1)),len:9.4,mid:1.3,top:4.2,move:{name:'Turret',min:-3.14,max:3.14,f:(g,v)=>{g.userData.tur.rotation.y=-v;}}},
