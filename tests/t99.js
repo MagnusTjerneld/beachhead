@@ -27,7 +27,7 @@ const inTree=(g,o)=>{let p=o;while(p){if(p===g)return true;p=p.parent;}return fa
 const CONTRACT={
   unit:{
     scout:{parts:['spin'],tri:1300,calls:8,h:[.4,2],len:[1.5,4],foot:[-.8,.1]},
-    drone:{parts:['spin','rockets','legs','ducts'],tri:3000,calls:24,h:[.8,3],len:[5,12],foot:[-.8,.1]},
+    drone:{parts:['spin','rockets','legs','ducts'],tri:9500,calls:24,h:[.8,3],len:[5,12],foot:[-.8,.1]},
     tank:{parts:['tur','spin'],tri:13000,calls:8,h:[2,6.5],len:[6,13],foot:[-.15,.1]},
     bjorn:{parts:['tur'],tri:1900,calls:6,h:[2,6.5],len:[8,16],foot:[-.15,.1]},/* BJÖRN (issue 92): asked for by its build kind, the model is a tank with ty bjorn */
     eng:{parts:[],tri:1450,calls:5,h:[2.5,7],len:[4.5,9],foot:[-.15,.1]},

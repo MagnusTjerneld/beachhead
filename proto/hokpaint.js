@@ -1,4 +1,4 @@
-// HÖK's paint bench (issue 346): today's HÖK, the same one painted, and a painted one with finer shapes, side by side in the real game's light.
+// HÖK's paint bench (issue 346): the HÖK before 28 Dec, the same one with the game's paint, and the game's HÖK now, side by side in the real game's light.
 // Built from proto/hokpaint.src.js and index.html; the game's file is not changed. The page is as large as the game, so it is not committed: build it, and
 // publish it as its own artifact.
 //   node proto/hokpaint.js                               builds proto/hokpaint.html (under a second)

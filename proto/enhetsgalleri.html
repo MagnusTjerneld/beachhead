@@ -749,6 +749,161 @@ function mkVarg(g,u,SK,CS){const V=(x,y,z)=>new THREE.Vector3(x,y,z),HULL=mat(SK
   add(t,cbox(.6,.36,.44,.06),DK,6.1,0,0);for(const dx of[-.14,.14])for(const s of[-1,1])add(t,box(.1,.22,.03),SEN,6.1+dx,0,s*.215);add(t,cyl(.11,.11,.02,12),SEN,6.405,0,0).rotation.z=PI/2;
   add(t,cyl(.05,.07,.16,8),DK,-1.6,.56,-.85);rod(t,V(-1.6,.6,-.85),V(-1.64,2.2,-.86),.024,.01,DK,5);
   g.add(t);g.userData.tur=t;}
+/* ================= HÖK: ITS PAINT AND ITS SHAPES =================
+   Issue 346 (Magnus 28 Dec): the paint works as KROK's and VARG's, the same shader with a sheet of its own (HG, hk...). The bench is proto/hokpaint.src.js, which also holds
+   the HÖK before. Nothing may stand in the fans' stream at any lean of the ducts, and the legs fold inside the belly (tests/t266.js) */
+/* ---------- the sheet: 256 pixels to a unit of the model, which is drawn at 1.3: 197 a metre. Every side of the hull has its own area, the fins one for each face, the
+   ducts one from above and a strip round the outside ---------- */
+const HG={N:2048,S:256,opt:{camo:true,pale:true,wear:true,text:true},uLr:LV.uLr,uLs:LV.uLs};
+const hkArea=(px,py,ua,us,u0,u1,va,vs,v0,v1)=>{const S=HG.S,ax=(a,s)=>[0,1,2].map(i=>i===a?s:0);return{px,py,w:(u1-u0)*S,h:(v1-v0)*S,u0,u1,v0,v1,X:u=>px+(us>0?u-u0:u1-u)*S,Y:v=>py+(vs>0?v1-v:v-v0)*S,tx:ax(ua,us),ty:ax(va,vs),uv:(x,y,z)=>[[x,y,z][ua],[x,y,z][va]]};};
+const HKR={t:hkArea(4,4,0,1,-1.72,2.18,2,-1,-1.9,1.9),b:hkArea(1010,4,0,1,-1.72,2.18,2,1,-1.9,1.9),l:hkArea(4,985,0,1,-1.72,2.18,1,1,-.26,.4),r:hkArea(1010,985,0,-1,-1.72,2.18,1,1,-.26,.4),f:hkArea(4,1162,2,-1,-.4,.4,1,1,-.26,.4),a:hkArea(217,1162,2,1,-.4,.4,1,1,-.26,.4),
+  /* the fins: along x and up the fin; o and i the outer and the inner face, l and r the side */fol:hkArea(430,1162,0,1,-1.66,-.86,1,1,-.03,.67),for:hkArea(643,1162,0,-1,-1.66,-.86,1,1,-.03,.67),fil:hkArea(856,1162,0,-1,-1.66,-.86,1,1,-.03,.67),fir:hkArea(1069,1162,0,1,-1.66,-.86,1,1,-.03,.67),
+  duct:hkArea(1290,1162,0,1,-.78,.78,2,-1,-.78,.78),band:{px:44,py:1590,w:1222,h:51,pad:40}};
+const HKP={y:1690,w:330,x:i=>4+i*334};/* the patches for other parts: metal, rubber, glass, plain, as KROK's (LVP) */
+/* ---------- the painting ---------- */
+function hkPaint(rd){const t0=performance.now(),N=HG.N,S=HG.S,O=HG.opt,K=unitSkin(),C=mkCanvas(N,N),H=mkCanvas(N,N),c=C.getContext('2d',{willReadFrequently:true}),h=H.getContext('2d',{willReadFrequently:true}),r=rng(2203),nz=lvNoise();
+  c.fillStyle=lvHex(K.a,1);c.fillRect(0,0,N,N);h.fillStyle='rgb(128,128,128)';h.fillRect(0,0,N,N);
+  const clip=(R,f)=>{for(const q of[c,h]){q.save();q.beginPath();q.rect(R.px-3,R.py-3,R.w+6,R.h+6);q.clip();}f(R);c.restore();h.restore();};
+  const line=(R,x0,y0,x1,y1,w,d)=>{for(const[q,s]of[[c,`rgba(12,14,16,${.55*(d||1)})`],[h,`rgba(40,40,40,${d||1})`]]){q.strokeStyle=s;q.lineWidth=w||2.4;q.beginPath();q.moveTo(R.X(x0),R.Y(y0));q.lineTo(R.X(x1),R.Y(y1));q.stroke();}};
+  const rivets=(R,x0,y0,x1,y1,st)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.round(L/(st||.075)));for(let i=0;i<=n;i++){const X=R.X(x0+(x1-x0)*i/n),Y=R.Y(y0+(y1-y0)*i/n);c.fillStyle='rgba(15,18,20,.28)';c.beginPath();c.arc(X,Y+.8,1.9,0,7);c.fill();h.fillStyle='rgb(176,176,176)';h.beginPath();h.arc(X,Y,1.9,0,7);h.fill();}};
+  const box2=(R,x,y,w,d)=>[Math.min(R.X(x),R.X(x+w)),Math.min(R.Y(y),R.Y(y+d)),w*S,d*S];
+  const cut=(g,a,b,e,f,z)=>{g.beginPath();g.moveTo(a+z,b);g.lineTo(a+e-z,b);g.lineTo(a+e,b+z);g.lineTo(a+e,b+f-z);g.lineTo(a+e-z,b+f);g.lineTo(a+z,b+f);g.lineTo(a,b+f-z);g.lineTo(a,b+z);g.closePath();};
+  const hatch=(R,x,y,w,d,fill)=>{const[X,Y,W,D]=box2(R,x,y,w,d);cut(h,X,Y,W,D,8);h.fillStyle='rgb(150,150,150)';h.fill();h.strokeStyle='rgb(38,38,38)';h.lineWidth=3;h.stroke();cut(c,X,Y,W,D,8);c.fillStyle=fill||'rgba(255,255,255,.05)';c.fill();c.strokeStyle='rgba(10,12,14,.6)';c.lineWidth=2.5;c.stroke();
+    for(const[a,b]of[[8,8],[W-8,8],[8,D-8],[W-8,D-8]]){c.fillStyle='rgba(10,12,14,.5)';c.beginPath();c.arc(X+a,Y+b,2.2,0,7);c.fill();h.fillStyle='rgb(88,88,88)';h.beginPath();h.arc(X+a,Y+b,2.2,0,7);h.fill();}};
+  const MARK='#'+new THREE.Color(svTone()).getHexString(),txt=(R,t,x,y,m,o)=>{if(!O.text)return;o=o||{};c.save();c.translate(R.X(x),R.Y(y));if(o.rot)c.rotate(o.rot);c.font=`${o.w||600} ${m*S}px "Arial Narrow","Helvetica Neue",Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.globalAlpha=o.a||.85;c.fillStyle=o.c||MARK;c.fillText(t,0,0);c.restore();};
+  const stripes=(X,Y,W,D)=>{if(!O.text)return;const q=Math.min(W,D);c.save();c.beginPath();c.rect(X,Y,W,D);c.clip();c.fillStyle='#d9a522';c.fillRect(X,Y,W,D);c.fillStyle='#1b1c1e';for(let i=-D-q;i<W+D;i+=q*1.6){c.beginPath();c.moveTo(X+i,Y+D);c.lineTo(X+i+q*.8,Y+D);c.lineTo(X+i+q*.8+D,Y);c.lineTo(X+i+D,Y);c.fill();}c.restore();};
+  const soft=(R,x,y,rx,ry,a,col)=>{c.save();c.translate(R.X(x),R.Y(y));c.scale(rx*S,ry*S);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${col||'8,10,12'},${a})`);g.addColorStop(.55,`rgba(${col||'8,10,12'},${a*.45})`);g.addColorStop(1,`rgba(${col||'8,10,12'},0)`);c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();};
+  const poly=(R,P,f)=>{c.fillStyle=f;c.beginPath();P.forEach(([u,v],j)=>j?c.lineTo(R.X(u),R.Y(v)):c.moveTo(R.X(u),R.Y(v)));c.closePath();c.fill();};
+  /* the splinter camouflage from above; below, a pale coat against the sky that meets it in a broken edge along the sides */
+  const sn=+K.key.split(':')[1],cols=sn>.5?[lvHex(K.a,.80),lvHex(K.a,.55,0xffffff),lvHex(K.a,.62)]:[lvHex(K.a,.70),lvHex(K.a,.36,0xb7ab7c),lvHex(K.a,.50)],PALE=sn>.5?lvHex(K.a,.7,0xe2e8ea):lvHex(K.a,.88,0xc6d0d3)/* lighter than it looks: under a HÖK only the ground's dim light reaches it */;
+  const shards=(x0,x1,g,k0,seed,z)=>{const q=rng(seed),L=[];for(const[k,n,big]of[[0,11,1],[1,9,.85],[2,8,.55]])for(let i=0;i<n*k0;i++){const cx=x0+(i+q())/(n*k0)*(x1-x0),cs=-g+q()*2*g,a=(q()<.5?.5:-.62)+(q()-.5)*.5,l=(.8+q()*1.1)*big*z,w=(.3+q()*.38)*big*z;L.push({k,P:[[-l,-w*.2],[-l*.45,-w],[l*.25,-w*.55],[l*.6,-w*1.05],[l,w*.1],[l*.35,w*.9],[-l*.1,w*.45],[-l*.55,w]].map(([u,v])=>[cx+u*Math.cos(a)-v*Math.sin(a),cs+u*Math.sin(a)+v*Math.cos(a)])});}return L.sort((a,b)=>a.k-b.k);};
+  const camo=(R,L,m)=>{if(O.camo)for(const{k,P}of L)poly(R,P.map(([x,s])=>m(x,s)),cols[k]);};
+  const blots=(R,n,k)=>{if(O.wear)for(let i=0;i<n;i++)soft(R,R.u0+r()*(R.u1-R.u0),R.v0+r()*(R.v1-R.v0),.06+r()*.24,.04+r()*.13,(.05+r()*.08)*(k||1),r()<.5?'16,17,16':'205,200,180');};
+  /* streaks aft along the airflow */
+  const flow=(R,n,z,len,a)=>{if(!O.wear)return;for(let i=0;i<n;i++){const x=1.2-r()*2.6,y=(r()*2-1)*z,l=(.06+r()*.26)*(len||1),d=r()<.6?'14,15,14':'196,190,168',X0=R.X(x),X1=R.X(x-l),g=c.createLinearGradient(X0,0,X1,0);g.addColorStop(0,`rgba(${d},${(.09+r()*.14)*(a||1)})`);g.addColorStop(1,`rgba(${d},0)`);c.fillStyle=g;c.fillRect(Math.min(X0,X1),R.Y(y),Math.abs(X1-X0),1.5+r()*4);}};
+  const LH=shards(-1.75,2.2,1.9,1.7,23,.42),LE=z=>z<1.25?1-(z-.3)*1.105:-.05-(z-1.25)*.607,TE=z=>z<1.3?-.85-(z-.3)*.2:-1.05+(z-1.3)*.083,JX=[1.18,.52,-.36,-1.02];
+  /* from above: the body's frames, the wing's spars, ribs and elevons, the walk-off lines by the ducts */
+  const wing=(R,under)=>{for(const s of[-1,1]){const at=(z,f)=>LE(z)+(TE(z)-LE(z))*f,ln=(z0,f0,z1,f1,w,d)=>line(R,at(z0,f0),s*z0,at(z1,f1),s*z1,w,d);ln(.32,.19,1.25,.19,2,.8);ln(1.25,.19,1.76,.19,2,.8);ln(.32,.76,1.76,.76,2,.8);for(const z of[.72,1.25])ln(z,0,z,1,2.6);for(const z of[.68,.76,1.21,1.29])rivets(R,at(z,.05),s*z,at(z,.74),s*z);
+      rivets(R,at(.36,.23),s*.36,at(1.21,.23),s*1.21);rivets(R,at(.36,.72),s*.36,at(1.21,.72),s*1.21);/* the elevons */ln(.44,.8,1.18,.8,4);ln(1.3,.8,1.7,.8,4);ln(.44,.8,.44,1,3.4);ln(1.18,.8,1.18,1,3.4);ln(1.3,.8,1.3,1,3.4);
+      if(O.wear)for(let i=0;i<34;i++){const z=.34+r()*1.4;soft(R,at(z,.01+r()*.05),s*z,.03+r()*.07,.03+r()*.06,.13+r()*.14,'190,186,172');}}};
+  clip(HKR.t,R=>{camo(R,LH,(x,s)=>[x,s]);wing(R);for(const x of JX){line(R,x,-.31,x,.31,2.8);for(const d of[-.035,.035])rivets(R,x+d,-.27,x+d,.27,.06);}for(const s of[-1,1]){line(R,1.5,s*.2,.7,s*.29,2,.7);line(R,.7,s*.29,-1.1,s*.29,2,.7);soft(R,0,s*.36,1.1,.09,.45);
+      hatch(R,.62,s*.16-.05,.4,.1);hatch(R,-.24,s*.55-.12,.5,.24);hatch(R,-.7,s*.98-.1,.3,.2);txt(R,'BATTERI',.01,s*.55,.052);txt(R,'EJ STEG',-.42,s*.86,.05,{a:.75});txt(R,'LYFT HÄR',.9,s*.265,.034);
+      /* where the fan's sweep begins: a warning edge along the wing's tip */{const X=R.X(-1.0),W=.6*S,Y=R.Y(s*1.70);stripes(X,Y-6,W,12);}txt(R,'FARA FLÄKT',-.7,s*1.785,.05,{c:'#e2ddd0',w:700});}
+    flow(R,150,1.75);blots(R,60);soft(R,-1.2,0,.4,.3,.35);});
+  clip(HKR.b,R=>{if(O.pale){c.fillStyle=PALE;c.fillRect(R.px-3,R.py-3,R.w+6,R.h+6);}else camo(R,LH,(x,s)=>[x,s]);wing(R,true);for(const x of JX){line(R,x,-.3,x,.3,2.8);for(const d of[-.035,.035])rivets(R,x+d,-.26,x+d,.26,.06);}
+    for(const s of[-1,1]){/* the legs' doors, the robots' stations with soot behind them */for(const[a,b]of[[.88,.3],[-.98,-.4]]){const x0=Math.min(a,b),w=Math.abs(a-b);hatch(R,x0,s*.2-.055,w,.11,'rgba(10,12,14,.16)');line(R,x0,s*.2,x0+w,s*.2,2);}txt(R,'STÖTTA',.58,s*.115,.034);
+      for(const[i,x,z]of[[1,-.2,.85],[2,-.48,1.4]]){soft(R,x-.45,s*z,.42,.075,.5,'20,19,17');line(R,x-.27,s*(z-.06),x+.27,s*(z-.06),2,.7);line(R,x-.27,s*(z+.06),x+.27,s*(z+.06),2,.7);txt(R,'ROBOT '+(s>0?i:i+2),x,s*z+.11,.045,{c:O.pale?'#23282b':null});}hatch(R,-.68,s*.6-.09,.34,.18);}
+    soft(R,.75,0,.3,.24,.3);txt(R,'HÅLL UNDAN',-.72,0,.05,{c:O.pale?'#23282b':null});flow(R,120,1.75,1,.8);blots(R,50,.8);if(O.wear)for(let i=0;i<30;i++)soft(R,-1.3+r()*2.4,(r()*2-1)*.3,.05+r()*.16,.03+r()*.08,.1+r()*.1,'92,84,66');});
+  for(const[R,sg]of[[HKR.l,1],[HKR.r,-1]])clip(R,()=>{camo(R,LH,(x,s)=>[x,.05-(s*sg-.31)]);if(O.pale){const q=rng(8),P=[[-1.8,-.3]];for(let x=-1.8;x<2.3;x+=.16+q()*.16)P.push([x,-.02+(q()-.5)*.09]);P.push([2.3,-.3]);poly(R,P,PALE);}
+    for(const x of JX){line(R,x,-.24,x,.36,2.8);for(const d of[-.035,.035])rivets(R,x+d,-.18,x+d,.3,.06);}line(R,-1.6,.04,1.5,.04,2,.8);txt(R,'HÖK 04B',1.325,.115,.052,{w:700});txt(R,'JORDNING',.1,.11,.034);hatch(R,.62,.07,.22,.12);hatch(R,-.92,.07,.34,.13);flow(R,60,.3);blots(R,14);});
+  clip(HKR.f,R=>{camo(R,LH,(x,s)=>[s,x*.2]);blots(R,6);});clip(HKR.a,R=>{camo(R,LH,(x,s)=>[s,x*.2]);if(O.pale)poly(R,[[-.4,-.3],[-.4,-.03],[-.1,.02],[.12,-.04],[.4,.01],[.4,-.3]],PALE);blots(R,8);});
+  /* the fins: the rudder's hinge, stiffeners, a warning on the outer face */
+  for(const[n,out]of[['fol',1],['for',1],['fil',0],['fir',0]])clip(HKR[n],R=>{camo(R,LH,(x,s)=>[x*.6-1,s*.8+.2]);line(R,-1.02,.055,-1.4,.055,2,.8);line(R,-1.17,.262,-1.42,.262,2,.8);rivets(R,-1.19,.29,-1.42,.29,.045);line(R,-1.25,.47,-1.46,.47,2,.8);rivets(R,-1.27,.5,-1.45,.5,.045);blots(R,9);});
+  /* the ducts: the lip from above and below, the band round the outside with its warning */
+  clip(HKR.duct,R=>{camo(R,shards(-.8,.8,.8,.8,61,.4),(x,s)=>[x,s]);const X=R.X(0),Y=R.Y(0);for(const[q,s,w]of[[c,'#d9a522',O.text?.022*S:0],[c,'rgba(12,14,16,.5)',2]])if(w){q.strokeStyle=s;q.lineWidth=w;q.beginPath();q.arc(X,Y,(s[0]==='#'?.676:.69)*S,0,7);q.stroke();}for(let i=0;i<24;i++){const a=i*TAU/24;rivets(R,Math.cos(a)*.725,Math.sin(a)*.725,Math.cos(a)*.725,Math.sin(a)*.725,1);}for(let i=0;i<4;i++){const a=i*TAU/4+.4;line(R,Math.cos(a)*.64,Math.sin(a)*.64,Math.cos(a)*.77,Math.sin(a)*.77,2.6);}blots(R,14);});
+  {const Q=HKR.band,q=rng(5),y0=Q.py,W=Q.w,D=Q.h,rep=f=>{for(const o of[-W,0,W])f(Q.px+o);};for(const g of[c,h]){g.save();g.beginPath();g.rect(Q.px-Q.pad,y0-3,W+2*Q.pad,D+6);g.clip();}
+    if(O.camo)for(let i=0;i<16;i++){const x=q()*W,w=30+q()*80,k=i%3,t=q()*40-20;rep(o=>{c.fillStyle=cols[k];c.beginPath();c.moveTo(o+x,y0-4);c.lineTo(o+x+w,y0-4);c.lineTo(o+x+w*.7+t,y0+D+4);c.lineTo(o+x-w*.2+t,y0+D+4);c.fill();});}
+    for(let i=0;i<8;i++)rep(o=>{const x=o+i*W/8;c.fillStyle='rgba(12,14,16,.5)';c.fillRect(x,y0-3,2.4,D+6);h.fillStyle='rgb(40,40,40)';h.fillRect(x,y0-3,2.4,D+6);});
+    if(O.text)for(let i=0;i<4;i++)rep(o=>{const x=o+(i+.5)*W/4;c.font='700 21px "Arial Narrow","Helvetica Neue",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#e2ddd0';c.globalAlpha=.9;c.fillText('FARA FLÄKT',x,y0+D*.42);c.globalAlpha=1;stripes(x-62,y0+D*.66,124,8);});c.restore();h.restore();}
+  /* the last coat: uneven sun-bleached paint, and bare metal where it has worn off along the edges */
+  const cd=c.getImageData(0,0,N,HKP.y-4),hd0=h.getImageData(0,0,N,HKP.y-4),D=cd.data,A=hd0.data,G=new Uint8ClampedArray(N*N).fill(.42*255);
+  for(let y=0;y<HKP.y-4;y++)for(let x=0;x<N;x++){const o=(y*N+x)*4,a=nz.at(x*.45,y*.45),b=nz.at(x*1.9+90,y*1.9+37),hh=A[o];let k=O.wear?.86+a*.22+b*.06:1,g=O.wear?.42+a*.3-b*.1:.5;if(D[o]+D[o+1]+D[o+2]<100)g*=.45;
+    if(O.wear){const e=Math.max(Math.abs(hh-(A[o-16]??hh)),Math.abs(hh-(A[o+16]??hh)),Math.abs(hh-(A[o-16*N]??hh)));if(e>18&&b>.6&&hh>120){const m=clamp((b-.6)*7,0,.75);D[o]+=(172-D[o])*m;D[o+1]+=(174-D[o+1])*m;D[o+2]+=(170-D[o+2])*m;g=.9;}}
+    D[o]*=k;D[o+1]*=k;D[o+2]*=k;G[y*N+x]=g*255;}
+  c.putImageData(cd,0,0);
+  /* the patches for the other parts, in greys that the part's own colour shines through */
+  const P=HKP.w,pat=(i,g,f)=>{const x0=HKP.x(i),im=c.createImageData(P,P),hm=h.createImageData(P,P);for(let y=0;y<P;y++)for(let x=0;x<P;x++){const[a,b]=f(x,y),o=(y*P+x)*4;im.data[o]=im.data[o+1]=im.data[o+2]=clamp(a,0,1)*255;hm.data[o]=hm.data[o+1]=hm.data[o+2]=clamp(b,0,1)*255;im.data[o+3]=hm.data[o+3]=255;}c.putImageData(im,x0,HKP.y);h.putImageData(hm,x0,HKP.y);for(let y=HKP.y-2;y<HKP.y+P+2;y++)G.fill(g*255,y*N+Math.max(0,x0-2),y*N+x0+P+2);};
+  pat(0,.55,(x,y)=>{const a=nz.at(x*2.1,y*2.1),b=nz.at(x*5+a*40,y*1.3+x*.2);return[.74+a*.24+(O.wear&&b>.7?(b-.7)*1.6:0),.5+(a-.5)*.1];});pat(1,.04,(x,y)=>{const a=nz.at(x*3,y*3);return[.78+a*.22,.5+((x/11|0)+(y/11|0)&1?.1:-.1)];});pat(2,1,()=>[1,.5]);pat(3,.2,(x,y)=>{const a=nz.at(x*.7,y*.7),b=nz.at(x*2.3+40,y*2.3);return O.wear?[.86+a*.16-(b>.74?(b-.74)*1.1:0),.5+(b-.5)*.05]:[.97,.5];});
+  /* the relief as slopes, so that the smaller copies of the sheet even it out by themselves */
+  const hd=h.getImageData(0,0,N,N),Q=hd.data,V=new Uint8ClampedArray(N*N);for(let i=0;i<V.length;i++)V[i]=Q[i*4];for(let y=0;y<N;y++){const u=(y?y-1:0)*N,d=(y<N-1?y+1:y)*N,m=y*N;for(let x=0;x<N;x++){const o=(m+x)*4;Q[o]=128+(V[m+(x?x-1:0)]-V[m+(x<N-1?x+1:x)])*.5;Q[o+1]=128+(V[d+x]-V[u+x])*.5;Q[o+2]=G[m+x];Q[o+3]=255;}}
+  h.putImageData(hd,0,0);
+  const an=Math.min(8,rd?rd.capabilities.getMaxAnisotropy():1),tx=(cv,n)=>{let k=cv;if(n<N){k=mkCanvas(n,n);const q=k.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(cv,0,0,n,n);}const t=new THREE.CanvasTexture(k);t.anisotropy=an;return t;};
+  if(!HG.U)HG.U=[N,N/2,N/4].map(n=>({n,uLc:{value:null},uLn:{value:null},uLr:HG.uLr,uLs:HG.uLs}));for(const u of HG.U)for(const[k,cv]of[['uLc',C],['uLn',H]]){if(u[k].value)u[k].value.dispose();u[k].value=tx(cv,u.n);}
+  HG.key=K.key;HG.C=C;HG.H=H;HG.ms=performance.now()-t0;}
+function hkMat(){return liveryMat(HG,hkPaint);}
+/* ---------- a finished model gets the sheet: every flat piece of the hull finds its side, the fins their face, the ducts their lip and band, other parts a patch by their colour ---------- */
+function hkDress(g,own1){const K=unitSkin(),hx=v=>'#'+new THREE.Color(v).getHexString(),A=new THREE.Color(K.a),B=new THREE.Color(K.c),tone={[hx(K.a)]:[1,1,1],[hx(K.c)]:[B.r/A.r,B.g/A.g,B.b/A.b]},kind={'#22282e':'metal','#7d7a72':'metal','#2a2e33':'metal','#1b1c1e':'rubber','#15181c':'glass','#111418':'glass'},done=[],sf=Math.sin(.5),cf=Math.cos(.5),W=HKR.band;
+  g.traverse(o=>{if(o.isMesh&&o.material===vcMat())done.push(o);});
+  /* worked out once for a season's tone and copied, as VARG's; keep: the model is the game's own (the bench's old one is not) */
+  const lk0=K.key+HG.opt.pale,keep=!own1?null:HG.lay&&HG.lay.key===lk0?HG.lay:(HG.lay={key:lk0,m:new Map()});let at=0;
+  for(const o of done){const ge=o.geometry,P=ge.attributes.position,C=ge.attributes.color,lk=(at++)+':'+P.count,lay=(U,X,Y)=>{C.needsUpdate=true;ge.setAttribute('lUv',new THREE.BufferAttribute(U,2));ge.setAttribute('lTx',new THREE.BufferAttribute(X,3));ge.setAttribute('lTy',new THREE.BufferAttribute(Y,3));o.material=hkMat();},was=keep&&keep.m.get(lk);
+    if(was){for(const[i,j,t]of was.tint)for(let q=i;q<j;q++)C.setXYZ(q,t[0],t[1],t[2]);lay(was.U.slice(),was.X.slice(),was.Y.slice());continue;}const tint=[];
+    const c=new THREE.Color(),U=new Float32Array(P.count*2),X=new Float32Array(P.count*3),Y=new Float32Array(P.count*3),part=o.parent===g?'hull':g.userData.ducts.includes(o.parent)?'duct':null,q1=part==='hull'?1/1.3:1;
+    const a=new THREE.Vector3(),b=new THREE.Vector3(),d=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3(),nn=new THREE.Vector3();
+    const face=i=>{a.fromBufferAttribute(P,i);b.fromBufferAttribute(P,i+1);d.fromBufferAttribute(P,i+2);return nn.copy(e1.subVectors(b,a)).cross(e2.subVectors(d,a)).normalize();},col=i=>'#'+c.setRGB(C.getX(i),C.getY(i),C.getZ(i)).getHexString();
+    for(let i=0;i<P.count;){const n0=face(i).clone(),k=col(i),mx=(a.x+b.x+d.x)/3*q1,my=(a.y+b.y+d.y)/3*q1,mz=(a.z+b.z+d.z)/3*q1;let j=i+3;while(j<P.count&&j<i+36&&col(j)===k&&face(j).dot(n0)>.999)j+=3;
+      const ax=Math.abs(n0.x),ay=Math.abs(n0.y),az=Math.abs(n0.z),sz=Math.sign(mz)||1;let s=n0.y>.6?'t':n0.y<-.6?'b':az>=ax*.8?(n0.z>0?'l':'r'):n0.x>0?'f':'a',R=HKR[s],uv=(x,y,z)=>R.uv(x,y,z),own=tone[k]&&part==='hull',Ty=null;
+      if(part==='hull'&&own){const f=-n0.y*sf+n0.z*sz*cf;if(mx<-.86&&(my>.235&&Math.abs(f)>.97||my>.362)){/* the fins, their edges too */const out=f>0;R=HKR['f'+(out?'o':'i')+(sz>0?'l':'r')];uv=(x,y,z)=>[x,(y-.22)*cf+(z*sz-.15)*sf];Ty=[0,cf,sz*sf];}else if(Math.abs(mz)>.4&&s!=='t'&&s!=='b'){s=n0.y>=0?'t':'b';R=HKR[s];}}
+      if(part==='duct'&&k===hx(K.a)){const rr=Math.hypot(mx,mz),rad=(n0.x*mx+n0.z*mz)/rr;if(ay<.75&&rad>0&&rr>.7){/* the band: turned out flat round the axis */const A0=Math.atan2(mz,mx);for(let q=i;q<i+3;q++){let t=Math.atan2(P.getZ(q),P.getX(q));while(t-A0>PI)t-=TAU;while(t-A0<-PI)t+=TAU;const u=W.px+(.5-t/TAU)*W.w,v=W.py+(.5-P.getY(q)/.2)*W.h;U[q*2]=u/HG.N;U[q*2+1]=1-v/HG.N;const tx=new THREE.Vector3(Math.sin(A0),0,-Math.cos(A0));tx.addScaledVector(n0,-tx.dot(n0)).normalize();const ty=new THREE.Vector3(0,1,0);ty.addScaledVector(n0,-ty.y*n0.y).normalize();X.set([tx.x,tx.y,tx.z],q*3);Y.set([ty.x,ty.y,ty.z],q*3);C.setXYZ(q,1,1,1);}tint.push([i,i+3,[1,1,1]]);i+=3;continue;}
+        if(rr>.6&&(rad>=0||ay>=.6)){R=HKR.duct;uv=(x,y,z)=>[x,z];own=true;}}
+      let px;if(own){px=q=>{const[u,v]=uv(P.getX(q)*q1,P.getY(q)*q1,P.getZ(q)*q1);return[R.X(u),R.Y(v)];};const T=(tone[k]||[1,1,1]).map(v=>v*(HG.opt.pale&&part==='hull'&&R===HKR.b?1.75:1));/* the light a sunlit ground throws up on a pale underside: the game's own light from below is too dim to show the coat */for(let q=i;q<j;q++)C.setXYZ(q,...T);tint.push([i,j,T]);}
+      else{let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9;for(let q=i;q<j;q++){const[u,v]=uv(P.getX(q)*q1,P.getY(q)*q1,P.getZ(q)*q1);u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v);}const w=HKP.w-12,sc=Math.min(HG.S*1.2,w/Math.max(u1-u0,v1-v0,.01)),p0=HKP.x(LVP[kind[k]||'plain'])+6,h0=(w-(u1-u0)*sc)*hash2(i,j,5),h1=(w-(v1-v0)*sc)*hash2(j,i,9),fu=R.tx[0]+R.tx[1]+R.tx[2],fv=R.ty[0]+R.ty[1]+R.ty[2];
+        px=q=>{const[u,v]=uv(P.getX(q)*q1,P.getY(q)*q1,P.getZ(q)*q1);return[p0+h0+(fu>0?u-u0:u1-u)*sc,HKP.y+6+h1+(fv>0?v1-v:v-v0)*sc];};}
+      const tx=new THREE.Vector3(...R.tx),ty=new THREE.Vector3(...(Ty||R.ty));tx.addScaledVector(n0,-tx.dot(n0)).normalize();ty.addScaledVector(n0,-ty.dot(n0)).normalize();
+      for(let q=i;q<j;q++){const[u,v]=px(q);U[q*2]=u/HG.N;U[q*2+1]=1-v/HG.N;X.set([tx.x,tx.y,tx.z],q*3);Y.set([ty.x,ty.y,ty.z],q*3);}i=j;}
+    if(keep)keep.m.set(lk,{U:U.slice(),X:X.slice(),Y:Y.slice(),tint});lay(U,X,Y);}
+  return g;}
+/* ---------- the finer model ---------- */
+/* HÖK 04B (Magnus's concept, 24 Oct) with finer shapes inside the same outline: the length, the span, the ducts' pivots and size, the robots' and the sensor's places, the legs'
+   length, the fins, the lamps and the strips in the side's colour are where they were. The parts the game moves have the same names (spin, rockets, legs, ducts) */
+const HOK2={duct:[-.72,.05,2.55],R:.76,r:.65,gap:.80};
+/* a closed skin over sections of equally many points. All faces are wound the same way and turned out together by the volume they enclose: judged one by one, as vFaces does,
+   the thin edges of a twisted blade come out inside out */
+function hkSkin(S){const T=[];for(let s=0;s<S.length-1;s++){const A=S[s],B=S[s+1],n=A.length;for(let k=0;k<n;k++){const l=(k+1)%n;T.push(A[k],B[k],B[l],A[k],B[l],A[l]);}}
+  const mid=A=>A.reduce((c,p)=>c.add(p),new THREE.Vector3()).divideScalar(A.length),E=S[S.length-1],m0=mid(S[0]),m1=mid(E);for(let k=0;k<E.length;k++){const l=(k+1)%E.length;T.push(m0,S[0][k],S[0][l],m1,E[l],E[k]);}
+  let v=0;const x=new THREE.Vector3();for(let i=0;i<T.length;i+=3)v+=T[i].dot(x.crossVectors(T[i+1],T[i+2]));const P=[];for(let i=0;i<T.length;i+=3)for(const q of v>0?[0,1,2]:[0,2,1])P.push(T[i+q].x,T[i+q].y,T[i+q].z);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();return g;}
+function mkHok(g,u,SK,CS){const V=(x,y,z)=>new THREE.Vector3(x,y,z),body=mat(SK.a),M2=mat(SK.c),K=mat(0x1c2026),MET=mat(0x7d7a72),DK=mat(0x22282e),PL=mat(0x8d969e),SEN=mat(0x15181c),BLK=mat(0x1b1c1e),TCL=mat(u.color),WH=new THREE.MeshBasicMaterial({color:0xf4f6f8}),TC=new THREE.MeshBasicMaterial({color:u.color}),b=new THREE.Group();b.scale.setScalar(1.3);g.add(b);
+  g.userData.spin=[];g.userData.rockets=[];g.userData.legs=[];g.userData.ducts=[];
+  const add=(to,ge,m,x,y,z)=>{const o=mesh(ge,m,x,y,z);to.add(o);return o;},geo=(k,f)=>{k='hk'+k;if(!GEOS.has(k))GEOS.set(k,f());return GEOS.get(k);},lathe=(k,R,n)=>geo(k,()=>new THREE.LatheGeometry(R.map(q=>new THREE.Vector2(...q)),n));
+  const facet=(pts,depth,bev,seg)=>{const s=new THREE.Shape();s.moveTo(...pts[0]);for(const p of pts.slice(1))s.lineTo(...p);const ge=new THREE.ExtrudeGeometry(s,{depth:depth-2*bev,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:seg||1,curveSegments:1});ge.translate(0,0,-(depth-2*bev)/2);return ge;};
+  /* a plate standing t proud of a face given by its four corners, over a part of it (0 to 1 along AB and along AD) */
+  const plate=(to,F,[u0,u1],[v0,v1],t,m,out)=>{const[A,B,C,D]=F,at=(p,q)=>A.clone().lerp(B,p).lerp(D.clone().lerp(C,p),q),n=V(0,0,0).crossVectors(at(u1,v0).sub(at(u0,v0)),at(u0,v1).sub(at(u0,v0))).normalize();if(n.dot(at(.5,.5).sub(out))<0)n.negate();const q=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(p=>at(...p)),m0=q.reduce((c,p)=>c.add(p),V(0,0,0)).multiplyScalar(.25),lo=q.map(p=>p.clone().addScaledVector(n,-.006)),hi=q.map(p=>p.clone().lerp(m0,.03).addScaledVector(n,t)),P=[];
+    for(let i=0;i<4;i++){const j=(i+1)%4;P.push(lo[i],lo[j],hi[j],lo[i],hi[j],hi[i]);}P.push(hi[0],hi[1],hi[2],hi[0],hi[2],hi[3]);const c=m0.clone().addScaledVector(n,-.2);to.add(new THREE.Mesh(vFaces(P,()=>c),m));return{n,m:m0};};
+  /* the body: a chine along each side where the wing meets it, a flat back and belly, narrowing to the nose */
+  const sec=([x,w,yc,yt,yb])=>[[w,yc],[w*.93,yc+(yt-yc)*.48],[w*.64,yc+(yt-yc)*.88],[w*.3,yt],[-w*.3,yt],[-w*.64,yc+(yt-yc)*.88],[-w*.93,yc+(yt-yc)*.48],[-w,yc],[-w*.86,yc-(yc-yb)*.6],[-w*.52,yb],[w*.52,yb],[w*.86,yc-(yc-yb)*.6]].map(([z,y])=>V(x,y,z));
+  const BS=[[-1.61,.17,.09,.17,.02],[-1.42,.235,.07,.26,-.09],[-1.02,.3,.05,.335,-.2],[-.26,.315,.04,.355,-.232],[.7,.31,.04,.335,-.232],[1.18,.265,.03,.285,-.222],[1.5,.215,.02,.232,-.19]],NS=[[1.5,.205,.02,.222,-.18],[1.74,.165,.005,.155,-.148],[1.98,.105,-.015,.07,-.1],[2.12,.045,-.025,.012,-.06]];
+  add(b,geo('body',()=>hkSkin(BS.map(sec))),body);add(b,geo('nose',()=>hkSkin(NS.map(sec))),K);add(b,geo('collar',()=>hkSkin([[1.475,.226,.02,.244,-.2],[1.515,.222,.02,.24,-.196]].map(sec))),MET);
+  /* the nose's windows: one each side above the chine and two on top, in glass */
+  for(const[s,ks,v]of[[0,[1,5,2,4],[.12,.86]],[1,[1,5,2,4],[.1,.8]]])for(const k of ks){const A=sec(NS[s]),B=sec(NS[s+1]);plate(b,[A[k],B[k],B[k+1],A[k+1]],v,[.12,.88],.006,SEN,V((NS[s][0]+NS[s+1][0])/2,0,0));}
+  /* the ridge: the battery's cover with cooling slots, the strip in the side's colour, two blade aerials and a dome */
+  add(b,facet([[1.02,.24],[.62,.31],[-.95,.295],[-1.27,.2]],.25,.045,2),M2);add(b,box(.75,.03,.07),TC,0,.365,0);add(b,box(.12,.035,.2),K,-.55,.35,0);for(const s of[-1,1])for(let i=0;i<4;i++)add(b,box(.05,.05,.012),K,-.72-i*.08,.3,s*.123);
+  add(b,facet([[.62,.34],[.55,.45],[.49,.45],[.46,.34]],.022,.006),K);add(b,facet([[-.68,.33],[-.76,.42],[-.81,.42],[-.83,.33]],.022,.006),K);add(b,lathe('dome',[[.075,0],[.07,.022],[.045,.038],[0,.044]],12),PL,.78,.31,0);
+  /* two flush air intakes on the shoulders and the outlet in the tail */
+  for(const s of[-1,1]){const A=sec(BS[4]),B=sec(BS[5]),k=s>0?1:5;plate(b,[A[k],B[k],B[k+1],A[k+1]],[.1,.6],[.2,.8],.012,K,V(.9,0,0));}for(const z of[-.075,.075]){add(b,cyl(.045,.052,.08,10),DK,-1.61,.1,z).rotation.z=PI/2;add(b,cyl(.034,.034,.01,10),BLK,-1.647,.1,z).rotation.z=PI/2;}
+  const F=[[0,0],[.04,.3],[.18,.5],[.76,.4],[1,.05],[1,-.05],[.76,-.26],[.18,-.36],[.04,-.24]],RB=[[.24,1.05,-.86,.12],[.72,.535,-.935,.112],[1.25,-.05,-1.05,.095],[1.62,-.275,-1.025,.085],[0,-.37,-1.0,.08]];
+  const D=HOK2.duct,edge=x=>D[2]-Math.sqrt(HOK2.gap**2-(x-D[0])**2);/* the wing's end follows the ring at a hand's breadth */
+  for(const sz of[-1,1]){const rib=([z,le,te,th])=>F.map(([f,y])=>{const x=le+(te-le)*f;return V(x,.04+y*th,sz*(z||edge(x)));}),R=RB.map(rib);add(b,geo('wing'+sz,()=>hkSkin(R)),body);
+    /* on the wing: the strip in the side's colour along its leading edge, a lighter cover, three crowns outboard */
+    const top=(s,k)=>[R[s][k],R[s+1][k],R[s+1][k+1],R[s][k+1]],in0=s=>V((R[s][0].x+R[s][4].x)/2,.03,(R[s][0].z+R[s+1][0].z)/2);
+    plate(b,top(1,1),[.08,.9],[.25,.8],.008,TC,in0(1));{const q=top(2,2),n=V(0,0,0).crossVectors(q[1].clone().sub(q[0]),q[3].clone().sub(q[0])).normalize();if(n.y<0)n.negate();const at=q[0].clone().add(q[1]).add(q[2]).add(q[3]).multiplyScalar(.25);b.add(svOn(svRoundel(.175),at.addScaledVector(n,.003),n,V(1,0,0)));}
+    for(const z of[.58,1.0]){const x=-.9-(z-.3)*.12;add(b,facet([[x+.16,.012],[x-.02,-.028],[x-.1,-.02],[x-.13,.012]],.03,.008),body,0,0,sz*z);}/* the elevons' hinges, under the wing */
+    /* the bearing the duct turns on: a housing in the wing's end and a bright pin into the ring */
+    add(b,facet([[-.5,-.005],[-.58,.05],[-.86,.05],[-.94,-.005],[-.86,-.05],[-.58,-.05]],.14,.02),body,0,.045,sz*1.67);const pin=add(b,cyl(.045,.045,.13,12),MET,D[0],D[1],sz*1.775);pin.rotation.x=PI/2;
+    /* the duct, round its own pivot: a ring with rounded lips, four vanes to the motor, the fan under a cap, three lamps outside */
+    const dk=new THREE.Group();dk.position.set(D[0],D[1],sz*D[2]);b.add(dk);g.userData.ducts.push(dk);add(dk,lathe('ring',[[.655,-.085],[.725,-.085],[.75,-.062],[.76,-.015],[.757,.038],[.736,.071],[.7,.085],[.667,.074],[.65,.045],[.65,-.02],[.655,-.085]],36),body);
+    const fl=add(dk,cyl(.09,.09,.034,12),MET,0,0,-sz*.762);fl.rotation.x=PI/2;add(dk,lathe('pod',[[0,-.21],[.035,-.2],[.068,-.165],[.09,-.11],[.098,-.05],[.098,-.035],[0,-.035]],14),DK);
+    for(let i=0;i<4;i++){const q=new THREE.Group();q.rotation.y=i*PI/2+PI/4;add(q,geo('vane',()=>hkSkin([[.08,.026],[.66,.018]].map(([x,t])=>[[0,-.045],[.4,-.056],[.5,-.075],[.3,-.1],[0,-.108],[-.3,-.1],[-.5,-.075],[-.4,-.056]].map(([z,y])=>V(x,y,z*t))))),K);dk.add(q);}
+    const fan=new THREE.Group();fan.position.set(0,.02,0);add(fan,cyl(.085,.092,.05,14),MET);for(let i=0;i<6;i++){const q=new THREE.Group();q.rotation.y=i*TAU/6;
+      add(q,geo('blade'+sz,()=>hkSkin([[.06,.06,.024,.7],[.15,.14,.02,.54],[.36,.155,.014,.34],[.53,.125,.01,.24],[.602,.07,.007,.2,.02]].map(([x,w,t,tw,sw])=>[[-.5,0],[-.25,.5],[.15,.42],[.5,0],[.15,-.32],[-.25,-.4]].map(([z,y])=>{const Z=z*w+(sw||0),W=y*t,a=-sz*tw;return V(x,Z*Math.sin(a)+W*Math.cos(a),Z*Math.cos(a)-W*Math.sin(a));})))),DK);fan.add(q);}
+    dk.add(fan);g.userData.spin.push([fan,'y',sz*14]);add(dk,lathe('cap',[[.092,.066],[.088,.095],[.066,.128],[.035,.147],[0,.153]],14),PL);
+    for(const a of[90,30,150]){const t=sz*a*PI/180,l=add(dk,box(.03,.05,.32),WH,Math.cos(t)*.765,.02,Math.sin(t)*.765);l.rotation.y=-t;}
+    /* the fins in a V with a rudder of their own, dark at the tips, a foot where they leave the body */
+    const fin=new THREE.Group();fin.position.set(0,.22,sz*.15);fin.rotation.x=sz*.5;b.add(fin);svPut(fin,CS,.031,V(-1.249,.158,sz*.03),V(0,0,sz),V(0,1,0));/* the call number, level and whole on the fixed part of the fin, clear of the swept edge and the rudder (Magnus 28 Dec, issue 346; it stood on end before, issue 114) */
+    add(fin,facet([[-.94,0],[-1.29,.52],[-1.465,.52],[-1.41,0]],.06,.02,2),body);add(fin,facet([[-1.47,.03],[-1.525,.52],[-1.585,.52],[-1.55,.03]],.044,.016),M2);add(fin,facet([[-1.27,.53],[-1.31,.64],[-1.6,.64],[-1.585,.53]],.066,.02,2),K);add(fin,facet([[-.9,-.05],[-.96,.03],[-1.42,.03],[-1.46,-.05]],.1,.02),body);
+    const nl=add(b,box(.2,.04,.03),WH,1.72,.02,sz*.185);nl.rotation.y=sz*.2;
+    /* the robots on their pylons: a glass seeker, the nose in the side's colour, a black band, the light body with wings, a dark tail with fins and a nozzle */
+    for(const[rx,rz]of[[-.22,.85],[-.5,1.4]]){add(b,facet([[.24,.0],[-.22,.0],[-.17,-.055],[.12,-.055]],.044,.01),K,rx,0,sz*rz);for(const dx of[-.12,.1])add(b,box(.05,.03,.075),MET,rx+dx,-.058,sz*rz);
+      const rk=new THREE.Group();rk.position.set(rx+.02,-.12,sz*rz);rk.rotation.z=PI/2;add(rk,lathe('seek',[[0,-.45],[.02,-.444],[.034,-.428]],12),SEN);add(rk,lathe('ogive',[[.034,-.428],[.05,-.385],[.061,-.325],[.065,-.265]],12),TCL);add(rk,cyl(.0655,.0655,.08,12),mat(0x16191c),0,-.225,0);add(rk,cyl(.065,.065,.49,12),mat(0xd8dde0),0,.06,0);add(rk,cyl(.052,.064,.115,12),mat(0x2a2e33),0,.3625,0);add(rk,lathe('nozzle',[[.03,.40],[.05,.42],[.052,.45],[.04,.45],[.02,.415]],12),BLK);
+      for(let i=0;i<4;i++){const q=new THREE.Group();q.rotation.y=PI/4+i*PI/2;add(q,geo('rwing',()=>hkSkin([[-.02,.004],[.1,.004]].map(([y,t])=>[V(.05,y-(y<0?0:0),-t),V(.105,y+(y<0?.06:0),-t),V(.105,y+(y<0?.06:0),t),V(.05,y,t)]))),mat(0xd8dde0));add(q,box(.06,.08,.008),mat(0x2a2e33),.085,.35,0);rk.add(q);}
+      b.add(rk);g.userData.rockets.push(rk);}
+    /* the legs: a sleeve with a bright piston and a foot, folded into the belly along the body in flight (the angle given) and straight down when out */
+    for(const[lx,f]of[[.85,-1],[-.95,1]]){const lp=new THREE.Group();lp.position.set(lx,-.05,sz*.2);add(lp,cyl(.036,.032,.27,10),K,0,-.12,0);add(lp,cyl(.038,.038,.03,10),MET,0,-.255,0);add(lp,cyl(.02,.02,.24,8),MET,0,-.37,0);add(lp,facet([[-.075,-.5],[-.085,-.49],[-.03,-.465],[.03,-.465],[.085,-.49],[.075,-.5]],.085,.008),K);b.add(lp);g.userData.legs.push([lp,f*PI/2]);lp.rotation.z=f*PI/2;}
+  }
+  /* the sensor ball in its collar with a lens and a rangefinder, the gun's short barrel in a sleeve, the lamp under the nose */
+  add(b,cyl(.15,.165,.05,16),K,1.2,-.2,0);add(b,new THREE.SphereGeometry(.138,16,10),mat(0x111418),1.2,-.222,0);for(const[z,r,y]of[[.045,.04,-.24],[-.055,.026,-.215]]){add(b,cyl(r+.01,r+.01,.05,12),MET,1.31,y,z).rotation.z=PI/2;add(b,cyl(r,r,.012,12),SEN,1.336,y,z).rotation.z=PI/2;}
+  add(b,cyl(.024,.028,.14,8),DK,1.36,-.29,0).rotation.z=PI/2;add(b,cyl(.013,.013,.12,6),MET,1.47,-.29,0).rotation.z=PI/2;add(b,box(.24,.06,.22),R3.lampMat,.75,-.23,0);
+  /* the call number along the belly as well, for whoever stands under it */{const n=svNum(CS,.042);if(HG.opt.pale)n.children[0].material=mat(0x23282b);b.add(svOn(n,V(.2,-.2335,0),V(0,-1,0),V(0,0,1)));}/* dark on the pale coat */}
 function mkUnitMesh(u){
   if(u.kind==='bjorn')u=Object.assign({},u,{kind:'tank',ty:'bjorn'});/* a model asked for by the build kind: the wrecks and the gallery */
   const g=new THREE.Group(),SK=unitSkin(),CS=svCall(u),v3=(x,y,z)=>new THREE.Vector3(x,y,z);/* CS: the call number, on the model (issue 114) */
@@ -900,65 +1055,9 @@ function mkUnitMesh(u){
       const r=rotor(2,.4,.09);r.position.set(ax,.12,az);r.rotation.y=Math.random()*PI;g.add(r);g.userData.spin.push([r,'y',(ax*az>0?1:-1)*16]);
       g.add(mesh(box(.04,.36,.04),D,ax*.45,-.32,az*.45));}
     g.add(mesh(new THREE.SphereGeometry(.14,6,4),mat(0x111418),.45,-.12,0));g.add(mesh(box(.16,.08,.16),R3.lampMat,0,-.2,0));}
-  else if(u.kind==='drone'){
-    // HÖK 04B (Magnus's concept, 24 okt; the HÖK before it, a delta body with skids, is kept in proto/modeller.html): a flying wing,
-    // a slim faceted body with a dark nose and a low ridge along its back, a thin delta wing out to two six-blade fans in slim ducts at
-    // the tips, two fins in a V. Four robots on pylons under the wings that go one by one as they are fired, the gun in the sensor ball
-    // under the nose. Four short legs fold into the belly in flight and come out when she stands (userData.legs). White lamps on the
-    // nose and the ducts, the strips along the back and on the wings in the side's colour. Each robot is a group of four painted
-    // pieces that bake() merges by the corners' colours into one draw call, so the four can still go one by one
-    const body=SK.a,M=mat(body),M2=mat(SK.c),/* the season's tone (issue 112) */K=mat(0x1c2026),PL=mat(0x8d969e),
-      WH=new THREE.MeshBasicMaterial({color:0xf4f6f8}),TC=new THREE.MeshBasicMaterial({color:u.color}),b=new THREE.Group();b.scale.setScalar(1.3);g.add(b);
-    g.userData.spin=[];g.userData.rockets=[];g.userData.legs=[];g.userData.ducts=[];
-    // a side profile extruded to its width with flat chamfers; taper narrows it towards one end (as KROK's)
-    const facet=(pts,depth,bev,taper)=>{const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);
-      const ge=new THREE.ExtrudeGeometry(s,{depth:depth-2*bev,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:1,curveSegments:1});ge.translate(0,0,-(depth-2*bev)/2);
-      if(taper){const p=ge.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)*taper(p.getX(i)));ge.computeVertexNormals();}return ge;};
-    // a plan view (x forward, z out) extruded downwards to a thickness, for the wing
-    const plan=(pts,th,bev)=>{const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);
-      const ge=new THREE.ExtrudeGeometry(s,{depth:th-2*bev,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:1,curveSegments:1});ge.rotateX(PI/2);ge.translate(0,-bev,0);return ge;};
-    // the body, narrowing to the nose and a little to the tail; the nose's tip dark; the ridge along the back
-    const bt=x=>x>.7?1-.55*(x-.7)/1.3:x<-1?1-.35*(-1-x)/.55:1;
-    b.add(mesh(facet([[1.5,.15],[.9,.23],[-.4,.26],[-1.2,.2],[-1.55,.08],[-1.55,-.06],[-.6,-.13],[1,-.13],[1.5,-.08]],.62,.1,bt),M));
-    b.add(mesh(facet([[1.5,.16],[1.55,.15],[2,0],[1.62,-.07],[1.5,-.08]],.62,.1,bt),K));
-    b.add(mesh(facet([[1.05,.2],[.6,.31],[-.95,.29],[-1.3,.19]],.26,.05),M2));b.add(mesh(box(.75,.03,.07),TC,0,.365,0));b.add(mesh(box(.12,.035,.3),K,-.55,.355,0));
-    for(const sz of[-1,1]){
-      // the thin wing out to the duct, with dark joints and lighter plates on top and a strip in the side's colour
-      b.add(mesh(plan([[1,.3*sz],[-.05,1.25*sz],[-.42,1.86*sz],[-1,1.9*sz],[-1.05,1.3*sz],[-.85,.3*sz]],.1,.025),M,0,.09,0));
-      b.add(mesh(box(.46,.1,.28),M,-.72,.05,sz*1.82));
-      b.add(mesh(box(1.2,.025,.12),K,-.38,.1,sz*1));b.add(mesh(box(.74,.025,.11),K,-.65,.1,sz*1.58));
-      b.add(mesh(box(.28,.02,.2),PL,-.42,.098,sz*.72));b.add(svOn(svRoundel(.2),new THREE.Vector3(-.5,.092,sz*1.3),new THREE.Vector3(0,1,0),new THREE.Vector3(1,0,0)));/* three crowns (issue 111) */
-      const st=mesh(box(.42,.025,.06),TC,.05,.104,sz*.62);st.rotation.y=sz*.65;b.add(st);
-      // the duct: a slim faceted ring band, two struts to the motor, the fan under a light hub cap, and three lamps round its outside
-      /* the duct turns about its axis across the wing, forward as she flies forward and back as she backs (decided 24 okt, Magnus: the
-         air went straight down whatever she did); built round its own pivot (dk, userData.ducts), baked on its own */
-      const cx=-.72,cz=sz*2.55,dk=new THREE.Group();dk.position.set(cx,.05,cz);b.add(dk);g.userData.ducts.push(dk);
-      const ds=new THREE.Shape();ds.absarc(0,0,.76,0,TAU,false);const hole=new THREE.Path();hole.absarc(0,0,.65,0,TAU,true);ds.holes.push(hole);
-      const dg=new THREE.ExtrudeGeometry(ds,{depth:.17,bevelEnabled:false,curveSegments:18});dg.rotateX(PI/2);dg.translate(0,.085,0);dk.add(mesh(dg,M,0,0,0));
-      dk.add(mesh(cyl(.09,.07,.18,8),K,0,-.05,0));for(const dx of[-1,1])dk.add(mesh(box(.56,.035,.05),K,dx*.38,-.06,0));
-      const fan=rotor(6,.58,.17,0x22282e);fan.position.set(0,.02,0);dk.add(fan);dk.add(mesh(new THREE.SphereGeometry(.1,8,4,0,TAU,0,PI/2),PL,0,.07,0));/* the hub cap stands still, round as it is, and goes in with the duct */g.userData.spin.push([fan,'y',sz*14]);
-      for(const a of[90,30,150]){const t=sz*a*PI/180,l=mesh(box(.03,.05,.32),WH,Math.cos(t)*.765,.02,Math.sin(t)*.765);l.rotation.y=-t;dk.add(l);}
-      // the fins in a V, dark at the tips
-      const fin=new THREE.Group();fin.position.set(0,.22,sz*.15);fin.rotation.x=sz*.5;b.add(fin);
-      /* the call number up the fin's outer face, read from below (issue 114) */svPut(fin,CS,.042,v3(-1.33,.27,sz*.03),v3(0,0,sz),v3(-sz,0,0));
-      fin.add(mesh(facet([[-.92,0],[-1.28,.58],[-1.58,.58],[-1.52,0]],.06,.02),M));fin.add(mesh(facet([[-1.25,.5],[-1.3,.64],[-1.6,.64],[-1.58,.5]],.07,.02),K));
-      // the lamps on the nose's sides
-      const nl=mesh(box(.2,.04,.03),WH,1.72,.02,sz*.2);nl.rotation.y=sz*.45;b.add(nl);
-      // the robots, two under each wing on short pylons
-      for(const[rx,rz]of[[-.22,.85],[-.5,1.4]]){b.add(mesh(box(.46,.08,.05),K,rx,-.03,sz*rz));const rk=new THREE.Group();rk.position.set(rx+.02,-.12,sz*rz);rk.rotation.z=PI/2;
-          /* painted, the shape one cylinder: the nose in the side's colour, a black band, the light grey body, a dark tail (-y forward) */
-          for(const[y0,y1,c]of[[-.45,-.265,u.color],[-.265,-.185,0x16191c],[-.185,.305,0xd8dde0],[.305,.45,0x2a2e33]])rk.add(mesh(cyl(.065,.065,y1-y0,6),mat(c),0,(y0+y1)/2,0));
-          b.add(rk);g.userData.rockets.push(rk);}
-      // the legs, two a side, folded into the belly along the body (the angle given) and straight down when out
-      for(const[lx,f]of[[.85,-1],[-.95,1]]){const lp=new THREE.Group();lp.position.set(lx,-.05,sz*.24);lp.add(mesh(box(.07,.48,.07),K,0,-.24,0));lp.add(mesh(box(.22,.04,.13),K,0,-.49,0));
-        b.add(lp);g.userData.legs.push([lp,f*PI/2]);lp.rotation.z=f*PI/2;}
-    }
-    // the sensor ball with the gun's short barrel, the lamp under the nose
-    b.add(mesh(new THREE.SphereGeometry(.14,8,6),mat(0x111418),1.2,-.2,0));const mg=mesh(cyl(.03,.03,.3,5),mat(0x111418),1.38,-.22,0);mg.rotation.z=PI/2;b.add(mg);
-    b.add(mesh(box(.24,.06,.22),R3.lampMat,.75,-.23,0));
-  }
+  else if(u.kind==='drone')mkHok(g,u,SK,CS);
   else mkKrok(g,SK,CS);
-  {const r=sh(bake(g,true));if(u.kind==='krok')lvDress(r);else if(hov(u))vgDress(r);if(u.kind==='tank'||u.kind==='eng')contactShadow(r,hov(u)?.02-HOVER_Y:.02);
+  {const r=sh(bake(g,true));if(u.kind==='krok')lvDress(r);else if(hov(u))vgDress(r);else if(u.kind==='drone')hkDress(r,true);if(u.kind==='tank'||u.kind==='eng')contactShadow(r,hov(u)?.02-HOVER_Y:.02);
     /* ground vehicles at 0.8 (decided 16 okt): next to houses in natural scale VARG and BÄVER looked like houses on tracks */
     if(u.kind==='tank'||u.kind==='eng')r.scale.setScalar(.8);return r;}
 }
