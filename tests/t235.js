@@ -8,4 +8,9 @@ ok(/pale grey, or grey-green for the second small group/.test(c),'its comment sa
 ok(/mkCisternS\(false,st\.grp===2\)/.test(src)&&/s\.grp=t\.g;/.test(src)&&/mkCisternS\(true\)/.test(src),'the call passes the group, and the tank gives its group to the building');
 const gal=fs.readFileSync(path.join(__dirname,'..','proto','enhetsgalleri.html'),'utf8');
 ok(gal.includes('function mkCisternS(broken,green){'),'the gallery has the same mkCisternS');
+// The gallery's copy of the game's code runs, and every unit and enemy in it can be built (28 Dec: the page had been empty since 17 Nov, when SCOOT began to use AA_SETUP,
+// which mkgalleri.py did not copy).
+{const THREE=require('three'),code=gal.split('\r').join('').split('\n(function(){\n')[1].split('\n// scene\n')[0];let r=null,err='';L.models(THREE,'mkUnitMesh');/* for its stub canvas */
+  try{r=new Function('THREE',code+'\nreturn[...US,...THEM].map(u=>{u.mk();return u.id;});')(THREE);}catch(e){err=e.message;}
+  ok(r&&r.length>12,'the gallery\'s code runs and builds its models ('+(r?r.length+' models':err)+')');}
 done();

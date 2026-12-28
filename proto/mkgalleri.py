@@ -13,13 +13,13 @@ def part(name):
     for m in(a,b):
         if g.count(m)!=1:sys.exit('mkgalleri.py: the marker "'+m+'" is in index.html '+str(g.count(m))+' times, not once')
     return g[g.index('\n',g.index(a))+1:g.index(b)]
-models=[grab('function mat(c){','\n'),grab('function box(w,h,d){','\n'),grab('function cyl(a,b,h,n){','\n'),grab('function mesh(geo,m,x,y,z){','\n'),grab('function rotor(n,len,w,tip){','return r;}\n'),grab('function sh(g){','\n'),
-        grab('const _bm=new THREE.Matrix4()','\n  return root;}\n'),grab('let BLOB=null;','return g;}\n'),part('legs'),part('gadda'),grab('function mkUnitMesh(u){'),grab("/* a part built in its parent's frame")]
+models=[grab('const clamp=','\n'),grab('function hash2(','\n'),grab('function mkCanvas(','\n'),grab('function rng(seed){','\n'),grab('function mat(c){','\n'),grab('function box(w,h,d){','\n'),grab('function cyl(a,b,h,n){','\n'),grab('function mesh(geo,m,x,y,z){','\n'),grab('function rotor(n,len,w,tip){','return r;}\n'),grab('function sh(g){','\n'),
+        grab('const _bm=new THREE.Matrix4()','\n  return root;}\n'),grab('let BLOB=null;','return g;}\n'),part('legs'),part('gadda'),part('paint'),grab('function mkUnitMesh(u){'),grab("/* a part built in its parent's frame")]
 code='const MATS=new Map(),GEOS=new Map(),TAU=Math.PI*2;\n'+''.join(models)
 code+='const R3={lampMat:new THREE.MeshLambertMaterial({color:0xe8e4d0,emissive:0x3a3826})};\n'
 cost=re.search(r'const CFG=ENEMY_CFG,COST=(\{[^}]*\})',g).group(1)  # the enemy planner's weights, not SVC_COST
 krok=re.search(r"kind:'krok',name:'KROK '[^\n]*",g).group(0)
-stats='\n'.join([stmt('const HOVER_Y='),stmt('const hov='),stmt('const ENEMY={'),stmt('const TYPES={'),stmt('const BJORN='),stmt('const ENG2='),stmt('const MG='),stmt('const ROCKET_EXT='),stmt('const SCOOT='),stmt('const SIZE_ACC='),stmt('const KROK_COST='),stmt('const GADDA='),stmt('const CALLSIGN='),stmt('const callTag='),
+stats='\n'.join([stmt('const HOVER_Y='),stmt('const hov='),stmt('const ENEMY={'),stmt('const TYPES={'),stmt('const BJORN='),stmt('const ENG2='),stmt('const MG='),stmt('const ROCKET_EXT='),grab('const AA_SETUP=','\n'),stmt('const SCOOT='),stmt('const SIZE_ACC='),stmt('const KROK_COST='),stmt('const GADDA='),stmt('const CALLSIGN='),stmt('const callTag='),
                  'const COST='+cost+';','const KROK_SRC='+repr(krok)+';'])
 src=open(os.path.join(here,'enhetsgalleri.src.html'),encoding='utf-8').read()
 src=src.replace('/*GAME-MODELS*/',code).replace('/*GAME-STATS*/',stats)
