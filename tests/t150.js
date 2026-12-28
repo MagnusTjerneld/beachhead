@@ -75,7 +75,7 @@ const PI=Math.PI,near=(a,b,e)=>Math.abs(a-b)<=(e==null?1e-6:e);
   const lampMat=new THREE.MeshLambertMaterial(),winMat=new THREE.MeshLambertMaterial();M.setR3({lampMat,winMat});
   let islands=0,bad=[],moved=0,n=0;
   for(const seed of[4787,1490,1518,2547,3410,6795,7968,9052,2024,3019]){M.newGame(seed);const r=M.getG().relays.find(q=>q.type==='radar');islands++;if(M.getW().r2dry)moved++;
-    const g=new THREE.Group();M.mkRadar(g,r);const st=g.userData.stays||[];n+=st.length;const w=st.filter(a=>M.heightAt(a.x,a.y)<.5).length;
+    const g=M.mkRadar(r),st=g.userData.stays||[];n+=st.length;const w=st.filter(a=>M.heightAt(a.x,a.y)<.5).length;
     if(st.length!==6||w)bad.push(seed+':'+(st.length!==6?st.length+' stays':w+' wet'));}
   ok(n===islands*6&&bad.length===0,'mkRadar puts all six anchors on land on '+islands+' islands ('+moved+' had the station moved off the shore'+(bad.length?'; wet: '+bad.join(' '):'')+')');}
 

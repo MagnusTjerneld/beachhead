@@ -26,30 +26,21 @@ global.document={createElement:()=>({width:0,height:0,getContext:()=>new Proxy({
   t.SHAD.k='mellan';t.f();ok(t.sun.castShadow&&t.sun.shadow.mapSize.x===2048,'back to mellan: on again, 2048');
   t=mk('av',true);t.f();ok(t.sun.castShadow&&t.sun.shadow.mapSize.x===2048,'the photo mode keeps its own shadow map whatever the setting');}
 
-// (b) the jetties: the game's own loop, run on its own with the merge stubbed out and then for real
+// (b) the jetties: the game's own loop on a made-up shore, with the building kit's hsJetty (issue 349, 29 Dec; before that the loop laid the planks itself and merged them)
 {const i=src.indexOf('  R3.jetM=[];R3.boatM=[];'),jEnd='g.rotation.y=-j.a;g.position.set(j.x,0,j.y);st.add(g);}',j=src.indexOf(jEnd,i)+jEnd.length;ok(i>0&&j>i,'the jetty loop is where this test looks for it');
-  const loop=src.slice(i,j);
-  const helpers=cut('const MATS=new Map()','function cyl(').replace(/\n$/,'')+'\n'+src.slice(src.indexOf('function cyl('),src.indexOf('function mesh(')).trim()+'\n'+src.slice(src.indexOf('function mesh('),src.indexOf('\n',src.indexOf('function mesh(')))+'\n'
-    +cut('const _bm=','function inYard(');
-  const run=(real)=>{const body=helpers.replace('function bake(root,vc,X){','function bake(root,vc,X){if(!REAL)return root;')+'\nconst wood=mat(0x8a7356),post=mat(0x5e4e3a),heightAt=(x,y)=>Math.max(0,3-Math.hypot(x-100,y)*.05),R3={};const D={jetties:[{x:100,y:0,a:Math.PI,len:24},{x:300,y:50,a:1,len:12}]};const st=new THREE.Group();\n'+loop+'\nreturn{R3,st};';
-    return new Function('THREE','REAL',body)(THREE,real);};
-  const stat=g=>{g.updateMatrixWorld(true);let n=0,tri=0;const bb=new THREE.Box3();g.traverse(o=>{if(o.isMesh){n++;tri+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;bb.expandByObject(o);}});return{n,tri,bb};};
-  const a=run(false),b=run(true);
-  a.R3.jetM.forEach((g,k)=>{const x=stat(g),y=stat(b.R3.jetM[k]);
-    ok(x.n>=y.n+4&&y.n<=4,'jetty '+k+': '+x.n+' meshes before, '+y.n+' after (at most 4: deck, breaking posts, the rest in two paints)');
-    ok(x.tri===y.tri,'jetty '+k+': the same '+x.tri+' triangles');
-    ok(x.bb.min.distanceTo(y.bb.min)<1e-4&&x.bb.max.distanceTo(y.bb.max)<1e-4,'jetty '+k+': the same box');
-    const U=b.R3.jetM[k].userData;ok(U.deck&&U.deck.isMesh&&U.brk&&U.brk.children.length===1,'jetty '+k+': the deck and the breaking posts have handles');
-    // hiding the deck and the breaking group takes away exactly the deck and the posts that broke away before
-    const z=stat(b.R3.jetM[k]);U.deck.visible=false;U.brk.visible=false;let vis=0,visTri=0;b.R3.jetM[k].traverse(o=>{if(!o.isMesh)return;let p=o,h=true;while(p&&p!==b.R3.jetM[k]){if(!p.visible)h=false;p=p.parent;}if(h){vis++;visTri+=o.geometry.attributes.position.count/3;}});
-    ok(vis===2&&visTri<z.tri&&visTri>0,'jetty '+k+': destroyed leaves only the gangway and the other posts ('+vis+' meshes)');});
-  ok(/U\.deck\)U\.deck\.visible=!dead;if\(U\.brk\)U\.brk\.visible=!dead/.test(src)&&!/geometry\.parameters\.radiusTop===\.14&&k%3===0\)c\.visible/.test(src),'the update hides the deck and the posts by their handles, no longer by their shapes');
-  // the jetties' draw calls on a whole island are counted in the game's own measurement: all jetties together under 5 per jetty
-  const per=b.R3.jetM.reduce((s,g)=>s+stat(g).n,0)/b.R3.jetM.length;ok(per<=4,'draw calls for jetties: '+per+' per jetty (limit 4; was '+(a.R3.jetM.reduce((s,g)=>s+stat(g).n,0)/a.R3.jetM.length)+')');}
+  const M=require('./lib.js').models(THREE,'jet:(D,heightAt,st)=>{'+src.slice(i,j)+'\nreturn R3.jetM;}');delete global.document;
+  const mk=()=>{M.setR3({lampMat:new THREE.MeshLambertMaterial(),winMat:new THREE.MeshLambertMaterial()});return M.jet({jetties:[{x:100,y:0,a:Math.PI,len:24},{x:300,y:50,a:1,len:12}]},(x,y)=>Math.max(0,3-Math.hypot(x-100,y)*.05),new THREE.Group());};
+  const seen=g=>{let n=0,tri=0;g.updateMatrixWorld(true);const bb=new THREE.Box3();g.traverse(o=>{if(!o.isMesh)return;for(let p=o;p&&p!==g;p=p.parent)if(!p.visible)return;n++;tri+=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;bb.union(new THREE.Box3().setFromObject(o));});return{n,tri,bb};};
+  mk().forEach((g,k)=>{const len=[24,12][k],U=g.userData,a=seen(g);g.rotation.y=0;g.position.set(0,0,0);const b=seen(g);
+    ok(a.n<=4,'jetty '+k+': '+a.n+' draw calls (limit 4: the deck, the posts that break, the rest)');ok(b.bb.max.x>=len+2&&b.bb.max.x<len+2.6&&seen(U.deck).bb.max.y<1.8,'jetty '+k+': '+len+' m out from 2 m off the shore ('+b.bb.max.x.toFixed(1)+')');
+    ok(U.deck&&U.brk&&seen(U.brk).tri>0,'jetty '+k+': the deck and the breaking posts have handles');
+    // hiding the deck and the breaking group leaves the gangway and the posts that stand
+    U.deck.visible=false;U.brk.visible=false;const c=seen(g);ok(c.n>0&&c.tri>0&&c.tri<b.tri&&c.bb.min.x<=b.bb.min.x+.3,'jetty '+k+': destroyed leaves the gangway and the other posts ('+Math.round(c.tri)+' of '+Math.round(b.tri)+' triangles)');});
+  ok(/U\.deck\)U\.deck\.visible=!dead;if\(U\.brk\)U\.brk\.visible=!dead/.test(src)&&!/geometry\.parameters\.radiusTop===\.14&&k%3===0\)c\.visible/.test(src),'the update hides the deck and the posts by their handles, no longer by their shapes');}
 
 // (b) the wrecks built from loose pieces
 {const body=cut('const MATS=new Map()','function cyl(')+src.slice(src.indexOf('function cyl('),src.indexOf('function mesh(')).trim()+'\n'+src.slice(src.indexOf('function mesh('),src.indexOf('\n',src.indexOf('function mesh(')))+'\n'
-    +cut('const _bm=','function inYard(')+src.slice(src.indexOf('function hedgehog('),src.indexOf('/* old wrecks go to rust'))+src.slice(src.indexOf('function rusted('),src.indexOf('\n',src.indexOf('function rusted(')))+'\n'
+    +cut('const _bm=','/* ================= THE BUILDING KIT')+src.slice(src.indexOf('function hedgehog('),src.indexOf('/* old wrecks go to rust'))+src.slice(src.indexOf('function rusted('),src.indexOf('\n',src.indexOf('function rusted(')))+'\n'
     +src.slice(src.indexOf('function sh(g)'),src.indexOf('\n',src.indexOf('function sh(g)')))+'\n'+cut('function mkWreckMesh(w){','const FXM=new Map();')
     +'\nconst contactShadow=()=>{},WRECK_KINDS={own:new Set(),enemy:new Set()},mkUnitMesh=()=>new THREE.Group(),mkEnemyMesh=()=>new THREE.Group(),headOf=()=>null,charred=g=>g,krokDefault=0,groundY=()=>0,TAU=Math.PI*2,PI=Math.PI;\nreturn mkWreckMesh;';
   let mk;try{mk=new Function('THREE',body.replace(/^function sh\(g\)/m,'function sh(g)'))(THREE);}catch(e){ok(false,'building the wreck code: '+e.message);}
