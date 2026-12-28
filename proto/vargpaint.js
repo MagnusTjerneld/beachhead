@@ -1,4 +1,4 @@
-// VARG's paint bench: today's VARG, the same model with a painted surface, and the painted one with finer shapes, side by side in the real game's light.
+// VARG's paint bench: the VARG before 28 Dec, the same one with the game's paint, and the game's VARG now, side by side in the real game's light.
 // Built from proto/vargpaint.src.js and index.html; the game's file is not changed. The page is as large as the game, so it is not committed: build it, and
 // publish it as its own artifact.
 //   node proto/vargpaint.js                               builds proto/vargpaint.html (under a second)
@@ -7,9 +7,7 @@
 //   node proto/vargpaint.js sheet.png sheet               the painted sheet itself, and its relief beside it
 const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
 let g=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace(/\r/g,'');
-let src=fs.readFileSync(path.join(__dirname,'vargpaint.src.js'),'utf8').replace(/\r/g,'');
-/* the paint's shader is KROK's: the same function, reading VARG's sheet */
-{const i=g.indexOf('function lvMat(){'),k=g.indexOf('\n/* ----------',i);if(i<0||k<0)throw new Error('lvMat not found in index.html');src=src.replace('/*VG-MAT*/',()=>g.slice(i,k).replace('function lvMat','function vgMat').replace(/\bLV\b/g,'VG').replace(/lvPaint/g,'vgPaint'));}
+const src=fs.readFileSync(path.join(__dirname,'vargpaint.src.js'),'utf8').replace(/\r/g,'');
 const swap=(a,b)=>{const n=g.split(a).length-1;if(n!==1)throw new Error('expected once in index.html, found '+n+': '+a);g=g.replace(a,()=>b);};
 swap('function frame(now){','function frame0(now){');swap("(async()=>{\nawait bootStep('Ön tar form'",src+"\n(async()=>{\nawait bootStep('Ön tar form'");
 swap("newGame(+BOOTQ.get('seed')||","newGame(+BOOTQ.get('seed')||1234||");/* always the same field */
