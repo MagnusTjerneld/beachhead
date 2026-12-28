@@ -12,3 +12,4 @@ tests/.runtimes.json
 tests/g2.js.*.tmp
 proto/grafik.html
 proto/krok.html
+proto/birka.html
