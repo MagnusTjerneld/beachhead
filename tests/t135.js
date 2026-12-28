@@ -36,10 +36,7 @@ ok(/catch\(err\)\{BENCH\.on=false;diagErr\('benchmark',err\);try\{benchDone\(\);
 ok(/let q=null;try{q=BOOTQ;}catch/.test(src),'the benchmark options read BOOTQ');
 /* ---- the source: foam pool, MUS shadow, the sky hash ---- */
 ok(/R3\.rings=null;R3\.foam=null;/.test(src),'buildStatic empties the foam pool');
-{const i=src.indexOf("if(u.ty==='mus'"),m=/if\(u\.kind==='mus'\)\{\s*\n/.exec(src.slice(src.indexOf('function mkUnitMesh')));
-  const a=src.indexOf('function mkUnitMesh'),s=src.slice(a+m.index,a+m.index+12000),j=s.indexOf("if(u.ty==='bjorn')");
-  ok(j>0&&/contactShadow\(r,\.02\);return r;/.test(s.slice(0,j)),'the MUS branch puts down a contact shadow before it returns');
-  ok(!/u\.kind==='mus'\)contactShadow/.test(src),'and the dead test further down is gone');}
+ok(/const mkMus=u=>pkDone\('mus',/.test(src)&&/const pkDone=\(L,r,k\)=>\{pkDress\([^;]*;contactShadow\(r,\.02\);/.test(src),'MUS puts down a contact shadow (pkDone, since 28 Dec, issue 347)');
 {const a=src.indexOf('function mkSky'),s=src.slice(a,a+6000);
   ok(!/sin\(/.test(s.slice(0,s.indexOf('return sky'))),'the star sky has no sine hash');
   ok(/float hash\(vec3 p\)\{vec3 p3=fract/.test(s),'it uses the sine-free hash');}

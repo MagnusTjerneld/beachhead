@@ -1,6 +1,6 @@
-// The bench for the remaining models (issue 347): every model that has not been painted yet, as it is in the game and as proposed, side by side in the real game's light.
-// Built from proto/models/*.js (kit: the paint, own and foe: the models, stage: the bench) and index.html, whose file is not changed. The page is as large as the game,
-// so it is not committed: build it, and publish it as its own artifact.
+// The bench for the painted models (issue 347): the fifteen that were painted together on 28 Dec, each as it was before beside the game's own, in the real game's light.
+// Built from proto/models/*.js (old: the models before, list, stage: the bench, check) and index.html, whose file is not changed and which holds the paint kit and the models.
+// The page is as large as the game, so it is not committed: build it, and publish it as its own artifact.
 //   node proto/models.js                                  builds proto/models.html (under a second)
 //   node proto/models.js out.jpg '[{"m":"bjorn","scene":"close","on":"b"}]' [columns]   and a contact sheet; a picture is {m, scene, on:'ab', focus, cam:{R,yaw,pit}, mv, opt}
 //   KB_MEASURE='[{"m":"bjorn","scene":"drone"}]' node ...   and prints flicker and time a picture for the old and the new one, a few seconds a scene
@@ -8,11 +8,11 @@
 //   node proto/models.js sheet.png sheet bjorn            a model's painted sheet, and its relief beside it
 const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
 let g=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace(/\r/g,'');
-const src=['kit','own','foe','list','stage','check'].map(n=>fs.readFileSync(path.join(__dirname,'models',n+'.js'),'utf8').replace(/\r/g,'')).join('\n');
+const src=['old','list','stage','check'].map(n=>fs.readFileSync(path.join(__dirname,'models',n+'.js'),'utf8').replace(/\r/g,'')).join('\n');
 const swap=(a,b)=>{const n=g.split(a).length-1;if(n!==1)throw new Error('expected once in index.html, found '+n+': '+a);g=g.replace(a,()=>b);};
 swap('function frame(now){','function frame0(now){');swap("(async()=>{\nawait bootStep('Ön tar form'",src+"\n(async()=>{\nawait bootStep('Ön tar form'");
 swap("newGame(+BOOTQ.get('seed')||","newGame(+BOOTQ.get('seed')||1234||");/* always the same field */
-swap('<title>Uppdrag Arkipelag</title>','<title>Model bench</title>\n<meta name="claude:search" content="A comparison bench for the vehicles, drones, boats and positions in a 3D strategy game: each model as it is today beside a finer, painted proposal, in the game\'s own light. Turn the view, change scene and time of day, and answer accept, change or keep for each.">');
+swap('<title>Uppdrag Arkipelag</title>','<title>Model bench</title>\n<meta name="claude:search" content="A comparison bench for the vehicles, drones, boats and positions in a 3D strategy game: each model as it was beside the finer, painted one, in the game\'s own light. Turn the view, change scene and time of day.">');
 /* a name used twice or a slip in the code stops here, not after a wait for the browser */
 for(const m of g.matchAll(/<script>([\s\S]*?)<\/script>/g))new (require('vm').Script)(m[1],{filename:'models.html'});
 const page=path.join(__dirname,'models.html');if(!process.env.KB_KEEP){fs.writeFileSync(page,g);console.log(page);}/* KB_KEEP: the page is built already, so that several runs can share it */

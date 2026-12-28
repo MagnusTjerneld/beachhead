@@ -22,30 +22,30 @@ const inTree=(g,o)=>{let p=o;while(p){if(p===g)return true;p=p.parent;}return fa
 
 /* The contract. parts: userData keys the game's sync3D (or the weapons and effects code) reads, all of them must exist, hold at least one
    object (or a function for fn), and each object must hang under the model. tri and calls are ceilings (about 25 % over what the model
-   measured on 30 okt); h is the plausible height range and foot the plausible lowest point of the model, both in metres (the model is built at
+   measured on 30 okt, the painted ones on 28 Dec, issue 347); h is the plausible height range and foot the plausible lowest point of the model, both in metres (the model is built at
    its own origin on the ground; flying ones hang on their own height). len is the plausible longest side. */
 const CONTRACT={
   unit:{
-    scout:{parts:['spin'],tri:1300,calls:8,h:[.4,2],len:[1.5,4],foot:[-.8,.1]},
+    scout:{parts:['spin'],tri:6000,calls:8,h:[.4,2],len:[1.5,4],foot:[-.8,.1]},
     drone:{parts:['spin','rockets','legs','ducts'],tri:9500,calls:24,h:[.8,3],len:[5,12],foot:[-.8,.1]},
     tank:{parts:['tur','spin'],tri:13000,calls:8,h:[2,6.5],len:[6,13],foot:[-.15,.1]},
-    bjorn:{parts:['tur'],tri:1900,calls:6,h:[2,6.5],len:[8,16],foot:[-.15,.1]},/* BJÖRN (issue 92): asked for by its build kind, the model is a tank with ty bjorn */
-    eng:{parts:[],tri:1450,calls:5,h:[2.5,7],len:[4.5,9],foot:[-.15,.1]},
-    mus:{parts:[],tri:800,calls:3,h:[1.2,3.5],len:[1.2,3],foot:[-.15,.1]},
-    crew:{parts:[],tri:700,calls:3,h:[1.5,2.4],len:[1.5,4],foot:[-.15,.1]},/* the downed crew (issue 124): three men and a panel */
-    gadda:{parts:['launcher','caps','fn:setLift'],tri:1850,calls:28,h:[3,7],len:[6,13],foot:[-.8,.1]},
+    bjorn:{parts:['tur'],tri:15000,calls:6,h:[2,6.5],len:[8,16],foot:[-.15,.1]},/* BJÖRN (issue 92): asked for by its build kind, the model is a tank with ty bjorn */
+    eng:{parts:[],tri:13500,calls:5,h:[2.5,7],len:[4.5,9],foot:[-.15,.1]},
+    mus:{parts:[],tri:4200,calls:3,h:[1.2,3.5],len:[1.2,3],foot:[-.15,.1]},
+    crew:{parts:[],tri:6700,calls:3,h:[1.5,2.4],len:[1.5,4],foot:[-.15,.1]},/* the downed crew (issue 124): three men and a panel */
+    gadda:{parts:['launcher','trav','ram','caps','fn:setLift','fn:setTrain'],tri:9600,calls:28,h:[3,7],len:[6,13],foot:[-.8,.1]},
     krok:{parts:['spin','legs','sw','hook','cable'],legDef:true,tri:10000,calls:28,h:[7,16],len:[14,26],foot:[-10,0]},
   },
   enemy:{
-    turret:{parts:['head'],tri:650,calls:4,h:[3.5,7.5],len:[8,14],foot:[-.15,.1]},
+    turret:{parts:['head'],tri:9800,calls:4,h:[3.5,7.5],len:[8,14],foot:[-.15,.1]},
     /* the coast battery is built into a rock face that goes below the origin, so it is tall, wide and sunk by design */
-    kust:{parts:['head'],tri:2250,calls:4,h:[12,20],len:[20,36],foot:[-12,.1]},
-    aa:{parts:['head','outB','outL'],tri:2050,calls:14,h:[2,5],len:[4.5,9],foot:[-.15,.1]},
-    rb:{parts:[],tri:360,calls:3,h:[1.2,2.8],len:[2,4.5],foot:[-.15,.1]},
-    inf:{parts:[],tri:620,calls:3,h:[1.2,2.8],len:[1.5,4.5],foot:[-.15,.1]},
-    at:{parts:[],tri:380,calls:3,h:[1.2,2.8],len:[1.5,4],foot:[-.2,.1]},
-    tank:{parts:['head'],tri:2100,calls:6,h:[2.5,5.5],len:[7,14],foot:[-.15,.1]},
-    light:{parts:['head'],tri:1650,calls:6,h:[2.2,5],len:[4.5,9],foot:[-.15,.1]},
+    kust:{parts:['head'],tri:15800,calls:4,h:[12,20],len:[20,36],foot:[-12,.1]},
+    aa:{parts:['head','barrels','outB','outL'],tri:16500,calls:14,h:[2,5],len:[4.5,9],foot:[-.15,.1]},
+    rb:{parts:[],tri:5200,calls:3,h:[1.2,2.8],len:[2,4.5],foot:[-.15,.1]},
+    inf:{parts:[],tri:10400,calls:3,h:[1.2,2.8],len:[1.5,4.5],foot:[-.15,.1]},
+    at:{parts:[],tri:5800,calls:3,h:[1.2,2.8],len:[1.5,4],foot:[-.2,.1]},
+    tank:{parts:['head'],tri:23000,calls:6,h:[2.5,5.5],len:[7,14],foot:[-.15,.1]},
+    light:{parts:['head'],tri:10400,calls:6,h:[2.2,5],len:[4.5,9],foot:[-.15,.1]},
   }};
 /* Known breaches, left as they are (the models are not changed here): "kind:rule" -> why. A rule listed here is reported as a note, not a failure;
    when the model is fixed the exception must go (this test fails if an exception no longer applies). */
@@ -90,7 +90,7 @@ for(const ex in EXCEPT)ok(seen.has(ex),'the exception '+ex+' names a rule that e
   ok(lits.length>=15,'mkgalleri.py: found '+lits.length+' grab and stmt searches to check');
   for(const l of lits.concat(idx))ok(html.includes(l),'mkgalleri.py: index.html still has "'+l.replace(/\n/g,'\\n').slice(0,50)+'"');
   // and the pieces come in the order it cuts them: each grab ends after it starts
-  const pos=(s)=>html.indexOf(s);ok(pos('function mkGadda(')<pos('function mkUnitMesh('),'mkgalleri.py: mkGadda comes before mkUnitMesh (it cuts between them)');
+  const pos=(s)=>html.indexOf(s);ok(pos('const mkGadda=')<pos('function mkUnitMesh('),'mkgalleri.py: the painted models come before mkUnitMesh (it cuts between them)');
   ok(pos("/* KROK's legs between folded")<pos('function krokSwing('),"mkgalleri.py: the KROK leg code comes before krokSwing (it cuts between them)");}
 
 done('all passed',n=>'FAILED '+n);

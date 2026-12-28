@@ -1,5 +1,5 @@
-/* ================= the stage: one model at a time, as it is in the game and as proposed, side by side in the real game's light ================= */
-const KB={on:new Set(['a','b']),names:{a:'In the game now',b:'Proposed'},m:{},id:null,scene:'ground',mv:0,ang:0,ans:{}};
+/* ================= the stage: one model at a time, as it was before 28 Dec and as it is in the game now, side by side in the real game's light ================= */
+const KB={on:new Set(['a','b']),names:{a:'Before 28 Dec',b:'In the game now'},m:{},id:null,scene:'ground',mv:0,ang:0,ans:{}};
 const kbTri=g=>{let t=0,d=0;g.traverse(o=>{if(o.isMesh&&o.visible&&!(g.userData.lugs&&o.parent===g.userData.lugs)){d++;t+=o.geometry.index?o.geometry.index.count/3:o.geometry.attributes.position.count/3;}});return[Math.round(t),d];};
 const kbM=()=>KBL.find(q=>q.id===KB.id);
 function kbBuild(){for(const k in KB.m)R3.scene.remove(KB.m[k]);const q=kbM(),L=PMK.L[q.L];if(!L.A)pkLayout(L);pkPaint(L,R3.renderer);KB.L=L;KB.m={a:q.a(),b:q.b()};KB.tri={a:kbTri(KB.m.a),b:kbTri(KB.m.b)};for(const k in KB.m)R3.scene.add(KB.m[k]);KB.sk=unitSkin().key;if(KB.info)kbInfo();}
@@ -47,7 +47,7 @@ function kbPanel(first){try{KB.ans=JSON.parse(localStorage.getItem('kbModels')||
   KB.mI=kbEl('input',{type:'range',id:'kb-mv','aria-label':'Move the part',on:{input:e=>{KB.mv=+e.target.value;}}});KB.mN=kbEl('span',{});KB.mL=kbEl('label',{},KB.mN,KB.mI);
   KB.note=kbEl('textarea',{id:'kb-note','aria-label':'What should change',placeholder:'What should change',on:{input:e=>{KB.ans[KB.id]={...(KB.ans[KB.id]||{}),t:e.target.value};kbKeep();}}});
   const set=v=>{KB.ans[KB.id]={...(KB.ans[KB.id]||{}),v};kbKeep();},pick=side=>kbEl('div',{className:'g'},...KBL.filter(q=>q.side===side).map(q=>KB.mB[q.id]=btn(q.name,()=>kbModel(q.id),'')));
-  P.append(kbEl('h2',{},'The remaining models'),kbEl('p',{},'Each model as it is in the game and as proposed: finer shapes and paint, same size and same moving parts. Drag to turn, scroll or pinch to zoom. Press 1 or 2 to see one alone in the same place, 3 for both, and the arrow keys for the next model.'),
+  P.append(kbEl('h2',{},'The remaining models'),kbEl('p',{},'Each model as it was and as it is in the game since 28 Dec: finer shapes and paint, same size and same moving parts. An answer below is for something you want changed. Drag to turn, scroll or pinch to zoom. Press 1 or 2 to see one alone in the same place, 3 for both, and the arrow keys for the next model.'),
     kbEl('h3',{},'Ours'),pick('us'),kbEl('h3',{},'The enemy\'s'),pick('them'),
     KB.aH,kbEl('div',{className:'g t'},...Object.keys(KBA).map(v=>KB.aB[v]=btn(KBA[v],()=>set(v)))),KB.note,btn('Copy all answers',async()=>{const t=kbText();try{await navigator.clipboard.writeText(t);KB.cp.textContent='Copied. Paste it in the chat.';}catch(e){KB.cp.textContent=t;}}),KB.cp=kbEl('p',{role:'status',style:'white-space:pre-wrap'}),
     kbEl('h3',{},'Show'),...Object.keys(KB.names).map((k,i)=>KB.nB[k]=btn((i+1)+'. '+KB.names[k],()=>{if(kbSlim())KB.on=new Set([k]);else if(KB.on.has(k)&&KB.on.size>1)KB.on.delete(k);else KB.on=new Set(['a','b'].filter(q=>q===k||KB.on.has(q)));kbSync();},'')),KB.mL,
