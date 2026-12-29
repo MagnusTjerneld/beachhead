@@ -2567,12 +2567,12 @@ function buildWorldTry(seed,tryK,type){
       for(const L of W.lanes)for(let k=1;k<L.length;k++){const a=L[k-1],b=L[k],n=Math.max(1,Math.ceil(dist(a,b)/4));for(let t=0;t<=n;t++){const x=lerp(a.x,b.x,t/n),y=lerp(a.y,b.y,t/n),gx=Math.floor(x/CELL),gy=Math.floor(y/CELL);for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const X=gx+ox,Y=gy+oy;if(X>=0&&Y>=0&&X<GW&&Y<GH&&Math.hypot(X*CELL+5-x,Y*CELL+5-y)<6)W.lane[Y*GW+X]=1;}}}
 
       /* ---- the houses: the large ones among the villas, the rest among the cottages; an old small house is one of the crofts ---- */
-      const V2=[],C2=[],S2=[],J2=[],BO=D.boats.filter(b=>b.anchored),Y2=[],BIG={klassisk:1,rod:1,modern:1,svart:1},croft=l=>{const r=R1(l,3);return l.house.ext?'utbyggd':l.croft?(r<.3?'enkel':r<.5?'par':r<.74?'timmer':'torp'):r<.42?'torp':r<.68?'enkel':r<.9?'par':'timmer';};
+      const V2=[],C2=[],S2=[],J2=[],BO=D.boats.filter(b=>b.anchored),Y2=[],BIG={klassisk:1,rod:1,modern:1,svart:1},SMALL={torp:1,sextio:1,ahus:1,modern:1,veranda:1},NEWC={torp:1,enkel:1,par:1,timmer:1,utbyggd:1},/* the kinds are named here: CABIN and TPK lie below the line where the script stops headless */croft=l=>{const r=R1(l,3);return l.house.ext?'utbyggd':l.croft?(r<.3?'enkel':r<.5?'par':r<.74?'timmer':'torp'):r<.42?'torp':r<.68?'enkel':r<.9?'par':'timmer';};
       const L2=P.lands.filter(l=>l.house&&l.lived!==false&&l.kind!=='stam'&&l.kind!=='farm');
       if(!W.farms.some(f=>!f.core)&&P.lands[0].lived)L2.push({id:0,kind:'stam',year:P.lands[0].year,house:{x:P.lands[0].house.x,y:P.lands[0].house.y,a:P.lands[0].house.a,t:'rod',big:true}});
       for(const l of L2){const h=l.house,c=cellIdx(h.x,h.y);if(G0[c]===DEEP||G0[c]===SHAL||W.road[c]||block[c])continue;
         if(h.big&&BIG[h.t])V2.push({x:h.x,y:h.y,a:h.a,h:0,style:h.t,col:Math.floor(R1(l,1)*4),l});
-        else C2.push({x:h.x,y:h.y,a:h.a+PI/2+(R1(l,2)-.5)*.08,h:0,kind:l.shore?'stuga':'torp',type:h.t==='torp'?croft(l):CABIN[h.t]?h.t:'torp',pal:Math.floor(R1(l,1)*12),l});}
+        else C2.push({x:h.x,y:h.y,a:h.a+PI/2+(R1(l,2)-.5)*.08,h:0,kind:l.shore?'stuga':'torp',type:h.t==='torp'?croft(l):SMALL[h.t]?h.t:'torp',pal:Math.floor(R1(l,1)*12),l});}
 
       /* ---- the ground: level under a house, eased into what lies round it, then the roads' lean ---- */
       const hL=['ridgeStones','bushes','junipers','coastStones'].map(k=>[k,(W[k]||[]).map(q=>heightAt(q.x,q.y))]),secH=(D.secs||[]).map(z=>heightAt(z.x,z.y));
@@ -2601,7 +2601,7 @@ function buildWorldTry(seed,tryK,type){
 
       /* ---- what stands round a croft (issue 352): only on level ground of its own, off the road ---- */
       const ITEMS=[['shed',8.6,1.4,-.5,1,3.4],['dass',10.5,6.6,-.9,.85,1.6],['well',-5.6,-5.6,.5,.8,1.7],['cellar',-10.8,3.4,.7,.7,4],['apple',5.2,-7.2,0,.85,2.4],['apple',-3.4,-10.2,1.7,.6,2.4]];
-      for(const c of C2){const l=c.l;if(!TPK[c.type]&&c.type!=='torp'||l.shore&&l.year>1925)continue;const ca=Math.cos(c.a),sa=Math.sin(c.a);ITEMS.forEach(([k,u,v,r,p,m],n)=>{if(R1(l,20+n)>(l.croft?p:p*.6)||k==='dass'&&c.type==='utbyggd')return;const s=R1(l,30)<.5?-1:1,x=c.x+ca*u*s-sa*v,y=c.y+sa*u*s+ca*v,i=cellIdx(x,y);
+      for(const c of C2){const l=c.l;if(!NEWC[c.type]||l.shore&&l.year>1925)continue;const ca=Math.cos(c.a),sa=Math.sin(c.a);ITEMS.forEach(([k,u,v,r,p,m],n)=>{if(R1(l,20+n)>(l.croft?p:p*.6)||k==='dass'&&c.type==='utbyggd')return;const s=R1(l,30)<.5?-1:1,x=c.x+ca*u*s-sa*v,y=c.y+sa*u*s+ca*v,i=cellIdx(x,y);
           if(G0[i]!==LAND&&G0[i]!==BEACH||W.road[i]||!free(x,y)||l.poly&&plotAt(x,y)!==l.id)return;let lo=1e9,hi=-1e9;for(let q=0;q<8;q++){const h=heightAt(x+Math.cos(q*PI/4)*m,y+Math.sin(q*PI/4)*m);lo=Math.min(lo,h);hi=Math.max(hi,h);if(!free(x+Math.cos(q*PI/4)*m,y+Math.sin(q*PI/4)*m))return;}if(lo<.6||hi-lo>(k==='apple'||k==='cellar'?1.6:.9))return;
           Y2.push({k,x,y,a:c.a-r*s,h:k==='apple'?heightAt(x,y):lo+.04,r:m,seed:n&1?377:352});});}
       for(const q of Y2)disc(q.x,q.y,q.r+1.2);
