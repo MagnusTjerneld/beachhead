@@ -9,7 +9,7 @@ const isle=(s,on)=>{LANT.on=on;B.newGame(s);return B.W;},hash=W=>{let h=7;const 
   for(const k of['treeAll','coastStones','ridgeStones','bushes','junipers'])for(const q of W[k]||[]){put(q.x);put(q.y);}for(const k of['villas','cabins','sheds','jetties','boats','yards'])for(const q of W.decor[k]||[]){put(q.x);put(q.y);put(q.a);put(q.h||0);}for(const k of['roads','lanes','paths'])for(const r of W[k]||[])for(const p of r){put(p.x);put(p.y);}return h;};
 const count=W=>({villas:(W.decor.villas||[]).length,cabins:(W.decor.cabins||[]).length,yards:(W.decor.yards||[]).length,boathouses:(W.decor.sheds||[]).length,docks:(W.decor.jetties||[]).length,boats:(W.decor.boats||[]).length,roads:W.roads.length,lanes:(W.lanes||[]).length,paths:(W.paths||[]).length,trees:W.treeAll.length});
 for(const s of list){try{
-  let W=isle(s,0);const v0=W.valid,h0=hash(W),c0=count(W),far0=(W.relays||[]).map(r=>lineD(r,W.roads));W=isle(s,1);const D=W.decor;sum.n++;
+  let W=isle(s,0);const v0=B.validWorld(W)/* asked after the defence is laid out, as for the new one: it says no to most then */,h0=hash(W),c0=count(W),far0=(W.relays||[]).map(r=>lineD(r,[...W.roads,...W.lanes]));W=isle(s,1);const D=W.decor;sum.n++;
   if(W.landWhy===undefined){add('the division was not run',s);continue;}if(W.landWhy){add('the division failed',s+': '+W.landWhy);if(hash(W)!==h0)add('a failed division left something behind',s);continue;}
   sum.ok++;sum.ms.push(W.landMs);const c1=count(W);for(const k in c1){sum.was[k]=(sum.was[k]||0)+c0[k];sum.now[k]=(sum.now[k]||0)+c1[k];}
   if(v0&&!B.validWorld(W))add('no longer to be won',s+': '+W.why);for(const v of W.ev)if(!Number.isFinite(v)){add('a height that is no number',s);break;}
@@ -18,7 +18,7 @@ for(const s of list){try{
   H.forEach(([q,k],i)=>{if(heightAt(q.x,q.y)<.4)add('a house in the water',s+' '+k);if(W.road[cellIdx(q.x,q.y)])add('a house on a road',s+' '+k);if(lineD(q,R)<4.5)add('a road through a house',s+' '+k+' '+lineD(q,R).toFixed(1));if(Math.abs(q.h-heightAt(q.x,q.y))>.05)add('a house off the ground',s+' '+k);
     if(lights.some(z=>D2(z,q)<195))add('a house by a light',s+' '+k);for(let j=i+1;j<H.length;j++)if(D2(H[j][0],q)<9)add('two houses together',s+' '+D2(H[j][0],q).toFixed(1));
     let lo=1e9,hi=-1e9;for(let n=0;n<8;n++){const h=heightAt(q.x+Math.cos(n*Math.PI/4)*5,q.y+Math.sin(n*Math.PI/4)*5);lo=Math.min(lo,h);hi=Math.max(hi,h);}if(hi-lo>2.2)add('a house on a slope',s+' '+k+' '+(hi-lo).toFixed(1));});
-  (W.relays||[]).forEach((r,i)=>{const d=lineD(r,W.roads);if(d>Math.max(30,far0[i]+8))add('a point without a road',s+' R'+(i+1)+' '+d.toFixed(0)+' m, before '+far0[i].toFixed(0));});
+  (W.relays||[]).forEach((r,i)=>{const d=lineD(r,R);if(d>Math.max(30,far0[i]+8))add('a point without a road',s+' R'+(i+1)+' '+d.toFixed(0)+' m, before '+far0[i].toFixed(0));});
   for(const j of D.jetties)if(W.nearPath(j.x+Math.cos(j.a)*j.len,j.y+Math.sin(j.a)*j.len,20))add('a dock in the way of Birka',s);
   let tr=0,th=0;for(const t of W.treeAll){if(W.road[t.ci]&&lineD(t,W.roads)<3)tr++;for(const[q]of H)if(Math.abs(q.x-t.x)<6&&Math.abs(q.y-t.y)<6&&D2(q,t)<6){th++;break;}}if(tr)add('trees on a road',s+' '+tr);if(th)add('trees in a house',s+' '+th);
   const h1=hash(W);isle(s+100000,1);for(const k of[1,2,3,4,5,6,7,8])isle(s+100000+k,0);W=isle(s,1);if(hash(W)!==h1)add('two builds that differ',s);

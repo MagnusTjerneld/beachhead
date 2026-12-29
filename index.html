@@ -48,6 +48,8 @@ html,body{height:100%;margin:0;overflow:hidden}
 @keyframes tpulse{50%{opacity:.35}}
 .tmenu{display:flex;gap:10px}
 .title.clean .tfront,.title.clean .tshade,.title.clean .tfull{display:none}
+#ifFade{position:absolute;inset:0;background:#05080b;pointer-events:none}
+#ifName{position:absolute;left:0;right:0;bottom:13vh;text-align:center;font-family:var(--f-mono);font-size:clamp(22px,3.4vw,52px);letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;color:#f4f2e8;text-shadow:0 2px 14px rgba(0,0,0,.65);pointer-events:none}
 .title.filmlogo .tshade{display:none}/* the trailer's logo is drawn as the intro draws it, with no shade over the picture (decided 17 okt) */
 .tfull{position:absolute;top:14px;right:14px;z-index:3;background:rgba(17,26,34,.7);backdrop-filter:blur(2px)}
 .tmenu .btn{min-width:150px;backdrop-filter:blur(2px)}
@@ -436,6 +438,7 @@ body.selcam .ru.nocam .rn span::after{content:' ⊘';opacity:.75;font-weight:400
 <div class="title" id="title">
   <div id="titleStage"></div>
   <div class="tshade"></div>
+  <div id="ifFade" hidden></div><div id="ifName" hidden></div>
   <button class="btn tfull" id="tFull" type="button" title="Helskärm (F)">Helskärm</button>
   <div class="tfront">
     <div id="logoWrap" hidden><canvas id="logo" aria-label="Uppdrag Arkipelag"></canvas><div class="tsub">Frigör skärgården, en ö i taget.</div><div class="tcopy">© 2026 Magnus Tjerneld</div></div>
@@ -446,6 +449,7 @@ body.selcam .ru.nocam .rn span::after{content:' ⊘';opacity:.75;font-weight:400
       <button class="btn big" id="tCont" type="button" hidden>Fortsätt</button>
       <button class="btn big" id="tHow" type="button">Hur man spelar</button>
       <button class="btn big" id="tNew" type="button">Ny ö</button>
+      <button class="btn big" id="tFilm" type="button" title="En flygtur runt ön och dess sevärdheter. Klicka eller tryck på en tangent för att avsluta">Visa ön</button>
     </div>
     <div class="tfoot"><span class="ver"></span> · <span id="tSeed"></span> · Esc eller Enter hoppar över</div>
   </div>
@@ -2556,7 +2560,9 @@ function buildWorldTry(seed,tryK,type){
       const R1=(l,n)=>hash2(l.id,n,seed+351),plotAt=(x,y)=>{const a=Math.floor(x/P.S),b=Math.floor(y/P.S);return a<0||b<0||a>=P.OW||b>=P.OH?0:P.own[b*P.OW+a];};
 
       /* ---- the roads ---- */
-      const road0=W.road.slice(),lane0=W.lane.slice();W.road.fill(0);W.lane.fill(0);const lay=(k,hw)=>P.roads.filter(r=>r.k===k&&r.pts.length>1).map(r=>{const p=r.pts.map(q=>({x:q.x,y:q.y}));p.hw=hw;return p;});
+      const road0=W.road.slice(),lane0=W.lane.slice();W.road.fill(0);W.lane.fill(0);const homes=P.lands.filter(l=>l.house&&l.kind!=='stam'&&l.kind!=='farm').map(l=>({x:l.house.x,y:l.house.y,r:l.house.big?9:6.5}));
+      /* a driveway stops outside the house it leads to */const trim=p=>{for(let e=0;e<2;e++){const h=homes.find(h=>dist(p[p.length-1],h)<h.r);if(h){let q=p[p.length-1];while(p.length>1&&dist(p[p.length-1],h)<h.r)q=p.pop();const a=p[p.length-1];let t=1;while(t>0&&dist({x:lerp(a.x,q.x,t),y:lerp(a.y,q.y,t)},h)<h.r)t-=.05;if(t>0)p.push({x:lerp(a.x,q.x,t),y:lerp(a.y,q.y,t)});}p.reverse();}return p;};
+      const lay=(k,hw)=>P.roads.filter(r=>r.k===k&&r.pts.length>1).map(r=>{const p=trim(r.pts.map(q=>({x:q.x,y:q.y})));p.hw=hw;return p;}).filter(p=>p.length>1);
       W.roads=[...lay('main',3.2),...lay('grus',2.4)];W.lanes=[...lay('infart',1.6),...lay('traktor',1.7)];W.paths=lay('stig',.6);for(const r of W.roads)stamp(r);
       const nearR=q=>{let b=null,bd=1e9;for(const L of[W.roads,W.lanes])for(const r of L)for(const p of r){const d=dist(p,q);if(d<bd){bd=d;b=p;}}return b;};
       /* a point the plan found no way to gets one as before, over open ground */
@@ -2568,7 +2574,7 @@ function buildWorldTry(seed,tryK,type){
 
       /* ---- the houses: the large ones among the villas, the rest among the cottages; an old small house is one of the crofts ---- */
       const V2=[],C2=[],S2=[],J2=[],BO=D.boats.filter(b=>b.anchored),Y2=[],BIG={klassisk:1,rod:1,modern:1,svart:1},SMALL={torp:1,sextio:1,ahus:1,modern:1,veranda:1},NEWC={torp:1,enkel:1,par:1,timmer:1,utbyggd:1},/* the kinds are named here: CABIN and TPK lie below the line where the script stops headless */croft=l=>{const r=R1(l,3);return l.house.ext?'utbyggd':l.croft?(r<.3?'enkel':r<.5?'par':r<.74?'timmer':'torp'):r<.42?'torp':r<.68?'enkel':r<.9?'par':'timmer';};
-      const L2=P.lands.filter(l=>l.house&&l.lived!==false&&l.kind!=='stam'&&l.kind!=='farm');
+      const L2=P.lands.filter(l=>l.house&&l.lived!==false&&l.kind!=='stam'&&l.kind!=='farm'&&[...(D.light?[D.light]:[]),...(D.secs||[]),...(D.baks||[])].every(z=>dist(z,l.house)>=200));
       if(!W.farms.some(f=>!f.core)&&P.lands[0].lived)L2.push({id:0,kind:'stam',year:P.lands[0].year,house:{x:P.lands[0].house.x,y:P.lands[0].house.y,a:P.lands[0].house.a,t:'rod',big:true}});
       for(const l of L2){const h=l.house,c=cellIdx(h.x,h.y);if(G0[c]===DEEP||G0[c]===SHAL||W.road[c]||block[c])continue;
         if(h.big&&BIG[h.t])V2.push({x:h.x,y:h.y,a:h.a,h:0,style:h.t,col:Math.floor(R1(l,1)*4),l});
@@ -2587,7 +2593,7 @@ function buildWorldTry(seed,tryK,type){
       const wetB=(x,y,d)=>heightAt(x,y)<-d&&!W.islets.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+3),moor=(j,s,at,kind,q)=>{const nx=Math.cos(j.a),ny=Math.sin(j.a),off=kind==='eka'?2.6:3.6,x=j.x+nx*at+ny*off*s,y=j.y+ny*at-nx*off*s;if(!wetB(x,y,kind==='sail'?.9:.3)||BO.some(b=>Math.hypot(b.x-x,b.y-y)<5.2))return;BO.push({x,y,a:kind==='eka'?j.a+PI/2:j.a+(q<.5?0:PI),kind});};
       const quay=(q,len)=>{const c=Math.cos(q.a),n=Math.sin(q.a);len=Math.max(6,len);if(J2.some(j=>dist(j,q)<11)||nearPath(q.x+c*len,q.y+n*len,24))return null;const j={x:q.x,y:q.y,a:q.a,len,top:heightAt(q.x-c*10,q.y-n*10)};J2.push(j);return j;};
       for(const l of L2){if(l.jetty){const j=quay(l.jetty,l.jetty.len);if(j&&l.boat){const k=/rowing/.test(l.boat)?'eka':/sail/.test(l.boat)?'sail':'motor',s=R1(l,5)<.5?-1:1;moor(j,s,k==='eka'?j.len*.45:j.len-3,k,R1(l,6));if(k!=='eka'&&R1(l,7)<.4)moor(j,-s,j.len*.45,'eka',0);}
-          if(j&&l.boathouse){const c=Math.cos(j.a),n=Math.sin(j.a);for(let t=5;t<=12;t++){const x=j.x-c*t,y=j.y-n*t,i=cellIdx(x,y);if(!(G0[i]===LAND||G0[i]===BEACH)||W.road[i]||V2.some(v=>dist(v,{x,y})<14)||C2.some(v=>dist(v,{x,y})<11))continue;const f=footLevel(x,y,j.a,2.5,2,c,n);if(!bodOK(f))continue;S2.push({x,y,a:j.a,h:f.lo});break;}}}
+          if(j&&l.boathouse){const c=Math.cos(j.a),n=Math.sin(j.a);/* behind the dock, or a few metres to a side of it */search:for(const v of[0,5,-5,9,-9,13,-13])for(let t=4;t<=14;t++){const x=j.x-c*t-n*v,y=j.y-n*t+c*v,i=cellIdx(x,y);if(!(G0[i]===LAND||G0[i]===BEACH)||W.road[i]||V2.some(v=>dist(v,{x,y})<14)||C2.some(v=>dist(v,{x,y})<11))continue;const f=footLevel(x,y,j.a,2.5,2,c,n);if(!bodOK(f))continue;S2.push({x,y,a:j.a,h:f.lo});break search;}}}
         if(l.dock)quay(l.dock,l.dock.len);}
       for(const q of P.commons){if(q.dock){const j=quay(q.dock,q.dock.len);if(j)for(let i=0;i<Math.min(10,q.boats||0);i++){const r=hash2(i,q.x|0,seed+352);moor(j,i%2?1:-1,j.len-3-5.6*(i>>1),r<.4?'eka':r<.86?'motor':'sail',hash2(i,q.y|0,seed+353));}}if(q.bath)quay(q.bath,q.bath.len);}
       for(const t of P.things)if(t.t==='dock'){const j=quay(t,t.len);if(j&&t.farm!=null)moor(j,1,j.len-3,'motor',.2);}
@@ -2596,7 +2602,7 @@ function buildWorldTry(seed,tryK,type){
 
       /* ---- what the forest gives way to, on squares of 2.5 m ---- */
       const MW=GW*4,MH=GH*4,M=new Uint8Array(MW*MH),disc=(x,y,r)=>{for(let j=Math.max(0,Math.floor((y-r)/2.5));j<=Math.min(MH-1,(y+r)/2.5);j++)for(let i=Math.max(0,Math.floor((x-r)/2.5));i<=Math.min(MW-1,(x+r)/2.5);i++)if((i*2.5+1.25-x)**2+(j*2.5+1.25-y)**2<r*r)M[j*MW+i]=1;},free=(x,y)=>{const i=Math.floor(x/2.5),j=Math.floor(y/2.5);return i>=0&&j>=0&&i<MW&&j<MH&&!M[j*MW+i];};
-      for(const[L,r]of[[W.roads,1.9],[W.lanes,1.8],[W.paths,1.3]])for(const p of L)for(let k=1;k<p.length;k++){const a=p[k-1],b=p[k],n=Math.max(1,Math.ceil(dist(a,b)/2));for(let t=0;t<=n;t++)disc(lerp(a.x,b.x,t/n),lerp(a.y,b.y,t/n),(p.hw||3.2)+r);}
+      for(const[L,r]of[[W.roads,2.6],[W.lanes,2.2],[W.paths,1.5]])for(const p of L)for(let k=1;k<p.length;k++){const a=p[k-1],b=p[k],n=Math.max(1,Math.ceil(dist(a,b)/2));for(let t=0;t<=n;t++)disc(lerp(a.x,b.x,t/n),lerp(a.y,b.y,t/n),(p.hw||3.2)+r);}
       for(const v of V2)disc(v.x,v.y,13);for(const c of C2)disc(c.x,c.y,c.type==='par'||c.type==='utbyggd'?10.5:8.5);for(const q of S2)disc(q.x,q.y,5.5);
 
       /* ---- what stands round a croft (issue 352): only on level ground of its own, off the road ---- */
@@ -5587,6 +5593,60 @@ function canopyTop(x,y){
     const D=WORLD.decor;if(D){if(D.light)put(D.light.x,D.light.y,18);for(const v of D.villas||[])put(v.x,v.y,10);for(const c of D.cabins||[])put(c.x,c.y,7);}}
   const gx=Math.floor(x/CELL),gy=Math.floor(y/CELL);let m=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=gx+dx,ny=gy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const v=canopyA[ny*GW+nx];if(v>m)m=v;}return m;}
 const flyAlt=(x,y,base,margin)=>{const g=groundY(x,y);return Math.max(g+base,canopyTop(x,y)+margin);};
+/* ================= THE ISLAND FILM (issue 353, Magnus 29 Dec) =================
+   A flight round the island and between its scenery, with a slow half turn round each stop, as if one filmed a commercial for it; the button Visa ön on the title screen. ifPlan makes the whole flight before it
+   starts, from the island and a number: which stops, in which order, the way between them, how high, how fast and where the camera looks, ten times a second. It needs no screen (tests/t270.js). The stops are only
+   what anyone sees from the sea or the chart: nothing in the choice asks where the enemy or the installations are, so the film gives nothing away */
+const IFP={dt:.1,stops:7,apart:190,cruise:27,hold:6.2,clear:5,slope:.42,acc:7};
+function ifStops(seed){const W=WORLD,D=W.decor||{},R=rng(seed*7919+353),C=[],add=(k,x,y,w,r,up,h,s)=>C.push({k,x,y,w:w*(.75+R()*.5),r,up,h:h==null?groundY(x,y)+(s||3):h}),near=(L,q,d)=>(L||[]).filter(o=>Math.hypot(o.x-q.x,o.y-q.y)<d);
+  add('birka',CARRIER.x,CARRIER.y,9,135,26,9);if(D.light)add('fyr',D.light.x,D.light.y,11,52,15,(D.light.h||0)+9);if(W.harbor)add('hamn',W.harbor.x,W.harbor.y,6,105,34,4);
+  for(const v of D.villas||[]){const n=near(D.villas,v,120).length,j=near(D.jetties,v,75).length;add(n>2?'villor':'villa',v.x,v.y,4+Math.min(n,4)*.6+(j?1.5:0)+(v.style==='modern'||v.style==='svart'?.8:0),n>2?58:40,n>2?20:13);}
+  for(const c of D.cabins||[]){const y=near(D.yards,c,16);add(y.length>2?'torp':'stuga',c.x,c.y,y.length>2?6+y.length*.3:3,y.length>2?27:30,y.length>2?10:12,null,2);}
+  for(const q of D.yards||[])if(q.k==='ruin')add('ödetorp',q.x,q.y,5,24,9,null,2);for(const f of W.farms||[])if(!f.core)add('gård',f.x,f.y,6,56,19);
+  for(const j of D.jetties||[]){const n=near(D.boats,{x:j.x+Math.cos(j.a)*j.len,y:j.y+Math.sin(j.a)*j.len},26).length;if(n)add('brygga',j.x+Math.cos(j.a)*j.len*.6,j.y+Math.sin(j.a)*j.len*.6,3.5+Math.min(n,6)*.5,30,9,1.5);}
+  for(const o of W.islets||[])if(o.r>22)add('holme',o.x,o.y,3.5,o.r+45,20,3);
+  /* the highest ground, for the view over it all */{let b=null,h=0;for(let i=0;i<GW*GH;i+=3){if(W.isletMask&&W.isletMask[i])continue;const c=cellCenter(i),e=heightAt(c.x,c.y);if(e>h){h=e;b=c;}}if(b&&h>14)add('höjd',b.x,b.y,5.5,85,30);}
+  C.sort((a,b)=>b.w-a.w);const S=[],n={};for(let left=C.slice();S.length<IFP.stops&&left.length;){let bi=-1,bs=0;left.forEach((c,i)=>{const s=c.w*Math.pow(.42,n[c.k]||0);if(s>bs&&S.every(q=>Math.hypot(q.x-c.x,q.y-c.y)>IFP.apart)){bs=s;bi=i;}});if(bi<0)break;const c=left.splice(bi,1)[0];n[c.k]=(n[c.k]||0)+1;S.push(c);}
+  /* the shortest way round them all */
+  let mx=0,my=0;for(const s of S){mx+=s.x/S.length;my+=s.y/S.length;}S.sort((a,b)=>Math.atan2(a.y-my,a.x-mx)-Math.atan2(b.y-my,b.x-mx));const N=S.length,d=(a,b)=>Math.hypot(S[a%N].x-S[b%N].x,S[a%N].y-S[b%N].y);
+  for(let r=0,go=true;go&&r<20;r++){go=false;for(let i=0;i<N-1;i++)for(let j=i+2;j<N;j++)if((j+1)%N!==i&&d(i,j)+d(i+1,j+1)<d(i,i+1)+d(j,j+1)-.1){const t=S.slice(i+1,j+1).reverse();S.splice(i+1,t.length,...t);go=true;}}
+  if(R()<.5)S.reverse();/* it starts with Birka or at sea, where nothing is close */const b=S.findIndex(s=>s.k==='birka');return b>0?[...S.slice(b),...S.slice(0,b)]:S;}
+function ifPlan(seed,sun){const S=ifStops(seed);if(S.length<2)return null;const top=(x,y)=>Math.max(canopyTop(x,y),groundY(x,y),1.5),D2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  /* how many of the lines from a place on the turn to the subject are clear of ground and crowns */
+  const sight=(s,x,y,h)=>{let n=0;for(const f of[.25,.4,.55,.7,.8]){const px=lerp(x,s.x,f),py=lerp(y,s.y,f);if(top(px,py)<lerp(h,s.h,f)+.5)n++;}return n/5;};
+  /* ---- the turn round each stop: from where, which way and how high ---- */
+  const arc=s=>clamp(IFP.hold*7/s.r,.75,1.7);let prev=S[S.length-1];const P=[];
+  S.forEach((s,i)=>{const nx=S[(i+1)%S.length],A=arc(s);let best=null;for(let k=0;k<24;k++)for(const dir of[-1,1])for(const m of[1,1.45,2.1]){const a0=k*PI/12,a1=a0+dir*A,am=a0+dir*A/2,up=s.up*m;let v=0,low=0;for(let q=0;q<=4;q++){const a=a0+dir*A*q/4,x=s.x+Math.cos(a)*s.r,y=s.y+Math.sin(a)*s.r,h=Math.max(s.h+up,top(x,y)+IFP.clear);v+=sight(s,x,y,h)/5;low+=Math.max(0,top(x,y)+IFP.clear-s.h-up)/5;}
+        const e={x:s.x+Math.cos(a0)*s.r,y:s.y+Math.sin(a0)*s.r},o={x:s.x+Math.cos(a1)*s.r,y:s.y+Math.sin(a1)*s.r},l=D2(prev,e)||1,l2=D2(nx,o)||1;
+        /* it comes in and leaves along the turn, not across it */const tin=((e.x-prev.x)*-Math.sin(a0)*dir+(e.y-prev.y)*Math.cos(a0)*dir)/l,tout=((nx.x-o.x)*-Math.sin(a1)*dir+(nx.y-o.y)*Math.cos(a1)*dir)/l2;
+        const c=v*9+tin*2+tout*1.6+(sun?(Math.cos(am)*sun.x+Math.sin(am)*sun.z)*1.1:0)-(m-1)*1.6-low*.12-(l+l2)*.0015;if(!best||c>best.c)best={c,a0,dir,A,up,v,o};}
+    Object.assign(s,{a0:best.a0,dir:best.dir,A:best.A,upT:best.up,v:best.v});prev=best.o;});
+  S.forEach((s,i)=>{for(let q=0;q<=6;q++){const a=s.a0+s.dir*s.A*q/6,x=s.x+Math.cos(a)*s.r,y=s.y+Math.sin(a)*s.r;P.push({x,y,h:s.h+s.upT,s:i,q:q/6});}
+    if(i===S.length-1)return;const n=S[i+1],a=P[P.length-1],b={x:n.x+Math.cos(n.a0)*n.r,y:n.y+Math.sin(n.a0)*n.r},l=D2(a,b),ta=s.a0+s.dir*(s.A+PI/2),tb=n.a0+n.dir*PI/2,k=Math.min(l*.36,170),m=Math.max(1,Math.round(l/45));/* a cubic that leaves along one turn and meets the next */
+    const c1={x:a.x+Math.cos(ta)*k,y:a.y+Math.sin(ta)*k},c2={x:b.x-Math.cos(tb)*k,y:b.y-Math.sin(tb)*k};for(let j=1;j<m;j++){const t=j/m,u=1-t,B=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];P.push({x:a.x*B[0]+c1.x*B[1]+c2.x*B[2]+b.x*B[3],y:a.y*B[0]+c1.y*B[1]+c2.y*B[2]+b.y*B[3],h:null,s:-1,q:0});}});
+  /* ---- every 2 m along it, evened out ---- */
+  let X=[],Y=[],H=[],Q=[];for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],n=Math.max(1,Math.round(D2(a,b)/2));for(let t=0;t<n;t++){const f=t/n;X.push(lerp(a.x,b.x,f));Y.push(lerp(a.y,b.y,f));Q.push(a.s>=0&&b.s===a.s?a.s+lerp(a.q,b.q,f)*.999:-1);H.push(a.h!=null&&b.h!=null&&a.s===b.s?lerp(a.h,b.h,f):null);}}
+  const N=X.length,even=(A,w)=>{for(let r=0;r<3;r++){const p=new Float64Array(N+1);for(let i=0;i<N;i++)p[i+1]=p[i]+A[i];A=A.map((_,i)=>{const k=Math.min(w,i,N-1-i);return(p[i+k+1]-p[i-k])/(2*k+1);});}return A;};
+  X=even(X,6);Y=even(Y,6);const L=[0];for(let i=1;i<N;i++)L.push(L[i-1]+Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]));
+  /* the height: over crowns and houses with room to spare, low between the stops, and never steeper than IFP.slope */
+  const fl=X.map((x,i)=>top(x,Y[i])+IFP.clear),lo=fl.map((_,i)=>{let m=0;for(let k=Math.max(0,i-12);k<=Math.min(N-1,i+12);k++)m=Math.max(m,fl[k]);return m;});
+  let Z=lo.map((v,i)=>H[i]!=null?Math.max(v,H[i]):Math.max(v,groundY(X[i],Y[i])+9));for(let i=1;i<N;i++)Z[i]=Math.max(Z[i],Z[i-1]-IFP.slope*(L[i]-L[i-1]));for(let i=N-2;i>=0;i--)Z[i]=Math.max(Z[i],Z[i+1]-IFP.slope*(L[i+1]-L[i]));Z=even(Z,5);for(let i=0;i<N;i++)Z[i]=Math.max(Z[i],fl[i]-1);
+  /* the speed: slow round a stop, fast between them, and eased */
+  const V=Q.map(q=>q<0?IFP.cruise:S[Math.floor(q)].r*S[Math.floor(q)].A/IFP.hold);for(let i=1;i<N;i++)V[i]=Math.min(V[i],Math.sqrt(V[i-1]**2+2*IFP.acc*(L[i]-L[i-1])));for(let i=N-2;i>=0;i--)V[i]=Math.min(V[i],Math.sqrt(V[i+1]**2+2*IFP.acc*(L[i+1]-L[i])));
+  /* ---- ten times a second: where it is and where it looks ---- */
+  const F=[];{let i=0,l=0;while(i<N-2){while(i<N-2&&L[i+1]<=l)i++;const f=clamp((l-L[i])/((L[i+1]-L[i])||1),0,1);F.push({x:lerp(X[i],X[i+1],f),y:lerp(Z[i],Z[i+1],f),z:lerp(Y[i],Y[i+1],f),i,q:Q[i]});l+=lerp(V[i],V[i+1],f)*IFP.dt;if(F.length>4000)break;}}
+  const M=F.length,yaw=[],pit=[],zo=[];let py=null;
+  /* it turns to the next stop while it still flies towards it, and lets go of the last a little after leaving */
+  const inn=S.map((_,s)=>F.findIndex(q=>q.q>=s&&q.q<s+1)),out=S.map((_,s)=>{let e=-1;F.forEach((q,i)=>{if(q.q>=s&&q.q<s+1)e=i;});return e;}),LEAD=3.2/IFP.dt,LAG=1.1/IFP.dt;
+  for(let i=0;i<M;i++){const c=F[i],a=F[Math.min(M-1,i+22)],b=F[Math.max(0,i-1)],fw=i>=M-3?null:{x:a.x-c.x,z:a.z-c.z};let ux=fw?fw.x:c.x-b.x,uz=fw?fw.z:c.z-b.z;const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;let vx=ux,vz=uz,p=-.17,zoom=0;
+    S.forEach((s,k)=>{if(inn[k]<0)return;const w=sm(clamp((i-inn[k]+LEAD)/LEAD,0,1))*sm(clamp((out[k]+LAG-i)/LAG+.0001,0,1));if(w<=0)return;const dx=s.x-c.x,dz=s.y-c.z,d=Math.hypot(dx,dz)||1;vx=lerp(vx,dx/d,w);vz=lerp(vz,dz/d,w);p=lerp(p,Math.atan2(s.h-c.y,d),w);zoom=Math.max(zoom,w);});
+    let y=Math.atan2(vz,vx);if(py!=null)y=py+angWrap(y-py);py=y;yaw.push(y);pit.push(p);zo.push(zoom);}
+  const soft=(A,w)=>{for(let r=0;r<3;r++){const p=[0];for(const v of A)p.push(p[p.length-1]+v);A=A.map((_,i)=>{const k=Math.min(w,i,M-1-i);return(p[i+k+1]-p[i-k])/(2*k+1);});}return A;},ys=soft(yaw,7),ps=soft(pit,7),zs=soft(zo,7);
+  /* it banks into its turns, as something that flies does */
+  let hd=null;const tr=F.map((c,i)=>{const a=F[Math.max(0,i-4)],b=F[Math.min(M-1,i+4)],h=Math.atan2(b.z-a.z,b.x-a.x);hd=hd==null?h:hd+angWrap(h-hd);return hd;}),bk=soft(tr.map((_,i)=>{const a=Math.max(0,i-4),b=Math.min(M-1,i+4);return clamp((tr[b]-tr[a])/((b-a)*IFP.dt||1)*.3,-.2,.2);}),8);
+  return{seed,stops:S.map((s,k)=>({k:s.k,x:s.x,y:s.y,h:s.h,v:s.v,t0:inn[k]*IFP.dt,t1:out[k]*IFP.dt})),F:F.map((c,i)=>[c.x,c.y,c.z,ys[i],ps[i],bk[i],zs[i]]),dur:(M-1)*IFP.dt,len:L[N-1]};}
+/* the flight at the time t: x, y, z, bearing, height angle, bank, how much it is at a stop */
+function ifAt(P,t){const f=clamp(t/IFP.dt,0,P.F.length-1),i=Math.min(P.F.length-2,Math.floor(f)),a=P.F[i],b=P.F[i+1];return a.map((v,k)=>lerp(v,b[k],f-i));}
 /* line of sight against the ground (decided 18 and 19 okt, issue 38): units that see each other can hit each other whatever the
    difference in height, but a ridge or a cliff edge between them hides them from each other, so a missile team on a plateau must
    come to the edge to see and hit what is on the level below, and the other way round. Sampled every LOS.step m between the eyes
@@ -8033,7 +8093,7 @@ function testfall(id){const T=TESTFALL.find(t=>t.id===id);if(!T)return false;if(
   say(null,'Testfall: '+T.t+'. '+T.note+' Spelet står pausat; mellanslag startar.');return true;}
 function testfallDialog(){recAsk('Testfall ur testplanen. Spelet du har på gång avbryts; ett testfall startar pausat med en rad i loggen om vad du ska pröva.',[...TESTFALL.map(T=>[T.t,()=>testfall(T.id)]),['Avbryt',null]]);}
 if(typeof globalThis!=='undefined')globalThis.__BH={kFoes,kSeen,wreckHid,groundThreat,canSee,crewWay,missionOf,MIS_W,TLINE,tlBuild,tlAdd,KNOW,AIRSCOUT,contactOf,contactTick,contactFlush,dryFor,REC,recEv,MIS_CFG,crewPatT,gaddaExposed,gaddaHome,gaddaFoes,engageHold,resetFor,benchDone,BOOTQ,PHOTO,say,noContact,noNet,unscoutedNear,askText,askActs,wayCost,fireSpot,RTB_WAY,callHints,kustBoom,kustPortal,scenFit,krokPath,capPath,hullX,mastKeep,wreckWhy,spotFail,CAP,setCap,capTick,capRead,capUp,capLevel,capStation,capAlert,FERRY,FERRY_HULL,mkFerry,scenSitesF,scenFerryBerths,scenDrive,scenFerryLane,scenFerryRoad,scenFerryLand,scenFerryEta,scenFerryShut,scenOfKey,scenKeyOf,scenQuay,scenWet,BJORN,ENG2,isBj,armorF,buildLock,buildCost,startUpgrade,upgradable,applyV2,bjornSpot,krokPick,krokHookTarget,resolveShot,mineTick,unlocked,moveCarrier,updateEnemy,bargSpot,bargLine,setDefense,TANKER_HULL,OIL,scenBerths,mkCisternS,mkOilWorks,oilSegD,KUST_ISLE,KUST,kustIsle,kustShut,kustCone,inKustCone,kustSees,kustZero,kustIsleTick,misBrief,killEnemy,navHmap,depOK,shoot,mkKraftverk,mkCistern,mkPumphus,mkTanker,get WORLD(){return WORLD;},passTank,costFor,smooth,astarCells,lineOK,pathPost,snowFireK,FIRE_SNOW,birkaPatrol,BIRKA_PATROL,scenShipStart,scenShore,misCell,misOpen,misNear,SCEN,SCEN_CFG,scenTick,scenSites,scenTankerPlan,scenSetup,scenStepNow,scenFire,scenGoal,scenWin,selUnits,CREW,isCrew,crewCan,crewU,crewTick,crewBoard,crewOff,crewFetch,crewStill,crewTip,krokCrewLand,stowed,airR,RAMP,rampReach,onDeck,fetchTick,selfItems,playOn,gaddaGo,gaddaYield,gaddaBirkaMask,birkaSweep,unitById,gaddaFire,gaddaFirePt,musWait,ppLevels:n=>{if(EPP){EPP.N=n;EPP.w=0;}},banaHash,banaParse,banaWhen,gaddaRoute,gaddaPiece,drawDoctrine,MISSION,repairCand,fieldMedic,passLand,TOW,towOrder,towSafePt,towSet,towTick,towable,ENEMY_SHARE,shareTip,shareHint,get TF(){return TF;},CALLSIGN,callTag,nextCall,killUnit,BARG,bargLine,bargTime,misLimit,bargCover,misSeen,misTick,landWhy,landSpot,landScouted,landThreat,HOKLAND,aloft,elevOK,goRtb,getingAim,getingStrike,rKnown,groupAll,asmtOf,newGrp,hokAim,HOK_AA,WRING,harborGo,misBriefText:F=>misBriefText(F),briefFacts:()=>briefFacts(),hides,airSeeR,resSave,resLoad,resultOf,finishResult,resBest,get R3(){return R3;},get EFTER(){return EFTER;},get EPP(){return EPP;},get BENCH(){return BENCH;},benchNext:()=>benchNext(),endStealth:()=>endStealth(),showEnd:()=>showEnd(),capLog,capMute,restart3D:(...a)=>{restart(...a);startGame();},/* issue 173: tests/minne.js builds island after island */groundY:(x,z)=>groundY(x,z),get LANDING(){return WORLD.landing;},fxBoom:(...a)=>fxBoom(...a),fxFire:(...a)=>fxFire(...a),DECK_Y,CRANE,cranePose,gaddaShoal,krokDefault,haltSel,autoLift,damagedV,krokCanLift,repCap,cancelLift,launch,gaddaAt,gaddaBerth,gaddaNetPt,ROBOT,BOAT,gaddaPhys,WIN,COAST,checkWin,GADDA,gaddaFree,gaddaManual,CTRL,gaddaDown,gaddaTick,gaddaOrder,gaddaForm,gaddaRearm,gaddaSpot,seaPass,atBirkaSide,gaddaSeeR,get BENCH(){return BENCH;},get FEEDQ(){return FEEDQ;},get FEED(){return FEED;},benchStart,MINE_PLAN,setHigh,highG,moonVec,hiHit,hiReach,get GETING(){return GETING;},reachVs,knownLo,secureMask,airCover:(x,y)=>airCover(x,y),get GW(){return GW;},unitHOf:o=>hOf(o),FIRE,fireSpot,wayCost,coverCheck,krokLegsWant,get KROK_LEGS_R(){return KROK_LEGS_R;},wreckSafe,BIRKA_AIR,inBirka,BEACH_IN,beachBerth,birkaNav,navFree,navField,routeIn,routeOut,beachClear,routeArr,beachLine,NAV,beachState,beachGo,beached,berthed,birkaMoving,beachIcon:()=>beachIcon(),birkaR,knownSafe,enemyStep,KROK_BROKE,noRes,KROK_COST,heightAt,reedsOf,surroundData,sync3D,FOCUS,AREA,areaOK,areaKnown,MAST,mastFree,workMast,LOS,LOS_CALL,losCall,SUPPORT,HEIGHT_F,sees,losClear,hOf,RANGE_F,MOVE_DEF,WEAVE,saveState,applySave,graphEnc,graphDec,KAJ,isSecured,cellIdx,servicePads,moveCarrier:(x,y,a)=>moveCarrier(x,y,a),FOREST_HIDE,SHAPE_CFG,SCOOT,SIZE_ACC,startScoot,ENEMY,TYPES,ENGAGE,engageCalc,makeEnemy,counterattack,SHAPES,HARB,birkaClear,BIRKA_MOVE,harborTick,moveCarrier,validWorld,buildWorldTry,zoneAt,elevAt,titleRoute,titleDirector,taskMarks,setSel:ids=>setSel(ids),freePad,recycle,atBirka,recycleValue,START,sendToService,homeAt,ROVER,roverOut,roverBlast,roverKey:()=>roverKey(),CTRL,SUPPORT,coverAt,ENEMY_CFG,CARRIER,inNet,RADIO,linkAt,reachR,AUTOPAUSE,setPaused,callItems,canHit,dmgMult,requestSpot,spotPoint,spotterFor,testfall,get TESTFALL(){return TESTFALL;},islandName,cancelBuild,droneRocket,callIn,callCands,rtbSel,logRows,safeLZ,airDanger,krokHook,REP,computeLock,lockedAt,mineSide,queueBuild,obstacleFor,mineFound,winLevel,decorHit,startFire,setFollowMe,stopFollowMe,capturePoint,homeFor,makeUnit,krokOrder,addWreck,lookedEmpty,harborItem,airlift,killKrok,launchTest:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'cannon','f',true,0,'cannon');f.t=f.ttl*p;},launchTestE:(a,t,p)=>{const f=launch(a,t,t.x,t.y,hOf(t),'e_shell','e',true,0);f.t=f.ttl*p;},orderKrok,killStruct,manualFire,aimTarget,airPath,makeKrok,INCOME,SVC_COST,SALVAGE,STRUCT,firingPoint:(u,e)=>firingPoint(u,e),buildWorld,astar,newGame,applySave,step,giveOrder,defaultOrder,shipPos,groupOrder,setSel,assignWing,selectWing,CTRL,eyesOn,sentBackIn,netReturnPt,airThreatR,rejoinWing,groupService,BEV_SPOT,shipLocal,deckSpot,get G(){return G;},get W(){return WORLD;},unitById,nearBirkaRamp,rampDown,clearBlocker,reachFrom,barrierSide,relayGuards,relayLocked,ENG_HOLD,CAP2,capHear,obsState,obsDelay,TURRET,ARMOR,inCone,turrCone,coneClamp,coneOf,armorSide,armorOf,armorWord,strikeSide,bunkerFaces,BUNK_AIM,PATROL,patrolBack,polyLen,RETAKE,RESERVE,capHeld,capRetake,capGather,shareNote,capHold,capRelease,varvLost,mineUnfind,marchStep,hullOf,capGatherStart,capSend};
-if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{LANT,lantHold,TURMAX,turAim,turStop,foeDead,tgtGone,pkLive,attackDone,decorHit,GH,CELL,DEEP,SHAL,BEACH,LAND,ROCK,WALL,/* the grid and its cell codes for the tests (issue 294) */vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,deadQuiet,deadKnown,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,logBtns,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,droneRocket,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
+if(typeof globalThis!=='undefined'&&globalThis.__BH)Object.assign(globalThis.__BH,{ifPlan,ifStops,ifAt,IFP,canopyTop,LANT,lantHold,TURMAX,turAim,turStop,foeDead,tgtGone,pkLive,attackDone,decorHit,GH,CELL,DEEP,SHAL,BEACH,LAND,ROCK,WALL,/* the grid and its cell codes for the tests (issue 294) */vargFoam,hiddenOpen,harbBetter,poseSet,deadHid,deadSeen,deadQuiet,deadKnown,SPOT_WAIT,spotHere,EYES_P2P,hasEngine,fireHeard,getingBlast,areaFire,KROK_MAX,VARV_SLOW,flagState,flagDiff,FLAG_NAME,RADAR_STAY,radarStays,logBtns,OIL_OFFICE,oilOffice,oilOfficeRect,scenChart,droneRocket,FADE,svcHome,threatAt,SELCAM,selCam,gaddaNetPt,seenWhere,dryTell,requestSpot,netShapes,ATK_TRIES,HARB_WALL,tiltFromCorners,vehPose,vehSurf,VEH_TILT,aaStay,AA_SETUP,AA_BEAM_IN,tankCombat,fxSeen});/* issue 159, 163, 183 (t150); tankCombat for issue 230 (t173) */
 
 function renderLog(){
   if(!hasDOM)return;logBtnK=logBtns();
@@ -14772,8 +14832,9 @@ $('bStart').addEventListener('click',()=>{audInit();const first=TITLE.on;startGa
 /* a click in the film itself (not on a button or the help) hides the logo and every control so the film can run clean in full
    screen, and the next click brings them back (decided 13 okt); the very first click still starts the intro */
 $('title').addEventListener('pointerdown',titleGrab);$('title').addEventListener('pointermove',titleDrag);for(const e of['pointerup','pointercancel'])$('title').addEventListener(e,titleLetGo);
-$('title').addEventListener('click',ev=>{if(FILM.on){filmClick();return;}if(TITLE.man&&TITLE.man.dragged){TITLE.man.dragged=false;return;}/* the end of a drag, not a click */if(TITLE.phase==='press'){titleWake(false);return;}if(ev.target.closest('button,a,input,.tmenu,#intro'))return;$('title').classList.toggle('clean');});
+$('title').addEventListener('click',ev=>{if(FILM.on){filmClick();return;}if(IFILM.on){ifStop();return;}if(TITLE.man&&TITLE.man.dragged){TITLE.man.dragged=false;return;}/* the end of a drag, not a click */if(TITLE.phase==='press'){titleWake(false);return;}if(ev.target.closest('button,a,input,.tmenu,#intro'))return;$('title').classList.toggle('clean');});
 $('tPlay').addEventListener('click',ev=>{ev.stopPropagation();startGame();opStart(true);});
+$('tFilm').addEventListener('click',ev=>{ev.stopPropagation();ifStart();});
 $('tHow').addEventListener('click',ev=>{ev.stopPropagation();$('intro').hidden=false;$('bStart').textContent='Starta';});
 $('tNew').addEventListener('click',ev=>{ev.stopPropagation();const sd=1000+Math.floor(Math.random()*9000);newGame(sd,'auto');if(R3)buildStatic();cardIds='';TITLE.route=null;TITLE.dir=null;TITLE.alt=null;TITLE.cam=null;TITLE.sp=null;TITLE.savedTod=G.tod;$('tSeed').textContent=titleSeedText(sd);renderLog();uiTick(true);});
 /* doc: the enemy's doctrine; 'auto' lets it choose by the island (a new game), undefined is the island's base defence */
@@ -15062,6 +15123,7 @@ window.addEventListener('keydown',e=>{
   /* the help in the middle of a game and the results are dialogs: Escape closes them, the game's keys wait (issue 276: space let the pause go behind the help) */
   if(!$('resDlg').hidden){if(e.key==='Escape'){e.preventDefault();resDialog(false);}return;}
   if(!TITLE.on&&!$('intro').hidden){if(e.key==='Escape'){e.preventDefault();$('bStart').click();}return;}
+  if(IFILM.on){if(e.code==='KeyF')toggleFull();else if(!/^(Shift|Control|Alt|Meta)$/.test(e.key)){e.preventDefault();ifStop();}return;}
   if(TITLE.on){if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();if(!$('intro').hidden&&e.key==='Escape'){$('intro').hidden=true;return;}titleWake(true);}return;}
   if(e.key==='Backspace'&&G.running&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'')){e.preventDefault();haltSel();uiTick(true);return;}
   if(e.key==='Escape'){closeWheel();if(G.ctrl){setCtrl(null);uiTick(true);}else if(G.selK){G.selK=null;uiTick(true);}return;}
@@ -15737,6 +15799,7 @@ function titleCam(dtr){
     const L=tmpV2.set(c.x+Math.cos(TITLE.vy)*Math.cos(TITLE.vp)*100,c.y+Math.sin(TITLE.vp)*100,c.z+Math.sin(TITLE.vy)*Math.cos(TITLE.vp)*100);R3.cam.lookAt(L);R3.lookAt.copy(L);}
   titleExtras(dtr);
   titleManual(dtr,m);
+  if(IFILM.on)ifCam(dtr);/* the island film has the last word; the HÖK's own flight goes on unseen under it */
 }
 /* the intro's own flyers (decided 27 okt, Magnus: make the intro livelier, with more of our units). A wing of three HÖK in a V meets
    the camera's HÖK head on along the same band round the island, a little out to sea and higher, slower than it; it is placed when
@@ -15769,13 +15832,24 @@ function titleManual(dtr,m){const M=TITLE.man;if(!M)return;const dt=Math.min(dtr
   const y=yd+angWrap(TITLE.hd+M.yaw-yd)*w,pt=lerp(pd,M.pitch,w),r=lerp(rd,M.r,w),L=R3.lookAt;
   c.set(h.x+Math.cos(y)*Math.cos(pt)*r,h.y+Math.sin(pt)*r,h.z+Math.sin(y)*Math.cos(pt)*r);{const f=camFloor(c.x,c.z)+2;if(c.y<f)c.y=f;}
   const t=tmpV2.set(lerp(L.x,h.x,w),lerp(L.y,h.y,w),lerp(L.z,h.z,w));R3.cam.lookAt(t);R3.lookAt.copy(t);}
-function titleGrab(ev){if(!TITLE.on||FILM.on||!TITLE.drone||ev.button!==0||ev.target.closest('button,a,input,.tmenu,#intro'))return;
+function titleGrab(ev){if(!TITLE.on||FILM.on||IFILM.on||!TITLE.drone||ev.button!==0||ev.target.closest('button,a,input,.tmenu,#intro'))return;
   const M=TITLE.man||(TITLE.man={w:0,yaw:0,pitch:.3,r:40});
   if(M.w<=0){const c=R3.cam.position,h=TITLE.drone.position,d=Math.hypot(c.x-h.x,c.y-h.y,c.z-h.z)||1;M.yaw=angWrap(Math.atan2(c.z-h.z,c.x-h.x)-TITLE.hd);M.pitch=Math.asin(clamp((c.y-h.y)/d,-1,1));M.r=clamp(d,22,70);}
   M.active=true;M.x=ev.clientX;M.y=ev.clientY;M.moved=0;$('title').style.cursor='grabbing';try{$('title').setPointerCapture(ev.pointerId);}catch(_){}}
 function titleDrag(ev){const M=TITLE.man;if(!M||!M.active)return;const dx=ev.clientX-M.x,dy=ev.clientY-M.y;M.x=ev.clientX;M.y=ev.clientY;M.moved+=Math.abs(dx)+Math.abs(dy);
   M.yaw=angWrap(M.yaw+dx*.006);M.pitch=clamp(M.pitch+dy*.005,-.12,1.3);}
 function titleLetGo(){const M=TITLE.man;if(!M||!M.active)return;M.active=false;M.relT=TITLE.t;M.dragged=M.moved>4;$('title').style.cursor='';}
+
+/* the island film (issue 353) on the title screen: the flight of ifPlan with the evening's low sun, the island's name, and a fade between two flights. The title stays on under it, so what the title keeps
+   hidden (the enemy, secret installations) is hidden here too. A click or any key ends it */
+const IFILM={on:false,t:0,n:0,P:null,tod:null};
+function ifNext(){const T=sunTimes(G.doy);G.tod=clamp(T.set-1.7,T.rise+1,T.set-.6);const v=new THREE.Vector3();sunVec(G.doy,G.tod,v);IFILM.P=ifPlan((G.seed|0)*31+IFILM.n++,v);IFILM.t=0;return!!IFILM.P;}
+function ifStart(){if(!R3||!TITLE.on||FILM.on||IFILM.on||BENCH.on)return;audInit();IFILM.tod=G.tod;IFILM.n=0;if(!ifNext()){G.tod=IFILM.tod;return;}IFILM.on=true;IFILM.fov=R3.cam.fov;TITLE.man=null;$('title').classList.add('clean','ifilm');$('ifName').textContent=islandName(G.seed);$('ifFade').hidden=$('ifName').hidden=false;$('ifFade').style.opacity=1;}
+function ifStop(){if(!IFILM.on)return;IFILM.on=false;IFILM.P=null;G.tod=IFILM.tod;$('title').classList.remove('clean','ifilm');$('ifFade').hidden=$('ifName').hidden=true;R3.cam.fov=IFILM.fov;R3.cam.updateProjectionMatrix();TITLE.cam=null;TITLE.vy=null;TITLE.floor=null;}
+function ifCam(dtr){if(TITLE.drone)TITLE.drone.visible=false;IFILM.t+=dtr;if(IFILM.t>IFILM.P.dur&&!ifNext()){ifStop();return;}const t=IFILM.t,P=IFILM.P,[x,y,z,yaw,pit,bank,k]=ifAt(P,t),c=R3.cam,cp=Math.cos(pit);
+  /* a light hand on the camera */const w=.004,ya=yaw+Math.sin(t*1.7)*w+Math.sin(t*.63)*w,pa=pit+Math.sin(t*1.31+1)*w*.7;c.position.set(x,y,z);const L=tmpV2.set(x+Math.cos(ya)*cp*100,y+Math.sin(pa)*100,z+Math.sin(ya)*cp*100);c.up.set(0,1,0);c.lookAt(L);c.rotateZ(-bank);R3.lookAt.copy(L);
+  const fv=lerp(56,43,k);if(Math.abs(c.fov-fv)>.01){c.fov=fv;c.updateProjectionMatrix();}
+  $('ifFade').style.opacity=Math.max(1-t/1.4,1-(P.dur-t)/1.2,0).toFixed(3);$('ifName').style.opacity=(IFILM.n===1?clamp((t-1.2)/1.2,0,1)*clamp((6.5-t)/1.4,0,1):0).toFixed(3);}
 
 function titleTick(dtr){
   if(!TITLE.on||FILM.on)return;/* the film draws its own logo: from the settings the intro had run, and this drew the logo whole over the film's and lit the menu (17 okt) */
@@ -15789,7 +15863,7 @@ function titleWake(skip){
 function showTitle(){
   TITLE.on=true;TITLE.man=null;TITLE.route=null;if(TITLE.ext)TITLE.ext.for=null;TITLE.dir=null;TITLE.floor=null;TITLE.landFor=null;TITLE.vy=null;TITLE.alt=null;TITLE.cam=null;TITLE.sp=null;TITLE.savedTod=G.tod;$('title').hidden=false;$('titleStage').appendChild(paneCam);fitPanes();
 }
-function startGame(){const first=TITLE.on;
+function startGame(){const first=TITLE.on;ifStop();
   if(TITLE.on){TITLE.on=false;$('title').hidden=true;if(TITLE.drone)TITLE.drone.visible=false;if(TITLE.ext&&TITLE.ext.wing){for(const g of TITLE.ext.wing)g.visible=false;TITLE.ext.get.visible=false;}if(TITLE.savedTod!=null)G.tod=TITLE.savedTod;placePanes();if(R3)R3.snap=true;}
   $('intro').hidden=true;G.running=true;if(first||!G.helpWas)setPaused(false);G.helpWas=false;uiTick(true);
 }
