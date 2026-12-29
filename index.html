@@ -2626,7 +2626,7 @@ function buildWorldTry(seed,tryK,type){
          is room and else as near the yard as there is; a farm without such a shed gets the building as scenery. All face the yard. The barn on an outlying site that has begun to sag is a field barn, and a farm has one out on its field ---- */
       const F2=[],BX=[],P2=[],hold=(b,s)=>{b.s=s;BX.push(b);return b;},sq=(q,r,s)=>hold({x:q.x,y:q.y,a:0,l:r,w:r},s),SIZE={house:[5.8,5],depot:[8,5],fuel:[5.5,3.5],mast:[2.6,2.6],shed:[4.6,3.4]};
       for(const q of STR){const r=SIZE[q.kind]||[7,7];hold({x:q.x,y:q.y,a:q.a||0,l:r[0],w:r[1]},q);}for(const e of foes)sq(e,4,e);for(const r of relays)sq(r,18,r);for(const p of pass)sq(p,p.w+6,p);for(const z of[...(D.light?[D.light]:[]),...(D.secs||[]),...(D.baks||[])])sq(z,14,z);for(const v of V2)sq(v,11,v);for(const c of C2)sq(c,8,c);
-      const fits=(b,tol,gap,own,soft)=>{for(const o of BX)if(!(own&&o.s===own)&&boxTouch(b,o,gap))return false;const nu=Math.max(2,Math.ceil(b.l/1.2)),nv=Math.max(1,Math.ceil(b.w/1.2)),c=Math.cos(b.a),n=Math.sin(b.a);let lo=1e9,hi=-1e9;
+      const fits=(b,tol,gap,own,soft)=>{for(const o of BX)if(!(own&&o.s===own)&&!(soft&&o.s&&o.s.l&&o.s.l.house)/* a plot's fence reads the houses from its own mask */&&boxTouch(b,o,gap))return false;const nu=Math.max(2,Math.ceil(b.l/1.2)),nv=Math.max(1,Math.ceil(b.w/1.2)),c=Math.cos(b.a),n=Math.sin(b.a);let lo=1e9,hi=-1e9;
         for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=(i/nu*2-1)*b.l,v=(j/nv*2-1)*b.w,x=b.x+c*u-n*v,y=b.y+n*u+c*v;if(x<30||y<30||x>WW-30||y>WH-30)return false;const i0=cellIdx(x,y);
           if(G0[i0]!==LAND&&G0[i0]!==BEACH||!soft&&W.road[i0]||block[i0]&&!(own&&own.cell===i0)||mark[i0]===M_HALL||!free(x,y))return false;const p=plotAt(x,y);if(!soft&&(p>0||p===-2))return false;const h=heightAt(x,y);lo=Math.min(lo,h);hi=Math.max(hi,h);if(lo<1||hi-lo>tol)return false;}return true;};
       const level=b=>{const H=heightAt(b.x,b.y),n=Math.max(1,Math.ceil(b.l/5));for(let i=0;i<n;i++){const u=n>1?(i/(n-1)*2-1)*(b.l-b.w):0;P2.push({x:b.x+Math.cos(b.a)*u,y:b.y+Math.sin(b.a)*u,r:b.w+2.5,H});}};
@@ -2719,6 +2719,8 @@ function buildWorldTry(seed,tryK,type){
       /* a piece on its own is not put up */const put=(L,yard)=>{let n=0,run=[];for(const f of[...L,null]){if(f){run.push(f);continue;}if(run.length>1)for(const f of run){if(yard)f.yard=1;F2.push(f);FM.push(f);n++;}run=[];}return n;};
       const fence=(p,q)=>put(pieces(p,q),1);
       for(const{l,f,cow}of farms){const[c,n]=fc(f),P0=(u,v)=>({x:f.x+c*u-n*v,y:f.y+n*u+c*v}),s=cow&&(cow.y-f.y)*c-(cow.x-f.x)*n>0?-1:1;for(const u of[24,28,20,32])if(fence(P0(u,-36),P0(u,36))>2)break;for(const v of[34,38,30,42])if(fence(P0(-42,v*s),P0(12,v*s))>1)break;}
+      /* a fence stands closer to a road and to a house than the forest does, so it has a mask of its own here */const forestM=M.slice();M.fill(0);along(W.roads,2);along(W.lanes,1.5);along(W.paths,1);for(const v of V2)disc(v.x,v.y,9.5);for(const c of C2)disc(c.x,c.y,7);for(const q of S2)disc(q.x,q.y,5);
+      for(const h of[...V2,...C2])if(h.deck){const T=DECK[h.deck.k],m=deckPt(h,h.deck,0,T.o/2);disc(m.x,m.y,T.w/2+1);}
       {let left=LM_FENCE;const byId=new Map(L2.filter(l=>l.poly).map(l=>[l.id,l]));for(const{l}of[...byId.values()].map(l=>({l,o:R1(l,60)-(l.croft?1:0)})).sort((a,b)=>a.o-b.o)){if(left<4)break;if(R1(l,61)>(l.croft?.92:l.year<1945?.72:l.year<1975?.5:.35))continue;
           const round=l.croft||R1(l,62)<.6,Q=l.poly,ring=[];
           for(let i=0;i<Q.length;i++){const p=Q[i],q=Q[(i+1)%Q.length],L=dist(p,q);if(L<5.4)continue;const mx=(p.x+q.x)/2,my=(p.y+q.y)/2;let nx=-(q.y-p.y)/L,ny=(q.x-p.x)/L;if(plotAt(mx+nx*4,my+ny*4)===l.id){nx=-nx;ny=-ny;}/* outwards */
@@ -2727,6 +2729,7 @@ function buildWorldTry(seed,tryK,type){
             /* a border in the road's edge: the fence stands a few metres in on the plot */let best=[],bn=0;for(const d of nb?[0]:[0,2.5,5]){const P=pieces({x:p.x-nx*d,y:p.y-ny*d},{x:q.x-nx*d,y:q.y-ny*d},near),n=P.reduce((s,f)=>s+(f?f.sx:0),0);if(n>bn+.6){bn=n;best=P;}if(n>L/9*.6)break;}
             if(best.length)ring.push(...best);else ring.push(null);}
           left-=put(ring.slice(0,Math.max(0,left)));}}
+      M.set(forestM);
       for(const q of[...F2,...STR.filter(q=>q.form)]){const b=fmBox(q),T=FMK[q.form||q.k],r=2.5,c=Math.cos(b.a),n=Math.sin(b.a),nu=Math.ceil(b.l/1.2),nv=Math.ceil(b.w/1.2);for(let i=-nu;i<=nu;i++)for(let j=-nv;j<=nv;j++){const u=i/nu*b.l,v=j/nv*b.w;disc(b.x+c*u-n*v,b.y+n*u+c*v,r);}}
       for(const q of Y2)disc(q.x,q.y,q.r+1.2);
       for(const t of P.things)if(t.t==='ruin'&&free(t.x,t.y)&&!W.road[cellIdx(t.x,t.y)]&&heightAt(t.x,t.y)>.8){Y2.push({k:'ruin',x:t.x,y:t.y,a:t.a+PI/2,h:heightAt(t.x,t.y),r:4});disc(t.x,t.y,6);}
