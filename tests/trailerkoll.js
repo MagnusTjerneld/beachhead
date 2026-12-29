@@ -1,6 +1,6 @@
 // Trailer check (17 okt): steps every shot of the trailer on the film's own clock without rendering, and flags what a viewer would see
 // go wrong: an actor on the ground that drives through a tree, a block or a wall, a house, a wreck or into the water, a camera inside a
-// tree's crown, and a view from the camera to what it looks at (R3.lookAt) that is blocked by the ground or by crowns. Things the film
+// tree's crown, VARG or GÄDDA standing over the water instead of on it (Magnus 29 Dec), and a view from the camera to what it looks at (R3.lookAt) that is blocked by the ground or by crowns. Things the film
 // clears away (filmClearAt) do not count. Only actors in the picture are checked. A few seconds; not in run.js.
 //   node tests/trailerkoll.js [--skott id,id] [--karta ut.png] [--omr x0,z0,x1,z1] [--alla]
 //   --karta  also a chart from above: the ground, the obstacles (cleared ones hollow), each shot's actors' tracks and its cameras
@@ -64,7 +64,9 @@ const cloud=fs.existsSync('/opt/pw-browsers/chromium');
         // the actors on the ground in the picture
         const acts=[];for(const k in FILM.act){const m=FILM.act[k];if(m.visible)acts.push([k,m]);}
         if(FILM.useMovers)for(const m of R3.movers||[])if(m.varg)acts.push(['varg'+m.varg,m.g]);
-        for(const [k,m] of acts){const x=m.position.x,z=m.position.z,g=F.fGround(x,z),air=m.position.y-g>3;if(air)continue;
+        for(const [k,m] of acts){const x=m.position.x,z=m.position.z,g=F.fGround(x,z),air=m.position.y-g>3;
+          /* on open water, clear of Birka's deck, ramps and crane, they lie on the surface */if(/^v\d|^varg|^gadda/.test(k)&&hAt(x,z)<0&&Math.hypot(x-__BH.CARRIER.x,z-__BH.CARRIER.y)>110&&m.position.y>.3){const key=k+' över',o=hits.get(key);if(!o||m.position.y>o.y)hits.set(key,{k,what:'luften, '+m.position.y.toFixed(2)+' m över vattnet,',x,z,tau,y:m.position.y});}
+          if(air)continue;
           (tr.act[k]||(tr.act[k]=[])).push([x,z]);
           v3.set(x,m.position.y+1,z);if(!fr.containsPoint(v3)||C.distanceTo(v3)>320)continue;
           const bb=boxOf(k,m),hd=-m.rotation.y,c=Math.cos(hd),s=Math.sin(hd),wet=hAt(x,z)<0,floats=/^v\d|^varg|^gadda/.test(k)||k==='bjorn'&&m.position.y>g+.5;/* VARG is a hovercraft, GÄDDA a boat, and BJÖRN goes over the water on Birka's side ramp */
