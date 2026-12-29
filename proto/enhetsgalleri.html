@@ -268,7 +268,7 @@ function mkBjGear(){const B=VARG_GEO.bjG,np=B.slots*18,nw=7*18*3,ge=new THREE.Bu
   bjGear(ge,0,0);ge.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.8,0),6.5);return new THREE.Mesh(ge,vcMat());}
 /* PAINT (issue 342, Magnus 28 Dec): a sheet drawn in code and laid on the model from its sides, top, belly and ends, so nothing is unwrapped by hand; panel seams, rivets,
    hatches, markings, wear and a splinter camouflage in the season's own tones (issue 112), with relief in the sun's light and a satin sheen. One sheet serves every KROK.
-   The bench is proto/krok.src.js */
+   The bench is proto/models.js, for this model and every other unit */
 /* The hull's measures: the bevel stands outside the drawn profile, so the side is flat from y 0 to 1.95, the roof lies at 2.37 (2.26 on the narrower middle), the
    belly at -.42, and roof and belly are flat out to z .73. */
 /* ---------- the sheet: where each side of the model lies on it (metres in KROK's own frame, b in mkUnitMesh, to pixels) ---------- */
@@ -402,7 +402,7 @@ function lvDress(g){const hull='#'+new THREE.Color(unitSkin().a).getHexString(),
     C.needsUpdate=true;ge.setAttribute('lUv',new THREE.BufferAttribute(U,2));ge.setAttribute('lTx',new THREE.BufferAttribute(X,3));ge.setAttribute('lTy',new THREE.BufferAttribute(Y,3));o.material=lvMat();n++;}
   return n;}
 /* ---------- KROK ---------- */
-/* KROK 02A (Magnus's own design, 21 okt; painted and with finer shapes since 28 Dec, issue 342: the model before is in proto/krok.src.js, the skycrane before that in
+/* KROK 02A (Magnus's own design, 21 okt; painted and with finer shapes since 28 Dec, issue 342; the skycrane before it is in
    proto/modeller.html): a long faceted body in three sections, nose and tail tapering, the belly raised between them where the wire leaves; a short pylon forward and a
    tall one aft so the two four-blade rotors pass over each other; four long crane legs splayed out to twin wheels; a dark sensor window across the nose, a dark tail with
    red lights. Built in its own frame (b) with the swing point under the belly at the origin; mkUnitMesh merges it and lays the paint on */
@@ -463,8 +463,8 @@ function mkKrok(g,SK,CS){const V=(x,y,z)=>new THREE.Vector3(x,y,z),Y=mat(SK.a),D
   const cable=mesh(cyl(.06,.06,5,4),mat(0x222222),0,-2.5,0);cable.visible=false;sw.add(cable);g.userData.cable=cable;
 }
 /* ================= VARG: ITS PAINT AND ITS SHAPES =================
-   Issue 344 (Magnus 28 Dec): the paint works as KROK's above, the same shader with a sheet of its own (VG, vg...). The bench is proto/vargpaint.src.js, which also
-   holds the VARG before. Nothing may stand inside the fans' sweep, 0.97 m round each hub, or in the turret's way (tests/t264.js) */
+   Issue 344 (Magnus 28 Dec): the paint works as KROK's above, the same shader with a sheet of its own (VG, vg...).
+   Nothing may stand inside the fans' sweep, 0.97 m round each hub, or in the turret's way (tests/t264.js) */
 /* ---------- the sheet: every side of the hull and of the turret has its own area, 128 pixels a metre (160 on the model, which is drawn at 0.8) ---------- */
 const VG={N:2048,S:128,opt:{camo:true,wear:true,text:true},uLr:LV.uLr,uLs:LV.uLs};
 /* an area: its corner on the sheet, what runs to the right (axis, sign, from, to) and what runs up */
@@ -682,8 +682,8 @@ function mkVarg(g,u,SK,CS){const V=(x,y,z)=>new THREE.Vector3(x,y,z),HULL=mat(SK
   add(t,cyl(.05,.07,.16,8),DK,-1.6,.56,-.85);rod(t,V(-1.6,.6,-.85),V(-1.64,2.2,-.86),.024,.01,DK,5);
   g.add(t);g.userData.tur=t;}
 /* ================= HÖK: ITS PAINT AND ITS SHAPES =================
-   Issue 346 (Magnus 28 Dec): the paint works as KROK's and VARG's, the same shader with a sheet of its own (HG, hk...). The bench is proto/hokpaint.src.js, which also holds
-   the HÖK before. Nothing may stand in the fans' stream at any lean of the ducts, and the legs fold inside the belly (tests/t266.js) */
+   Issue 346 (Magnus 28 Dec): the paint works as KROK's and VARG's, the same shader with a sheet of its own (HG, hk...).
+   Nothing may stand in the fans' stream at any lean of the ducts, and the legs fold inside the belly (tests/t266.js) */
 /* ---------- the sheet: 256 pixels to a unit of the model, which is drawn at 1.3: 197 a metre. Every side of the hull has its own area, the fins one for each face, the
    ducts one from above and a strip round the outside ---------- */
 const HG={N:2048,S:256,opt:{camo:true,pale:true,wear:true,text:true},uLr:LV.uLr,uLs:LV.uLs};
@@ -983,7 +983,7 @@ const pkTube=(g,m,P,r,n)=>{for(let i=0;i<P.length-1;i++)g.add(new THREE.Mesh(pkR
 const pkBoth=f=>{f(1);f(-1);};
 const pkCirc=(r,n,a0)=>Array.from({length:n},(_,i)=>{const a=(i+(a0||0))/n*TAU;return[Math.cos(a)*r,Math.sin(a)*r];});
 /* ================= our vehicles and drones with a sheet of their own (issue 347, Magnus 28 Dec: "Accept all") =================
-   The designs, the measures and the named moving parts are those of the models before, which are kept in proto/models/old.js for the bench (proto/models.js) */
+   The designs, the measures and the named moving parts are Magnus's own from the autumn; the bench is proto/models.js */
 Object.assign(PKKIND,{'#2a2c2f':'rubber','#232629':'metal','#2e2e2c':'metal','#3c3f3a':'metal','#111316':'rubber','#4b4632':'plain'});
 const pkDone=(L,r,k)=>{pkDress(PMK.L[L],r);contactShadow(r,.02);r.scale.setScalar(k||1);return r;};
 const pkCS=u=>svCall(u.kind==='bjorn'?Object.assign({},u,{kind:'tank',ty:'bjorn'}):u);
@@ -1316,12 +1316,6 @@ function mkUnitMesh(u){
 }
 /* a part built in its parent's frame moved onto a pivot of its own at (x,y,z), where it stands as before */
 function pivotOn(T,x,y,z){for(const c of T.children){c.position.x-=x;c.position.y-=y;c.position.z-=z;}T.position.set(x,y,z);return T;}
-/* a side profile [[x,y],...] extruded w wide across z, centred; taper pulls the sides in above y0 to k of the width at y1, for
-   sloped hull and turret sides */
-function prof(pts,w,taper){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));
-  const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false,steps:1});g.translate(0,0,-w/2);
-  if(taper){const[y0,y1,k]=taper,P=g.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>y0)P.setZ(i,P.getZ(i)*(1-(1-k)*Math.min(1,(y-y0)/(y1-y0))));}g.computeVertexNormals();}
-  return g;}
 /* ---- issue 129 models (Magnus 4 nov): the campaign's first scenario, Strömmen och cisternerna. Four buildings and a ship, all in metres, origin on the
    ground (the ship at its waterline), +x forward (the front of a building, the bow of the ship). The game builds them for the scenario.
    Fixed parts are baked (bake) and the glass and lamps use R3.winMat and R3.lampMat so that pointLit works unchanged. The measured parts hang in
@@ -1712,7 +1706,7 @@ function modelCopy(src){const M=new Map(),cp=o=>{const ud=o.userData;o.userData=
     fix=v=>!v||typeof v!=='object'?v:v.isObject3D?M.get(v)||v:Array.isArray(v)?v.map(fix):v.constructor===Object?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fix(x)])):v;
   for(const c of M.values())c.userData=fix(c.userData);return r;}
 /* ================= the enemy's models (issue 347, Magnus 28 Dec) =================
-   The measures, moving parts and rust red of the ones before (proto/models/old.js), so that they are told from ours at a glance; broad soft bands of camouflage instead of
+   The measures, moving parts and rust red of the ones before, so that they are told from ours at a glance; broad soft bands of camouflage instead of
    our splinters. No Swedish marks */
 const FOE=0x6a2a22;
 /* a track laid round its wheels: pads with a guide ridge along a closed path [[x,y],...] */
