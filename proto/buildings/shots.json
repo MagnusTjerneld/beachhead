@@ -1,4 +1,66 @@
 {
+ "decks": [
+  {
+   "m": "deck1",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "deck1",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.7,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "deck2",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "deck2",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.7,
+    "yaw": 1.2,
+    "pit": 0.2
+   }
+  },
+  {
+   "m": "deck3",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "deck3",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.7,
+    "yaw": -0.6,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "deck4",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "deck4",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.8,
+    "yaw": 1.2,
+    "pit": 0.3
+   }
+  }
+ ],
  "tractors": [
   {
    "m": "grey",

@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sheet: ['tractors', 'machines', 'houses', 'field', 'yard']
+        sheet: ['decks', 'tractors', 'machines', 'houses', 'field', 'yard']
     env:
       KB_SW: '1'
       KB_W: '960'
