@@ -5597,12 +5597,12 @@ const flyAlt=(x,y,base,margin)=>{const g=groundY(x,y);return Math.max(g+base,can
    A flight round the island and between its scenery, with a slow half turn round each stop, as if one filmed a commercial for it; the button Visa ön on the title screen. ifPlan makes the whole flight before it
    starts, from the island and a number: which stops, in which order, the way between them, how high, how fast and where the camera looks, ten times a second. It needs no screen (tests/t270.js). The stops are only
    what anyone sees from the sea or the chart: nothing in the choice asks where the enemy or the installations are, so the film gives nothing away */
-const IFP={dt:.1,stops:7,apart:190,cruise:27,hold:6.2,clear:5,slope:.42,acc:7};
-function ifStops(seed){const W=WORLD,D=W.decor||{},R=rng(seed*7919+353),C=[],add=(k,x,y,w,r,up,h,s)=>C.push({k,x,y,w:w*(.75+R()*.5),r,up,h:h==null?groundY(x,y)+(s||3):h}),near=(L,q,d)=>(L||[]).filter(o=>Math.hypot(o.x-q.x,o.y-q.y)<d);
+const IFP={dt:.1,stops:6,apart:190,cruise:36,hold:5.6,clear:5,slope:.42,acc:9};
+function ifStops(seed,skip){const W=WORLD,D=W.decor||{},R=rng(seed*7919+353),C=[],add=(k,x,y,w,r,up,h,s)=>skip&&skip.has(k+Math.round(x)+','+Math.round(y))||C.push({k,x,y,w:w*(.75+R()*.5),r,up,h:h==null?groundY(x,y)+(s||3):h}),near=(L,q,d)=>(L||[]).filter(o=>Math.hypot(o.x-q.x,o.y-q.y)<d);
   add('birka',CARRIER.x,CARRIER.y,9,135,26,9);if(D.light)add('fyr',D.light.x,D.light.y,11,52,15,(D.light.h||0)+9);if(W.harbor)add('hamn',W.harbor.x,W.harbor.y,6,105,34,4);
   for(const v of D.villas||[]){const n=near(D.villas,v,120).length,j=near(D.jetties,v,75).length;add(n>2?'villor':'villa',v.x,v.y,4+Math.min(n,4)*.6+(j?1.5:0)+(v.style==='modern'||v.style==='svart'?.8:0),n>2?58:40,n>2?20:13);}
   for(const c of D.cabins||[]){const y=near(D.yards,c,16);add(y.length>2?'torp':'stuga',c.x,c.y,y.length>2?6+y.length*.3:3,y.length>2?27:30,y.length>2?10:12,null,2);}
-  for(const q of D.yards||[])if(q.k==='ruin')add('ödetorp',q.x,q.y,5,24,9,null,2);for(const f of W.farms||[])if(!f.core)add('gård',f.x,f.y,6,56,19);
+  for(const q of D.yards||[])if(q.k==='ruin')add('ödetorp',q.x,q.y,5,24,9,null,2);/* not the farms: their buildings are hidden until someone has seen them */
   for(const j of D.jetties||[]){const n=near(D.boats,{x:j.x+Math.cos(j.a)*j.len,y:j.y+Math.sin(j.a)*j.len},26).length;if(n)add('brygga',j.x+Math.cos(j.a)*j.len*.6,j.y+Math.sin(j.a)*j.len*.6,3.5+Math.min(n,6)*.5,30,9,1.5);}
   for(const o of W.islets||[])if(o.r>22)add('holme',o.x,o.y,3.5,o.r+45,20,3);
   /* the highest ground, for the view over it all */{let b=null,h=0;for(let i=0;i<GW*GH;i+=3){if(W.isletMask&&W.isletMask[i])continue;const c=cellCenter(i),e=heightAt(c.x,c.y);if(e>h){h=e;b=c;}}if(b&&h>14)add('höjd',b.x,b.y,5.5,85,30);}
@@ -5611,7 +5611,7 @@ function ifStops(seed){const W=WORLD,D=W.decor||{},R=rng(seed*7919+353),C=[],add
   let mx=0,my=0;for(const s of S){mx+=s.x/S.length;my+=s.y/S.length;}S.sort((a,b)=>Math.atan2(a.y-my,a.x-mx)-Math.atan2(b.y-my,b.x-mx));const N=S.length,d=(a,b)=>Math.hypot(S[a%N].x-S[b%N].x,S[a%N].y-S[b%N].y);
   for(let r=0,go=true;go&&r<20;r++){go=false;for(let i=0;i<N-1;i++)for(let j=i+2;j<N;j++)if((j+1)%N!==i&&d(i,j)+d(i+1,j+1)<d(i,i+1)+d(j,j+1)-.1){const t=S.slice(i+1,j+1).reverse();S.splice(i+1,t.length,...t);go=true;}}
   if(R()<.5)S.reverse();/* it starts with Birka or at sea, where nothing is close */const b=S.findIndex(s=>s.k==='birka');return b>0?[...S.slice(b),...S.slice(0,b)]:S;}
-function ifPlan(seed,sun){const S=ifStops(seed);if(S.length<2)return null;const top=(x,y)=>Math.max(canopyTop(x,y),groundY(x,y),1.5),D2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function ifPlan(seed,sun,skip){const S=ifStops(seed,skip);if(S.length<2)return null;const top=(x,y)=>Math.max(canopyTop(x,y),groundY(x,y),1.5),D2=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   /* how many of the lines from a place on the turn to the subject are clear of ground and crowns */
   const sight=(s,x,y,h)=>{let n=0;for(const f of[.25,.4,.55,.7,.8]){const px=lerp(x,s.x,f),py=lerp(y,s.y,f);if(top(px,py)<lerp(h,s.h,f)+.5)n++;}return n/5;};
   /* ---- the turn round each stop: from where, which way and how high ---- */
@@ -5621,6 +5621,7 @@ function ifPlan(seed,sun){const S=ifStops(seed);if(S.length<2)return null;const 
         /* it comes in and leaves along the turn, not across it */const tin=((e.x-prev.x)*-Math.sin(a0)*dir+(e.y-prev.y)*Math.cos(a0)*dir)/l,tout=((nx.x-o.x)*-Math.sin(a1)*dir+(nx.y-o.y)*Math.cos(a1)*dir)/l2;
         const c=v*9+tin*2+tout*1.6+(sun?(Math.cos(am)*sun.x+Math.sin(am)*sun.z)*1.1:0)-(m-1)*1.6-low*.12-(l+l2)*.0015;if(!best||c>best.c)best={c,a0,dir,A,up,v,o};}
     Object.assign(s,{a0:best.a0,dir:best.dir,A:best.A,upT:best.up,v:best.v});prev=best.o;});
+  /* a stop that cannot be seen for the trees gives its place to another */if(!skip||skip.n<5){const bad=S.filter(s=>s.v<.6&&s.k!=='birka');if(bad.length&&S.length-bad.length+(skip?0:1)>2){const k=new Set(skip||[]);k.n=(skip?skip.n:0)+1;for(const s of bad)k.add(s.k+Math.round(s.x)+','+Math.round(s.y));const P=ifPlan(seed,sun,k);if(P)return P;}}
   S.forEach((s,i)=>{for(let q=0;q<=6;q++){const a=s.a0+s.dir*s.A*q/6,x=s.x+Math.cos(a)*s.r,y=s.y+Math.sin(a)*s.r;P.push({x,y,h:s.h+s.upT,s:i,q:q/6});}
     if(i===S.length-1)return;const n=S[i+1],a=P[P.length-1],b={x:n.x+Math.cos(n.a0)*n.r,y:n.y+Math.sin(n.a0)*n.r},l=D2(a,b),ta=s.a0+s.dir*(s.A+PI/2),tb=n.a0+n.dir*PI/2,k=Math.min(l*.36,170),m=Math.max(1,Math.round(l/45));/* a cubic that leaves along one turn and meets the next */
     const c1={x:a.x+Math.cos(ta)*k,y:a.y+Math.sin(ta)*k},c2={x:b.x-Math.cos(tb)*k,y:b.y-Math.sin(tb)*k};for(let j=1;j<m;j++){const t=j/m,u=1-t,B=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];P.push({x:a.x*B[0]+c1.x*B[1]+c2.x*B[2]+b.x*B[3],y:a.y*B[0]+c1.y*B[1]+c2.y*B[2]+b.y*B[3],h:null,s:-1,q:0});}});
@@ -13573,7 +13574,7 @@ function sync3D(dtr){r3SweepTick();
   for(const[id,m]of R3.enemies)if(!seen.has(id)){const e=G.enemies.find(v=>v.id===id);if(e&&!e.dead){m.visible=false;continue;}/* issue 173: a living enemy out of sight keeps its model, hidden (it was thrown away and built again each time it came into sight) */if(e&&e.dead&&!e.ghost&&WRECK_KINDS.enemy.has(e.kind))blowApart(m,null,headOf(m));/* issue 256: one found dead later is gone quietly, its wreck in its place */D.remove(m);R3.enemies.delete(id);}
   debrisTick(G.running&&!G.paused&&!FILM.on?dtr*G.speed:0,null);if(!FILM.on)fxTick(G.running&&!G.paused?dtr*G.speed:TITLE.on?dtr:0);/* the intro's particles (GÄDDA's spray) run on its own clock: held at 0 they stood frozen as two streaks where the boats had been, and once the 900 were used no more came (27 okt, Magnus) */
   seen.clear();
-  for(const w of G.wrecks){seen.add(w.id);let m=R3.wrecks.get(w.id);if(!m){m=mkWreckMesh(w);D.add(m);R3.wrecks.set(w.id,m);}m.visible=(!w.mis||!!w.seen||G.over)&&!(w.of&&deadQuiet(w.of));/* issue 256 */
+  for(const w of G.wrecks){seen.add(w.id);let m=R3.wrecks.get(w.id);if(!m){m=mkWreckMesh(w);D.add(m);R3.wrecks.set(w.id,m);}m.visible=(!w.mis||!!w.seen||G.over)&&!(w.of&&deadQuiet(w.of))&&!(w.kind==='crate'&&structHid(w));/* the crates by a building the intro hides would give it away (issue 353) *//* issue 256 */
     if(w.fall&&!m.userData.down&&!w.tow&&!w.mv)wreckFall(m,w,G.running&&!G.paused?dtr*G.speed:0);
     if(w.tow||w.mv){wreckOnGround(m,w);w.mv=!!w.tow;}/* a pile being towed (issue 123), and once more where it was let go */}
   for(const[id,m]of R3.wrecks)if(!seen.has(id)){D.remove(m);R3.wrecks.delete(id);}
