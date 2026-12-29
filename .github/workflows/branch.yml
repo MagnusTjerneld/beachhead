@@ -120,5 +120,19 @@ jobs:
         if: always()
       - run: python3 proto/mkgalleri.py "$RUNNER_TEMP/galleri.html"
         if: always()
+      # the built pages, for the benches' artifacts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-pages
+          path: |
+            proto/lantmat.html
+            proto/buildings.html
+            proto/boats.html
+            proto/models.html
+            proto/birka.html
+            proto/ruiner.html
+            ${{ runner.temp }}/galleri.html
+          retention-days: 7
       - run: node proto/lantmateriet/check.js 1 20
         if: always()
