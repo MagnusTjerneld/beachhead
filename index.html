@@ -11647,7 +11647,7 @@ function mkDecor(D,st){
   for(const b of D.boats){const g=mkBoat(b);g.userData.y0=.15;st.add(g);R3.bobs.push(g);R3.boatM.push(g);
     if(b.anchored){// moored to a red or orange buoy a few metres off the bow
       const half=b.kind==='sail'?4.7:b.kind==='eka'?2.5:4.4,col=hash2(Math.round(b.x),Math.round(b.y),17)<.5?0xe2401f:0xf07818,bg=bsCopy('boj'+col,()=>bsBuoy(col));
-      bg.position.set(b.x+Math.cos(b.a)*(half+3.2),0,b.y+Math.sin(b.a)*(half+3.2));bg.userData.bob=Math.random()*TAU;bg.userData.y0=0;st.add(bg);R3.bobs.push(bg);}}
+      bg.position.set(b.x+Math.cos(b.a)*(half+3.2),0,b.y+Math.sin(b.a)*(half+3.2));bg.userData.bob=Math.random()*TAU;bg.userData.y0=0;st.add(bg);R3.bobs.push(bg);g.userData.buoy=bg;}}
   R3.lhBeam=null;const L=D.light;if(L){const g=hsLighthouse();
     g.position.set(L.x,Math.max(0,L.h),L.y);st.add(g);R3.lighthouse=g;
     // two opposed beams sweeping round, only in the dark; a flare when a beam points at the camera
@@ -13582,7 +13582,7 @@ function sync3D(dtr){r3SweepTick();
   for(const b of G.barriers){const m=R3.bars.get(b.id);if(m)m.visible=!b.cleared;}
   syncTags();syncMarks(dtr);
   ruinSync();
-  if(R3.boatM)R3.boatM.forEach((m,i)=>{const bb=WORLD.decor.boats[i];if(bb&&bb.off&&!FILM.on){m.visible=false;return;}const t0=G.ddead.b[i];if(t0==null&&!m.visible&&!m.userData.sunk)m.visible=true;if(t0==null){if(m.userData.sunk){m.userData.sunk=false;m.visible=true;}return;}const k2=clamp((G.time-t0)/7,0,1);m.userData.sunk=true;m.userData.y0=.15-3.2*k2;m.rotation.x=.5*k2;m.visible=k2<1;});
+  if(R3.boatM)R3.boatM.forEach((m,i)=>{const bb=WORLD.decor.boats[i];{const away=!!(bb&&bb.off&&!FILM.on);if(m.userData.buoy)m.userData.buoy.visible=!away;if(away){m.visible=false;return;}}const t0=G.ddead.b[i];if(t0==null&&!m.visible&&!m.userData.sunk)m.visible=true;if(t0==null){if(m.userData.sunk){m.userData.sunk=false;m.visible=true;}return;}const k2=clamp((G.time-t0)/7,0,1);m.userData.sunk=true;m.userData.y0=.15-3.2*k2;m.rotation.x=.5*k2;m.visible=k2<1;});
   if(R3.jetM)R3.jetM.forEach((g,i)=>{const dead=G.ddead.j[i]!=null,U=g.userData;if(U.deck)U.deck.visible=!dead;if(U.brk)U.brk.visible=!dead;/* the deck and the posts that break away with it (merged, issue 100) */});
   // fires: flames and a column of smoke
   for(const f of G.fires){const age=G.time-f.t0,life=1-age/f.dur,k3=Math.min(1,age/4)*Math.min(1,life*5);if(k3<=0)continue;if(Math.hypot(f.x-R3.cam.position.x,f.y-R3.cam.position.z)>650){f.acc=0;continue;}
@@ -13629,7 +13629,7 @@ function sync3D(dtr){r3SweepTick();
   {const U=R3.ship.userData,dn=Math.asin((DECK_Y-rampTip())/RAMP.len),up=-PI/2*.92,Rm=G.ramp||{bow:1,side:1};
     const fs=sm(Rm.bow),fd=sm(Rm.side);if(U.ramp){U.ramp.rotation.x=lerp(up,dn,fs);U.ramp2.rotation.x=lerp(PI*.96,0,fs);}if(U.sideRamp){U.sideRamp.rotation.z=-lerp(up,dn,fd);U.sideRamp2.rotation.z=-lerp(PI*.96,0,fd);}}
   {const Hs=G.harbor,HM=R3.harborM,L=R3.lit||0;
-    if(HM){const own=!!(Hs&&Hs.secured);for(const b of HM.boats)b.visible=!own;HM.poolM.opacity=own?.7*L:0;HM.headM.color.setHex(own&&L>0?0xfff1c8:0x3a3a36);}
+    if(HM){const own=!!(Hs&&Hs.secured);{/* in the water only as the season has it, like the boats at the docks, and each with its buoy (Magnus 29 Dec: they lay in solid ice) */const sb=FILM.on?1:R3.season?R3.season.boats:1;HM.boats.forEach((b,i)=>b.visible=!own&&hash2(i>>1,G.seed,93)<sb);}HM.poolM.opacity=own?.7*L:0;HM.headM.color.setHex(own&&L>0?0xfff1c8:0x3a3a36);}
     if(R3.ship.userData.bowPool)R3.ship.userData.bowPool.visible=!(Hs&&Hs.docked)&&!beached();
     // a wake behind Birka while it is under way
     /* the wake starts at the end she leaves behind: the stern going ahead, the bow going astern (24 okt, Magnus: backing off the beach
