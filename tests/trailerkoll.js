@@ -1,7 +1,7 @@
 // Trailer check (17 okt): steps every shot of the trailer on the film's own clock without rendering, and flags what a viewer would see
 // go wrong: an actor on the ground that drives through a tree, a block or a wall, a house, a wreck or into the water, a camera inside a
 // tree's crown, VARG or GÄDDA standing over the water instead of on it, a vehicle standing over the ground, and shadows that start too far
-// from what casts them, which looks the same (Magnus 29 Dec), and a view from the camera to what it looks at (R3.lookAt) that is blocked by the ground or by crowns. Things the film
+// from what casts them or a road drawn over the ground the vehicles stand on, which look the same (Magnus 29 Dec), and a view from the camera to what it looks at (R3.lookAt) that is blocked by the ground or by crowns. Things the film
 // clears away (filmClearAt) do not count. Only actors in the picture are checked. A few seconds; not in run.js.
 //   node tests/trailerkoll.js [--skott id,id] [--karta ut.png] [--omr x0,z0,x1,z1] [--alla]
 //   --karta  also a chart from above: the ground, the obstacles (cleared ones hollow), each shot's actors' tracks and its cameras
@@ -79,7 +79,8 @@ const cloud=fs.existsSync('/opt/pw-browsers/chromium');
               if(!hits.has(key)||all)hits.set(all?key+tau:key,{k,what:o.k,x:o.x,z:o.z,tau});}}}}
       sum.hits=[...hits.values()].map(h=>({k:h.k,what:h.what,at:h.x.toFixed(0)+','+h.z.toFixed(0),tau:+h.tau.toFixed(2)}));out.push(sum);tracks.push(tr);}
     /* how far from its caster a shadow starts, in metres */const P=R3.points[0].shadow,Q=R3.sun.shadow,gap={eld:-P.bias*(P.camera.far-P.camera.near)+P.normalBias,sol:-Q.bias*(Q.camera.far-Q.camera.near)+Q.normalBias};
-    return{gap,out,tracks,obs:OB.filter(o=>!o.tree||!o.gone).map(o=>[o.x,o.z,o.r,o.k,o.gone?1:0]),trees:OB.filter(o=>o.tree).map(o=>[o.x,o.z,o.tree.s,o.gone?1:0]),zones:FILM.zones};
+    /* the road and the yard are drawn on the ground vehicles stand on, not over it: the most any corner of them is lifted, in metres */let lift=0;for(const q of R3.sheets||[]){const a=q.geometry.attributes.position;for(let i=0;i<a.count;i++)lift=Math.max(lift,a.getY(i)-hAt(a.getX(i),a.getZ(i)));}
+    return{gap,lift,sheets:(R3.sheets||[]).length,out,tracks,obs:OB.filter(o=>!o.tree||!o.gone).map(o=>[o.x,o.z,o.r,o.k,o.gone?1:0]),trees:OB.filter(o=>o.tree).map(o=>[o.x,o.z,o.tree.s,o.gone?1:0]),zones:FILM.zones};
   },[opt.skott?String(opt.skott).split(','):null,!!opt.alla,opt.omr]);
   let bad=0;
   for(const s of res.out){const crown=s.crown/s.steps,los=s.los/s.steps,lines=[];
@@ -87,6 +88,7 @@ const cloud=fs.existsSync('/opt/pw-browsers/chromium');
     if(los>.05)lines.push('sikten till motivet skymd '+(los*100|0)+' % ('+Object.entries(s.losWhy).map(([k,v])=>k+' '+(v/s.steps*100|0)+' %').join(', ')+')');
     for(const h of s.hits)lines.push(h.k+' genom '+h.what+' vid '+h.at+' ('+h.tau+' s in)');
     bad+=lines.length;console.log((lines.length?'FLAGGA ':'ok     ')+s.n+' '+s.id+(lines.length?'\n       '+lines.join('\n       '):''));}
+  {const b=!res.sheets||!(res.lift<.06);if(b)bad++;console.log((b?'FLAGGA ':'ok     ')+'vägar och planer ligger '+res.lift.toFixed(2)+' m över marken');}
   for(const k in res.gap){const m=res.gap[k],b=!(m<.7);if(b)bad++;console.log((b?'FLAGGA ':'ok     ')+'skuggan från '+k+' börjar '+m.toFixed(2)+' m från det som kastar den');}
   console.log(bad?bad+' flaggor':'inga flaggor');
   if(opt.karta){const [x0,z0,x1,z1]=(typeof opt.omr==='string'?opt.omr:'1180,560,1620,880').split(',').map(Number);
