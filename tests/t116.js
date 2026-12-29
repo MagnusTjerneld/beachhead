@@ -178,8 +178,9 @@ fresh(SD);
   ok(q.eta-G.time>=C.crewLead-1,'and that is at least two minutes away ('+Math.round(q.eta-G.time)+' s)');}
 // with nobody that far off, the one with the longest way goes, and the line says within a minute
 fresh(SD);
-{const q=G.misCrew,a=B.makeEnemy({id:'XA',kind:'at',x:q.x+60,y:q.y}),b=B.makeEnemy({id:'XB',kind:'at',x:q.x+110,y:q.y});G.enemies=[a,b];
-  G.time=B.crewPatT();B.misTick(.05);ok(q.patrol&&q.pat.length===1&&q.pat[0]===b,'with nobody two minutes off, the one with the longest way goes alone');
+{const q=G.misCrew,at=(id,r)=>{/* on open ground with a way to the crew */for(let k=0;k<16;k++){const x=q.x+Math.cos(k*Math.PI/8)*r,y=q.y+Math.sin(k*Math.PI/8)*r,p=B.passLand(B.cellIdx(x,y))&&B.astar(x,y,q.x,q.y,B.passLand,()=>1);if(p&&p.length)return B.makeEnemy({id,kind:'at',x,y});}return null;},a=at('XA',60),b=at('XB',110);G.enemies=[a,b];
+  /* the way over the ground decides, not the crow's line: a house or a rock can make the nearer one's way the longer */const way=e=>{let s=0,o=e;for(const p of B.astar(e.x,e.y,q.x,q.y,B.passLand,()=>1)||[]){s+=Math.hypot(p.x-o.x,p.y-o.y);o=p;}return s;},wa=way(a),wb=way(b),last=wa>wb?a:b;
+  G.time=B.crewPatT();B.misTick(.05);ok(wa>0&&wb>0&&q.patrol&&q.pat.length===1&&q.pat[0]===last,'with nobody two minutes off, the one with the longest way goes alone ('+Math.round(wa)+' and '+Math.round(wb)+' m, sent '+(q.pat||[]).map(e=>e.id)+')');
   ok(/inom en minut\./.test(lastLog()),'and the line says within a minute: '+lastLog());}
 
 // 8: lost

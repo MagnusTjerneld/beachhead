@@ -18,6 +18,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      matrix:
+        # the list in eight parts, each on its own machine: together they are every test (one machine took 26 of its 30 minutes, 30 Dec)
+        part: ['0/8', '1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8']
+    env:
+      RUN_PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,6 +35,15 @@ jobs:
       - name: Alla snabba tester (tests/run.js bygger g2.js och kör dem parallellt)
         working-directory: tests
         run: RUN_N=$(nproc) node run.js
+
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Enhetsgalleriet går att bygga ur spelets kod och skriptet är giltigt (issue 295)
         run: |
           python3 proto/mkgalleri.py "$RUNNER_TEMP/galleri.html"
@@ -36,7 +51,7 @@ jobs:
           node --check "$RUNNER_TEMP/galleri.js"
 
   deploy:
-    needs: test
+    needs: [test, gallery]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

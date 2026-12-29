@@ -29,5 +29,6 @@ const len=(u,p)=>{let n=0,q=u;for(const r of p||[]){n+=Math.hypot(r.x-q.x,r.y-q.
 // 4. round the island because a barrier stands: refused even when the captain orders it, with the button to send BÄVER
 {const G=setup();for(const e of G.enemies)e.dead=true;G.known.fill(0);G.knownV++;const L=B.W.landing,u=B.makeUnit('tank',L.x,L.y);G.units.push(u);G.wings={};G.selIds=[u.id];G.sel=u.id;
   B.groupOrder({world:{x:748,y:1204}});for(let i=0;i<20;i++)B.step(.05);const m=G.log.find(l=>/står i vägen/.test(l.text));
+  if(!m||!m.acts)console.log(G.log.slice(0,4).map(l=>l.text).join(' | '));
   ok(!!m&&!u.orders.length,'a move round the island past a standing barrier is refused ('+(m?m.text:u.state)+')');ok(m&&m.acts&&m.acts.some(a=>/BÄVER/.test(a.l)),'with a button to send BÄVER');}
 done('all passed',n=>'FAILED '+n);

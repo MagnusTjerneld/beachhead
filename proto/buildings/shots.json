@@ -1,0 +1,335 @@
+{
+ "decks": [
+  {
+   "m": "deck1",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "deck1",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.7,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "deck2",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "deck2",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.7,
+    "yaw": 1.2,
+    "pit": 0.2
+   }
+  },
+  {
+   "m": "deck3",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "deck3",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.7,
+    "yaw": -0.6,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "deck4",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "deck4",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.8,
+    "yaw": 1.2,
+    "pit": 0.3
+   }
+  }
+ ],
+ "tractors": [
+  {
+   "m": "grey",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "grey",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.0,
+    "yaw": 1.2,
+    "pit": 0.3
+   }
+  },
+  {
+   "m": "red",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "red",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.0,
+    "yaw": 1.2,
+    "pit": 0.3
+   }
+  }
+ ],
+ "machines": [
+  {
+   "m": "rust",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "trailer",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "hassja",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "gardsgard",
+   "scene": "close",
+   "on": "b"
+  }
+ ],
+ "houses": [
+  {
+   "m": "ladugard",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "ladugard",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.1,
+    "yaw": -0.2,
+    "pit": 0.35
+   }
+  },
+  {
+   "m": "vagnslider",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "vagnslider",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.7,
+    "yaw": -1.0,
+    "pit": 0.12
+   }
+  }
+ ],
+ "field": [
+  {
+   "m": "angslada",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "angslada",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.0,
+    "yaw": -0.4,
+    "pit": 0.3
+   }
+  },
+  {
+   "m": "silo",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "bales",
+   "scene": "close",
+   "on": "b"
+  }
+ ],
+ "yard": [
+  {
+   "m": "bondgard",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "bondgard",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.9,
+    "yaw": -1.0,
+    "pit": 0.5
+   }
+  },
+  {
+   "m": "bondgard",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.7,
+    "yaw": -2.2,
+    "pit": 0.3
+   }
+  },
+  {
+   "m": "bondgard",
+   "scene": "winter",
+   "on": "b"
+  }
+ ],
+ "bastu": [
+  {
+   "m": "bastu",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "bastu3",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "bastu4",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "bastu5",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  }
+ ],
+ "friggebod": [
+  {
+   "m": "friggebod",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "friggebod3",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "friggebod4",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "friggebod5",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  }
+ ],
+ "attefall": [
+  {
+   "m": "attefall",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "attefall3",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "attefall4",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "attefall5",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  }
+ ]
+}

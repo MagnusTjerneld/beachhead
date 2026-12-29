@@ -6,7 +6,7 @@ const THREE=require('three');const L=require('./lib.js');L.seed();const{ok,done}
 // the houses' own part of the source, with the small helpers they use
 const src=L.source(),cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('not found: '+a);return src.slice(i,j)+'\n';},line=a=>cut(a,'\n');
 const M=new Function('THREE',"const PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,GL=new THREE.MeshLambertMaterial(),winMatFor=()=>GL;\n"+line('const MATS=new Map()')+line('function rng(seed)')+line('function hash2(')+line('function mat(c){')+line('function box(w,h,d){')+line('function cyl(a,b,h,n){')+line('function mesh(geo,m,x,y,z){')
-  +line('function sh(g){')+cut('function gableGeo(right){','function mkBoat(')+cut('function mkVilla(v){',"/* spray from a hovercraft's")+cut('const CABIN={','function mkCabins(')+cut('function mkShed(){','function mkDecor(')+cut('/* BURNT HOUSES (issue 325)','/* burnt houses in the game')
+  +line('function sh(g){')+cut('function gableGeo(right){','function mkBoat(')+cut('const CABIN={','function mkCabins(')+cut('/* BURNT HOUSES (issue 325)','/* burnt houses in the game')
   +'return{burnParts,burnVilla,houseParts,cabinParts,CABIN,VILLA,RFIRE,BURNS};')(THREE);
 const d=new THREE.Object3D(),v=new THREE.Vector3();
 const span=A=>{d.position.set(A[0],A[1],A[2]);d.scale.set(A[3],A[4],A[5]);d.rotation.set(A[6],A[8],A[7]);d.updateMatrix();const lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9];
@@ -17,7 +17,7 @@ for(const[k,type]of kinds)for(let s=1;s<=40;s++){const c={type,pal:s%4,seed:s*79
   for(const q of P){if([...q.A,...q.B,q.a,q.b,q.t0,q.t1,q.c0,q.c1].some(x=>!Number.isFinite(x))||q.A.length!==9||q.B.length!==9)bad++;
     if(q.t1>150)late++;if(!(q.from>1)){const A=span(q.A);if([0,1,2].some(i=>A.hi[i]>hi[i]+.12||i!==1&&A.lo[i]<lo[i]-.12))out++;}}
   const chimney=q=>(q.B[3]<1.1&&q.B[4]>.9&&q.B[5]<1.1||q.m==='y'&&q.B[4]===9)&&q.t1===0;const top=Math.max(...P.filter(q=>q.until==null&&!chimney(q)).map(q=>span(q.B).hi[1]));if(k!=='c'||type!=='ahus')high.push(top/hi[1]);}
-ok(count===kinds.length*40&&kinds.length===12,'twelve kinds of house, 40 seeds each ('+count+'), at most '+most+' parts');
+ok(count===kinds.length*40&&kinds.length===22,'twenty-two kinds of house (the four crofts of issue 352, the three farm buildings of issue 354 and the three small buildings of issue 360 among them), 40 seeds each ('+count+'), at most '+most+' parts');
 ok(!bad,'every part has a start, an end, colours and times that are numbers ('+bad+' without)');
 ok(!out,'at the hit nothing sticks out of the house ('+out+' parts)');ok(!late,'every part has come to rest before the villa\'s fire goes out at 150 s');
 ok(Math.max(...high)<.97,'apart from the chimney and the farm\'s flagpole the ruin is lower than the house (at most '+Math.max(...high).toFixed(2)+' of it)');

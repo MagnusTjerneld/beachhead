@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Land division bench</title>
+<meta name="claude:search" content="A map bench for a strategy game's islands: each island is divided into properties with plots, roads, tractor roads, clear-cuts, barns and hunting towers. Choose an island or a seed, change how inhabited it is, drag the year to see the land sold off, and click a plot to read about it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ea,#1b1d1a);--ink:light-dark(#22261f,#e9e6da);--soft:light-dark(#5e6558,#a9ad9f);--rule:light-dark(#d5d0c0,#3a3e37);--red:light-dark(#b3261e,#f08a78);--on:light-dark(#22261f,#e9e6da)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#mapbox{position:relative;overflow:hidden;background:#a9c6d6;min-height:320px}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas:active{cursor:grabbing}
+#busy{position:absolute;left:16px;top:16px;background:#22261f;color:#f6f3ea;padding:8px 14px;border-radius:4px}
+#busy[hidden]{display:none}
+#zoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+#zoom button{width:44px;height:44px;font-size:22px;padding:0;background:#f6f3ea;color:#22261f;border-color:#22261f55}
+aside{padding:20px 20px 28px;overflow-y:auto;border-left:1px solid var(--rule)}
+h1{font-size:32px;line-height:1.05;margin:0 0 4px;font-weight:600}h2{font-size:17px;margin:22px 0 8px;font-weight:600}
+p{margin:0 0 8px}.soft{color:var(--soft);font-size:15px}
+button,input[type=number]{font:inherit;min-height:44px;border:1px solid var(--rule);border-radius:4px;background:transparent;color:var(--ink);padding:0 12px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--on);color:var(--bg);border-color:var(--on)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#isles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#isles button{padding:5px 4px;line-height:1.2}#isles small{display:block;font-size:13px;opacity:.8}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px}.row input[type=number]{flex:1;width:100%}
+select{font:inherit;width:100%;min-height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink);padding:0 8px;margin-top:4px}.two label{flex:1;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--red);min-height:32px;margin:0}
+.lab{display:flex;justify-content:space-between;gap:10px}.lab b{font-weight:600}
+#layers{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#layers label{display:flex;gap:8px;align-items:center;min-height:36px;font-size:15px}
+#layers input{width:18px;height:18px;accent-color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:4px 0;border-bottom:1px solid var(--rule);text-align:right;font-weight:400}td:first-child,th:first-child{text-align:left}th{color:var(--soft)}
+#hist{min-height:104px;margin-top:10px}#hist p{margin:0 0 4px;line-height:1.35}#hist p+p{opacity:.72}
+#info{border-left:0;background:light-dark(#ece7d8,#262923);padding:12px 14px;border-radius:4px;margin-top:16px}#info b{font-size:19px}#info p{margin:4px 0 0}
+@media(max-width:820px){body{display:block;height:auto}html{height:auto}#mapbox{height:62vh}aside{border-left:0;border-top:1px solid var(--rule)}}
+</style>
+</head>
+<body>
+<div id="mapbox"><canvas id="map" aria-label="The island's map"></canvas><div id="busy" role="status">Loading the generator</div><div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div></div>
+<aside>
+<h1 id="name">Land division</h1><p class="soft" id="sub">One farm owned the island. Plots were sold off one by one.</p>
+<div id="info"><b id="iT">Click a plot</b><p id="iD">Its number, the year it was sold, its house, boat and road. Common land is green, and a dotted violet line is a road over someone else's plot.</p></div>
+<h2>Island</h2><div id="isles"></div><div class="row"><input type="number" id="seed" min="1" max="99999" aria-label="Seed"><button id="go">Show</button><button id="rnd">Random</button></div>
+<h2>How inhabited</h2><div class="lab"><b id="hN"></b><span id="hV" class="soft"></span></div><input type="range" id="hab" min="0" max="100" aria-label="How inhabited"><button id="own" aria-pressed="true">As the seed has it</button>
+<div class="row two"><label>Pattern<select id="form"><option value="">As the seed has it</option><option value="plots">Sold in plots</option><option value="shares">Large shares</option><option value="two">Two owners</option><option value="one">One owner</option></select></label><label>Reached by<select id="cars"><option value="">As the seed has it</option><option value="1">Roads for cars</option><option value="0">Paths</option></select></label></div>
+<h2>Year</h2><div class="lab"><b id="yN"></b><span id="yV" class="soft"></span></div><input type="range" id="year" min="1690" max="2026" value="2026" aria-label="Year"><button id="play">Play from the start</button><div id="hist" aria-live="off"></div>
+<h2>Show</h2><div id="layers"></div>
+<h2>In numbers</h2><table><thead><tr><th></th><th>The game now</th><th>Divided</th></tr></thead><tbody id="nums"></tbody></table>
+</aside>
+<script type="text/plain" id="gen">/*GENERATOR*/</script>
+<script>
+{const $=i=>document.getElementById(i),cv=$('map'),X=cv.getContext('2d'),SEEDS=[1234,9052,2024,7670,2915,2547,3410,9163,5132];
+let I=null,base=null,form=null,cars=null,view={x:1100,y:1100,k:.4},pick=null,year=2026,hab=null,job=0,wait=null,timer=0,dpr=1;
+const LAY=[['plots','Plots',1],['nr','Numbers',1],['roads','Roads',1],['trak','Tractor roads',1],['house','Houses',1],['shore','Docks, saunas',1],['forest','Clear-cuts',1],['det','Towers, barns',1],['lawn','Home zones',1],['guard','Shore protection',0],['mil','Army points',0],['val','Shore value',0],['trees','Trees',0],['now','The game now',0]],on={};
+$('layers').innerHTML=LAY.map(([k,n,v])=>{on[k]=!!v;return`<label><input type="checkbox" id="l_${k}" ${v?'checked':''}>${n}</label>`;}).join('');for(const[k]of LAY)$('l_'+k).onchange=e=>{on[k]=e.target.checked;draw();};
+/* ---- the ground, painted once an island: two pixels a cell's fifth, heights and ground read between the cells ---- */
+function ground(){const{GW,GH,C,el,mark,grid}=I,P=4,w=GW*P,h=GH*P,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,cut=new Uint8Array(GW*GH);
+  const at=(x,y)=>{x=Math.max(0,Math.min(GW-1.001,x));y=Math.max(0,Math.min(GH-1.001,y));const a=x|0,b=y|0,u=x-a,v=y-b,i=b*GW+a;return(el[i]*(1-u)+el[i+1]*u)*(1-v)+(el[i+GW]*(1-u)+el[i+GW+1]*u)*v;};
+  const COL={1:[222,218,204],2:[238,228,196],3:[190,211,168],4:[250,226,150],5:[232,235,190],0:[222,218,204]};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const fx=(x+.5)/P-.5,fy=(y+.5)/P-.5,e=at(fx,fy),o=(y*w+x)*4;let r;if(e<.35){r=e>-1.5?[190,215,226]:e>-4?[176,205,219]:[165,196,212];}
+    else{/* the ground's edge follows a soft line between the cells */const a=Math.floor(fx),b=Math.floor(fy),u=fx-a,v=fy-b,s={};for(const[i,j,t]of[[0,0,(1-u)*(1-v)],[1,0,u*(1-v)],[0,1,(1-u)*v],[1,1,u*v]]){const q=Math.min(GH-1,Math.max(0,b+j))*GW+Math.min(GW-1,Math.max(0,a+i)),m=mark[q]||(grid[q]<2?2:1);s[m]=(s[m]||0)+t;}let m=1,bt=-1;for(const k in s)if(s[k]>bt){bt=s[k];m=k;}r=COL[m];
+      const sh=(at(fx-.5,fy-.5)-at(fx+.5,fy+.5))/7,z=Math.max(-.16,Math.min(.12,sh*-.16));r=r.map(q=>q*(1+z));const e2=at(fx+1/P,fy),e3=at(fx,fy+1/P),q=Math.floor(e/5);if(q!==Math.floor(e2/5)&&e2>.35||q!==Math.floor(e3/5)&&e3>.35)r=[r[0]*.88,r[1]*.82,r[2]*.72];if(at(fx+1/P,fy)<.35||at(fx,fy+1/P)<.35||at(fx-1/P,fy)<.35||at(fx,fy-1/P)<.35)r=[74,106,122];}
+    d[o]=r[0];d[o+1]=r[1];d[o+2]=r[2];d[o+3]=255;}
+  g.putImageData(im,0,0);base=c;}
+const line=(p,close)=>{X.beginPath();p.forEach((q,i)=>{const x=q.x??q[0],y=q.y??q[1];i?X.lineTo(x,y):X.moveTo(x,y);});if(close)X.closePath();};
+const stroke=(c,w,dash)=>{X.strokeStyle=c;X.lineWidth=w;X.setLineDash(dash||[]);X.stroke();X.setLineDash([]);};
+const rect=(q,l,b,c,edge)=>{X.save();X.translate(q.x,q.y);X.rotate(q.a||0);X.fillStyle=c;X.fillRect(-l/2,-b/2,l,b);if(edge){X.strokeStyle=edge;X.lineWidth=.8;X.strokeRect(-l/2,-b/2,l,b);}X.restore();};
+const HC={klassisk:'#c9a227',rod:'#a8322a',modern:'#2f3a44',svart:'#16191c',torp:'#a8322a',sextio:'#7a5a3a',veranda:'#6f8a6a',ahus:'#5a4636',farm:'#8a1f18'};
+function dock(j,len,w){X.save();X.translate(j.x,j.y);X.rotate(j.a);X.fillStyle='#6b4a2c';X.fillRect(-2,-w/2,len+2,w);X.restore();}
+function draw(){const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}paint(w,h,view.k*dpr);}
+function paint(w,h,k){X.setTransform(1,0,0,1,0,0);X.fillStyle='#a5c4d4';X.fillRect(0,0,w,h);if(!I||!base)return;const W=I.GW*I.C;X.setTransform(k,0,0,k,w/2-view.x*k,h/2-view.y*k);X.imageSmoothingEnabled=true;X.drawImage(base,0,0,W,W);X.lineJoin=X.lineCap='round';
+  const P=I.plan,T=I.today,px=dpr/k,yes=q=>(q.year||0)<=year;
+  if(on.trees){X.fillStyle='#4f7a4688';for(let i=0;i<I.trees.length;i+=2)X.fillRect(I.trees[i]-1.6,I.trees[i+1]-1.6,3.2,3.2);}
+  if(on.now){for(const q of T.roads){line(q);stroke('#5a5046',7);line(q);stroke('#f3e2bd',4.6);}for(const q of T.lanes){line(q);stroke('#5a5046',3);}for(const q of T.jetties)dock(q,q.len,3);for(const q of T.cabins)rect(q,9,6,'#7a5a3a','#222');for(const q of T.villas)rect(q,13,17,'#a8322a','#222');for(const q of T.farms)rect(q,16,10,'#8a1f18','#222');points(px);return;}
+  if(on.forest)for(const c of P.cuts)if(yes(c)){X.fillStyle={fresh:'#d9bd8d',overgrown:'#d3d99b','young spruce':'#a9c98f'}[c.age];X.beginPath();for(const i of c.cells){const x=(i%I.GW+.5)*I.C,y=((i/I.GW|0)+.5)*I.C;X.moveTo(x+7.5,y);X.arc(x,y,7.5,0,7);}X.fill();}
+  if(on.plots){if(pick&&pick.kind!=='plot'&&pick.share&&yes(pick)){X.fillStyle='#d4006a2e';X.beginPath();for(let i=0;i<P.share.length;i++)if(P.share[i]===pick.share)X.rect((i%I.GW)*I.C,(i/I.GW|0)*I.C,I.C+.4,I.C+.4);X.fill();}
+    for(const c of P.lines)if(yes(c)){line(c.p);stroke('#fffdf5',Math.max(5,4.4*px));line(c.p);stroke('#b3261e',Math.max(2.6,2.2*px),[16,7,3,7]);}
+    /* common land: a hatched ground, as nobody owns it alone */for(const c of P.commons)if(yes(c)){X.fillStyle=c===pick?'#00695c88':'#00897b4a';X.beginPath();for(const i of c.cells)X.rect((i%P.OW)*P.S,(i/P.OW|0)*P.S,P.S+.3,P.S+.3);X.fill();}
+    for(const l of P.lands)if(l.kind==='plot'&&yes(l)){line(polyAt(l),1);X.fillStyle=on.val&&l.shore?`hsl(${Math.round(210-l.worth*200)} 70% 55% / .75)`:l.shore?'#f4c7a8cc':'#f7dfb0cc';X.fill();}}
+  if(on.lawn){X.fillStyle='#8fc46a';X.beginPath();for(const l of P.lands)if(l.home&&yes(l))for(const c of l.home)X.rect((c%P.OW)*P.S,(c/P.OW|0)*P.S,P.S+.3,P.S+.3);X.fill();}
+  if(on.guard){X.beginPath();for(let i=0;i<P.sd.length;i++)if(P.sd[i]<(I.mark[i]?P.guard:100))X.rect((i%I.GW)*I.C,(i/I.GW|0)*I.C,I.C+.3,I.C+.3);X.fillStyle='#1565c033';X.fill();}
+  const RD=[['stig','#5a4a3a',1.4,[5,4]],['traktor','#6d5233',2.6,[9,5]],['infart','#5a5046',4],['grus','#5a5046',5.6],['main','#5a5046',8]],TOP={infart:['#efe6d2',2.4],grus:['#f1e4c6',3.8],main:['#f0a33a',5.6]};
+  for(const[n,c,b,d]of RD)if(n==='traktor'?on.trak:on.roads)for(const r of P.roads)if(r.k===n&&yes(r)&&(on.mil||!r.mil||year>=1985)){line(r.pts);stroke(on.mil&&r.mil?'#7a1fa2':c,Math.max(b,b*.32*px),d);}
+  if(on.roads)for(const n of['infart','grus','main'])for(const r of P.roads)if(r.k===n&&yes(r)){line(r.pts);stroke(TOP[n][0],Math.max(TOP[n][1],TOP[n][1]*.28*px));}
+  /* a servitut: the road goes over someone else's plot */if(on.roads&&on.plots)for(const r of P.roads)if(yes(r))for(const q of r.over||[]){line(q.p);stroke('#7b1fa2',Math.max(1.8,1.5*px),[3,4]);}
+  if(on.plots)for(const l of P.lands)if(l.kind==='plot'&&yes(l)){line(polyAt(l),1);stroke(l===pick?'#d4006a':'#b3261e',Math.max(l===pick?2.6:1,(l===pick?2.4:.9)*px));}
+  if(on.shore){for(const l of P.lands)if(yes(l)){if(l.jetty)dock(l.jetty,l.jetty.len,2.6);if(l.dock&&yes(l.dock))dock(l.dock,l.dock.len,2);if(l.sauna&&yes(l.sauna))rect(l.sauna,4.5,4,'#e2761b','#222');if(l.boathouse)rect(l.boathouse,7,4.5,'#a8322a','#222');if(l.boat&&l.jetty){const j=l.jetty,g=/large/.test(l.boat),n=g?13:/cabin|sailing/.test(l.boat)?8:4.5,q={x:j.x+Math.cos(j.a)*(j.len*.62)-Math.sin(j.a)*(g?4:3),y:j.y+Math.sin(j.a)*(j.len*.62)+Math.cos(j.a)*(g?4:3)};X.save();X.translate(q.x,q.y);X.rotate(j.a);X.beginPath();X.ellipse(0,0,n/2,n*.17+.5,0,0,7);X.fillStyle='#fff';X.fill();X.strokeStyle='#1d3557';X.lineWidth=.7;X.stroke();X.restore();}}
+    for(const c of P.commons)if(yes(c)){if(c.bath)dock(c.bath,c.bath.len,2.6);if(c.parking)rect(c.parking,Math.max(12,c.parking.n*2.6),11,'#8d8d86','#222');if(c.dock){dock(c.dock,c.dock.len,3);const j=c.dock;for(let i=0;i<c.boats;i++){const d=8+(i>>1)*3.2,o=i&1?4.4:-4.4,q={x:j.x+Math.cos(j.a)*d-Math.sin(j.a)*o,y:j.y+Math.sin(j.a)*d+Math.cos(j.a)*o,a:j.a+Math.PI/2};if(d<j.len)rect(q,5.2,1.9,'#fff','#1d3557');}}}
+    for(const t of P.things)if(t.t==='dock'&&yes(t)){dock(t,t.len,2);if(t.sauna)rect(t.sauna,4.5,4,'#e2761b','#222');}}
+  if(on.house)for(const l of P.lands)if(l.house&&(l.built||l.year)<=year){const q=l.house,t=l.rebuilt&&year<l.rebuilt?l.was:q.t,big=q.big&&!(l.rebuilt&&year<l.rebuilt);if(q.t==='farm'){rect(q,18,9,l.lived?HC.farm:'#8b867c','#222');rect({x:q.x+Math.cos(q.a+1.4)*20,y:q.y+Math.sin(q.a+1.4)*20,a:q.a+1.57},20,11,l.lived?'#6b2a22':'#9a958b','#222');}else{rect(q,big?11:7,big?15:9,HC[t]||'#555','#fff');if(l.extended&&year>=l.extended)rect({x:q.x-Math.sin(q.a)*7,y:q.y+Math.cos(q.a)*7,a:q.a},6,5,'#2f3a44','#fff');}}
+  if(on.det)for(const t of P.things)if(yes(t)){if(t.t==='tower'){X.beginPath();X.moveTo(t.x,t.y);X.arc(t.x,t.y,70,t.a-1.05,t.a+1.05);X.closePath();X.fillStyle='#1b5e2026';X.fill();const s=Math.max(5,5*px);X.beginPath();X.moveTo(t.x,t.y-s);X.lineTo(t.x+s*.8,t.y+s*.7);X.lineTo(t.x-s*.8,t.y+s*.7);X.closePath();X.fillStyle='#1b5e20';X.fill();}
+      else if(t.t==='barn')rect(t,16,9,t.state==='sound'?'#8a1f18':t.state==='sagging'?'#8b867c':'#b7b1a4','#222');else if(t.t==='tractor'){X.beginPath();X.arc(t.x,t.y,Math.max(2.4,2.2*px),0,7);X.fillStyle=t.state==='rusty'?'#8a4b20':'#1565c0';X.fill();}else if(t.t==='ruin'){rect(t,8,6,'#cfc8b8','#6d675b');}else if(t.t==='logs')rect(t,8,3,'#a0713c','#4a3216');}
+  if(on.mil)points(px);
+  if(on.nr){X.textAlign='center';X.textBaseline='middle';{const f=Math.max(9,12*px);X.font=`600 ${f}px "Barlow Condensed",sans-serif`;for(const c of P.commons)if(yes(c)){const t=c.nr+' '+CN[c.t];X.lineWidth=Math.max(3,3*px);X.strokeStyle='#fffdf5';X.strokeText(t,c.x,c.y);X.fillStyle='#00594f';X.fillText(t,c.x,c.y);}}const fs=Math.max(8,12*px);for(const l of P.lands)if(yes(l)&&l.house&&(l.kind!=='plot'||k/dpr>.62)){const f=l.kind==='plot'?Math.min(fs,13):fs*1.35;X.font=`600 ${f}px "Barlow Condensed",sans-serif`;let x=l.house.x,y=l.house.y;if(l.kind==='plot'){let sx=0,sy=0;for(const q of l.poly){sx+=q.x;sy+=q.y;}const n=l.poly.length,b=l.poly[n-1],c=l.poly[n-2];x=(b.x+c.x)/2*.72+sx/n*.28;y=(b.y+c.y)/2*.72+sy/n*.28;}else y-=fs*2;X.lineWidth=f*.24;X.strokeStyle='#fffdf5';X.strokeText(l.nr,x,y);X.fillStyle='#8c1b14';X.fillText(l.nr,x,y);}}}
+function points(px){const T=I.today,s=Math.max(9,9*px);X.textAlign='center';X.textBaseline='middle';const L=[...T.relays.map(q=>[q,q.k==='radar'?'#1d3557':'#7a1fa2',{radar:'radar station',central:'command post',verkstad:'workshop',varv:'forward yard'}[q.k]||q.k]),[T.landing,'#00695c','landing beach']];if(T.harbour)L.push([T.harbour,'#1d3557','harbour']);for(const[q,c,n]of L){X.beginPath();X.arc(q.x,q.y,s*.6,0,7);X.fillStyle=c;X.fill();X.font=`600 ${Math.max(9,13*px)}px "Barlow Condensed",sans-serif`;X.lineWidth=Math.max(3,3*px);X.strokeStyle='#fffdf5';X.strokeText(n,q.x,q.y-s*1.5);X.fillStyle=c;X.fillText(n,q.x,q.y-s*1.5);}}
+/* ---- the panel ---- */
+const km=m=>m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m',len=a=>a.reduce((s,r)=>{for(let i=1;i<r.length;i++)s+=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);return s;},0),HN={klassisk:'classic villa',rod:'red villa',modern:'modern villa',svart:'black villa',torp:'old cottage',sextio:'sixties cottage',veranda:'cottage with a veranda',ahus:'A-frame cottage',farm:'farm'},ACC={road:'has a road',path:'only a path',boat:'reached by boat'};
+/* a plot's outline in the year shown: before a fastighetsreglering it had another one */
+const polyAt=l=>{const r=(l.reg||[]).find(r=>r.year>year);return r?r.was:l.poly;},NUM=['','one','two','three','four','five','six','seven','eight','nine'],nrOf=i=>(I.plan.lands.find(q=>q.id===i)||{}).nr,m2=a=>Math.round(a/10)*10+' m²';
+const SOLD=l=>{const z=l.sale;if(!z)return '';const by=nrOf(z.from)||'1:1';if(z.croft)return `The crofter bought the croft free from ${by}.`;if(z.inland)return `Sold by ${by} ${z.inland==='home'?'to a family who lived on the island all year':z.inland==='cottage'?(z.n>1?`for summer cottages, ${NUM[z.n]||z.n} plots at once`:'for a summer cottage'):'for a new house, inland where one may still build'}.`;return (z.heirs?`The heirs of ${by} sold it to pay each other out, `:`Sold by ${by} `)+(z.point?`to ${z.era===0?'a merchant':z.era===1?'a summer guest':'a buyer'} who wanted the whole point.`:z.n>1?`in a survey of ${NUM[z.n]||z.n} plots at once.`:z.era===0?'to a merchant from the city.':z.era===1?'to a summer guest.':'as a single plot.');};
+/* the island's history, one line per event */
+function events(){const E=[],P=I.plan,L=P.lands,g=new Map();E.push([L[0].year,'The first farm, 1:1.']);for(const y of new Set(P.lines.map(l=>l.year)))E.push([y,'The land is divided between heirs.']);
+  for(const l of L)if(l.kind==='plot'){const k=l.year+'/'+l.sale.from+'/'+(l.sale.point||l.croft?l.id:'');if(!g.has(k))g.set(k,[]);g.get(k).push(l);for(const r of l.reg||[])E.push([r.year,r.area>0?`${l.nr} buys ${m2(r.area)} beside it (fastighetsreglering).`:`${l.nr} and its neighbour move their line (fastighetsreglering).`]);if(l.rebuilt)E.push([l.rebuilt,`The house on ${l.nr} is torn down and replaced.`]);}
+  for(const a of g.values()){const l=a[0],by=nrOf(l.sale.from)||'1:1';if(l.croft){E.push([l.built,`A croft (torp) is cleared on the land of ${by}.`],[l.year,`The crofter buys ${l.nr} free from ${by}.`]);continue;}E.push([l.year,`${l.sale.heirs?'The heirs of '+by+' sell':by+' sells'} ${l.sale.point?'a whole point of land, '+l.nr:a.length>1?a.length+' plots, '+a[0].nr+' to '+a[a.length-1].nr:l.nr}${l.shore?'':', inland'}.`]);}
+  E.push([1975,'The shore protection: nothing new is built by the water.']);for(const c of P.commons)E.push([c.year,`${c.nr}: ${CN[c.t]}.`]);return E.sort((a,b)=>a[0]-b[0]);}
+const HEIR=l=>`One heir's part when the land was divided between ${l.heirs===3?'three':'two'} in ${l.year}.`;
+const nameOf=h=>h<.03?'Deserted':h<.12?'Only the farm':h<.34?'Sparse':h<.55?'Summer island':h<.75?'Well settled':'Dense';
+function panel(){const P=I.plan,S=P.stats,T=I.today;$('name').textContent=I.name;$('sub').textContent=`Seed ${I.seed}, ${Math.round(S.ha||0)} hectares, ${P.formName}, ${P.cars?'roads for cars':'reached on foot'}`;$('hab').value=Math.round(P.hab*100);$('hN').textContent=nameOf(P.hab);$('hV').textContent=Math.round(P.hab*100)+' of 100';$('own').setAttribute('aria-pressed',hab==null);$('seed').value=I.seed;
+  for(const b of $('isles').children)b.setAttribute('aria-pressed',+b.dataset.s===I.seed);
+  const n=k=>P.lands.filter(k).length,R=[['Villas',T.villas.length,S.villas],['Cottages',T.cabins.length,S.plots-S.villas],['Plots by the shore','',S.shore],['Plots inland','',S.inland],['Crofts, and ruins of them','',S.crofts+', '+S.ruins],['Rebuilt, extended','',S.rebuilt+', '+S.extended],['Plots without a road','',S.noRoad],['Roads over others\' land','',S.serv],['Grown or moved later','',S.reg],['With the farmer\'s road','',S.burden],['Common land','',S.commons],['Sold after 1975','',S.late],['Shore protection','',P.guard+' m'],['Farms',T.farms.length,S.farms],['Docks',T.jetties.length,S.docks],['Saunas',0,S.saunas],['Roads and driveways',km(len(T.roads)+len(T.lanes)),km(S.main+S.grus+S.infart)],['Tractor roads','',km(S.traktor)],['Hunting towers',0,S.towers],['Forest cleared for lawns','',(S.lawn*100).toFixed(1)+' %']];
+  $('nums').innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]??''}</td></tr>`).join('');yearText();info();}
+function yearText(){$('yN').textContent=year>=2026?'Today':year;const n=I?I.plan.lands.filter(l=>l.kind==='plot'&&l.year<=year).length:0;$('yV').textContent=n+(n===1?' plot sold':' plots sold');const E=I?I.events||(I.events=events()):[],p=E.filter(e=>e[0]<=year).slice(-4).reverse();$('hist').replaceChildren(...p.map(e=>{const d=document.createElement('p'),b=document.createElement('b');b.textContent=e[0]+' ';d.append(b,e[1]);return d;}));}
+const CN={harbour:'harbour',landing:'landing beach',beach:'beach',jetty:'boat dock'};
+function infoCommon(c){$('iT').textContent=c.nr+', common land: '+CN[c.t];$('iD').textContent={harbour:`The quay and the yard behind it, shared since ${c.year}.${c.parking?` Room for ${c.parking.n} cars.`:''}`,landing:`The old landing place, from ${c.year}. Kept open: nobody can build where Birka lands.${c.bath?' A bathing dock at the end she does not use.':''}`,beach:`Bathing for everybody since ${c.year}, ${c.reached?'with a path':'reached by boat'}${c.bath?' and a bathing dock':''}.`,jetty:`Berths for ${c.boats} ${c.boats===1?'boat':'boats'} from plots without a shore of their own, since ${c.year}.`}[c.t];}
+function info(){const l=pick;if(l&&l.cells){infoCommon(l);return;}if(!l){$('iT').textContent='Click a plot';$('iD').textContent='Its number, the year it was sold, its house, boat and road. Common land is green, and a dotted violet line is a road over someone else\'s plot.';return;}$('iT').textContent=l.nr+(l.kind==='stam'?', the stamfastighet':'');const s=[];
+  if(l.kind==='stam')s.push(l.lived?`The first farm, from ${l.year}. All land that was never sold is still its own.`:'The farm is given up. Nobody lives here.');else if(l.kind==='farm')s.push(`${HEIR(l)} It is a farm of its own, ${(l.area/1e4).toFixed(1)} hectares.`);else if(l.kind==='share'&&!l.house)s.push(`${HEIR(l)} ${(l.area/1e4).toFixed(1)} hectares. Nobody has built on it.`);
+  else{s.push(l.kind==='share'?`${HEIR(l)} ${(l.area/1e4).toFixed(1)} hectares, ${ACC[l.access]}.`:`${l.year}. ${SOLD(l)} ${m2(l.area)}, ${l.shore?'by the shore':'inland'}, ${ACC[l.access]}.`);const h=l.croft?'croft from '+l.built:HN[l.house.t];if(l.exempt)s.push('Allowed inside the shore protection, as the main road cuts it off from the water.');if(l.serv)s.push('Its road goes over '+l.serv.map(i=>(I.plan.lands.find(q=>q.id===i)||{}).nr).join(' and ')+' by easement (servitut).');if(l.burden)s.push((l.burden.includes('traktor')?'The farmer still uses the tractor road over it, by easement (servitut).':'A road that others use crosses it, by easement (servitut).'));for(const r of l.reg||[])s.push(r.area>0?`In ${r.year} it grew by ${m2(r.area)} (fastighetsreglering).`:`In ${r.year} the line to the neighbour was moved (fastighetsreglering).`);if(l.berth)s.push(`A berth at ${l.berth}.`);s.push(l.rebuilt?`The ${HN[l.was]} was replaced by a ${h} in ${l.rebuilt}.`:`${h[0].toUpperCase()+h.slice(1)}${l.extended?', extended in '+l.extended:''}.`);if(l.bound&&l.bound!=='none')s.push(l.bound[0].toUpperCase()+l.bound.slice(1)+' round it.');const w=[l.boat&&'a '+l.boat,l.sauna&&'a sauna',l.boathouse&&'a boathouse',l.dock&&'a bathing dock'].filter(Boolean);if(w.length)s.push('By the water: '+w.join(', ')+'.');if(l.worth!=null)s.push((l.steps?`The house stands above the granite, ${l.steps} m in, with steps to the water. `:'')+`Shore value ${Math.round(l.worth*100)} of 100 on the island.`);}
+  $('iD').textContent=s.join(' ');}
+/* ---- the worker ---- */
+const src=$('gen').textContent,wk=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+const ask=(seed,h)=>new Promise((ok,no)=>{const id=++job;$('busy').hidden=false;$('busy').textContent=`Dividing island ${seed}`;wait={id,ok,no};wk.postMessage({seed,hab:h,id,form,cars});});
+wk.onmessage=e=>{const m=e.data;if(m.ready){wk.ready=true;return;}if(!wait||m.id!==wait.id)return;const w=wait;wait=null;$('busy').hidden=!m.error;if(m.error){$('busy').textContent='The island could not be made. Try another seed.';console.error(m.error);w.no(new Error(m.error));return;}w.ok(m);};
+wk.onerror=e=>{$('busy').hidden=false;$('busy').textContent='The generator stopped. Reload the page.';console.error(e.message);};
+function fit(r){let a=1e9,b=1e9,c=0,d=0;for(let i=0;i<I.el.length;i++)if(I.el[i]>.35&&I.mark[i]){const x=(i%I.GW)*I.C,y=(i/I.GW|0)*I.C;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}view={x:(a+c)/2,y:(b+d)/2,k:Math.min(r.width/(c-a+120),r.height/(d-b+120))};}
+async function show(seed,h,keep){const m=await ask(seed,h).catch(()=>null);if(!m)return false;const nw=!I||I.seed!==m.seed;const nr=pick&&!nw?pick.id:null;I=m;if(nw)ground();pick=null;if(nr!=null)pick=null;if(nw&&!keep)fit($('mapbox').getBoundingClientRect());panel();draw();return true;}
+$('isles').innerHTML=SEEDS.map(s=>`<button data-s="${s}">${s}<small></small></button>`).join('');
+/*HABS*/
+for(const b of $('isles').children){b.lastChild.textContent=nameOf(lmHab(+b.dataset.s)).toLowerCase();b.onclick=()=>{hab=null;show(+b.dataset.s,null);};}
+$('go').onclick=()=>{hab=null;show(Math.max(1,Math.min(99999,+$('seed').value||1234)),null);};$('seed').onkeydown=e=>{if(e.key==='Enter')$('go').click();};$('rnd').onclick=()=>{hab=null;show(1+Math.floor(Math.random()*9999),null);};
+let ht=0;$('hab').oninput=()=>{hab=+$('hab').value/100;$('hN').textContent=nameOf(hab);$('hV').textContent=$('hab').value+' of 100';clearTimeout(ht);ht=setTimeout(()=>I&&show(I.seed,hab),160);};$('own').onclick=()=>{hab=null;if(I)show(I.seed,null);};$('form').onchange=e=>{form=e.target.value||null;if(I)show(I.seed,hab);};$('cars').onchange=e=>{cars=e.target.value===''?null:e.target.value==='1';if(I)show(I.seed,hab);};
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play from the start';};
+$('year').oninput=()=>{stop();year=+$('year').value;yearText();draw();};$('play').onclick=()=>{if(timer)return stop();year=1690;$('play').textContent='Stop';timer=setInterval(()=>{year=Math.min(2026,year+(year<1880?6:1));$('year').value=year;yearText();draw();if(year>=2026)stop();},70);};
+/* ---- looking around ---- */
+const pts=new Map();let moved=0,pinch=0;const zoomAt=(f,x,y)=>{const r=cv.getBoundingClientRect(),k=Math.max(.15,Math.min(8,view.k*f)),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2;view.x+=dx/view.k-dx/k;view.y+=dy/view.k-dy/k;view.k=k;draw();};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;pinch=0;};
+cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);if(pts.size===1){view.x-=dx/view.k;view.y-=dy/view.k;draw();}else{const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt(d/pinch,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d;}};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;if(moved<6&&I&&!on.now){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/view.k+view.x,y=(e.clientY-r.top-r.height/2)/view.k+view.y,inP=P=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i].y>y)!==(P[j].y>y)&&x<(P[j].x-P[i].x)*(y-P[i].y)/(P[j].y-P[i].y)+P[i].x)c=!c;return c;};
+    const L=I.plan.lands.filter(l=>l.year<=year);const sh=I.plan.share[Math.floor(y/I.C)*I.GW+Math.floor(x/I.C)];pick=L.find(l=>l.kind==='plot'&&inP(polyAt(l)))||L.find(l=>l.kind!=='plot'&&sh&&l.share===sh)||(sh?L[0]:null)||null;{const c=Math.floor(y/I.plan.S)*I.plan.OW+Math.floor(x/I.plan.S),q=I.plan.commons.find(q=>q.year<=year&&q.cells.includes(c));if(q&&!(pick&&pick.kind==='plot'))pick=q;}info();draw();}};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0014),e.clientX,e.clientY);},{passive:false});
+for(const[i,f]of[['zin',1.5],['zout',1/1.5]])$(i).onclick=()=>{const r=cv.getBoundingClientRect();zoomAt(f,r.left+r.width/2,r.top+r.height/2);};
+const ro=new ResizeObserver(()=>draw());ro.observe($('mapbox'));if(document.fonts)document.fonts.ready.then(()=>draw());
+/* for the contact sheets: one island on a canvas of its own size */
+window.__LM={ready:()=>!!wk.ready,still:async o=>{Object.assign(on,o.on||{});year=o.year||2026;form=o.form||null;cars=o.cars??null;if(!await show(o.seed,o.hab??null,true))return null;const w=o.w||1100,h=o.h||900;fit({width:w,height:h});if(o.at)view={x:o.at[0],y:o.at[1],k:o.at[2]};dpr=1;cv.width=w;cv.height=h;paint(w,h,view.k);X.setTransform(1,0,0,1,0,0);X.font='600 24px "Barlow Condensed",sans-serif';X.textAlign='left';X.textBaseline='top';const t=`${I.name}, ${I.seed}: ${nameOf(I.plan.hab).toLowerCase()} (${Math.round(I.plan.hab*100)}), ${I.plan.formName}, ${I.plan.cars?'roads':'paths'}`;X.lineWidth=5;X.strokeStyle='#fffdf5';X.strokeText(t,14,12);X.fillStyle='#22261f';X.fillText(t,14,12);return cv.toDataURL('image/jpeg',.92);}};
+show(1234,null);}
+</script>
+</body>
+</html>

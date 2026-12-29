@@ -3,7 +3,7 @@
 const THREE=require('three');const fs=require('fs'),path=require('path');const L=require('./lib.js');L.seed();const{ok,done}=L.head();
 const src=L.source(),html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('not found: '+a);return src.slice(i,j)+'\n';},line=a=>cut(a,'\n');
-const V=new Function('THREE',"const PI=Math.PI,TAU=PI*2,WW=400,WH=400,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;let R3=null;const TREES={k:'C'};\n"+line('function rng(seed)')+cut('const VEG={','/* ---------- end of natural')
+const V=new Function('THREE',"const PLATE="+/,PLATE=([\d.]+);/.exec(src)[1]+",PI=Math.PI,TAU=PI*2,WW=400,WH=400,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;let R3=null;const TREES={k:'C'};\n"+line('function rng(seed)')+cut('const VEG={','/* ---------- end of natural')
   +'return{VEG,VEG_SP,VEG_LOW,VEG_LAYERS,vegShape,vegQ,vegCover,vegBare,vegLowGeo,vegOn,gl:v=>{R3={renderer:{capabilities:{isWebGL2:v}}};}};')(THREE);
 
 // (a) the choice
@@ -31,8 +31,15 @@ ok(Math.max(...near)<4500&&Math.max(...far)<260,'triangles: at most '+Math.max(.
 
 // (d) undergrowth: not on roads or by houses, and nothing in the grass that gives away the enemy
 {const B=V.vegBare({roads:[[{x:50,y:200},{x:350,y:200}]],lanes:[],structs:[{x:100,y:80}],landing:{x:330,y:330}}),at=(x,y)=>B.B[(y>>1)*B.n+(x>>1)];ok(at(200,200)&&at(200,203)&&!at(200,212)&&at(100,86)&&!at(100,100)&&at(330,300)&&!at(20,20),'the roads, the houses and the landing are kept clear');
+  /* the station's yard and the service plates (28 Dec: bracken came up through the paving) */
+  const Y={x:200,y:200,a:.6,half:20},Q=V.vegBare({roads:[],yard:Y},[{x:60,y:60,a:.3}]),q=(p,u,v)=>{const x=p.x+u*Math.cos(p.a)-v*Math.sin(p.a),y=p.y+u*Math.sin(p.a)+v*Math.cos(p.a);return Q.B[(y>>1)*Q.n+(x>>1)];};let miss=0;for(let u=-20;u<=20;u++)for(let v=-20;v<=20;v++)if(!q(Y,u,v))miss++;for(let u=-3.8;u<=3.8;u+=.4)for(let v=-3.8;v<=3.8;v+=.4)if(!q({x:60,y:60,a:.3},u,v))miss++;ok(!miss&&!q(Y,26,0)&&!q(Y,0,-26)&&!q({x:60,y:60,a:.3},9,0),'nothing grows on the station\'s yard or on a service plate, corners included ('+miss+' spots missed)');
   const s=cut('function vegLow(cam)','\nfunction ')+cut('function vegBare(','\nfunction ')+cut('function vegSquare(','\nfunction ');ok(/G\.units/.test(s)&&!/enem|patrol|mine/i.test(s.replace(/\/\*[^]*?\*\//g,'')),'only the player\'s own units press the grass down');
-  ok(V.vegLowGeo().every(g=>Math.max(...g.attributes.position.array)<1),'and no plant is a metre tall');}
+  const L=V.vegLowGeo(),hi=g=>{const p=g.attributes.position.array;let m=0;for(let i=1;i<p.length;i+=3)m=Math.max(m,p[i]);return m;};ok(hi(L[0])<1&&hi(L[2])<1,'grass and bilberry are less than a metre tall');
+  /* bracken (Magnus 28 Dec): raised on a bare stem, the fronds near the top reaching out over the neighbours, and never as tall as a man */
+  const p=L[1].attributes.position.array,u=L[1].attributes.uv.array;let low=9,out=0,bad=0;for(let i=0;i<p.length/3;i++){if(!Number.isFinite(p[i*3]+p[i*3+1]+p[i*3+2]))bad++;if(u[i*2]<.1){if(Math.hypot(p[i*3],p[i*3+2])>.15)bad++;}else{low=Math.min(low,p[i*3+1]);out=Math.max(out,Math.hypot(p[i*3],p[i*3+2]));}}
+  const m=/t===1\?\(s<\.3\?[^:]*:\.6\+(\.\d+)\*fe\+(\.\d+)\*s\)/.exec(s),top=m?hi(L[1])*(.6+ +m[1]+ +m[2]):9;
+  ok(!bad&&low>.3&&out>.7&&out<1&&top<1.15,'a fern stands on a bare stem: its lowest frond at '+low.toFixed(2)+' of its height, '+out.toFixed(2)+' m out to the side, at most '+top.toFixed(2)+' m tall');
+  ok(L[1].index.count/3<=50,'a fern costs '+L[1].index.count/3+' triangles');}
 /* the small views keep the plain trees; the trailer has the natural ones since 26 Dec (Magnus), without those in its clearings, and the grass gives way to its actors */
 ok(/const on=main&&vegOn\(\)&&!!R3\.stat/.test(src)&&/vegCull\(cam,main,far\);\}/.test(src),'only the main view and the trailer draw them');
 {const I=cut('function vegIsle(){','\nfunction vegFill(');ok(/open=b=>!FILM\.on\|\|!filmClearAt\(b\.x,b\.y\)/.test(I)&&/if\(open\(t\)\)add\(/.test(I)&&/&&open\(b\)/.test(I)&&/VEG\.isle\.L=null/.test(cut('function filmClearings(','\nfunction filmWarm(')),'no trees, bushes or junipers in the trailer\'s clearings');

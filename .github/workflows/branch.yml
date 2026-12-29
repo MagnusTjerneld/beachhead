@@ -1,0 +1,138 @@
+# The tests of a branch on GitHub's machines, for when the computer at home is busy (Magnus 29 Dec). Tests only: it reads the code and deploys nothing. pages.yml does main
+name: Branch tests
+
+on:
+  push:
+    branches: ['claude/lantmateriet', 'claude/one-island']
+    # the building bench has pictures of its own (bench.yml): work on it does not start or stop these
+    paths-ignore: ['proto/ruiner*', 'proto/buildings/**', 'proto/models.js', '.github/workflows/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # the list in eight parts, each on its own machine: together they are every test
+        part: ['0/8', '1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8']
+    env:
+      RUN_PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - run: RUN_N=$(nproc) node run.js
+        working-directory: tests
+
+  islands:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ['1 9', '10 18', '19 27', '28 36', '37 45', '46 54', '55 60 1234,2024', '1 0 4711,5132,9052,6795', '1 0 7313,7341,5555,2915']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: LANT_TRACE=1 node tests/lant.js ${{ matrix.range }}
+
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        isle: ['1234', '2024', '9052']
+        part: ['flight', 'places']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - run: npm install -g playwright && npx playwright install --with-deps chromium
+      - run: FILM_SW=1 FILM_PART=${{ matrix.part }} node tests/film.js film ${{ matrix.isle }} 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: film-${{ matrix.isle }}-${{ matrix.part }}
+          path: film
+          retention-days: 7
+
+  # the trailer flies over one island for real: the check of every frame, and two pictures of each shot, a quarter of the shots on each machine
+  trailer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shots: ['1,2,3,4,5,6', '7,8,9,10,11,12', '13,14,15,16,17,18', '19,20,21,22,23,24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - run: npm install -g playwright && npx playwright install --with-deps chromium
+      - run: FILM_SW=1 node tests/trailerkoll.js --skott ${{ matrix.shots }}
+      - run: FILM_SW=1 node tests/trailer.js trailer.jpg --skott ${{ matrix.shots }}
+        if: always()
+      - run: echo "NAME=trailer-$(echo '${{ matrix.shots }}' | cut -d, -f1)" >> "$GITHUB_ENV"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.NAME }}
+          path: trailer.jpg
+          retention-days: 7
+
+  benches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - run: node proto/lantmat.js
+      - run: node proto/buildings.js
+      - run: node proto/boats.js
+      - run: node proto/models.js
+      - run: node proto/birka.js
+      - run: node proto/ruiner.js
+        if: always()
+      - run: python3 proto/mkgalleri.py "$RUNNER_TEMP/galleri.html"
+        if: always()
+      # the built pages, for the benches' artifacts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-pages
+          path: |
+            proto/lantmat.html
+            proto/buildings.html
+            proto/boats.html
+            proto/models.html
+            proto/birka.html
+            proto/ruiner.html
+            ${{ runner.temp }}/galleri.html
+          retention-days: 7
+      - run: node proto/lantmateriet/check.js 1 20
+        if: always()

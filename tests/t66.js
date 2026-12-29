@@ -38,12 +38,16 @@ const live=(G,kind,x,y)=>{const e=G.enemies.find(q=>q.dead&&q.kind===kind);e.dea
 // 3. a lone attacker picks its firing position the same way (since 21 okt), but has nobody to stage for
 {const G=setup();const L=OLD_R1,[v1]=G.units.filter(u=>u.kind==='tank');const t=live(G,'turret',L.x+200,L.y);v1.x=t.x-260;v1.y=t.y;v1.orders=[{type:'attack',enemy:t,post:'off'}];run(1);
   const f=v1.orders[0].fp;ok(f&&Math.hypot(f.x-t.x,f.y-t.y)<v1.range,'one VARG alone takes a firing position in its reach');run(3);ok(!/Samlas|väntar på resten/.test(v1.state),'and goes straight there, without staging ('+v1.state+')');}
-// 4. a VARG pulling back with heavy damage keeps firing on what it sees and reaches, without stopping
+// 4. a VARG pulling back with heavy damage keeps firing on what it sees and reaches, without stopping, except straight astern, where its
+//    own fans stand in the way (28 Dec, issue 345, t265)
 {const G=setup();const L=OLD_R1,[v1]=G.units.filter(u=>u.kind==='tank');v1.x=L.x+150;v1.y=L.y;v1.orders=[];v1.hp=v1.maxhp*.25;v1.lastHit=G.time;
   const e=live(G,'light',v1.x+110,v1.y);e.mobile=false;e.speed=0;e.hp=e.maxhp=1e4;const p0={x:v1.x,y:v1.y};run(3);
-  ok(v1.rtb,'the damaged VARG pulls back ('+v1.state+')');ok(v1.target===e,'and fires on '+e.id+' meanwhile ('+(v1.target?v1.target.id:'none')+')');
+  ok(v1.rtb,'the damaged VARG pulls back ('+v1.state+')');
   const d3=Math.hypot(v1.x-p0.x,v1.y-p0.y);ok(d3>15,'and keeps driving ('+Math.round(d3)+' m in 3 s)');
-  for(let i=0;i<16&&e.hp>=1e4&&v1.target===e;i++)run(.5);ok(e.hp<1e4,'it hits');}
+  /* what it flees from lies straight astern, where its fans stand: it holds that fire (issue 345), but not at one off to the side */
+  const ast=Math.abs(Math.atan2(Math.sin(Math.atan2(e.y-v1.y,e.x-v1.x)-v1.heading),Math.cos(Math.atan2(e.y-v1.y,e.x-v1.x)-v1.heading)));ok(ast>B.TURMAX+.1&&!v1.target&&e.hp===1e4,'and holds its fire at what lies straight astern ('+Math.round(ast*57)+' degrees off the bow)');
+  const e2=live(G,'light',v1.x+80*Math.cos(v1.heading+1.2),v1.y+80*Math.sin(v1.heading+1.2));e2.mobile=false;e2.speed=0;e2.hp=e2.maxhp=1e4;run(.3);ok(v1.target===e2,'and fires on '+e2.id+' abeam meanwhile ('+(v1.target?v1.target.id:'none')+')');
+  for(let i=0;i<16&&e2.hp>=1e4&&v1.target===e2;i++)run(.5);ok(e2.hp<1e4,'it hits');}
 // 5. two tanks that cover each other: every VARG still gets a planned spot and a staging point, so nobody charges in alone
 {const G=setup();const L=OLD_R1,vs=G.units.filter(u=>u.kind==='tank');vs.push(B.makeUnit('tank',0,0));G.units.push(vs[2]);
   const t1=live(G,'tank',L.x+200,L.y-30),t2=live(G,'tank',L.x+210,L.y+30);for(const t of[t1,t2]){t.mobile=false;t.speed=0;}
