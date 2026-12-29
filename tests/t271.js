@@ -1,6 +1,6 @@
 // Issue 354 (Magnus 29 Dec): the farms of a divided island in play. What stands on the yard gives cover from the air and stands in an aircraft's way, burns when it is hit and only once, a tractor burns with its shed,
 // a fence is driven down by a vehicle and not by a man, the salvage buildings keep their worth and strength in their new shapes, and a machine is seated on a slope with every wheel on it.
-const L=require('./lib.js');L.seed();const{ok,done}=L.head(),B=L.game(),{FARM,CELL,GW,cellIdx,heightAt,LANT}=B;LANT.on=1;
+const L=require('./lib.js');L.seed();const{ok,done}=L.head(),B=L.game(),{FMK,CELL,GW,cellIdx,heightAt,LANT}=B;LANT.on=1;
 /* the first islands with a farm of each kind */
 const isle=want=>{for(const s of[1234,2024,9052,1,2,3,4,5,6,7,8,9,10,11,12]){B.newGame(s);const W=B.W,F=(W.decor.farm)||[];if(!W.landWhy&&want(F,W))return{s,W,G:B.G,F};}return null;};
 let I=isle((F,W)=>F.some(q=>q.k==='red')&&F.some(q=>q.k==='gard')&&W.structs.some(q=>q.form==='ladugard'));ok(!!I,'an island with a tractor, a fence and a salvage shed that is a cowshed'+(I?' ('+I.s+')':''));

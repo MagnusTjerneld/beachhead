@@ -1,5 +1,5 @@
 /* ================= the farm on the bench (issue 354, Magnus 29 Dec) =================
-   The farm's buildings and machines are the game's own (THE FARM'S MODELS in index.html), accepted by Magnus 29 Dec. Here are only the whole yard and the list */
+   The farm's buildings and machines are the game's own (THE FMK'S MODELS in index.html), accepted by Magnus 29 Dec. Here are only the whole yard and the list */
 /* ---------- the whole of it, on the ground as it is ---------- */
 const FM_YARD=[['ladugard',3,-9,0],['silo',7.4,-16.4,PI],['vagnslider',17.5,3.5,-PI/2],['red',6.6,3.2,-2.6],['trailer',10.2,.3,-2.62],['bales',-13,-18.4,.35],['pall',-4.6,15.2,.1],['gard',-13.5,16.6,0],['gard',5.2,16.6,0],['gard',14.3,16.6,0],['hassja',-24,-6,1.2],['rake',-21,-14,.6]];
 function fmYard(id){const g=new THREE.Group(),q=KBL.find(e=>e.id===id),s=kbSpot(),a=s.t-PI*.5+q.turn,c=Math.cos(a),n=Math.sin(a),H=(x,z)=>groundY(s.x+c*x-n*z,s.y+n*x+c*z)-groundY(s.x,s.y),put=(o,x,z,r,h)=>{o.position.set(x,h==null?H(x,z):h,z);o.rotation.y=r||0;g.add(o);};
