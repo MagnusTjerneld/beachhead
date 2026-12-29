@@ -1,0 +1,18 @@
+// Pictures of the island film (issue 353) and of the island's chart, in headless Chromium: node tests/film.js out-folder 1234,2024 [pictures an island, 8]. Prints every error the page gives; exits 1 on any.
+// It opens the title screen, presses Visa ön as a player does, and steps the film on its own clock. FILM_SW=1 draws without a graphics card (on GitHub's machines; not on Windows, see CLAUDE.md's traps).
+const fs=require('fs'),path=require('path'),{execSync}=require('child_process'),{chromium}=require(execSync('npm root -g').toString().trim()+'/playwright');
+const[,,out='film',isles='1234',num='8']=process.argv,three=process.env.THREE_JS||path.join(__dirname,'node_modules','three','build','three.min.js'),sw=!!process.env.FILM_SW;fs.mkdirSync(out,{recursive:true});let errs=0;
+(async()=>{const b=await chromium.launch({args:['--no-sandbox','--ignore-gpu-blocklist',...(sw?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--enable-gpu'])]});
+  for(const s of isles.split(',')){const p=await b.newPage({viewport:{width:1280,height:720}}),said=new Set(),err=m=>{if(said.has(m)||/ERR_FAILED|net::/.test(m))return;said.add(m);errs++;console.log('ERR '+s+' '+m.slice(0,600));};
+    p.on('pageerror',e=>err(e.stack||e.message));p.on('console',m=>{if(m.type()==='error'||/land division/.test(m.text()))err(m.text());});
+    await p.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file:'))return r.continue();if(u.includes('three.min.js'))return r.fulfill({path:three,contentType:'text/javascript'});r.abort();});
+    await p.goto(require('url').pathToFileURL(path.join(__dirname,'..','index.html')).href+'?seed='+s,{waitUntil:'commit',timeout:120000});
+    await p.waitForFunction(()=>globalThis.__BHtstep&&globalThis.__boot&&__boot.warm,null,{timeout:400000,polling:1000});
+    const info=await p.evaluate(()=>{const W=__BH.W,D=W.decor;return{why:W.landWhy,ms:W.landMs,villas:D.villas.length,cabins:D.cabins.length,yards:(D.yards||[]).length,docks:D.jetties.length};});console.log(s,JSON.stringify(info));
+    const plan=await p.evaluate(n=>{document.getElementById('title').click();for(const e of['tFilm'])document.getElementById(e).click();const I=globalThis.__if;if(!I||!I.on)return null;const P=I.P;
+      /* a picture in the middle of every stop, then between them */const T=P.stops.map(q=>[(q.t0+q.t1)/2,q.k]);for(let i=1;i<P.stops.length;i++)T.push([(P.stops[i-1].t1+P.stops[i].t0)/2,'on the way']);return{dur:P.dur,T:T.slice(0,n)};},+num);
+    if(!plan){err('the film did not start');await p.close();continue;}console.log('   film '+plan.dur.toFixed(0)+' s: '+plan.T.map(q=>q[1]+' '+q[0].toFixed(0)).join(', '));
+    let i=0;for(const[t,k]of plan.T){const u=await p.evaluate(t=>{globalThis.__if.t=t;return globalThis.__BHtstep(.001,2,true);},t);fs.writeFileSync(path.join(out,s+'-'+String(++i).padStart(2,'0')+'-'+k.replace(/[^a-z]/gi,'_')+'.jpg'),Buffer.from(u.split(',')[1],'base64'));}
+    /* and the title is back when it is ended */const back=await p.evaluate(()=>{document.getElementById('title').click();return!globalThis.__if.on&&!document.getElementById('title').classList.contains('clean');});if(!back)err('the title did not come back');
+    await p.evaluate(()=>{document.getElementById('tPlay').click();__BH.G.known.fill(1);__BH.G.knownV++;});await p.waitForTimeout(6000);await p.keyboard.press('Escape');await p.waitForTimeout(3000);const map=await p.evaluate(()=>document.getElementById('cMap').toDataURL('image/jpeg',.9));fs.writeFileSync(path.join(out,s+'-chart.jpg'),Buffer.from(map.split(',')[1],'base64'));await p.close();}
+  await b.close();console.log(errs?'FAILED '+errs+' errors':'ALL OK');process.exit(errs?1:0);})();

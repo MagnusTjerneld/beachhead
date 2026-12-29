@@ -46,6 +46,29 @@ jobs:
           node-version: 22
       - run: LANT_TRACE=1 node tests/lant.js ${{ matrix.range }}
 
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        isle: ['1234', '2024', '9052']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - run: npm install -g playwright && npx playwright install --with-deps chromium
+      - run: FILM_SW=1 node tests/film.js film ${{ matrix.isle }} 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: film-${{ matrix.isle }}
+          path: film
+          retention-days: 7
+
   benches:
     runs-on: ubuntu-latest
     timeout-minutes: 20

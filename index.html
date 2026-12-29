@@ -15842,7 +15842,7 @@ function titleLetGo(){const M=TITLE.man;if(!M||!M.active)return;M.active=false;M
 
 /* the island film (issue 353) on the title screen: the flight of ifPlan with the evening's low sun, the island's name, and a fade between two flights. The title stays on under it, so what the title keeps
    hidden (the enemy, secret installations) is hidden here too. A click or any key ends it */
-const IFILM={on:false,t:0,n:0,P:null,tod:null};
+const IFILM={on:false,t:0,n:0,P:null,tod:null};globalThis.__if=IFILM;/* tests/film.js */
 function ifNext(){const T=sunTimes(G.doy);G.tod=clamp(T.set-1.7,T.rise+1,T.set-.6);const v=new THREE.Vector3();sunVec(G.doy,G.tod,v);IFILM.P=ifPlan((G.seed|0)*31+IFILM.n++,v);IFILM.t=0;return!!IFILM.P;}
 function ifStart(){if(!R3||!TITLE.on||FILM.on||IFILM.on||BENCH.on)return;audInit();IFILM.tod=G.tod;IFILM.n=0;if(!ifNext()){G.tod=IFILM.tod;return;}IFILM.on=true;IFILM.fov=R3.cam.fov;TITLE.man=null;$('title').classList.add('clean','ifilm');$('ifName').textContent=islandName(G.seed);$('ifFade').hidden=$('ifName').hidden=false;$('ifFade').style.opacity=1;}
 function ifStop(){if(!IFILM.on)return;IFILM.on=false;IFILM.P=null;G.tod=IFILM.tod;$('title').classList.remove('clean','ifilm');$('ifFade').hidden=$('ifName').hidden=true;R3.cam.fov=IFILM.fov;R3.cam.updateProjectionMatrix();TITLE.cam=null;TITLE.vy=null;TITLE.floor=null;}
