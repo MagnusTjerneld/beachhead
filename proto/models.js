@@ -9,7 +9,8 @@
 const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
 let g=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace(/\r/g,'');
 /* the bench for the buildings (issue 349) is built by the same code: proto/buildings.js sets KB_SET */
-const SET=process.env.KB_SET==='buildings'?{f:['buildings/old','buildings/list','models/stage'],out:'buildings.html',t:'Building bench',d:'A comparison bench for the buildings and installations in a 3D strategy game: each as it was beside the painted one with finer shapes that is in the game, in the game\'s own light. Turn the view, change scene and time of day.'}
+const SET=process.env.KB_SET==='boats'?{f:['boats/kit','boats/small','boats/ships','boats/list','models/stage'],out:'boats.html',t:'Boat bench',d:'A comparison bench for the boats and ships in a 3D strategy game: each as it is in the game beside a proposed one with finer shapes and painted surfaces, on the water in the game\'s own light. Turn the view, change scene and time of day.'}
+  :process.env.KB_SET==='buildings'?{f:['buildings/old','buildings/list','models/stage'],out:'buildings.html',t:'Building bench',d:'A comparison bench for the buildings and installations in a 3D strategy game: each as it was beside the painted one with finer shapes that is in the game, in the game\'s own light. Turn the view, change scene and time of day.'}
   :{f:['models/old','models/list','models/stage','models/check'],out:'models.html',t:'Model bench',d:'A comparison bench for the vehicles, drones, boats and positions in a 3D strategy game: each model as it was beside the finer, painted one, in the game\'s own light. Turn the view, change scene and time of day.'};
 const src=SET.f.map(n=>fs.readFileSync(path.join(__dirname,n+'.js'),'utf8').replace(/\r/g,'')).join('\n');
 const swap=(a,b)=>{const n=g.split(a).length-1;if(n!==1)throw new Error('expected once in index.html, found '+n+': '+a);g=g.replace(a,()=>b);};
