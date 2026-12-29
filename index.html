@@ -13694,6 +13694,8 @@ function shaderPre(){const c2=document.createElement('canvas'),g2=c2.getContext(
       for(const p of ps)g2.deleteProgram(p);},
     done(){for(const g of[g2,...Object.values(caps).map(C=>C.gl)]){try{const e=g.getExtension('WEBGL_lose_context');if(e)e.loseContext();}catch(_){}}}};}
 const HOVER_Y=.05;
+/* GÄDDA settles into a turn, metres per radian of heel: at 17 degrees the outer edge of the hull came 0.15 m clear of the water and she seemed to fly (Magnus 29 Dec, the trailer) */
+const GA_SINK=.8;
 function unitY(u,dtr){
   const g=groundY(u.x,u.y);
   if(u.craneH!=null&&!u.carried)return u.craneH;/* GÄDDA on Birka's crane */
@@ -13768,7 +13770,7 @@ function sync3D(dtr){r3SweepTick();
     if(m.userData.tur)m.userData.tur.rotation.y=-angWrap(u.turret-u.heading);
     /* GÄDDA lifts its launcher while it has a target in reach, and the caps go as the robots do */
     if(u.kind==='gadda'&&!u.carried){const U=m.userData,vf=u.vf||0,hump=.09*Math.exp(-(((vf-7)/4)**2))+.035*clamp(vf/u.speed,0,1)+.025*clamp(u.thr||0,0,1)-.03*clamp(-(u.thr||0),0,1)*clamp(vf/6,0,1),
-        roll=clamp((u.rot||0)*vf*.022,-.3,.3);/* up to 17 degrees (Magnus 26 okt: it could heel more; at .2 every sharp turn sat on the cap) */U.pt=lerp(U.pt||0,hump,Math.min(1,dtr*3));U.rl=lerp(U.rl||0,roll,Math.min(1,dtr*4));m.rotation.order='YXZ';m.rotation.z=U.pt;m.rotation.x=U.rl;}
+        roll=clamp((u.rot||0)*vf*.022,-.3,.3);/* up to 17 degrees (Magnus 26 okt: it could heel more; at .2 every sharp turn sat on the cap) */U.pt=lerp(U.pt||0,hump,Math.min(1,dtr*3));U.rl=lerp(U.rl||0,roll,Math.min(1,dtr*4));m.rotation.order='YXZ';m.rotation.z=U.pt;m.rotation.x=U.rl;m.position.y-=Math.abs(U.rl)*GA_SINK;}
     if(m.userData.setLift){const U=m.userData,want=u.lift||0;U.lift=clamp(U.lift+clamp(want-U.lift,-dtr*.8,dtr*.8),0,1);U.setLift(U.lift);if(U.setTrain)U.setTrain(u.train||0);U.caps.forEach((c,i)=>{c.visible=i<u.ammo;});}
   }
   /* VARG on the water: spray from the skirt that grows with speed. The boats' foam wake it had from 16 okt was taken away 17 okt
@@ -13840,7 +13842,7 @@ function sync3D(dtr){r3SweepTick();
       const big=m.g.userData.big;m.g.position.set(p0.x,(m.varg?.12:m.gadda?.05:m.g===R3.steamer?.2:.15)+Math.sin(T*.9+m.ph*9)*(big?.03:m.gadda?.03:.08),p0.z);m.g.rotation.set(m.sail?.12+Math.sin(T*.7+m.ph)*.03:Math.sin(T*1.3+m.ph)*(big?.004:.02),-hd,0);
       /* GÄDDA heels into its turns and lifts its bow as in the trailer's turn, and throws spray from the jets */
       if(m.gadda){const dT=T-(m.hT??T);if(dT>0&&dT<.5){const w=angWrap(hd-m.hP)/dT;m.w=(m.w??w)+(w-(m.w??w))*Math.min(1,dT*2);gaddaSpray({x:p0.x,y:p0.z,heading:hd,speed:22},m.speed,dT);}
-        m.hP=hd;m.hT=T;m.g.rotation.x=clamp((m.w||0)*m.speed*.022,-.3,.3)+Math.sin(T*1.3+m.ph)*.012;m.g.rotation.z=.045;}
+        m.hP=hd;m.hT=T;m.g.rotation.x=clamp((m.w||0)*m.speed*.022,-.3,.3)+Math.sin(T*1.3+m.ph)*.012;m.g.position.y-=Math.abs(m.g.rotation.x)*GA_SINK;m.g.rotation.z=.045;}
       /* in the intro VARG and GÄDDA leave the game's own wake, rings and a foam trail, and VARG its spray round the skirt, instead of the
          white band (Magnus 1 nov); gaddaWake runs on the decoration clock, put in G.time for the call. The film keeps the band (17 okt) */
       const own=(m.varg||m.gadda)&&TITLE.on&&!FILM.on;m.wake.mesh.visible=m.wake.mesh.visible&&!own;
@@ -16659,7 +16661,7 @@ const FILM_SHOTS=[
 /* 10. GÄDDA at full speed (director's pass 26 okt, Magnus): the robot boat carves a hard turn on the open water off the landing, heeled
    over, a rooster tail off the jets and foam behind, tracked from low on the water outside the turn with the low sun beyond */
 {k:19,id:'gadda',f(tau,dur,dtr,S){const m=fUnit('gadda','gadda'),R=26,v=18,w=v/R,C={x:1768,z:575},a=-.55+w*tau,x=C.x+Math.cos(a)*R,z=C.z+Math.sin(a)*R,hd=a+PI/2;
-  m.position.set(x,.05+Math.sin(tau*5)*.03,z);m.rotation.order='YXZ';m.rotation.set(w*v*.022,-hd,.045);const U=m.userData;if(U.setLift){U.setLift(0);U.caps.forEach(c=>{c.visible=true;});}
+  m.position.set(x,Math.sin(tau*5)*.03-w*v*.022*GA_SINK,z);m.rotation.order='YXZ';m.rotation.set(w*v*.022,-hd,.045);const U=m.userData;if(U.setLift){U.setLift(0);U.caps.forEach(c=>{c.visible=true;});}
   gaddaSpray({x,y:z,heading:hd,speed:22},v,dtr);
   /* the foam it leaves: low, slow and long-lived where the jets went */
   S.fo=(S.fo||0)+dtr*26;while(S.fo>1){S.fo--;const l=fr()*1.2;fP(x-Math.cos(hd)*4.8-Math.sin(hd)*l,.15,z-Math.sin(hd)*4.8+Math.cos(hd)*l,{v:[fr()*.4,.05,fr()*.4],s0:1.2,s1:3.4,a:.22,ttl:2.2,c:0xeceae4,drag:2});}
@@ -16724,7 +16726,7 @@ const FILM_SHOTS=[
    over the bow, turns onto the coastal bunker in its curve (the game's own flight, gaddaFly) and the bunker goes up. Seen from low on the
    water off its side, away from the target, so the climb out of the box and the turn show */
 {k:28,id:'gaddaeld',quiet:true,lanes:()=>[[1596,778,1610,786,14]],f(tau,dur,dtr,S){const m=fUnit('gadda','gadda'),bx=1602,bz=782,x=1712-tau*.6,z=826,ta=Math.atan2(bz-z,bx-x),hd=ta-.38;
-  m.position.set(x,.05+Math.sin(tau*2)*.04,z);m.rotation.order='YXZ';m.rotation.set(Math.sin(tau*1.3)*.015,-hd,.01);const U=m.userData;if(U.setLift){U.setLift(1);U.caps.forEach((c,i)=>{c.visible=i<(S.f?2:3);});}
+  m.position.set(x,Math.sin(tau*2)*.04,z);m.rotation.order='YXZ';m.rotation.set(Math.sin(tau*1.3)*.015,-hd,.01);const U=m.userData;if(U.setLift){U.setLift(1);U.caps.forEach((c,i)=>{c.visible=i<(S.f?2:3);});}
   const bk=fEnemy('kb1','turret');if(!S.w)fPlace(bk,bx,bz,ta+PI,0);else bk.visible=false;
   if(tau>.12&&!S.f){S.f=1;const F={x1:0,y1:0,h1:0,x2:bx,y2:bz,h2:fGround(bx,bz)+1.5,a:{kind:'gadda',x,y:z,heading:hd}};gaddaFly(F);
     const c=Math.cos(hd),s=Math.sin(hd),mx=F.x1,mz=F.y1;fxFlash(mx,F.h1,mz,3,0xfff0c0);for(let k=0;k<14;k++)fP(mx-c*2,F.h1-.4,mz-s*2,{v:[-c*(4+k*.6)+fr()*2,.6+Math.random()*1.5,-s*(4+k*.6)+fr()*2],s0:1,s1:4.5,a:.45,ttl:1.8,c:0xb8b4ac,drag:1.4});

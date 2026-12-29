@@ -65,7 +65,8 @@ const cloud=fs.existsSync('/opt/pw-browsers/chromium');
         const acts=[];for(const k in FILM.act){const m=FILM.act[k];if(m.visible)acts.push([k,m]);}
         if(FILM.useMovers)for(const m of R3.movers||[])if(m.varg)acts.push(['varg'+m.varg,m.g]);
         for(const [k,m] of acts){const x=m.position.x,z=m.position.z,g=F.fGround(x,z),air=m.position.y-g>3;
-          /* on open water, clear of Birka's deck, ramps and crane, they lie on the surface */if(/^v\d|^varg|^gadda/.test(k)&&hAt(x,z)<0&&Math.hypot(x-__BH.CARRIER.x,z-__BH.CARRIER.y)>110&&m.position.y>.3){const key=k+' över',o=hits.get(key);if(!o||m.position.y>o.y)hits.set(key,{k,what:'luften, '+m.position.y.toFixed(2)+' m över vattnet,',x,z,tau,y:m.position.y});}
+          /* on open water, clear of Birka's deck, ramps and crane, they lie on the surface */if(/^v\d|^varg|^gadda/.test(k)&&hAt(x,z)<0&&Math.hypot(x-__BH.CARRIER.x,z-__BH.CARRIER.y)>110){
+            /* GÄDDA by the raised edge of her hull (0.22 m down, 1.13 m out) */const lo=k==='gadda'?m.position.y-.22+1.13*Math.abs(Math.sin(m.rotation.x)):m.position.y,key=k+' över',o=hits.get(key);if(lo>(k==='gadda'?.05:.2)&&(!o||lo>o.y))hits.set(key,{k,what:'luften, '+lo.toFixed(2)+' m över vattnet,',x,z,tau,y:lo});}
           if(air)continue;
           (tr.act[k]||(tr.act[k]=[])).push([x,z]);
           v3.set(x,m.position.y+1,z);if(!fr.containsPoint(v3)||C.distanceTo(v3)>320)continue;
