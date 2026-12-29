@@ -1,6 +1,7 @@
 // Trailer check (17 okt): steps every shot of the trailer on the film's own clock without rendering, and flags what a viewer would see
 // go wrong: an actor on the ground that drives through a tree, a block or a wall, a house, a wreck or into the water, a camera inside a
-// tree's crown, VARG or GÄDDA standing over the water instead of on it (Magnus 29 Dec), and a view from the camera to what it looks at (R3.lookAt) that is blocked by the ground or by crowns. Things the film
+// tree's crown, VARG or GÄDDA standing over the water instead of on it, a vehicle standing over the ground, and shadows that start too far
+// from what casts them, which looks the same (Magnus 29 Dec), and a view from the camera to what it looks at (R3.lookAt) that is blocked by the ground or by crowns. Things the film
 // clears away (filmClearAt) do not count. Only actors in the picture are checked. A few seconds; not in run.js.
 //   node tests/trailerkoll.js [--skott id,id] [--karta ut.png] [--omr x0,z0,x1,z1] [--alla]
 //   --karta  also a chart from above: the ground, the obstacles (cleared ones hollow), each shot's actors' tracks and its cameras
@@ -45,7 +46,7 @@ const cloud=fs.existsSync('/opt/pw-browsers/chromium');
     // the actor's box in its own frame (nose +x), measured once
     const box=new TH.Box3(),BX=new Map();
     const boxOf=(key,m)=>{if(BX.has(key))return BX.get(key);const pp=m.position.clone(),rr=m.rotation.clone(),vis=m.visible;m.position.set(0,0,0);m.rotation.set(0,0,0);m.visible=true;m.updateMatrixWorld(true);box.setFromObject(m);
-      const bb={x0:box.min.x,x1:box.max.x,z0:box.min.z,z1:box.max.z,h:box.max.y-box.min.y};m.position.copy(pp);m.rotation.copy(rr);m.visible=vis;m.updateMatrixWorld(true);BX.set(key,bb);return bb;};
+      const bb={x0:box.min.x,x1:box.max.x,z0:box.min.z,z1:box.max.z,y0:box.min.y,h:box.max.y-box.min.y};m.position.copy(pp);m.rotation.copy(rr);m.visible=vis;m.updateMatrixWorld(true);BX.set(key,bb);return bb;};
     const fr=new TH.Frustum(),pm=new TH.Matrix4(),v3=new TH.Vector3();
     const out=[],tracks=[];let i0=0;
     FILM.state='export';F.seed(FILM.seed);
@@ -68,6 +69,7 @@ const cloud=fs.existsSync('/opt/pw-browsers/chromium');
           /* on open water, clear of Birka's deck, ramps and crane, they lie on the surface */if(/^v\d|^varg|^gadda/.test(k)&&hAt(x,z)<0&&Math.hypot(x-__BH.CARRIER.x,z-__BH.CARRIER.y)>110){
             /* GÄDDA by the raised edge of her hull (0.22 m down, 1.13 m out) */const lo=k==='gadda'?m.position.y-.22+1.13*Math.abs(Math.sin(m.rotation.x)):m.position.y,key=k+' över',o=hits.get(key);if(lo>(k==='gadda'?.05:.2)&&(!o||lo>o.y))hits.set(key,{k,what:'luften, '+lo.toFixed(2)+' m över vattnet,',x,z,tau,y:lo});}
           if(air)continue;
+          /* on dry ground, clear of Birka, the lowest part of a vehicle, a bunker or a man touches it */if(!/^(hok|krok|get|ge|v\d|varg|gadda)/.test(k)&&hAt(x,z)>0&&Math.hypot(x-__BH.CARRIER.x,z-__BH.CARRIER.y)>110){const lo=m.position.y+boxOf(k,m).y0-g,key=k+' svävar',o=hits.get(key);if(lo>.2&&(!o||lo>o.y))hits.set(key,{k,what:'luften, '+lo.toFixed(2)+' m över marken,',x,z,tau,y:lo});}
           (tr.act[k]||(tr.act[k]=[])).push([x,z]);
           v3.set(x,m.position.y+1,z);if(!fr.containsPoint(v3)||C.distanceTo(v3)>320)continue;
           const bb=boxOf(k,m),hd=-m.rotation.y,c=Math.cos(hd),s=Math.sin(hd),wet=hAt(x,z)<0,floats=/^v\d|^varg|^gadda/.test(k)||k==='bjorn'&&m.position.y>g+.5;/* VARG is a hovercraft, GÄDDA a boat, and BJÖRN goes over the water on Birka's side ramp */
@@ -76,7 +78,8 @@ const cloud=fs.existsSync('/opt/pw-browsers/chromium');
             if(u>bb.x0-o.r*.8&&u<bb.x1+o.r*.8&&w>bb.z0-o.r*.8&&w<bb.z1+o.r*.8){const key=k+' '+o.k+' '+Math.round(o.x/10)+','+Math.round(o.z/10);
               if(!hits.has(key)||all)hits.set(all?key+tau:key,{k,what:o.k,x:o.x,z:o.z,tau});}}}}
       sum.hits=[...hits.values()].map(h=>({k:h.k,what:h.what,at:h.x.toFixed(0)+','+h.z.toFixed(0),tau:+h.tau.toFixed(2)}));out.push(sum);tracks.push(tr);}
-    return{out,tracks,obs:OB.filter(o=>!o.tree||!o.gone).map(o=>[o.x,o.z,o.r,o.k,o.gone?1:0]),trees:OB.filter(o=>o.tree).map(o=>[o.x,o.z,o.tree.s,o.gone?1:0]),zones:FILM.zones};
+    /* how far from its caster a shadow starts, in metres */const P=R3.points[0].shadow,Q=R3.sun.shadow,gap={eld:-P.bias*(P.camera.far-P.camera.near)+P.normalBias,sol:-Q.bias*(Q.camera.far-Q.camera.near)+Q.normalBias};
+    return{gap,out,tracks,obs:OB.filter(o=>!o.tree||!o.gone).map(o=>[o.x,o.z,o.r,o.k,o.gone?1:0]),trees:OB.filter(o=>o.tree).map(o=>[o.x,o.z,o.tree.s,o.gone?1:0]),zones:FILM.zones};
   },[opt.skott?String(opt.skott).split(','):null,!!opt.alla,opt.omr]);
   let bad=0;
   for(const s of res.out){const crown=s.crown/s.steps,los=s.los/s.steps,lines=[];
@@ -84,6 +87,7 @@ const cloud=fs.existsSync('/opt/pw-browsers/chromium');
     if(los>.05)lines.push('sikten till motivet skymd '+(los*100|0)+' % ('+Object.entries(s.losWhy).map(([k,v])=>k+' '+(v/s.steps*100|0)+' %').join(', ')+')');
     for(const h of s.hits)lines.push(h.k+' genom '+h.what+' vid '+h.at+' ('+h.tau+' s in)');
     bad+=lines.length;console.log((lines.length?'FLAGGA ':'ok     ')+s.n+' '+s.id+(lines.length?'\n       '+lines.join('\n       '):''));}
+  for(const k in res.gap){const m=res.gap[k],b=!(m<.7);if(b)bad++;console.log((b?'FLAGGA ':'ok     ')+'skuggan från '+k+' börjar '+m.toFixed(2)+' m från det som kastar den');}
   console.log(bad?bad+' flaggor':'inga flaggor');
   if(opt.karta){const [x0,z0,x1,z1]=(typeof opt.omr==='string'?opt.omr:'1180,560,1620,880').split(',').map(Number);
     const png=await p.evaluate(([res,x0,z0,x1,z1])=>{const F=__FILM,k=Math.min(4,2400/(x1-x0)),Wd=Math.round((x1-x0)*k),Hd=Math.round((z1-z0)*k),c=document.createElement('canvas');c.width=Wd;c.height=Hd+30;const x=c.getContext('2d');
