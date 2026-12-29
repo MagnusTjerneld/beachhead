@@ -1,0 +1,65 @@
+# The tests of a branch on GitHub's machines, for when the computer at home is busy (Magnus 29 Dec). Tests only: it reads the code and deploys nothing. pages.yml does main
+name: Branch tests
+
+on:
+  push:
+    branches: ['claude/lantmateriet']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        lant: ['0', '1']
+    env:
+      BH_LANT: ${{ matrix.lant }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - run: RUN_N=$(nproc) node run.js
+        working-directory: tests
+
+  islands:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        range: ['1 15', '16 30', '31 45', '46 60', '1 0 1234,2024,4711,5132,9052,6795,7313,7341,5555,2915']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: LANT_TRACE=1 node tests/lant.js ${{ matrix.range }}
+
+  benches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - run: node proto/lantmat.js
+      - run: node proto/buildings.js
+        if: always()
+      - run: python3 proto/mkgalleri.py "$RUNNER_TEMP/galleri.html"
+        if: always()
+      - run: node proto/lantmateriet/check.js 1 20
+        if: always()
