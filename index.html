@@ -2634,7 +2634,7 @@ function buildWorldTry(seed,tryK,type){
       const facing=(f,u,v)=>Math.abs(v)>=Math.abs(u)?f.a+(v>0?PI:0):f.a+(u<0?-PI/2:PI/2),fc=f=>[Math.cos(f.a),Math.sin(f.a)];
       const raise=(f,k,st)=>{const[c,n]=fc(f),T=FMK[k],L=[];if(st){const dx=st.x-f.x,dy=st.y-f.y,u=dx*c+dy*n,v=dy*c-dx*n;L.push({x:st.x,y:st.y,a:facing(f,u,v),sc:Math.hypot(u,v)-14});}
         for(let u=-44;u<=36;u+=4)for(let v=-44;v<=44;v+=4){const d=Math.hypot(u,v);if(d<T.w+9||d>48)continue;L.push({x:f.x+c*u-n*v,y:f.y+n*u+c*v,a:facing(f,u,v),sc:d+(u>10?6:0)});}L.sort((a,b)=>a.sc-b.sc);
-        for(const q of L)if(fits(fmBox({k,x:q.x,y:q.y,a:q.a}),2.4,1.5,st))return stand(k,{x:q.x,y:q.y,a:q.a},st);return null;};
+        for(const gap of[4.5,1.5])/* room to walk between two buildings, if there is any */for(const q of L)if(fits(fmBox({k,x:q.x,y:q.y,a:q.a}),2.4,gap,st))return stand(k,{x:q.x,y:q.y,a:q.a},st);return null;};
       const ofFarm=(f,k)=>STR.filter(q=>q.kind===k&&dist(q,f)<85&&W.farms.every(g=>g===f||dist(q,g)>=dist(q,f))),farms=[],sag=q=>{const b=fmBox({k:'angslada',x:q.x,y:q.y,a:q.a});if(fits(b,2.4,.5,q))stand('angslada',{x:q.x,y:q.y,a:q.a},q);};
       for(const l of P.lands){if(l.kind!=='stam'&&l.kind!=='farm'||!l.house)continue;const f=W.farms.find(f=>!f.core&&dist(f,l.house)<1);if(!f)continue;const sh=ofFarm(f,'shed');sq(f,6,f);
         if(!l.lived){if(sh[0])sag(sh[0]);continue;}const o={l,f};farms.push(o);o.cow=raise(f,'ladugard',sh[0]);o.shed=raise(f,'vagnslider',o.cow&&o.cow===sh[0]?sh[1]:o.cow?null:sh[0]);
@@ -9128,7 +9128,7 @@ function fmWheel(K,x,z,s,r,w,hub,lugs,y){const M=fmMAT(),h=w/2,Y=y==null?r:y;K.a
 function fmDoors(K,x,y0,w,h,m,TR,IR){for(const s of[-1,1]){const q=x+s*w/4,d=w/2-.03,u=h*.42-.14,a=Math.atan2(u,d-.1),l=Math.hypot(u,d-.1);K.box(m,q,y0+h/2,.06,d,h,.09);for(const f of[.08,.5,.92])K.box(TR,q,y0+h*f,.12,d-.04,.14,.04);for(const f of[.29,.71])K.box(TR,q,y0+h*f,.114,l,.1,.034,0,0,s*(f<.5?1:-1)*a);for(const f of[.08,.92])K.box(IR,q+s*(d/2-.34),y0+h*f,.146,.62,.05,.02);}
   for(const s of[-1,1])K.box(TR,x+s*(w/2+.07),y0+h/2,.06,.14,h+.1,.13);K.box(TR,x,y0+h+.1,.07,w+.42,.16,.15);K.box(IR,x+.06,y0+h*.47,.15,.05,.42,.05);}
 function fmLadugard(){const K=hsKit(),C=HSC(),M=fmMAT(),L=18,W=8.5,H=4.1,p=.72,WL=hsM('lock',FALU),TR=C.TR,RF=hsM('tegel',0x8a4632),DR=hsM('lock',0x74281d),win=(x,y,w,h,o)=>K.win(x,y,w,h,{tr:TR,gl:winMatFor(0,0),n:3,m:2,c:.11,...o});
-  K.box(C.FND,0,.1,0,L+.16,1,W+.16);K.gable(WL,L,W,.5,H,p);const R=K.roof(RF,L,W,H,p,{e:.5,o:.45,t:.17,tr:TR,ridge:RF,gut:C.GUT,pipe:[1,-1],y0:.2});tpCorners(K,TR,L,W,.6,H-.04,0,.24);for(const s of[-1,1])K.box(TR,s*(L/2+.02),H,0,.06,.14,W-.12);
+  K.box(C.FND,0,-.3,0,L+.16,1.8,W+.16)/* deep enough for a slope */;K.gable(WL,L,W,.5,H,p);const R=K.roof(RF,L,W,H,p,{e:.5,o:.45,t:.17,tr:TR,ridge:RF,gut:C.GUT,pipe:[1,-1],y0:.2});tpCorners(K,TR,L,W,.6,H-.04,0,.24);for(const s of[-1,1])K.box(TR,s*(L/2+.02),H,0,.06,.14,W-.12);
   /* towards the yard: the byre's row of windows, the door in two halves, the milk room's door, and the hatch to the loft */
   K.face('z+',W/2,0,()=>{for(const x of[-7.3,-5.4,-3.5,1.7,3.5])win(x,1.85,1,.75);K.box(DR,-.9,1.52,.05,1.35,2.06,.07);for(const y of[.62,1.45,1.62,2.42])K.box(TR,-.9,y,.1,1.3,.1,.04);for(const s of[-1,1])K.box(TR,-.9+s*.75,1.52,.05,.14,2.1,.12);K.box(TR,-.9,2.64,.06,1.78,.15,.14);K.add(pkBox(2,.5,1.1,.07),C.FND,-.9,.24,.6);
     K.door(6.9,.5,.95,2,{m:hsM('tra',0x3f5a3a,{w:.3}),tr:TR,step:C.STEP});win(5.6,1.95,.8,.9,{n:2});K.box(DR,-.9,3.2,.04,1.3,.86,.06);for(const s of[-1,1])K.box(TR,-.9+s*.71,3.2,.05,.12,.96,.1);K.box(TR,-.9,3.2,.08,1.5,.08,.03,0,0,.58);for(const x of[-6.4,3])K.box(TR,x,2.72,.03,.5,.34,.06);});
@@ -9137,7 +9137,7 @@ function fmLadugard(){const K=hsKit(),C=HSC(),M=fmMAT(),L=18,W=8.5,H=4.1,p=.72,W
   K.face('x+',L/2,0,()=>{fmDoors(K,0,.16,3.1,3.05,DR,TR,C.IRON);for(const x of[-3,3])win(x,1.9,.9,.75);for(const x of[-1.2,1.2])win(x,5.3,.8,1,{n:2});win(0,6.75,.55,.55,{n:2});K.add(pkBody([-1.75,1.75].map(x=>[x,[[0,.15],[2.2,-.22],[2.2,-.42],[0,-.42]]])),C.FND,0,0,.05);});
   /* the other end: the ramp to the hay loft, an earth bank between stone sides, and a bridge of planks over the gap to the wall */
   K.face('x-',L/2,0,()=>{fmDoors(K,0,2.46,2.9,2.55,DR,TR,C.IRON);for(const x of[-3.05,3.05])win(x,1.7,.85,.7);win(0,6.5,.6,.6,{n:2});});
-  const X=-L/2-1.3,N=9,at=i=>{const t=i/N;return[X-t*8.6,2.3*(1-t)*(1-t*.12)+.02];},S1=[],S2=[];for(let i=N;i>=0;i--){const[x,h]=at(i),r=(tpR(i,354)-.5)*.12;S1.push([x,[[-1.95-h*.32+r,-.4],[-1.8,h-.06],[1.8,h-.06],[1.95+h*.32-r,-.4]]]);S2.push([x,[[-1.66,h-.3],[1.66,h-.3],[1.62,h+.05],[-1.62,h+.05]]]);}
+  const X=-L/2-1.3,N=9,at=i=>{const t=i/N;return[X-t*8.6,2.3*(1-t)*(1-t*.12)+.02];},S1=[],S2=[];for(let i=N;i>=0;i--){const[x,h]=at(i),r=(tpR(i,354)-.5)*.12;S1.push([x,[[-1.95-h*.32+r,-1],[-1.8,h-.06],[1.8,h-.06],[1.95+h*.32-r,-1]]]);S2.push([x,[[-1.66,h-.3],[1.66,h-.3],[1.62,h+.05],[-1.62,h+.05]]]);}
   K.add(pkBody(S1),C.FND);K.add(pkBody(S2),hsM('jord',0x7d7a55));K.box(M.PLANK,-L/2-.7,2.4,0,1.5,.1,3);for(const z of[-1.2,0,1.2])K.box(M.WOOD,-L/2-.7,2.25,z,1.5,.2,.18);
   for(const s of[-1,1]){for(let i=0;i<=3;i++){const[x,h]=at(i*1.5);K.rod(M.WOOD,[x,h-.2,s*1.72],[x,h+.95,s*1.72],.055,5);if(i<3){const[a,b]=at(i*1.5+1.5);for(const e of[.5,.9])K.rod(M.WOOD,[x,h+e,s*1.72],[a,b+e,s*1.72],.04,5);}}K.rod(M.WOOD,[at(0)[0],at(0)[1]+.9,s*1.72],[-L/2-.1,3.3,s*1.72],.04,5);}
   /* two vents on the ridge */
@@ -9215,7 +9215,9 @@ function fmAngslada(){const K=hsKit(),M=fmMAT(),L=6,W=4.6,H=2.35,p=.6,T=Math.tan
   /* the door, off its upper hinge and leaning */
   K.box(G[1],.75,1.18,W/2+.22,1.5,2,.05,-.1,0,-.09);for(const y of[.6,1.75])K.box(G[0],.75,y,W/2+.27+(y<1?.05:-.06),1.4,.13,.04,-.1,0,-.09);K.to=null;return K.done();}
 const FM_MK={ladugard:fmLadugard,vagnslider:fmVagnslider,angslada:fmAngslada,silo:fmSilo,red:fmRed,grey:()=>fmGrey(0),rust:()=>fmGrey(1),trailer:()=>fmTrailer(1),bales:fmBales,hassja:fmHassja,rake:fmRake,pall:fmPall,gard:()=>fmGardsgard(9)};
-function fmMesh(q){const g=hsCopy('fm'+q.k,FM_MK[q.k],q.x,q.y);g.rotation.set(q.r||0,-q.a,q.p||0,'YZX');g.position.set(q.x,q.h,q.y);return g;}
+/* the soft shadow under a machine, as under the vehicles: the sun's shadow starts up to 0.4 m from what casts it (its normalBias), and the tractor seemed to hover (Magnus 29 Dec) */
+function fmFoot(k,g){if(FMK[k]&&FMK[k].roll&&k!=='rake'){contactShadow(g,.06);g.userData.blob.userData.shared=true;}return g;}
+function fmMesh(q){const g=fmFoot(q.k,hsCopy('fm'+q.k,FM_MK[q.k],q.x,q.y));g.rotation.set(q.r||0,-q.a,q.p||0,'YZX');g.position.set(q.x,q.h,q.y);return g;}
 /* each frame: what is hidden until seen, too far off to show, burning or driven down. A building that burns belongs to ruinSync; the others char where they stand, in a material of their own, and what is hay or wood sinks together */
 function fmSync(){const F=WORLD.decor&&WORLD.decor.farm,L=R3.farmM;if(!F||!L||L.length!==F.length||R3.seed!==WORLD.seed+':'+WORLD.doc)return;const c=R3.cam.position,dd=G.ddead.f||{};
   for(let i=0;i<F.length;i++){const q=F[i],T=FMK[q.k],t0=dd[i]??null;let g=L[i],B=g.userData.fm;if(B&&B.t0!==t0){/* another game on the same island */if(B.u)B.u.done();if(g.parent)g.parent.remove(g);g=L[i]=fmMesh(q);R3.stat.add(g);B=null;}
