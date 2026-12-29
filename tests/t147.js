@@ -16,14 +16,16 @@ ok(BP&&BP.on===true&&BP.n[0]===2&&BP.n[1]===4&&BP.halt===20,'PATROL is on by def
 for(const sd of [3300,3850,8250]){seedRand(5);B.newGame(sd);const n=pats(B.G).length;ok(n>=1,'ö '+sd+': at least one patrol ('+n+')');}
 
 // 1: two to four patrols, the same budget as with the flag off
+/* a farm's sheds may stand a little otherwise: the farm's yard keeps clear of where the enemy stands (issue 354, 360) */
+const stands=()=>B.G.structs.map(q=>q.kind==='shed'?q.kind:q.kind+Math.round(q.x)+','+Math.round(q.y)).join('|');
 let tot=0;
-for(const sd of SEEDS){BP.on=false;seedRand(5);B.newGame(sd);const stOff=B.G.structs.map(q=>q.kind+Math.round(q.x)+','+Math.round(q.y)).join('|'),off=B.W.enemies.map(e=>({id:e.id,kind:e.kind,x:e.x,y:e.y,route:!!e.route,cover:e.cover,guard:e.guard}));
+for(const sd of SEEDS){BP.on=false;seedRand(5);B.newGame(sd);const stOff=stands(),off=B.W.enemies.map(e=>({id:e.id,kind:e.kind,x:e.x,y:e.y,route:!!e.route,cover:e.cover,guard:e.guard}));
   BP.on=true;seedRand(5);B.newGame(sd);const G=B.G,p=pats(G),WE=B.W.enemies;tot+=p.length;
   /* Magnus 17 nov (morning report): the ground cover of the air defence is never lent to a patrol, rather one patrol fewer; 2024 has no other free units */
   const lent=off.filter(o=>o.cover!=null&&!WE.find(e=>e.id===o.id&&e.cover!=null));
   ok(lent.length===0,'ö '+sd+': the air defence keeps its ground cover'+(lent.length?' ('+lent.map(o=>o.id).join(' ')+')':''));
   ok(sd===2024?p.length>=1&&p.length<=4:p.length>=2&&p.length<=4,'ö '+sd+': '+p.length+' patrols ('+p.map(e=>e.id).join(' ')+')'+(sd===2024?', fewer allowed but at least one (issue 216): the budget goes to bunkers':''));
-  ok(B.G.structs.map(q=>q.kind+Math.round(q.x)+','+Math.round(q.y)).join('|')===stOff,'ö '+sd+': the buildings stand where they stood with the flag off');
+  ok(stands()===stOff,'ö '+sd+': the buildings stand where they stood with the flag off');
   /* issue 216: an island the budget left without a patrol gets the vehicle patrol on the beach road past the budget, and only that */
   const xtra=WE.filter(e=>!off.find(o=>o.id===e.id)),WE0=WE.filter(e=>!xtra.includes(e));
   ok(xtra.length===0||xtra.length===1&&xtra[0].kind==='light'&&!!xtra[0].route&&!off.some(o=>o.route),'ö '+sd+': '+(xtra.length?'one patrol more than with the flag off, where it had none ('+xtra[0].id+')':'no enemy more than with the flag off'));

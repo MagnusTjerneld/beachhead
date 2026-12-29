@@ -210,81 +210,126 @@
   {
    "m": "bastu",
    "scene": "close",
-   "on": "b"
-  },
-  {
-   "m": "bastu1",
-   "scene": "close",
-   "on": "b"
-  },
-  {
-   "m": "bastu2",
-   "scene": "close",
    "on": "b",
    "cam": {
-    "R": 0.9,
+    "R": 0.95,
     "yaw": 1.2,
     "pit": 0.25
    }
   },
   {
-   "m": "bastu",
-   "scene": "night",
-   "on": "b"
+   "m": "bastu3",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "bastu4",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "bastu5",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
   }
  ],
  "friggebod": [
   {
    "m": "friggebod",
    "scene": "close",
-   "on": "b"
-  },
-  {
-   "m": "friggebod1",
-   "scene": "close",
-   "on": "b"
-  },
-  {
-   "m": "friggebod2",
-   "scene": "close",
    "on": "b",
    "cam": {
-    "R": 0.9,
+    "R": 0.95,
     "yaw": 1.2,
     "pit": 0.25
    }
   },
   {
-   "m": "friggebod",
-   "scene": "night",
-   "on": "b"
+   "m": "friggebod3",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "friggebod4",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "friggebod5",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
   }
  ],
  "attefall": [
   {
    "m": "attefall",
    "scene": "close",
-   "on": "b"
-  },
-  {
-   "m": "attefall1",
-   "scene": "close",
-   "on": "b"
-  },
-  {
-   "m": "attefall2",
-   "scene": "close",
    "on": "b",
    "cam": {
-    "R": 0.9,
+    "R": 0.95,
     "yaw": 1.2,
     "pit": 0.25
    }
   },
   {
-   "m": "attefall",
-   "scene": "night",
-   "on": "b"
+   "m": "attefall3",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "attefall4",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "attefall5",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.95,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
   }
  ]
 }
