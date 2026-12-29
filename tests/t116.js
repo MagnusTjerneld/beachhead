@@ -179,7 +179,8 @@ fresh(SD);
 // with nobody that far off, the one with the longest way goes, and the line says within a minute
 fresh(SD);
 {const q=G.misCrew,a=B.makeEnemy({id:'XA',kind:'at',x:q.x+60,y:q.y}),b=B.makeEnemy({id:'XB',kind:'at',x:q.x+110,y:q.y});G.enemies=[a,b];
-  G.time=B.crewPatT();B.misTick(.05);ok(q.patrol&&q.pat.length===1&&q.pat[0]===b,'with nobody two minutes off, the one with the longest way goes alone');
+  /* the way over the ground decides, not the crow's line: a house or a rock can make the nearer one's way the longer */const way=e=>{let s=0,o=e;for(const p of B.astar(e.x,e.y,q.x,q.y,B.passLand,()=>1)||[]){s+=Math.hypot(p.x-o.x,p.y-o.y);o=p;}return s;},wa=way(a),wb=way(b),last=wa>wb?a:b;
+  G.time=B.crewPatT();B.misTick(.05);ok(wa>0&&wb>0&&q.patrol&&q.pat.length===1&&q.pat[0]===last,'with nobody two minutes off, the one with the longest way goes alone ('+Math.round(wa)+' and '+Math.round(wb)+' m, sent '+(q.pat||[]).map(e=>e.id)+')');
   ok(/inom en minut\./.test(lastLog()),'and the line says within a minute: '+lastLog());}
 
 // 8: lost

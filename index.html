@@ -2585,7 +2585,7 @@ function buildWorldTry(seed,tryK,type){
       W.roads=[...lay('main',3.2),...lay('grus',2.4)];W.lanes=[...lay('infart',1.6),...lay('traktor',1.7)];W.paths=lay('stig',.6);for(const r of W.roads)stamp(r);
       const nearR=q=>{let b=null,bd=1e9;for(const L of[W.roads,W.lanes])for(const r of L)for(const p of r){const d=dist(p,q);if(d<bd){bd=d;b=p;}}return b;};
       /* a point the plan found no way to gets one as before, over open ground */
-      P.stats.service.forEach((q,k)=>{if(q.ok)return;const a=doors[k]||relays[k],b=nearR(a);if(b&&dist(a,b)>12)mkRoad(b,a);});
+      P.stats.service.forEach((q,k)=>{const a=doors[k]||relays[k],b=nearR(a);if(q.ok&&b&&dist(a,b)<=28)return;/* and one whose road stops short of it (island 5, 32 m) */if(b&&dist(a,b)>12)mkRoad(b,a);});
       /* and a yard the plan's roads do not reach its lane */
       {const own=new Set(STR.map(q=>q.cell));for(const f of W.farms){const q=nearR(f);if(!q||dist(q,f)<16)continue;const cells=astarCells(cellIdx(f.x,f.y),cellIdx(q.x,q.y),passLand,c=>own.has(c)?30:1);if(!cells||!cells.length||cells.length>60)continue;
         let p=[{x:f.x,y:f.y},...cells.map(cellCenter)];p[p.length-1]={x:q.x,y:q.y};p=chaikin(chaikin(p));p.hw=1.7;W.lanes.push(p);}}
@@ -6003,7 +6003,7 @@ function routeCheck(u,o,pth,tx,ty){const L=p=>{let t=0,q=u;for(const r of p){t+=
   if(G.barriers.some(b=>!b.cleared)){const g=WORLD.grid,kept=[];for(const b of G.barriers)if(!b.cleared)for(const c of b.cells){kept.push([c,g[c]]);g[c]=WORLD.baseGrid[c];}
     const pass=u.kind==='eng'||isBj(u)?passLand:u.kind==='tank'?passTank:passAmph,pb=astar(u.x,u.y,tx,ty,pass,costFor(pathPost(u,o.post)));for(const[c,v]of kept)g[c]=v;
     if(pb){const nb=L(pb);if(n>Math.max(2*nb,nb+FIRE.add)){/* the barrier the blown way goes through */const own=new Map();for(const b of G.barriers)if(!b.cleared)for(const c of b.cells)own.set(c,b);
-      let hit=null;for(const r of pb){const c=cellIdx(r.x,r.y),x=c%GW,y=(c/GW)|0;for(let dy=-1;dy<=1&&!hit;dy++)for(let dx=-1;dx<=1&&!hit;dx++)hit=own.get((y+dy)*GW+x+dx)||null;if(hit)break;}
+      let hit=null,q=u;/* the way is drawn straight between its points: look along it, not only at them (29 Dec: a barrier between two points gave a refusal without its name and without the BÄVER button) */for(const r of pb){const n=Math.max(1,Math.ceil(Math.hypot(r.x-q.x,r.y-q.y)/5));for(let k=1;k<=n&&!hit;k++){const c=cellIdx(lerp(q.x,r.x,k/n),lerp(q.y,r.y,k/n)),x=c%GW,y=(c/GW)|0;for(let dy=-1;dy<=1&&!hit;dy++)for(let dx=-1;dx<=1&&!hit;dx++)hit=own.get((y+dy)*GW+x+dx)||null;}if(hit)break;q=r;}
       const ob=hit?{pk:{barrier:hit},l:'spärr '+hit.id}:obstacleFor(u,tx,ty);return{t:(ob?ucf(ob.l):'En spärr')+' står i vägen, och vägen runt är '+km+'. Spräng den eller ge kortare order.',acts:ob?[{l:'Skicka BÄVER',f:()=>callIn('eng',ob.pk)}]:null};}}}
   if(n>Math.max(FIRE.cap*cr,cr+FIRE.add)){/* issue 258: the way round is for a minefield found out of contact and not yet reported */
     const pass=u.kind==='eng'||isBj(u)?passLand:u.kind==='tank'?passTank:passAmph;

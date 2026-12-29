@@ -5,7 +5,7 @@ global.performance={now:()=>0};
 require('./lib.js').game();const B=globalThis.__BH;B.PATROL.on=false;/* issue 189: this test is about the island as it was */const {ok,done}=require('./lib.js').head();
 const crypto=require('crypto');
 const run=(n,f)=>{for(let i=0;i<n;i++){B.step(.05);if(f&&f())return i;}return n;};
-const sigOf=seed=>{B.newGame(seed,'djup',{});const G=B.G;
+const sigOf=seed=>{const lant=B.LANT.on;B.LANT.on=0;/* the fingerprints are of the islands before the land division (issue 351) */B.newGame(seed,'djup',{});B.LANT.on=lant;const G=B.G;
   const s=G.mission+'|'+G.doc+'|'+G.doy+'|'+G.tod.toFixed(3)+'|'+G.relays.map(r=>r.id+r.type+Math.round(r.x)+','+Math.round(r.y)).join(';')+'|'+G.enemies.map(e=>e.id+e.kind+Math.round(e.x)+','+Math.round(e.y)).join(';')+'|'+G.structs.map(e=>e.id+e.kind+Math.round(e.x)).join(';');
   return crypto.createHash('md5').update(s).digest('hex');};
 const SC=B.SCEN.stroemmen;
