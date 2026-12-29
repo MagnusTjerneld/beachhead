@@ -20,6 +20,7 @@ for(const s of list){try{
     let lo=1e9,hi=-1e9;for(let n=0;n<8;n++){const h=heightAt(q.x+Math.cos(n*Math.PI/4)*5,q.y+Math.sin(n*Math.PI/4)*5);lo=Math.min(lo,h);hi=Math.max(hi,h);}if(hi-lo>2.2)add('a house on a slope',s+' '+k+' '+(hi-lo).toFixed(1));});
   (W.relays||[]).forEach((r,i)=>{const d=lineD(r,R);if(d>Math.max(30,far0[i]+8))add('a point without a road',s+' R'+(i+1)+' '+d.toFixed(0)+' m, before '+far0[i].toFixed(0));});
   for(const j of D.jetties)if(W.nearPath(j.x+Math.cos(j.a)*j.len,j.y+Math.sin(j.a)*j.len,20))add('a dock in the way of Birka',s);
+  {const bs=D.boats.map(b=>B.boatBox(b));let hit=0,dk=0;for(let i=0;i<bs.length;i++){for(let k=i+1;k<bs.length;k++)if(B.boxTouch(bs[i],bs[k],0))hit++;for(const j of D.jetties)if(B.boxTouch(bs[i],B.dockBox(j),0))dk++;}if(hit)add('boats that touch',s+' '+hit);if(dk)add('a boat in a dock',s+' '+dk);}
   let tr=0,th=0;for(const t of W.treeAll){if(W.road[t.ci]&&lineD(t,W.roads)<3)tr++;for(const[q]of H)if(Math.abs(q.x-t.x)<6&&Math.abs(q.y-t.y)<6&&D2(q,t)<6){th++;break;}}if(tr)add('trees on a road',s+' '+tr);if(th)add('trees in a house',s+' '+th);
   const h1=hash(W);isle(s+100000,1);for(const k of[1,2,3,4,5,6,7,8])isle(s+100000+k,0);W=isle(s,1);if(hash(W)!==h1)add('two builds that differ',s);
 }catch(e){add('an error',s+': '+(process.env.LANT_TRACE?e.stack:e.message));}}
