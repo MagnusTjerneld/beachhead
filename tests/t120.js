@@ -43,11 +43,12 @@ for(const br of[false,true]){const nm='cistern'+(br?' (broken)':''),g=M.mkCister
 {const g=M.mkPumphus(),{sub}=check('pumphus',g,{tri:4500,calls:8,floor:0,dig:.5,win:1,lamp:1});
   const h=sub('house');ok(within(h.s.x,12,13.6)&&within(h.s.z,8,8.8)&&within(h.b.max.y,5,5.4),'the pumphouse is 12 x 8 x 5 m with its eaves and steps ('+h.s.toArray().map(v=>v.toFixed(1)).join(' x ')+')');
   const p=sub('pipes');ok(within(p.b.max.y,1.7,2.4)&&p.b.min.y>=-.45,'the pipes are 0.8 m across on 1 m supports, with their valves ('+p.s.y.toFixed(2)+' high)');}
-{const g=M.mkTanker(),{m,sub}=check('tanker',g,{tri:6000,calls:24,floor:-10,win:1,lamp:1});
-  const h=sub('hull');ok(near(h.s.x,150,.01)&&near(h.s.z,24,.01),'the hull is 150 x 24 m ('+h.s.x.toFixed(1)+' x '+h.s.z.toFixed(1)+')');
-  ok(near(h.b.max.y,8,.03),'the freeboard is 8 m ('+h.b.max.y.toFixed(2)+')');ok(Math.abs(h.b.min.y+10)<.01,'the hull goes 10 m below the waterline');
+/* since issue 350 (29 Dec) the tanker is one painted mesh with its glass and lamps, so its parts are measured by where they stand: the hull is what lies under the deck, the house what stands above it aft */
+{const g=M.mkTanker(),{m}=check('tanker',g,{tri:28000,calls:4,floor:-10,win:1,lamp:1}),part=f=>{const b=new THREE.Box3(),v=new THREE.Vector3();g.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(f(v))b.expandByPoint(v);}});return{b,s:b.getSize(new THREE.Vector3())};};
+  const h=part(v=>v.y<=8.01);ok(near(h.s.x,150,.015)&&near(h.s.z,24,.03),'the hull is 150 x 24 m ('+h.s.x.toFixed(1)+' x '+h.s.z.toFixed(1)+')');
+  ok(near(h.b.max.y,8,.03)&&g.userData.freeboard===8,'the freeboard is 8 m ('+h.b.max.y.toFixed(2)+')');ok(Math.abs(h.b.min.y+10)<.01,'the hull goes 10 m below the waterline');
   ok(near(m.size.x,150,.02),'nothing sticks out beyond the 150 m');ok(Math.abs(m.bb.min.x+m.bb.max.x)<150*.02,'amidships is the origin');
-  const s=sub('house');ok(near(s.s.z,22,.06)&&s.b.max.y>=17&&s.b.max.y<=30,'the superstructure is about 22 m wide and four decks high ('+s.s.z.toFixed(1)+' wide, top '+s.b.max.y.toFixed(1)+')');
+  const s=part(v=>v.y>11.5&&v.y<21&&v.x<-47);ok(near(s.s.z,22,.12)&&s.b.max.y>=17&&s.b.max.y<=30,'the superstructure is about 22 m wide and four decks high ('+s.s.z.toFixed(1)+' wide, top '+s.b.max.y.toFixed(1)+')');
   ok(s.b.max.x<-40&&s.b.min.x<-60,'the superstructure is aft (-x)');
   ok(h.b.max.x>74&&h.b.min.x>-76,'the bow is toward +x');}
 {const a=measure(M.mkTanker()),b=measure(M.mkTanker());ok(a.tri===b.tri,'the tanker builds the same twice');}

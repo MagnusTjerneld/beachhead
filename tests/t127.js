@@ -1,6 +1,6 @@
 // Issue 157 (Magnus 7 nov): Färjeläget. The enemy on the island is supplied by a ferry on a straight lane from the island across the sound, the loads grow; take the
 // berth at the quay and it turns back, the enemy goes for the quay, and the rest of the island is taken. A quay lost lets the ferry in again. Headless.
-// The model of the ferry (mkFerry) is cut out of g2.js the way t120 does.
+// The model of the ferry (mkFerry; painted and finer since issue 350, so more triangles in far fewer meshes) is cut out of g2.js the way t120 does.
 const fs=require('fs'),path=require('path');global.performance={now:()=>0};
 require('./lib.js').game();const B=globalThis.__BH;const {ok,done}=require('./lib.js').head();
 const SC=B.SCEN.farjelaget;
@@ -64,7 +64,7 @@ for(const r of G.relays)r.captured=true;for(const e of G.enemies)e.dead=true;ste
   const u=g.userData;ok(u.length===54&&u.beam===15&&u.freeboard===3.2,'the measures hang in userData');
   ok(sz.x>=54&&sz.x<=66&&sz.z>=14&&sz.z<=17,'the ferry is about 54 m with the ramp down and 15 m across ('+sz.x.toFixed(1)+' x '+sz.z.toFixed(1)+')');
   ok(Math.abs(bb.min.y+2.2)<.1&&sz.y>10&&sz.y<22,'it floats at its waterline ('+bb.min.y.toFixed(2)+' to '+bb.max.y.toFixed(1)+')');
-  ok(bad===0&&tri<6000&&calls<=60,'no NaN, '+Math.round(tri)+' triangles in '+calls+' meshes');
+  ok(bad===0&&tri<12000&&calls<=8,'no NaN, '+Math.round(tri)+' triangles in '+calls+' meshes');
   ok(win>0&&lamp>0,'the glass is R3.winMat and the lamps R3.lampMat');}
 done();
 
