@@ -13428,20 +13428,15 @@ function seaLee(ev,nx,ny,st,dir){const n=nx*ny,out=new Float32Array(n),F=new Flo
   /* outside the grid the sea is open: eased in over the last 100 m, so the edge does not show */
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const e=clamp(Math.min(i,j,nx-1-i,ny-1-j)*st/100,0,1),k=j*nx+i;out[k]=lerp(1,out[k],e*e*(3-2*e));}
   return out;}
-/* the dark water along Birka's sides (Magnus 29 Dec): a hull takes the light of the sky from the water beside it, and without that she seemed to lie on top of
-   the sea. From her water line (w by l from amidships) and out metres outward, darkest at the plates; k is how much. Drawn by the water itself: a sheet of its own just
-   over the surface was covered by it up close. The mirror image comes on top */
-const SHIP_DARK={w:16.6,l:45.5,out:9,k:.78};
-function shipDark(U){const s=R3.ship;if(!s)return;const c=Math.cos(s.rotation.y),n=Math.sin(s.rotation.y);U.uShip.value.set(s.position.x,s.position.z,c,n);U.uShipK.value=s.visible?SHIP_DARK.k:0;}
 function mkWaterMat(){
   const m=new THREE.MeshPhongMaterial({color:0x21466f,transparent:true,opacity:.86,shininess:220,specular:0xdfe8ec});
   const U={uTime:{value:0},uWind:{value:.7},uWindDir:{value:new THREE.Vector2(1,0)},uHor:{value:new THREE.Color(0xa9bbc4)},uFoam:{value:new THREE.Color(0xe9f1f2)},uDepth:{value:null},uHasDepth:{value:0},uGrid:{value:new THREE.Vector2(1,1)},
-    uWaves:{value:null},uIce:{value:0},uFloe:{value:0},uChan:{value:Array.from({length:24},()=>new THREE.Vector2(-1e4,-1e4))},uChanN:{value:0},uShip:{value:new THREE.Vector4(0,0,1,0)},uShipK:{value:0}};
+    uWaves:{value:null},uIce:{value:0},uFloe:{value:0},uChan:{value:Array.from({length:24},()=>new THREE.Vector2(-1e4,-1e4))},uChanN:{value:0}};
   m.userData.U=U;
   m.onBeforeCompile=sh=>{if(SEA.k!=='0')U.uWaves.value=seaTex();Object.assign(sh.uniforms,U);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vWPos;uniform float uTime,uHasDepth,uIce,uFloe,uWind;uniform vec2 uWindDir;uniform vec3 uHor,uFoam;uniform sampler2D uDepth;uniform vec2 uGrid;uniform vec2 uChan[24];uniform int uChanN;uniform vec4 uShip;uniform float uShipK;${SEA.k==='0'?'':'uniform sampler2D uWaves;'}
+      varying vec3 vWPos;uniform float uTime,uHasDepth,uIce,uFloe,uWind;uniform vec2 uWindDir;uniform vec3 uHor,uFoam;uniform sampler2D uDepth;uniform vec2 uGrid;uniform vec2 uChan[24];uniform int uChanN;${SEA.k==='0'?'':'uniform sampler2D uWaves;'}
       ${NOISE_GLSL}
       /* the sea's own noise hashes without a sine (Hoskins' hash12 on cells wrapped at 289): a sine of large numbers is wrong on many
          phone GPUs, and the wind patches showed as squares with sharp edges over the whole sea on Android (Magnus 25 okt; the same
@@ -13496,8 +13491,6 @@ function mkWaterMat(){
          mask of moving sparks laid on top was tried the same evening and taken away: it slid over the water like a texture, Magnus) */
       {vec3 ds=reflectedLight.directSpecular;reflectedLight.directSpecular=ds/(1.0+1.1*ds);}`)
     .replace('#include <envmap_fragment>',`#include <envmap_fragment>
-      if(uShipK>0.0){vec2 q=vWPos.xz-uShip.xy;q=vec2(q.x*uShip.z-q.y*uShip.w,q.x*uShip.w+q.y*uShip.z);float sd=length(max(abs(q)-vec2(${SHIP_DARK.w.toFixed(1)},${SHIP_DARK.l.toFixed(1)}),0.0));
-       if(sd<${SHIP_DARK.out.toFixed(1)}){float sk=1.0-sd/${SHIP_DARK.out.toFixed(1)};outgoingLight*=mix(vec3(1.0),vec3(0.1,0.14,0.18),sk*sk*uShipK);}}/* Birka's sides (shipDark) */
       {vec3 V=normalize(cameraPosition-vWPos);float fr=pow(1.0-clamp(V.y,0.0,1.0),6.0);outgoingLight=mix(outgoingLight,uHor,fr*0.32*(1.0+0.9*clamp(1.0-rough,0.0,1.0)));/* a calm patch mirrors the sky more */
        ${SEA.k==='B'?SEA_GLSL.draw:''}
        if(uHasDepth>0.5){vec2 uv=(vWPos.xz/2200.0*uGrid+0.5)/(uGrid+1.0);
@@ -13592,7 +13585,7 @@ function updateSky(){
   lerpHex(A[2],B[2],t,R3.hemi.color);lerpHex(A[3],B[3],t,R3.hemi.groundColor);R3.hemi.intensity=lerp(A[4],B[4],t);
   if(SE.snow>0)R3.hemi.groundColor.lerp(cA.setHex(0x9aa6c0),.55*SE.snow);/* snow lights up the night (and the shade by day) from below */
   lerpHex(A[5],B[5],t,R3.sun.color);R3.sun.intensity=lerp(A[6],B[6],t);
-  const n=lerp(A[7],B[7],t);R3.night=n;{const WU=R3.water.material.userData.U;if(WU){WU.uTime.value=performance.now()/1000;WU.uWind.value=film?.65:SEA.wind||seaWind(G.seed||0,h);WU.uWindDir.value.set(Math.cos(CLOUD.dir),Math.sin(CLOUD.dir));shipDark(WU);}}
+  const n=lerp(A[7],B[7],t);R3.night=n;{const WU=R3.water.material.userData.U;if(WU){WU.uTime.value=performance.now()/1000;WU.uWind.value=film?.65:SEA.wind||seaWind(G.seed||0,h);WU.uWindDir.value.set(Math.cos(CLOUD.dir),Math.sin(CLOUD.dir));}}
   {const kf=SIKT_K[SIKT.k]||1,mf=SE.haze*clamp(1-Math.abs(h-7.5)/3.5,0,1);R3.mist=mf;/* autumn's morning mist: the fog comes closer, purely to look at */
     sc.fog.near=lerp(240,150,n)*kf*(1-.6*mf);sc.fog.far=lerp(1000,720,n)*kf*(1-.4*mf);if(PHOTO){sc.fog.near*=4;sc.fog.far*=2.8;}}
   {const WU=R3.water.material.userData.U;if(WU){R3.water.material.color.setHex(0x21466f).lerp(cA.setHex(0x52626a),SE.gray*.7);
@@ -14177,6 +14170,7 @@ const LKG={
   float hTol(float z){return .1+z*3.4*length(cU)*px.y;}
   /* how much of the pixel is open water: the sea leaves its mark in the picture's alpha (lkDraw), and what is drawn over it takes it away */
   float wet(sampler2D t,vec2 u){return clamp(1.-texture2D(t,u).a,0.,1.);}
+  /* how rough the mirror is, 0 in a calm and 1 in a fresh wind */float rgh(){return smoothstep(.35,.9,wind)*min(kRW,1.5);}
   bool seaAt(vec3 w,float z){if(abs(w.y)>.15+hTol(z))return false;vec2 u=(w.xz/2200.*gN+.5)/(gN+1.);if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return true;return texture2D(tG,u).r*16.-8.<.03;}
   vec3 waveN(vec2 x,float fd){vec2 q=x-wD*uT*1.3;vec4 a=texture2D(tW,q/210.)-.502,b=texture2D(tW,vec2(q.y,-q.x)/61.+uT*.004)-.502;vec2 g=(a.xy*cos(uT*.9)+a.zw*sin(uT*.9)+b.xy*cos(uT*1.7)+b.zw*sin(uT*1.7))*(.012+.045*wind)*kRW*(.25+.75*fd);return normalize(vec3(-g.x,1.,-g.y));}`,
  sun:`uniform highp sampler2D tS;uniform mat4 mS;uniform float shR;uniform vec3 lD;
@@ -14210,7 +14204,8 @@ const LKS={
     decimetres: the foot of a hull was painted as water and then left out of its own mirror image, a light gap between them (Magnus 29 Dec) */
  refl:LKG.cam+LKG.sky+LKG.sea+`uniform sampler2D tC;uniform mat4 vp;uniform float kAir;vec2 mid(vec2 u){return(floor(u/px)+.5)*px;}
   void main(){gl_FragColor=vec4(0.,0.,0.,-1.);vec2 v0=mid(vUv+px*.25);float d=texture2D(tD,v0).r;if(d>=1.)return;vec3 r=ray(v0);float z=vz(d);vec3 w=cP+r*z;if(wet(tC,v0)<.02||(wet(tC,v0)<.9&&w.y>.02+z*1.2*length(cU)*px.y)||!seaAt(w,z))return;/* a pixel at a hull's edge whose depth is the hull's: the ray would start behind it and see only sky, a light line along the hull. Only where the pixel is partly something else: the sea's own height read from the depth is off by up to 7 cm, and asked of all water it took every mirror image near the camera away */
-   z=-cP.y/min(r.y,-1e-5);vec3 p=r*z;w=cP+p;float dist=length(p);vec3 N=waveN(w.xz,1./(1.+dist/90.)),R=reflect(p/dist,N);R.y=abs(R.y)+.008;R=normalize(R);gl_FragColor=vec4(0.);
+   z=-cP.y/min(r.y,-1e-5);vec3 p=r*z;w=cP+p;float dist=length(p);vec3 N=waveN(w.xz,1./(1.+dist/90.)),R=reflect(p/dist,N);/* waves smaller than a pixel tilt the look up or down, each pixel its own way: sharp at the hull, and longer and softer the farther out and
+    the more it blows (Magnus's photographs of ferries, 29 Dec) */R.y+=(ign(gl_FragCoord.xy+vec2(31.7,11.3))*2.-1.)*(.006+.13*rgh());R.y=abs(R.y)+.008;R=normalize(R);gl_FragColor=vec4(0.);
    vec4 a=vp*vec4(p,1.),e=vp*vec4(R,0.);float T=900.;if(e.w<0.)T=min(T,(a.w-1.)/-e.w);if(T<=0.)return;vec4 b=a+e*T;vec2 s0=a.xy/a.w,s1=b.xy/b.w,ds=s1-s0;float i0=1./a.w,i1=1./b.w,F=1.;
    if(abs(ds.x)>1e-5)F=min(F,((ds.x>0.?1.:-1.)-s0.x)/ds.x);if(abs(ds.y)>1e-5)F=min(F,((ds.y>0.?1.:-1.)-s0.y)/ds.y);if(F<=0.)return;
    float j=ign(gl_FragCoord.xy),pk=0.,zp=a.w,k=0.,hit=0.;
@@ -14224,12 +14219,13 @@ const LKS={
     26 Dec). A mirrored thing is seen where its image under the water would be, so that is where the last picture is asked, held to what this one
     shows around the pixel, so that a boat drags no ghost behind it. kH is how much of the last picture is kept, 0 after a cut */
  rhist:LKG.cam+`uniform sampler2D t,tH;uniform mat4 vH;uniform vec3 cH;uniform float kH;
-  vec4 un(vec4 q){return q.a<1.?vec4(q.rgb,min(q.a,0.)):vec4(q.rgb,fract(q.a)/.95);}
+  /* the alpha of refl holds how much of a thing is mirrored and how far off it is. What stands within a few metres counts for up to twice as much, which light turns into
+     the dark strip along a water line */vec4 un(vec4 q){return q.a<1.?vec4(q.rgb,min(q.a,0.)):vec4(q.rgb,fract(q.a)/.95*(1.+exp(-(exp2((floor(q.a)-1.)/6.)-1.)*.45)));}
   void main(){vec4 q=texture2D(t,vUv),c=un(q);if(q.a<0.){gl_FragColor=q;return;}vec4 lo=c,hi=c;float D=q.a>=1.?floor(q.a)-1.:99.;
    for(int i=0;i<9;i++){vec4 s=texture2D(t,vUv+(vec2(mod(float(i),3.),floor(float(i)/3.))-1.)*px*2.);if(s.a<0.)continue;vec4 u=un(s);lo=min(lo,u);hi=max(hi,u);if(q.a<1.&&s.a>=1.)D=min(D,floor(s.a)-1.);}
    vec3 r=ray(vUv),p=r*(-cP.y/min(r.y,-1e-5));vec4 h=vH*vec4(p+normalize(p)*(D>98.?600.:exp2((D+.5)/6.)-1.)+cP-cH,1.);vec2 u=h.xy/max(h.w,1e-3)*.5+.5;float k=kH;
    if(h.w<=0.||u.x<0.||u.y<0.||u.x>1.||u.y>1.)k=0.;vec4 o=texture2D(tH,u);if(o.a<0.)k=0.;gl_FragColor=mix(c,clamp(o,lo,hi),k);}`,
- rblur:`varying vec2 vUv;uniform sampler2D t;uniform vec2 dir;void main(){vec4 c=texture2D(t,vUv);if(c.a<0.){gl_FragColor=c;return;}vec4 s=vec4(0.);float W=0.;for(int i=-4;i<=4;i++){vec4 q=texture2D(t,vUv+dir*float(i));if(q.a<0.)continue;float w=exp(-float(i*i)*.2);s+=q*w;W+=w;}gl_FragColor=s/max(W,1e-4);}`,
+ rblur:`varying vec2 vUv;uniform sampler2D t;uniform vec2 dir;uniform float sg;void main(){vec4 c=texture2D(t,vUv);if(c.a<0.){gl_FragColor=c;return;}vec4 s=vec4(0.);float W=0.;for(int i=-4;i<=4;i++){vec4 q=texture2D(t,vUv+dir*float(i));if(q.a<0.)continue;float w=exp(-float(i*i)*sg);s+=q*w;W+=w;}gl_FragColor=s/max(W,1e-4);}`,
  light:LKG.cam+LKG.sky+LKG.cloud+LKG.sun+LKG.cmap+LKG.sea+`uniform sampler2D tC,tAO,tA,tR;uniform float kCm;uniform sampler2D tF;uniform vec4 uF;uniform vec2 uF2;uniform vec3 hS,hG,sC,sL,aL;uniform float kAO,kSh,kCl,kR,kAir,kMi,ice;uniform mat4 mN;uniform float hasN;
   vec4 up(sampler2D t,float z){vec2 h=px*1.0;vec4 s=vec4(0.);float W=0.;for(int i=0;i<4;i++){vec2 u=vUv+(vec2(mod(float(i),2.),floor(float(i)*.5))*2.-1.)*h;float w=1./(.05+abs(zAt(u)-z)/(z*.01+.05));s+=texture2D(t,u)*w;W+=w;}return s/W;}
   vec3 skyS(vec3 d,float w){vec3 c=skyL(d);if(kCm>0.){vec4 m=clSoft(d,w);c=c*(1.-m.a)+m.rgb;}return c;}
@@ -14264,14 +14260,17 @@ const LKS={
     float was=mix(1.,s,nw),is=mix(1.,s,max(kSh,nw))*(kCl>0.?mix(1.,clSh(w),kCl):1.),ao=kAO>0.&&!sea?up(tAO,z).r:1.;
     vec3 rt=(H*ao+S*is)/max(H+S*was,vec3(1e-3));if(sea)rt=mix(vec3(1.),rt,.55);
     rt=mix(rt,vec3(1.),th);c*=rt;o=lin(c);fv=mix(.55,1.,is);fd=dist;
-    if(sea&&kR>0.){float fd=1./(1.+dist/90.);vec3 N=waveN(w.xz,fd),R=reflect(V,N);R.y=abs(R.y)+.008;R=normalize(R);float F=seaF(dot(-V,N))*(1.-.35*wind*(1.-fd)),sp=(.03+.1*wind)*kRW;vec3 m=vec3(0.);
+    if(sea&&kR>0.){float fd=1./(1.+dist/90.);vec3 N=waveN(w.xz,fd),R=reflect(V,N);R.y=abs(R.y)+.008;R=normalize(R);float F=seaF(dot(-V,N))*(1.-.35*wind*(1.-fd)),sp=(.03+.1*wind)*kRW;vec3 m=vec3(0.);float cv=0.,ct=0.;
      /* the small waves smear the mirror image upwards. Each look is as soft as the step to the next, or the clouds lie as four copies on each other */for(int i=0;i<5;i++)m+=skyS(normalize(R+vec3(0.,sp*float(i)*.25,0.)),sp*.5)*(i==0||i==4?.125:.25);
      vec4 rf=vec4(0.);float W=0.;/* the four nearest of the half-size picture, each on its own centre: read in between, a pixel with a mirror image and one with none
         at the hull's edge became half a mirror image, and the sky came in as a light line round every hull (Magnus 29 Dec) */
      vec2 hs=1./floor(.5/px+.01),g=vUv/hs-.5,b0=floor(g),f0=g-b0;
      for(int i=0;i<4;i++){vec2 e=vec2(mod(float(i),2.),floor(float(i)*.5)),k=mix(1.-f0,f0,e);vec4 q=texture2D(tR,(b0+e+.5)*hs);if(q.a>=0.){float v=k.x*k.y+1e-3;rf+=q*v;W+=v;}}
-     /* none of them on the water: from the water a little further out */if(W<=0.)for(int i=0;i<8;i++){float a=float(i)*.7854;vec4 q=texture2D(tR,(floor(g+.5+vec2(cos(a),sin(a))*2.)+.5)*hs);if(q.a>=0.){rf+=q;W+=1.;}}if(W>0.){rf/=W;m=m*(1.-min(rf.a,1.))+rf.rgb;}
-     o=mix(o,m,clamp(F*kR*(1.-ice),0.,1.)*wt);}
+     /* none of them on the water: from the water a little further out */if(W<=0.)for(int i=0;i<8;i++){float a=float(i)*.7854;vec4 q=texture2D(tR,(floor(g+.5+vec2(cos(a),sin(a))*2.)+.5)*hs);if(q.a>=0.){rf+=q;W+=1.;}}if(W>0.){rf/=W;cv=min(rf.a,1.);ct=clamp(rf.a-1.,0.,1.);m=m*(1.-cv)+rf.rgb;}
+     /* the sea's own colour is mostly light of the sky. A hull that stands in its way leaves the water dark, most in a calm and seen low, hardly at all from above, and a
+        rough sea shows more of the hull's colour instead (Magnus's photographs 29 Dec: a dark band round Birka was tried first and looked like a halo) */
+     float rg=rgh(),lo=1.-smoothstep(.3,.8,-V.y),on=clamp(kR,0.,1.)*(1.-ice)*wt;o*=1.-on*lo*(cv*mix(.6,.34,rg)+ct*.3);
+     o=mix(o,m,clamp((F+cv*lo*mix(.03,.1,rg))*kR*(1.-ice),0.,1.)*wt);}
     if(kAir>0.){vec3 a=airT(cP.y,V.y,dist);vec3 b=normalize(vec3(V.x,max(V.y,.012),V.z));o=o*a+(th>0.?mix(skyL(b),skyC(b),th):skyL(b))*(1.-a);}}
    if(uF.x>0.){vec3 V=normalize(r),b=normalize(vec3(V.x,max(V.y,.012),V.z));float a=fogA(V,fd);if(a>0.)o=mix(o,mix(skyL(b),aL,.4)+sL*min(.125/pow(1.5-1.4142*dot(V,lD),1.5)+.06,.7)*fv,a);}
    if(kMi>0.){vec4 a=up(tA,z);o=o*a.a+max(a.rgb,vec3(-o*.5));}
@@ -14401,8 +14400,8 @@ function lkDraw(scene,cam,to){const r=R3.renderer;if(!LK.ready)lkInit();r.getDra
   const sea={tW:seaTex(),tG:wu.uDepth.value,gN:wu.uGrid.value,kRW:V.reflW},re=lkOn('refl')&&(wu.uIce.value||0)<.8;
   if(re){lkT('refl');lkPass(M.refl,{...C,...sea,tC:R.sc.texture,kAir:lkOn('air')?1:0,vp:new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,vr)},R.rf);
     const vp=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,vr),now=performance.now(),jump=!LK.hP||LK.hP.distanceTo(P)>12;lkPass(M.rhist,{...C,t:R.rf.texture,tH:R.rh[1].texture,vH:LK.hV||vp,cH:LK.hP||P,kH:LK.hOk&&!cut&&!jump?Math.exp(-Math.min(250,now-LK.hT)/110):0},R.rh[0]);R.rh.reverse();LK.hV=vp;LK.hP=P;LK.hT=now;LK.hOk=true;
-    lkPass(M.rblur,{t:R.rh[1].texture,dir:new THREE.Vector2(half.x,0)},R.rf2);
-    lkPass(M.rblur,{t:R.rf2.texture,dir:new THREE.Vector2(0,Math.max(half.y,Math.round((.03+.1*wu.uWind.value)*V.reflW*.014/half.y)*half.y))},R.rf);}
+    const sg=lerp(.5,.17,clamp((wu.uWind.value-.35)/.55,0,1));lkPass(M.rblur,{sg,t:R.rh[1].texture,dir:new THREE.Vector2(half.x,0)},R.rf2);
+    lkPass(M.rblur,{sg,t:R.rf2.texture,dir:new THREE.Vector2(0,Math.max(half.y,Math.round((.03+.1*wu.uWind.value)*V.reflW*.014/half.y)*half.y))},R.rf);}
   const H=R3.hemi,hc=c=>new THREE.Vector3(c.r,c.g,c.b);
   lkT('light');lkPass(M.light,{...C,...sea,tR:R.rf.texture,tC:R.sc.texture,tAO:R.ao.texture,tA:R.air.texture,kCm:lkOn('cloud')?1:0,tM0:SU.tM0.value,tM1:SU.tM1.value,uMf:SU.uMf.value,uMn:LK.C?LK.C.t[0].width:1,hS:hc(H.color).multiplyScalar(H.intensity),hG:hc(H.groundColor).multiplyScalar(H.intensity),sC:hc(R3.sun.color).multiplyScalar(R3.sun.intensity),
     kAO:lkOn('ao')?1:0,kSh:lkOn('shad')&&R3.sun.castShadow?V.shadK:0,kCl:cs,kR:re?V.reflK:0,kAir:lkOn('air')?1:0,kMi:mi?1:0,sL:sun,aL:LK.skyAv,tF:LK.fogT||null,uF:new THREE.Vector4(fog[0]+fog[1]>0?V.mistK*.1:0,V.mistH,lkFogCap(),FILM.on?.85:.75),uF2:new THREE.Vector2(...fog),ice:clamp((wu.uIce.value||0)*1.2,0,1),mN:R3.sun.shadow.matrix,hasN:R3.sun.castShadow?1:0},R.lit);
