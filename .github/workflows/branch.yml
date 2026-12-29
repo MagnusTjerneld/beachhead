@@ -58,6 +58,7 @@ jobs:
       fail-fast: false
       matrix:
         isle: ['1234', '2024', '9052']
+        part: ['flight', 'places']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,11 +67,11 @@ jobs:
       - run: npm ci --no-audit --no-fund
         working-directory: tests
       - run: npm install -g playwright && npx playwright install --with-deps chromium
-      - run: FILM_SW=1 node tests/film.js film ${{ matrix.isle }} 10
+      - run: FILM_SW=1 FILM_PART=${{ matrix.part }} node tests/film.js film ${{ matrix.isle }} 10
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: film-${{ matrix.isle }}
+          name: film-${{ matrix.isle }}-${{ matrix.part }}
           path: film
           retention-days: 7
 

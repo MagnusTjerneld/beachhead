@@ -2719,7 +2719,7 @@ function buildWorldTry(seed,tryK,type){
       /* a piece on its own is not put up */const put=(L,yard)=>{let n=0,run=[];for(const f of[...L,null]){if(f){run.push(f);continue;}if(run.length>1)for(const f of run){if(yard)f.yard=1;F2.push(f);FM.push(f);n++;}run=[];}return n;};
       const fence=(p,q)=>put(pieces(p,q),1);
       for(const{l,f,cow}of farms){const[c,n]=fc(f),P0=(u,v)=>({x:f.x+c*u-n*v,y:f.y+n*u+c*v}),s=cow&&(cow.y-f.y)*c-(cow.x-f.x)*n>0?-1:1;for(const u of[24,28,20,32])if(fence(P0(u,-36),P0(u,36))>2)break;for(const v of[34,38,30,42])if(fence(P0(-42,v*s),P0(12,v*s))>1)break;}
-      /* a fence stands closer to a road and to a house than the forest does, so it has a mask of its own here */const forestM=M.slice();M.fill(0);along(W.roads,2);along(W.lanes,1.5);along(W.paths,1);for(const v of V2)disc(v.x,v.y,9.5);for(const c of C2)disc(c.x,c.y,7);for(const q of S2)disc(q.x,q.y,5);
+      /* a fence stands closer to a road and to a house than the forest does, so it has a mask of its own here */const forestM=M.slice();M.fill(0);along(W.roads,2.3);along(W.lanes,2.2);along(W.paths,1.2);for(const v of V2)disc(v.x,v.y,9.5);for(const c of C2)disc(c.x,c.y,7);for(const q of S2)disc(q.x,q.y,5);
       for(const h of[...V2,...C2])if(h.deck){const T=DECK[h.deck.k],m=deckPt(h,h.deck,0,T.o/2);disc(m.x,m.y,T.w/2+1);}
       {let left=LM_FENCE;const byId=new Map(L2.filter(l=>l.poly).map(l=>[l.id,l]));for(const{l}of[...byId.values()].map(l=>({l,o:R1(l,60)-(l.croft?1:0)})).sort((a,b)=>a.o-b.o)){if(left<4)break;if(R1(l,61)>(l.croft?.92:l.year<1945?.72:l.year<1975?.5:.35))continue;
           const round=l.croft||R1(l,62)<.6,Q=l.poly,ring=[];
