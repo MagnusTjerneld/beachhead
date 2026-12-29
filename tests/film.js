@@ -1,8 +1,8 @@
-// Pictures of the island film (issue 353) and of the island's chart, in headless Chromium: node tests/film.js out-folder 1234,2024 [pictures an island, 8]. Prints every error the page gives; exits 1 on any.
+// Pictures of the island film (issue 353) and of the island's chart, in headless Chromium: node tests/film.js out-folder 1234,2024 [pictures an island, 12]. Prints every error the page gives; exits 1 on any.
 // It opens the title screen, presses Visa ön as a player does, and steps the film on its own clock. FILM_SW=1 draws without a graphics card (on GitHub's machines; not on Windows, see CLAUDE.md's traps).
 // FILM_PART=flight makes only the film's pictures and FILM_PART=places only the chart, the houses and the farm: the two together are the whole, so that they can go side by side.
 const fs=require('fs'),path=require('path'),{execSync}=require('child_process'),{chromium}=require(execSync('npm root -g').toString().trim()+'/playwright');
-const[,,out='film',isles='1234',num='8']=process.argv,three=process.env.THREE_JS||path.join(__dirname,'node_modules','three','build','three.min.js'),sw=!!process.env.FILM_SW;fs.mkdirSync(out,{recursive:true});let errs=0;
+const[,,out='film',isles='1234',num='12']=process.argv,three=process.env.THREE_JS||path.join(__dirname,'node_modules','three','build','three.min.js'),sw=!!process.env.FILM_SW;fs.mkdirSync(out,{recursive:true});let errs=0;
 (async()=>{const b=await chromium.launch({args:['--no-sandbox','--ignore-gpu-blocklist',...(sw?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:['--enable-gpu'])]});
   for(const s of isles.split(',')){const p=await b.newPage({viewport:{width:1280,height:720}}),said=new Set(),err=m=>{if(said.has(m)||/ERR_FAILED|net::|Fetch API cannot load file/.test(m))return;said.add(m);errs++;console.log('ERR '+s+' '+m.slice(0,600));};
     p.on('pageerror',e=>err(e.stack||e.message));p.on('console',m=>{if(m.type()==='error'||/land division/.test(m.text()))err(m.text());});

@@ -205,5 +205,86 @@
    "scene": "winter",
    "on": "b"
   }
+ ],
+ "bastu": [
+  {
+   "m": "bastu",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "bastu1",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "bastu2",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.9,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "bastu",
+   "scene": "night",
+   "on": "b"
+  }
+ ],
+ "friggebod": [
+  {
+   "m": "friggebod",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "friggebod1",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "friggebod2",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.9,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "friggebod",
+   "scene": "night",
+   "on": "b"
+  }
+ ],
+ "attefall": [
+  {
+   "m": "attefall",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "attefall1",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "attefall2",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.9,
+    "yaw": 1.2,
+    "pit": 0.25
+   }
+  },
+  {
+   "m": "attefall",
+   "scene": "night",
+   "on": "b"
+  }
  ]
 }

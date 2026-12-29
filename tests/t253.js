@@ -17,7 +17,7 @@ for(const[k,type]of kinds)for(let s=1;s<=40;s++){const c={type,pal:s%4,seed:s*79
   for(const q of P){if([...q.A,...q.B,q.a,q.b,q.t0,q.t1,q.c0,q.c1].some(x=>!Number.isFinite(x))||q.A.length!==9||q.B.length!==9)bad++;
     if(q.t1>150)late++;if(!(q.from>1)){const A=span(q.A);if([0,1,2].some(i=>A.hi[i]>hi[i]+.12||i!==1&&A.lo[i]<lo[i]-.12))out++;}}
   const chimney=q=>(q.B[3]<1.1&&q.B[4]>.9&&q.B[5]<1.1||q.m==='y'&&q.B[4]===9)&&q.t1===0;const top=Math.max(...P.filter(q=>q.until==null&&!chimney(q)).map(q=>span(q.B).hi[1]));if(k!=='c'||type!=='ahus')high.push(top/hi[1]);}
-ok(count===kinds.length*40&&kinds.length===19,'nineteen kinds of house (the four crofts of issue 352 and the three farm buildings of issue 354 among them), 40 seeds each ('+count+'), at most '+most+' parts');
+ok(count===kinds.length*40&&kinds.length===22,'twenty-two kinds of house (the four crofts of issue 352, the three farm buildings of issue 354 and the three small buildings of issue 360 among them), 40 seeds each ('+count+'), at most '+most+' parts');
 ok(!bad,'every part has a start, an end, colours and times that are numbers ('+bad+' without)');
 ok(!out,'at the hit nothing sticks out of the house ('+out+' parts)');ok(!late,'every part has come to rest before the villa\'s fire goes out at 150 s');
 ok(Math.max(...high)<.97,'apart from the chimney and the farm\'s flagpole the ruin is lower than the house (at most '+Math.max(...high).toFixed(2)+' of it)');

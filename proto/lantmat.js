@@ -5,7 +5,7 @@
 //   node proto/lantmat.js out.jpg 1234,5132 [hab 0 to 1 or -] [columns] ['{"on":{"nr":false},"at":[x,y,scale],"year":1950}']   and a contact sheet
 //   node proto/lantmateriet/count.js [seeds] [hab or -] [why]    the division in numbers, and why sites were refused
 const fs=require('fs'),path=require('path'),{execSync}=require('child_process'),D=path.join(__dirname,'lantmateriet'),rd=f=>fs.readFileSync(path.join(D,f),'utf8').replace(/\r/g,'');
-const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace(/\r/g,''),i=h.lastIndexOf('<script>'),j=h.lastIndexOf('</script>'),plan=require('./lantmateriet/plan.js').source,gen=h.slice(i+8,j)+'\n'+rd('worker.js');
+const h=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace(/\r/g,''),i=h.lastIndexOf('<script>'),j=h.lastIndexOf('</script>'),plan=require('./lantmateriet/plan.js').source,gen=h.slice(i+8,j)+'\n'+plan+'\n'+rd('worker.js');/* the division again: the game's own copy is closed inside its script */
 if(/<\/script/i.test(gen))throw new Error('the generator holds a closing script tag');
 const cut=(a,b)=>{const x=plan.indexOf(a),y=plan.indexOf(b,x);if(x<0||y<0)throw new Error('not found in plan.js: '+a);return plan.slice(x,y);};
 let page=rd('page.html');for(const[a,b]of[['/*GENERATOR*/',gen],['/*HABS*/',cut('const lmHash=','const lmRng=')+cut('function lmHab(','const lmHabName=')]]){if(page.split(a).length!==2)throw new Error('expected once in page.html: '+a);page=page.replace(a,()=>b);}

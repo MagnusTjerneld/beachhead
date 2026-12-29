@@ -27,10 +27,11 @@ let GLOW=null;const winMatFor=()=>GLOW||(GLOW=new THREE.MeshLambertMaterial()),s
 /* the drawing, as in the game's mkCabins and cabinAt: one instanced mesh per kind of part */
 let ren,scene,cam,sun,hemi,ground,houses=[],K,scorch=[];const st={t:0,who:'cottages',play:true,snow:false,dusk:false};
 /* id, name, set, the game's type, x, turned, the colour, seconds and size of the game's fire */
-const SETS=[['cottages','Cottages'],['villas','Villas, boathouse'],['farm','Farm']];
+const SETS=[['cottages','Cottages'],['villas','Villas, boathouse'],['farm','Farm'],['small','Small buildings']];
 const HOUSES=[...[['torp','Torp',0],['sextio','Sextio',2],['ahus','A-hus',0],['modern','Modern',2],['veranda','Veranda',2]].map(([id,name,pal],i)=>({id,name,set:'cottages',type:id,x:(i-2)*17,ry:0,pal,seed:11+i*7,dur:110,size:1,r:9.5,d:18,F:RFIRE.c,H:CABIN[id].H||3})),
   ...[['v-klassisk','Classic villa','klassisk',0,-40],['v-rod','Red villa','rod',0,-18],['v-modern','Modern villa','modern',0,4],['v-svart','Black villa','svart',0,27],['bod','Boathouse','bod',0,42]].map(([id,name,type,pal,x],i)=>{const b=type==='bod',V=VILLA[type];return{id,name,set:'villas',type,x,ry:1.15,pal,seed:23+i*9,dur:b?90:150,size:b?.8:1.5,r:b?6:14,d:b?14:32,F:b?RFIRE.s:RFIRE.v,H:V.y0+V.H};}),
-  ...[['gard','Farmhouse','gard',-10,130,1.2,12,26],['lada','Barn','lada',9,130,.85,9.5,22],['ladugard','Cowshed','ladugard',-38,140,1.6,17,40],['vagnslider','Machine shed','vagnslider',28,110,1.2,13,30],['angslada','Field barn','angslada',45,90,.9,8.5,19]].map(([id,name,type,x,dur,size,r,d],i)=>({id,name,set:'farm',type,x,ry:1.15,pal:0,seed:61+i*9,dur,size,r,d,F:RFIRE[BURNS[type]],H:VILLA[type].H}))];
+  ...[['gard','Farmhouse','gard',-10,130,1.2,12,26],['lada','Barn','lada',9,130,.85,9.5,22],['ladugard','Cowshed','ladugard',-38,140,1.6,17,40],['vagnslider','Machine shed','vagnslider',28,110,1.2,13,30],['angslada','Field barn','angslada',45,90,.9,8.5,19]].map(([id,name,type,x,dur,size,r,d],i)=>({id,name,set:'farm',type,x,ry:1.15,pal:0,seed:61+i*9,dur,size,r,d,F:RFIRE[BURNS[type]],H:VILLA[type].H})),
+  ...[['bastu','Sauna','bastu',-14,0],['friggebod','Guest cabin','friggebod',0,1],['attefall','Attefall house','attefall',15,2]].map(([id,name,type,x,pal],i)=>({id,name,set:'small',type,x,ry:1.15,pal,seed:131+i*9,dur:90,size:.8,r:6,d:14,F:RFIRE.s,H:VILLA[type].H}))];
 const HOUSE=id=>HOUSES.find(h=>h.id===id),shown=h=>st.who===h.set||st.who===h.id;
 const euler=(d,p)=>{d.position.set(p[0],p[1],p[2]);d.rotation.set(p[6],p[8],p[7]);d.scale.set(p[3],p[4],p[5]);d.updateMatrix();};
 function build(){for(const k in K||{})scene.remove(K[k]);houses=HOUSES.map(c=>({c,P:c.set!=='cottages'?burnVilla(c):burnParts(c)}));
