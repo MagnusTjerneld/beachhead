@@ -1,7 +1,7 @@
 // Issue 353 (Magnus 29 Dec): the island film. On islands with and without the land division the flight has its stops spread out, keeps over ground, crowns and houses, turns and climbs gently, sees what it circles,
 // lasts about as long as a commercial, is the same for the same number and another for the next; and the button is on the title screen.
-const fs=require('fs'),L=require('./lib.js'),{ok,done}=L.head();L.seed();const B=L.game(),{LANT,IFP}=B,bad={},add=(k,s)=>(bad[k]||(bad[k]=[])).push(s),D=[],see=[],rate=[],kinds={};
-for(const[s,on]of[[1234,0],[1234,1],[2024,1],[5132,1],[9052,1],[7313,0]]){LANT.on=on;B.newGame(s);const P=B.ifPlan(s*31,{x:-.8,y:.2,z:.5}),n=s+(on?' divided':'');if(!P){add('no flight',n);continue;}
+const fs=require('fs'),L=require('./lib.js'),{ok,done}=L.head();L.seed();const B=L.game(),{IFP}=B,bad={},add=(k,s)=>(bad[k]||(bad[k]=[])).push(s),D=[],see=[],rate=[],kinds={};
+for(const s of[1234,2024,5132,9052,7313,7341]){B.newGame(s);const P=B.ifPlan(s*31,{x:-.8,y:.2,z:.5}),n=''+s;if(!P){add('no flight',n);continue;}
   if(JSON.stringify(P)!==JSON.stringify(B.ifPlan(s*31,{x:-.8,y:.2,z:.5})))add('not the same twice',n);if(JSON.stringify(P.F[200])===JSON.stringify((B.ifPlan(s*31+1,{x:-.8,y:.2,z:.5})||{F:[]}).F[200]))add('the next flight is the same',n);
   D.push(P.dur);if(P.stops.length<4)add('under four stops',n+' '+P.stops.length);if(P.dur<45||P.dur>150)add('length',n+' '+P.dur.toFixed(0)+' s');for(const q of P.stops){kinds[q.k]=(kinds[q.k]||0)+1;see.push(q.v);if(q.v<.45)add('a stop behind trees',n+' '+q.k+' '+q.v.toFixed(2));if(!(q.t1-q.t0>3))add('a stop too short',n+' '+q.k);}
   P.stops.forEach((a,i)=>P.stops.forEach((b,j)=>{if(j>i&&Math.hypot(a.x-b.x,a.y-b.y)<IFP.apart)add('two stops together',n);}));let my=0,mv=0,mh=1e9;

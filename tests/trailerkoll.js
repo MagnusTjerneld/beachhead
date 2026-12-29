@@ -13,7 +13,7 @@ const argv=process.argv.slice(2),opt={};for(let i=0;i<argv.length;i++){if(argv[i
 const three=process.env.THREE_JS||path.join(__dirname,'node_modules','three','build','three.min.js');
 if(!fs.existsSync(three)){console.error('three.min.js saknas: kör npm install i tests eller sätt THREE_JS');process.exit(1);}
 const cloud=fs.existsSync('/opt/pw-browsers/chromium');
-(async()=>{const b=await chromium.launch({executablePath:cloud?'/opt/pw-browsers/chromium':undefined,args:['--no-sandbox','--ignore-gpu-blocklist',...(cloud?['--use-gl=swiftshader','--enable-unsafe-swiftshader']:['--enable-gpu'])]});
+(async()=>{const b=await chromium.launch({executablePath:cloud?'/opt/pw-browsers/chromium':undefined,args:['--no-sandbox','--ignore-gpu-blocklist',...(process.env.FILM_SW?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']/* GitHub's machines have no graphics card */:cloud?['--use-gl=swiftshader','--enable-unsafe-swiftshader']:['--enable-gpu'])]});
   const p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>console.log('ERR',e.message));
   await p.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file:'))return r.continue();if(u.includes('three.min.js'))return r.fulfill({path:three,contentType:'text/javascript'});r.abort();});
   await p.goto(require('url').pathToFileURL(path.join(__dirname,'..','index.html')).href+'?trailer',{waitUntil:'commit',timeout:120000});
@@ -34,6 +34,8 @@ const cloud=fs.existsSync('/opt/pw-browsers/chromium');
     for(const q of D.cabins||[])OB.push({x:q.x,z:q.y,r:5,k:'stuga'});
     for(const q of D.sheds||[])OB.push({x:q.x,z:q.y,r:3.2,k:'bod'});
     if(D.light)OB.push({x:D.light.x,z:D.light.y,r:4,k:'fyr'});
+    /* the farm's things and the fences (issue 354): a round obstacle every other metre along each */for(const q of D.farm||[]){const b=__BH.fmBox(q),n=Math.max(0,Math.ceil((b.l-b.w)/2));for(let i=-n;i<=n;i++){const u=n?(b.l-b.w)*i/n:0;OB.push({x:b.x+Math.cos(b.a)*u,z:b.y+Math.sin(b.a)*u,r:Math.max(.4,b.w),k:q.k==='gard'?'staket':'gård '+q.k});}}
+    for(const q of D.yards||[])OB.push({x:q.x,z:q.y,r:q.r,k:'torp '+q.k});
     for(const o of OB)o.gone=o.k!=='mur'&&clr(o.x,o.z,o.r);/* the film leaves a wall's courses standing */
     const live=OB.filter(o=>!o.gone),trees=live.filter(o=>o.tree);
     // a coarse grid of the live obstacles for the lookups
