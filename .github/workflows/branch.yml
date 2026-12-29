@@ -22,8 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         lant: ['0', '1']
+        # the list in four parts, each on its own machine: together they are every test
+        part: ['0/4', '1/4', '2/4', '3/4']
     env:
       BH_LANT: ${{ matrix.lant }}
+      RUN_PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -1573,7 +1573,7 @@ function levelRoads(lines,ev,SX,SY){const nx=SX+1,sx=SX/WW,sy=SY/WH,lim=Math.tan
     if(!n)break;}}
 /* a boat's outline at a dock, and the dock's (Magnus 29 Dec: a motor boat lay across the bow of the next one). Half the length and half the width of the largest of each kind, fenders and engine
    included; t269 measures the models against them. A dock is its deck and posts, from the shore to its end */
-const BOAT_HL={motor:4.6,sail:5,eka:2.5};
+const BOAT_HL={motor:4.6,sail:5.15,eka:2.5};
 const BOAT_HW={motor:1.5,sail:1.65,eka:.9};
 function boatBox(b){return{x:b.x,y:b.y,a:b.a,l:BOAT_HL[b.kind]||4.6,w:BOAT_HW[b.kind]||1.5};}
 function dockBox(j){const l=(j.len+2)/2;return{x:j.x+Math.cos(j.a)*l,y:j.y+Math.sin(j.a)*l,a:j.a,l,w:1.35};}

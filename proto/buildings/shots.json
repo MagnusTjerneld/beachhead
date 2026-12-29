@@ -1,35 +1,37 @@
 {
+ "tractors": [
+  {
+   "m": "grey",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "grey",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.0,
+    "yaw": 1.2,
+    "pit": 0.3
+   }
+  },
+  {
+   "m": "red",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "red",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.0,
+    "yaw": 1.2,
+    "pit": 0.3
+   }
+  }
+ ],
  "machines": [
-  {
-   "m": "grey",
-   "scene": "close",
-   "on": "b"
-  },
-  {
-   "m": "grey",
-   "scene": "close",
-   "on": "b",
-   "cam": {
-    "R": 1.0,
-    "yaw": 1.2,
-    "pit": 0.3
-   }
-  },
-  {
-   "m": "red",
-   "scene": "close",
-   "on": "b"
-  },
-  {
-   "m": "red",
-   "scene": "close",
-   "on": "b",
-   "cam": {
-    "R": 1.0,
-    "yaw": 1.2,
-    "pit": 0.3
-   }
-  },
   {
    "m": "rust",
    "scene": "close",
@@ -51,7 +53,7 @@
    "on": "b"
   }
  ],
- "buildings": [
+ "houses": [
   {
    "m": "ladugard",
    "scene": "close",
@@ -81,12 +83,9 @@
     "yaw": -1.0,
     "pit": 0.12
    }
-  },
-  {
-   "m": "silo",
-   "scene": "close",
-   "on": "b"
-  },
+  }
+ ],
+ "field": [
   {
    "m": "angslada",
    "scene": "close",
@@ -101,6 +100,11 @@
     "yaw": -0.4,
     "pit": 0.3
    }
+  },
+  {
+   "m": "silo",
+   "scene": "close",
+   "on": "b"
   },
   {
    "m": "bales",
@@ -136,22 +140,7 @@
   },
   {
    "m": "bondgard",
-   "scene": "close",
-   "on": "b",
-   "cam": {
-    "R": 0.9,
-    "yaw": 1.4,
-    "pit": 0.4
-   }
-  },
-  {
-   "m": "bondgard",
    "scene": "winter",
-   "on": "b"
-  },
-  {
-   "m": "bondgard",
-   "scene": "low",
    "on": "b"
   }
  ]
