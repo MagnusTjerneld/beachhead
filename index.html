@@ -597,7 +597,6 @@ const isGround=t=>t!==ROCK&&t!==WALL;
 const ROAD_V=1.4;
 const passAmph=i=>isGround(WORLD.grid[i]);
 const passLand=i=>WORLD.grid[i]===LAND||WORLD.grid[i]===BEACH;
-const cellType=(x,y)=>WORLD.grid[cellIdx(x,y)];
 function chaikin(p){if(p.length<3)return p;const o=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];o.push({x:a.x*.75+b.x*.25,y:a.y*.75+b.y*.25},{x:a.x*.25+b.x*.75,y:a.y*.25+b.y*.75});}o.push(p[p.length-1]);return o;}
 function polyLen(p){let s=0;for(let i=1;i<p.length;i++)s+=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);return s;}
 function along(p,d0){let acc=0;for(let i=1;i<p.length;i++){const d=Math.hypot(p[i].x-p[i-1].x,p[i].y-p[i-1].y);if(acc+d>=d0){const t=(d0-acc)/(d||1);return{x:lerp(p[i-1].x,p[i].x,t),y:lerp(p[i-1].y,p[i].y,t)};}acc+=d;}const l=p[p.length-1];return{x:l.x,y:l.y};}
@@ -700,7 +699,6 @@ const KROK_BROKE={on:true,hp:.3,calm:30};
 const angDeg=(dx,dy)=>((Math.atan2(dy,dx)*180/PI)+360)%360;
 const angDiff=(a,b)=>Math.abs(((a-b+540)%360)-180);
 const sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
-const norm360=a=>((a%360)+360)%360;
 /* island names: a stem from Swedish birds, trees, berries and mammals, written as it goes into a compound (trana -> Tran),
    plus an ending. The seed decides, so an island keeps its name. Stems that end in a vowel never take -ö */
 const ISLAND_STEMS={
@@ -742,9 +740,6 @@ function sunDay(doy){const g=2*PI*(doy-1)/DAYS,
   dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
   eot=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
   return{dec,noon:12-(SUN_PT.lon-15)/15-eot/60+(isDst(doy)?1:0)};}
-/* the sun's height in degrees at clock hour h */
-function sunElev(doy,h){const D=sunDay(doy),la=SUN_PT.lat*PI/180,H=(h-D.noon)*15*PI/180;
-  return Math.asin(Math.sin(la)*Math.sin(D.dec)+Math.cos(la)*Math.cos(D.dec)*Math.cos(H))*180/PI;}
 /* clock hours when the sun passes el degrees, rising and setting; null when it never gets that low or high that day */
 function sunCross(doy,el){const D=sunDay(doy),la=SUN_PT.lat*PI/180,c=(Math.sin(el*PI/180)-Math.sin(la)*Math.sin(D.dec))/(Math.cos(la)*Math.cos(D.dec));
   if(c<=-1||c>=1)return null;const w=Math.acos(c)*180/PI/15;return{up:D.noon-w,down:D.noon+w};}
@@ -789,7 +784,6 @@ const FILM_DOY=200;
 function sunLine(doy){const T=sunTimes(doy),S=seasonOf(doy);return S[0].toUpperCase()+S.slice(1)+', sol upp '+fmtHM(T.rise)+', ner '+fmtHM(T.set);}
 const HLV=[5,13,21,29];
 const pairKey=(a,b)=>a<b?a+'_'+b:b+'_'+a;
-function nearShip(x,y){return Math.hypot(x-CARRIER.x,y-CARRIER.y)<150;}
 function warp(x,y,s){return{x:x+(vnoise(x/240,y/240,s+11)-.5)*80,y:y+(vnoise(x/240,y/240,s+12)-.5)*80};}
 function zoneAt(x,y,V){const w=warp(x,y,V.seed);let i1=-1,d1=1e9,i2=-1,d2=1e9;for(let i=0;i<V.zones.length;i++){const z=V.zones[i];const d=Math.hypot(w.x-z.x,w.y-z.y);if(d<d1){i2=i1;d2=d1;i1=i;d1=d;}else if(d<d2){i2=i;d2=d;}}return{i1,i2,d1,d2,s:(d2-d1)/2};}
 /* ---------- island shapes ----------
@@ -5719,7 +5713,7 @@ const flyAlt=(x,y,base,margin)=>{const g=groundY(x,y);return Math.max(g+base,can
    A flight round the island and between its scenery, with a slow half turn round each stop, as if one filmed a commercial for it; the button Visa ön on the title screen. ifPlan makes the whole flight before it
    starts, from the island and a number: which stops, in which order, the way between them, how high, how fast and where the camera looks, ten times a second. It needs no screen (tests/t270.js). The stops are only
    what anyone sees from the sea or the chart: nothing in the choice asks where the enemy or the installations are, so the film gives nothing away */
-const IFP={dt:.1,most:125,stops:6,apart:190,cruise:36,hold:5.6,clear:5,slope:.42,acc:9};
+const IFP={dt:.1,most:125,stops:6,apart:190,cruise:36,hold:5.6,clear:5,slope:.42,acc:9,turn:65};
 function ifStops(seed,skip){const W=WORLD,D=W.decor||{},R=rng(seed*7919+353),C=[],add=(k,x,y,w,r,up,h,s)=>skip&&skip.has(k+Math.round(x)+','+Math.round(y))||C.push({k,x,y,w:w*(.75+R()*.5),r,up,h:h==null?groundY(x,y)+(s||3):h}),near=(L,q,d)=>(L||[]).filter(o=>Math.hypot(o.x-q.x,o.y-q.y)<d);
   add('birka',CARRIER.x,CARRIER.y,9,135,26,9);if(D.light)add('fyr',D.light.x,D.light.y,11,52,15,(D.light.h||0)+9);if(W.harbor)add('hamn',W.harbor.x,W.harbor.y,6,105,34,4);
   for(const v of D.villas||[]){const n=near(D.villas,v,120).length,j=near(D.jetties,v,75).length;add(n>2?'villor':'villa',v.x,v.y,4+Math.min(n,4)*.6+(j?1.5:0)+(v.style==='modern'||v.style==='svart'?.8:0),n>2?58:40,n>2?20:13);}
@@ -5765,7 +5759,8 @@ function ifPlan(seed,sun,skip){const S=ifStops(seed,skip);if(S.length<2)return n
   for(let i=0;i<M;i++){const c=F[i],a=F[Math.min(M-1,i+22)],b=F[Math.max(0,i-1)],fw=i>=M-3?null:{x:a.x-c.x,z:a.z-c.z};let ux=fw?fw.x:c.x-b.x,uz=fw?fw.z:c.z-b.z;const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;let vx=ux,vz=uz,p=-.17,zoom=0;
     S.forEach((s,k)=>{if(inn[k]<0)return;const w=sm(clamp((i-inn[k]+LEAD)/LEAD,0,1))*sm(clamp((out[k]+LAG-i)/LAG+.0001,0,1));if(w<=0)return;const dx=s.x-c.x,dz=s.y-c.z,d=Math.hypot(dx,dz)||1;vx=lerp(vx,dx/d,w);vz=lerp(vz,dz/d,w);p=lerp(p,Math.atan2(s.h-c.y,d),w);zoom=Math.max(zoom,w);});
     let y=Math.atan2(vz,vx);if(py!=null)y=py+angWrap(y-py);py=y;yaw.push(y);pit.push(p);zo.push(zoom);}
-  const soft=(A,w)=>{for(let r=0;r<3;r++){const p=[0];for(const v of A)p.push(p[p.length-1]+v);A=A.map((_,i)=>{const k=Math.min(w,i,M-1-i);return(p[i+k+1]-p[i-k])/(2*k+1);});}return A;},ys=soft(yaw,7),ps=soft(pit,7),zs=soft(zo,7);
+  const soft=(A,w)=>{for(let r=0;r<3;r++){const p=[0];for(const v of A)p.push(p[p.length-1]+v);A=A.map((_,i)=>{const k=Math.min(w,i,M-1-i);return(p[i+k+1]-p[i-k])/(2*k+1);});}return A;},ps=soft(pit,7),zs=soft(zo,7),spin=A=>A.reduce((m,v,i)=>i?Math.max(m,Math.abs(v-A[i-1])/IFP.dt):0,0);
+  /* never faster round than IFP.turn degrees a second: a flight with a sharper turn has its bearing evened out over a longer time */let ys=soft(yaw,7);for(let w=9;w<=25&&spin(ys)*180/PI>IFP.turn;w+=2)ys=soft(yaw,w);
   /* it banks into its turns, as something that flies does */
   let hd=null;const tr=F.map((c,i)=>{const a=F[Math.max(0,i-4)],b=F[Math.min(M-1,i+4)],h=Math.atan2(b.z-a.z,b.x-a.x);hd=hd==null?h:hd+angWrap(h-hd);return hd;}),bk=soft(tr.map((_,i)=>{const a=Math.max(0,i-4),b=Math.min(M-1,i+4);return clamp((tr[b]-tr[a])/((b-a)*IFP.dt||1)*.3,-.2,.2);}),8);
   return{seed,stops:S.map((s,k)=>({k:s.k,x:s.x,y:s.y,h:s.h,v:s.v,t0:inn[k]*IFP.dt,t1:out[k]*IFP.dt})),F:F.map((c,i)=>[c.x,c.y,c.z,ys[i],ps[i],bk[i],zs[i]]),dur:(M-1)*IFP.dt,len:L[N-1]};}
@@ -6186,7 +6181,6 @@ function barrierSide(b,p){const q=zoneAt(p.x,p.y,WORLD.V).i1;const own=b.sides.f
 // the open cell right beside the barrier (sharing an edge with one of its cells) nearest the approach point on our side
 function barrierFoot(b,sd){const set=new Set(b.cells);let best=null,bd=1e9;for(const c of b.cells){const gx=c%GW,gy=(c/GW)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=gx+dx,Y=gy+dy;if(X<0||Y<0||X>=GW||Y>=GH)continue;const i=Y*GW+X;if(set.has(i)||!passLand(i))continue;const q=cellCenter(i),d=Math.hypot(q.x-sd.x,q.y-sd.y);if(d<bd){bd=d;best=q;}}}return best;}
 function barrierDist(b,p){let m=1e9;for(const c of b.cells){const q=cellCenter(c);const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<m)m=d;}return m;}
-function barrierNearest(b,p){let m=1e9,best=b;for(const c of b.cells){const q=cellCenter(c);const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<m){m=d;best=q;}}return best;}
 function workBarrier(b,u,dt){b.prog=Math.min(1,b.prog+dt/10);u.state='Spränger spärr '+b.id+' '+Math.round(b.prog*100)+' %';if(b.prog>=1){b.cleared=true;for(const c of b.cells)WORLD.grid[c]=WORLD.baseGrid[c];for(const v of G.units){v.path=null;v.waitT=0;for(const o of v.orders)if(o.fp)o.fp=null;}G.fx.push({k:'boom',x:b.x,y:b.y,t:0,ttl:1.4});fireHeard(b,null,null);/* issue 231 */const was=G.lockN;computeLock();const opened=was-G.lockN;G.unlockFx={t:G.time,b:b.id};say(u,'Spärr '+b.id+' sprängd.'+(opened>0?' Sektorn bakom är öppen: service och bärgning når dit nu.':' Vägen är öppen.'));if(u.orders[0]&&u.orders[0].type==='clear')u.orders.shift();}}
 /* command net: plain radio range. Birka (anchored some 200 m off the landing beach) reaches NET.ship, every taken point has a mast
    reaching NET.point, and with the radio mast (the radar station, R2 on every island) taken the net covers the whole island. Outside it
@@ -7958,7 +7952,6 @@ function queueBuild(k,at){const kr=k==='krok',T=kr?{label:'KROK',build:KROK_BUIL
   return true;}
 /* ---------- call in: send the right unit at whatever is pointed at, from the chart or a camera, without touching the
    selection or the unit you drive. B: BÄVER, H: HÖK air support, V: VARG, K: KROK ---------- */
-const CALL={eng:'BÄVER',air:'HÖK',tank:'VARG',krok:'KROK'};
 function callTarget(pk){return pk.mine?{x:pk.mine.x,y:pk.mine.y}:pk.barrier?{x:pk.barrier.x,y:pk.barrier.y}:pk.enemy?{x:pk.enemy.lx,y:pk.enemy.ly}:pk.relay?{x:pk.relay.x,y:pk.relay.y}:pk.struct?{x:pk.struct.x,y:pk.struct.y}:pk.wreck?{x:pk.wreck.x,y:pk.wreck.y}:pk.unit?{x:pk.unit.x,y:pk.unit.y}:pk.world||null;}
 function callIn(kind,pk,asMission,who){
   pk=pk||{};const cm=asMission?'mission':'temp',mk=o=>asMission&&o.type==='move'?Object.assign(o,{type:'obs'}):o;const tp=callTarget(pk);if(!tp)return false;
@@ -8873,14 +8866,12 @@ function hsKit(){const g=new THREE.Group(),K={g,
 function hsRail(K,m,P,h,o){o=o||{};for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[2]-a[2]),n=Math.max(1,Math.round(l/(o.gap||1.6))),t=o.t||.05,at=f=>[lerp(a[0],b[0],f),lerp(a[1],b[1],f),lerp(a[2],b[2],f)],ry=-Math.atan2(b[2]-a[2],b[0]-a[0]),rz=Math.atan2(b[1]-a[1],l),L=Math.hypot(l,b[1]-a[1]);
     const c=at(.5);K.box(m,c[0],c[1]+h,c[2],L+t,t*1.1,t*1.6,0,ry,rz);for(const r of o.rails||(o.bars?[.12]:[.5]))K.box(m,c[0],c[1]+h*r,c[2],L,t*.8,t*.8,0,ry,rz);for(let k=i?1:0;k<=n;k++){const q=at(k/n);K.box(m,q[0],q[1]+h/2,q[2],t*1.3,h,t*1.3,0,ry);}
     if(o.bars){const q=Math.round(l/o.bars);for(let k=1;k<q;k++){const e=at(k/q);K.box(m,e[0],e[1]+h*.55,e[2],.022,h*.86,.022,0,ry);}}}}
-/* steps down along +x from (x,y) at the top to the ground, w wide */
-function hsSteps(K,m,x,y,z,w,n,dir){const a=dir||0;for(let i=0;i<n;i++){const h=y*(n-i)/(n+1),d=.3*(i+.5);K.box(m,x+Math.cos(a)*d,h/2,z-Math.sin(a)*d,.32,h,w,0,a);}}
 /* the same building in several places shares its shapes: built once per key, then copied. Its windows, built for the place 0,0, get the bedtime of the place it stands in */
 function hsCopy(key,make,x,y){const T=HS.T||(HS.T=new Map());let t=T.get(key);if(!t){t=[];const q=make();q.updateMatrixWorld(true);q.traverse(o=>{if(o.isMesh)t.push([o.geometry,o.material,o.matrixWorld.clone()]);});T.set(key,t);}
   const g=new THREE.Group(),W=winMatFor(0,0);for(const[ge,m,M]of t){const o=new THREE.Mesh(ge,m===W&&x!=null?winMatFor(x,y):m);M.decompose(o.position,o.quaternion,o.scale);o.userData.shared=o.userData.solo=true;g.add(o);}return sh(g);}
 /* a burning house: its own material, which chars, and dark windows; the glass falls out. Returns the uniform to turn up */
 function hsChar(g){const burn={value:0},m=hsMake(burn);g.traverse(o=>{if(!o.isMesh)return;if(o.material===HS.mat)o.material=m;else if(o.material.transparent)o.visible=false;else o.material=mat(0x161616);});burn.done=()=>m.dispose();return burn;}
-/* ================= the houses: the measures, the walls and what stands out from them are those of the houses before (mkVilla, cabinParts, mkShed, mkFarm) ================= */
+/* ================= the houses: the measures, the walls and what stands out from them are those of the plain shapes the ruins are cut from (houseParts, cabinParts) ================= */
 const HSC=()=>HS.C||(HS.C={TR:hsM('farg',TRIM),TW:hsM('farg',0xf2f0ea),FND:hsM('sten',0x9a938b),GUT:hsM('stal',0x4a4d50,{w:.4}),GUTW:hsM('stal',0xd8d6cc,{w:.6}),BRICK:hsM('mur',0x96503c),TIN:hsM('stal',0x35383a),DECK:hsM('plank',0xa08a6c),DECKX:hsM('plank',0xa08a6c,{r:1}),STEP:hsM('sten',0xa39c92),DOOR:hsM('tra',0x6b3a24,{w:.3}),IRON:hsM('stal',0x232527,{w:.4})});
 const HSGLASS=()=>HS.gl||(HS.gl=new THREE.MeshLambertMaterial({color:0xdfe8ea,transparent:true,opacity:.34}));
 const hsRoofCol={0x8a3a2a:['tegel',0x9c4a34],0x3a3a3e:['falsat',0x3d3f43],0x5a4a44:['tegel',0x6a4a40],0x34343a:['tegel',0x4a4643]};
@@ -8942,7 +8933,6 @@ function hsSvart(v){const K=hsKit(),C=HSC(),GL=winMatFor(v.x,v.y),BK=hsM('lock',
   K.box(C.DECKX,9,.62,0,5,.14,8);K.box(hsM('plank',0x6f5c46),9,.3,0,4.8,.5,7.8);for(let i=0;i<2;i++)K.box(C.DECKX,11.7+i*.32,.42-i*.2,0,.34,.1,8);K.box(C.DECKX,8,1.12,3.2,2.4,.1,.8);for(const x of[7,9])K.box(FR,x,.9,3.2,.08,.4,.7);
   K.cyl(hsM('stal',0x5a5c5e),-3,yr(-3)+1.2,2,.24,2.4,10);K.cyl(FR,-3,yr(-3)+2.5,2,.34,.1,10);K.box(FR,-3,yr(-3)+.28,2,.9,.12,.9);
   /* the winter's wood along the wall */{const r=rng(5);for(let i=0;i<9;i++)for(let j=0;j<4;j++)K.cyl(hsM('tra',j%2?0x9a7a56:0x84684a),-5.9+i*.24+r()*.05,.62+j*.22,-4.3,.11,.55,6).rotation.x=PI/2;K.box(FR,-4.9,1.62,-4.32,2.6,.05,.75,.1);}return K.done();}
-/* the same turn and place as mkVilla gives them */
 const hsVilla=v=>({klassisk:hsKlassisk,rod:hsRod,modern:hsModern,svart:hsSvart})[v.style](v);
 /* ---------- the cottages: their fronts look towards -z ---------- */
 function hsCabin(c){if(TPK[c.type])return TPK[c.type](c.pal);const K=hsKit(),C=HSC(),T=CABIN[c.type],{L,W,H}=T,pal=T.pal[c.pal%T.pal.length],GL=winMatFor(c.x||0,c.y||0),TR=hsM('farg',pal[1]),dark=pal[2]===0x38383c||pal[2]===0x2e2e30||pal[2]===0x2a2a2c,tile=!dark,RF=hsM(c.type==='sextio'||c.type==='modern'?'papp':dark&&c.type!=='veranda'?'falsat':'tegel',tile?new THREE.Color(pal[2]).multiplyScalar(1.15).getHex():pal[2]),DR=hsM('tra',0x4a3a2c,{w:.3}),win=(x,y,w,h,o)=>K.win(x,y,w,h,{tr:TR,gl:GL,...o});
@@ -9721,7 +9711,7 @@ function mkBjGear(){const B=VARG_GEO.bjG,np=B.slots*18,nw=7*18*3,ge=new THREE.Bu
 /* gallery: paint begin (issue 342, proto/mkgalleri.py cuts here) */
 /* PAINT (issue 342, Magnus 28 Dec): a sheet drawn in code and laid on the model from its sides, top, belly and ends, so nothing is unwrapped by hand; panel seams, rivets,
    hatches, markings, wear and a splinter camouflage in the season's own tones (issue 112), with relief in the sun's light and a satin sheen. One sheet serves every KROK.
-   The bench is proto/krok.src.js */
+   The bench is proto/models.js, for this model and every other unit */
 /* The hull's measures: the bevel stands outside the drawn profile, so the side is flat from y 0 to 1.95, the roof lies at 2.37 (2.26 on the narrower middle), the
    belly at -.42, and roof and belly are flat out to z .73. */
 /* ---------- the sheet: where each side of the model lies on it (metres in KROK's own frame, b in mkUnitMesh, to pixels) ---------- */
@@ -9855,7 +9845,7 @@ function lvDress(g){const hull='#'+new THREE.Color(unitSkin().a).getHexString(),
     C.needsUpdate=true;ge.setAttribute('lUv',new THREE.BufferAttribute(U,2));ge.setAttribute('lTx',new THREE.BufferAttribute(X,3));ge.setAttribute('lTy',new THREE.BufferAttribute(Y,3));o.material=lvMat();n++;}
   return n;}
 /* ---------- KROK ---------- */
-/* KROK 02A (Magnus's own design, 21 okt; painted and with finer shapes since 28 Dec, issue 342: the model before is in proto/krok.src.js, the skycrane before that in
+/* KROK 02A (Magnus's own design, 21 okt; painted and with finer shapes since 28 Dec, issue 342; the skycrane before it is in
    proto/modeller.html): a long faceted body in three sections, nose and tail tapering, the belly raised between them where the wire leaves; a short pylon forward and a
    tall one aft so the two four-blade rotors pass over each other; four long crane legs splayed out to twin wheels; a dark sensor window across the nose, a dark tail with
    red lights. Built in its own frame (b) with the swing point under the belly at the origin; mkUnitMesh merges it and lays the paint on */
@@ -9916,8 +9906,8 @@ function mkKrok(g,SK,CS){const V=(x,y,z)=>new THREE.Vector3(x,y,z),Y=mat(SK.a),D
   const cable=mesh(cyl(.06,.06,5,4),mat(0x222222),0,-2.5,0);cable.visible=false;sw.add(cable);g.userData.cable=cable;
 }
 /* ================= VARG: ITS PAINT AND ITS SHAPES =================
-   Issue 344 (Magnus 28 Dec): the paint works as KROK's above, the same shader with a sheet of its own (VG, vg...). The bench is proto/vargpaint.src.js, which also
-   holds the VARG before. Nothing may stand inside the fans' sweep, 0.97 m round each hub, or in the turret's way (tests/t264.js) */
+   Issue 344 (Magnus 28 Dec): the paint works as KROK's above, the same shader with a sheet of its own (VG, vg...).
+   Nothing may stand inside the fans' sweep, 0.97 m round each hub, or in the turret's way (tests/t264.js) */
 /* ---------- the sheet: every side of the hull and of the turret has its own area, 128 pixels a metre (160 on the model, which is drawn at 0.8) ---------- */
 const VG={N:2048,S:128,opt:{camo:true,wear:true,text:true},uLr:LV.uLr,uLs:LV.uLs};
 /* an area: its corner on the sheet, what runs to the right (axis, sign, from, to) and what runs up */
@@ -10135,8 +10125,8 @@ function mkVarg(g,u,SK,CS){const V=(x,y,z)=>new THREE.Vector3(x,y,z),HULL=mat(SK
   add(t,cyl(.05,.07,.16,8),DK,-1.6,.56,-.85);rod(t,V(-1.6,.6,-.85),V(-1.64,2.2,-.86),.024,.01,DK,5);
   g.add(t);g.userData.tur=t;}
 /* ================= HÖK: ITS PAINT AND ITS SHAPES =================
-   Issue 346 (Magnus 28 Dec): the paint works as KROK's and VARG's, the same shader with a sheet of its own (HG, hk...). The bench is proto/hokpaint.src.js, which also holds
-   the HÖK before. Nothing may stand in the fans' stream at any lean of the ducts, and the legs fold inside the belly (tests/t266.js) */
+   Issue 346 (Magnus 28 Dec): the paint works as KROK's and VARG's, the same shader with a sheet of its own (HG, hk...).
+   Nothing may stand in the fans' stream at any lean of the ducts, and the legs fold inside the belly (tests/t266.js) */
 /* ---------- the sheet: 256 pixels to a unit of the model, which is drawn at 1.3: 197 a metre. Every side of the hull has its own area, the fins one for each face, the
    ducts one from above and a strip round the outside ---------- */
 const HG={N:2048,S:256,opt:{camo:true,pale:true,wear:true,text:true},uLr:LV.uLr,uLs:LV.uLs};
@@ -10436,7 +10426,7 @@ const pkTube=(g,m,P,r,n)=>{for(let i=0;i<P.length-1;i++)g.add(new THREE.Mesh(pkR
 const pkBoth=f=>{f(1);f(-1);};
 const pkCirc=(r,n,a0)=>Array.from({length:n},(_,i)=>{const a=(i+(a0||0))/n*TAU;return[Math.cos(a)*r,Math.sin(a)*r];});
 /* ================= our vehicles and drones with a sheet of their own (issue 347, Magnus 28 Dec: "Accept all") =================
-   The designs, the measures and the named moving parts are those of the models before, which are kept in proto/models/old.js for the bench (proto/models.js) */
+   The designs, the measures and the named moving parts are Magnus's own from the autumn; the bench is proto/models.js */
 Object.assign(PKKIND,{'#2a2c2f':'rubber','#232629':'metal','#2e2e2c':'metal','#3c3f3a':'metal','#111316':'rubber','#4b4632':'plain'});
 const pkDone=(L,r,k)=>{pkDress(PMK.L[L],r);contactShadow(r,.02);r.scale.setScalar(k||1);return r;};
 const pkCS=u=>svCall(u.kind==='bjorn'?Object.assign({},u,{kind:'tank',ty:'bjorn'}):u);
@@ -10770,12 +10760,6 @@ function mkUnitMesh(u){
 }
 /* a part built in its parent's frame moved onto a pivot of its own at (x,y,z), where it stands as before */
 function pivotOn(T,x,y,z){for(const c of T.children){c.position.x-=x;c.position.y-=y;c.position.z-=z;}T.position.set(x,y,z);return T;}
-/* a side profile [[x,y],...] extruded w wide across z, centred; taper pulls the sides in above y0 to k of the width at y1, for
-   sloped hull and turret sides */
-function prof(pts,w,taper){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));
-  const g=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:false,steps:1});g.translate(0,0,-w/2);
-  if(taper){const[y0,y1,k]=taper,P=g.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>y0)P.setZ(i,P.getZ(i)*(1-(1-k)*Math.min(1,(y-y0)/(y1-y0))));}g.computeVertexNormals();}
-  return g;}
 /* ---- issue 129 models (Magnus 4 nov): the campaign's first scenario, Strömmen och cisternerna. Four buildings and a ship, all in metres, origin on the
    ground (the ship at its waterline), +x forward (the front of a building, the bow of the ship). The game builds them for the scenario.
    Fixed parts are baked (bake) and the glass and lamps use R3.winMat and R3.lampMat so that pointLit works unchanged. The measured parts hang in
@@ -11166,7 +11150,7 @@ function modelCopy(src){const M=new Map(),cp=o=>{const ud=o.userData;o.userData=
     fix=v=>!v||typeof v!=='object'?v:v.isObject3D?M.get(v)||v:Array.isArray(v)?v.map(fix):v.constructor===Object?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fix(x)])):v;
   for(const c of M.values())c.userData=fix(c.userData);return r;}
 /* ================= the enemy's models (issue 347, Magnus 28 Dec) =================
-   The measures, moving parts and rust red of the ones before (proto/models/old.js), so that they are told from ours at a glance; broad soft bands of camouflage instead of
+   The measures, moving parts and rust red of the ones before, so that they are told from ours at a glance; broad soft bands of camouflage instead of
    our splinters. No Swedish marks */
 const FOE=0x6a2a22;
 /* a track laid round its wheels: pads with a guide ridge along a closed path [[x,y],...] */
@@ -11434,10 +11418,6 @@ function gableGeo(right){const k=right?'gabR':'gab';if(!GEOS.has(k)){const s=new
 /* the gable under two roof planes centred zc out from the ridge at height yc, t thick and pitched p: from the wall's top up to their underside,
    as long as the wall (l) and no wider than it (w); its size, for the instanced cottages too */
 function gableSize(w,top,yc,zc,t,p){const z=Math.min(w/2,zc+(yc-t/2/Math.cos(p)-top)/Math.tan(p));return{w:2*z,h:Math.tan(p)*z-.02};}
-function gableUnder(g,l,w,top,c,yc,zc,t,p){const q=gableSize(w,top,yc,zc,t,p);if(q.h<=0)return;const o=mesh(gableGeo(),c.isMaterial?c:mat(c),0,top,0);o.scale.set(l,q.h,q.w);g.add(o);}
-/* a pitched roof len long over a wall w deep; with the wall's length, top and colour it rests its eaves on the wall and fills the gables */
-function roofOn(g,len,w,y,c,l,top,wc){if(l)y=Math.max(y,top+.159*w+.18);for(const sz of[-1,1]){const r=mesh(box(len,.4,w*.6),mat(c),0,y,sz*w*.24);r.rotation.x=sz*.55;g.add(r);}
-  if(l)gableUnder(g,l,w,top,wc,y,w*.24,.4,.55);}
 const FALU=0x8e2b1f,TRIM=0xf0ece0;
 /* a small boat at a jetty, at the quay or at anchor. Which one of its kind lies there, and its colours, follow from the place, so an island keeps its boats; the ones at anchor have no fenders out */
 function mkBoat(b){const h=k=>hash2(Math.round(b.x),Math.round(b.y),k),v=Math.floor(h(41)*4),r=h(43),moor=b.anchored?0:1,put=(n,f)=>bsCopy(n+v+moor,()=>f({v,moor})),
@@ -11511,31 +11491,6 @@ const winMatFor=(x,y)=>{if(!R3.winMats)R3.winMats=WIN_OFF.map(()=>R3.winMat.clon
 /* house windows: lit when it is dark enough (the light value, R3.dark) and people are up, which is the clock: four groups go to bed
    between 22.30 and 00.45, and half of them are up from 05.30 and switch on if it is still dark (decided 16 okt) */
 function winLevel(b,d){const t=G.tod,off=WIN_OFF[b];let on=t>=12?t<off:t<off-24;if(t>=5.5&&t<12&&b%2===0)on=true;return on?clamp((d-.15)/.35,0,1)*scenWin():0;}
-/* the houses' simple shapes (mkVilla, cabinParts, mkShed, mkFarm) are what the ruins are cut from (houseParts, burnParts); what is seen whole is hsHouse in the building kit (issue 349) */
-function mkVilla(v){const g=new THREE.Group(),TR=mat(TRIM),GL=winMatFor(v.x,v.y),WD=mat(0x9a7a56),DK=mat(0x2f2f34);
-  const win=(x,y,z,w,h,face)=>{if(face==='x'){g.add(mesh(box(.14,h+.3,w+.3),TR,x,y,z));g.add(mesh(box(.18,h,w),GL,x+.03*Math.sign(x||1),y,z));}else{g.add(mesh(box(w+.3,h+.3,.14),TR,x,y,z));g.add(mesh(box(w,h,.18),GL,x,y,z+.03*Math.sign(z||1)));}};
-  if(v.style==='klassisk'||v.style==='rod'){const cols=v.style==='rod'?[FALU,FALU,FALU,FALU]:[0xe9dca4,0xf1eee6,0xc9d6dc,0xe6cfa8],body=mat(cols[v.col]);const H=v.style==='rod'?5.6:7,L=v.style==='rod'?11:12,Wd=v.style==='rod'?8:9;
-    g.add(mesh(box(L,H,Wd),body,0,H/2+.4,0));g.add(mesh(box(L+.3,.6,Wd+.3),mat(0x8f8680),0,.3,0));
-    for(const[x,z]of[[-L/2,-Wd/2],[L/2,-Wd/2],[-L/2,Wd/2],[L/2,Wd/2]])g.add(mesh(box(.32,H,.32),TR,x,H/2+.4,z));
-    for(const fl of(v.style==='rod'?[2.2]:[2.3,5.2]))for(const z of[-2.6,0,2.6])win(L/2+.02,fl,z,1.2,1.5,'x');
-    for(const fl of(v.style==='rod'?[2.2]:[2.3,5.2]))for(const x of[-3.5,0,3.5]){win(x,fl,Wd/2+.02,1.2,1.5,'z');win(x,fl,-Wd/2-.02,1.2,1.5,'z');}
-    const rc=v.style==='rod'?0x8a4632:[0x9c4a34,0x3d3f43,0x9c4a34,0x6a4a40][v.col];for(const sz of[-1,1]){const r=mesh(box(L+.8,.35,Wd*.66),mat(rc),0,H+.4+Wd*.2,sz*Wd*.25);r.rotation.x=sz*.72;g.add(r);}
-    gableUnder(g,L,Wd,H+.4,body,H+.4+Wd*.2,Wd*.25,.35,.72);
-    // glazed veranda towards the water
-    g.add(mesh(box(3.2,.4,Wd*.7),WD,L/2+1.6,.6,0));g.add(mesh(box(3,2.6,Wd*.66),new THREE.MeshLambertMaterial({color:0xdfe8ea,transparent:true,opacity:.45}),L/2+1.6,2.1,0));g.add(mesh(box(3.2,.25,Wd*.72),TR,L/2+1.6,3.5,0));
-    for(const z of[-Wd*.33,0,Wd*.33])g.add(mesh(box(.18,2.8,.18),TR,L/2+3.1,2,z));
-    if(v.style==='klassisk'&&v.col%2===0){g.add(mesh(box(3,H+3,3),body,-L/2+1.5,(H+3)/2+.4,Wd/2-1.5));const tw=new THREE.Mesh(new THREE.ConeGeometry(2.4,3.2,4),mat(rc));tw.position.set(-L/2+1.5,H+3.4+1.6,Wd/2-1.5);tw.rotation.y=PI/4;g.add(tw);win(-L/2+3.02,H+1.6,Wd/2-1.5,1,1.2,'x');}
-    g.add(mesh(box(1,2.2,1),mat(0x8a8478),-2,H+Wd*.4,1.5));}
-  else if(v.style==='modern'){const WH=mat(0xf2f1ee),WO=mat(0x8a7a66);
-    g.add(mesh(box(14,3.6,9),WH,0,2.2,0));g.add(mesh(box(10,3.2,8.4),WO,-1.5,5.6,-.3));g.add(mesh(box(14.2,.3,9.2),DK,0,4.1,0));g.add(mesh(box(10.2,.3,8.6),DK,-1.5,7.35,-.3));
-    g.add(mesh(box(.2,2.6,7.6),GL,7.02,2.2,0));g.add(mesh(box(.2,2.4,6.8),GL,3.52,5.6,-.3));for(const x of[-4,0,4])g.add(mesh(box(2.6,2.2,.2),GL,x,2.2,4.52));
-    g.add(mesh(box(6,.3,10),WD,10,.55,0));g.add(mesh(box(6,1,.08),new THREE.MeshLambertMaterial({color:0xcfe0e4,transparent:true,opacity:.4}),10,1.2,5));g.add(mesh(box(6,1,.08),new THREE.MeshLambertMaterial({color:0xcfe0e4,transparent:true,opacity:.4}),10,1.2,-5));}
-  else{const BK=mat(0x26272a);   // black-stained timber, mono-pitch roof, glass gable to the sea
-    g.add(mesh(box(13,5,8),BK,0,2.9,0));const roof=mesh(box(14.2,.4,9),mat(0x3a3a3c),0,6.4,0);roof.rotation.z=-.18;g.add(roof);g.add(mesh(box(.3,2,8),BK,-6.4,6.4,0));
-    {const x1=(6.4-.2/Math.cos(.18)-5.4)/Math.tan(.18),h=6.4+6.5*Math.tan(.18)-.2/Math.cos(.18)-5.42,o=mesh(gableGeo(true),BK,(x1-6.5)/2,5.4,0);o.rotation.y=PI/2;o.scale.set(8,h,x1+6.5);g.add(o);}/* the walls up under the sloping roof along both sides */
-    g.add(mesh(box(.2,4.6,6.6),GL,6.52,3,0));for(const z of[-2.2,0,2.2])g.add(mesh(box(.24,4.7,.14),mat(0x1a1a1a),6.54,3,z));g.add(mesh(box(4,1.4,.2),GL,-2,3.2,4.02));
-    g.add(mesh(box(5,.3,8),mat(0x7a6650),9,.55,0));g.add(mesh(cyl(.25,.25,2.6,8),mat(0x5a5a5a),-3,7.2,2));}
-  g.rotation.y=-v.a;g.position.set(v.x,Math.max(0,v.h)-.1,v.y);return sh(g);}
 /* spray from a hovercraft's skirt on the water, more and higher with speed: the game's VARG and the trailer's alike */
 function vargSpray(x,z,sp,dt,hd,rot){if(!(dt>0))return;let n=dt*(4+sp*2.5);const k=1-.7*(R3.night||0),col=new THREE.Color(.91*k,.9*k,.88*k).getHex(),up=1+Math.min(1,sp/14);
   if(hd!==undefined){/* in the game (issue 81, second round, Magnus 30 okt): thrown out from the fans round the skirt, mostly aft and to the sides and more the faster it runs,
@@ -11700,17 +11655,38 @@ function burnParts(c){const T=CABIN[c.type]||CABIN.torp,L=T.L,W=T.W,H=T.H,pal=T.
     still([1,.6,.8,.55,.75,.5,0,0,.2],0x33302f);still([1.1,1.6,.8,.13,1.5,.13,.05,-.1,.2],0x3b3634);}
   for(let i=0;i<20;i++){const s=.18+R()*R()*.55;still([(R()-.5)*(L-1.2),.27+s*.12,(R()-.5)*(W-1.2),s*(1+R()),s*.5,s,(R()-.5)*.6,(R()-.5)*.6,R()*PI],R()<.2?ruinMix(RSOOT,0x1b1917,.4):R()<.4?RASH:ch());}/* rubble on the floor */
   return out;}
-
-/* VILLAS AND BOATHOUSES (Magnus 23 Dec, issue 325). The house is read from the game's own model (mkVilla and the boathouse), one part per
-   mesh, and burns by the same rules as the cottages, on a longer clock for a villa and a shorter one for a boathouse. What stands at the
+/* VILLAS AND BOATHOUSES (Magnus 23 Dec, issue 325). The house's plain shapes are houseParts, and it
+   burns by the same rules as the cottages, on a longer clock for a villa and a shorter one for a boathouse. What stands at the
    end follows what the house is built of: the wooden villas keep their foundation and a tall chimney, the modern one its masonry ground
    floor with a piece of the slab, the black one the steel round its glass front, and the boathouse the ribs of the boat inside. */
 const VILLA={klassisk:{L:12,W:9,y0:.4,H:7},rod:{L:11,W:8,y0:.4,H:5.6},modern:{L:14,W:9,y0:.4,H:3.6},svart:{L:13,W:8,y0:.4,H:5},bod:{L:5,W:4,y0:0,H:3.2},lada:{L:8,W:5.5,y0:0,H:3.2},gard:{L:10,W:8,y0:0,H:4},ladugard:{L:18,W:8.5,y0:0,H:4.1},vagnslider:{L:13,W:6,y0:0,H:2.95},angslada:{L:6,W:4.6,y0:0,H:2.35}};
 const BURNS={bod:'s',lada:'l',gard:'g',ladugard:'l',vagnslider:'l',angslada:'l'},burnType=(k,h)=>k==='v'?h.style:k==='s'?'bod':k==='l'||k==='f'?h&&h.form||'lada':'gard';/* a type's key in RFIRE when it is not a villa, and the other way round */
-function ruinFlat(g,GL){return g.children.map(o=>{const q=o.geometry,P=q.parameters,s=o.scale,r=o.rotation,t=q.type;
-  const[m,S]=q===gableGeo()?['g',[1,1,1]]:q===gableGeo(true)?['h',[1,1,1]]:t==='ConeGeometry'?['c',[P.radius,P.height,P.radius]]:t==='CylinderGeometry'?['y',[P.radiusTop,P.height,P.radiusTop]]:[o.material===GL?'w':o.material.transparent?'q':'p',[P.width,P.height,P.depth]];
-  return{m,a:o.material.color.getHex(),A:[o.position.x,o.position.y,o.position.z,S[0]*s.x,S[1]*s.y,S[2]*s.z,r.x,r.z,r.y]};});}
-const houseParts=c=>ruinFlat(c.type==='bod'?mkShed():c.type==='lada'?mkFarm('shed',c.x,c.y||0):c.type==='gard'?mkFarm('house',c.x,c.y||0):BURNS[c.type]?mkFarm(c.type,c.x,c.y||0):mkVilla({x:c.x,y:c.y||0,a:0,h:0,style:c.type,col:c.pal}),winMatFor(c.x,c.y||0));
+/* the plain shapes a ruin is cut from, for the villas, the boathouse and the farm's buildings: walls, trim, windows and roofs as parts (m: p a box, w a window, q clear glass, g and h gables, c a spire,
+   y a pole or pipe; a its colour; A its pose), as cabinParts gives them for the cottages. The house one sees is hsHouse; keep its height and roof colour in step with these (tests/t268.js) */
+function houseParts(c){const o=[],P=(m,a,x,y,z,w,h,d,rx,rz,ry)=>{o.push({m,a,A:[x,y,z,w,h,d,rx||0,rz||0,ry||0]});},B=(w,h,d,a,x,y,z,rx,rz)=>P('p',a,x,y,z,w,h,d,rx,rz),pane=(w,h,d,x,y,z)=>P('w',0xffffff,x,y,z,w,h,d),glass=(w,h,d,a,x,y,z)=>P('q',a,x,y,z,w,h,d),
+    gab=(l,w,top,a,yc,zc,th,p)=>{const q=gableSize(w,top,yc,zc,th,p);if(q.h>0)P('g',a,0,top,0,l,q.h,q.w);},
+    /* a pitched roof len long over a wall w deep, its eaves on the wall (l long, up to top, in the colour wc) and its gables filled */
+    roof=(len,w,y,a,l,top,wc)=>{y=Math.max(y,top+.159*w+.18);for(const s of[-1,1])B(len,.4,w*.6,a,0,y,s*w*.24,s*.55);gab(l,w,top,wc,y,w*.24,.4,.55);},
+    win=(x,y,z,w,h,side)=>{if(side){B(.14,h+.3,w+.3,TRIM,x,y,z);pane(.18,h,w,x+.03*Math.sign(x||1),y,z);}else{B(w+.3,h+.3,.14,TRIM,x,y,z);pane(w,h,.18,x,y,z+.03*Math.sign(z||1));}},
+    posts=(l,w,h,s)=>{for(const[x,z]of[[-l/2,-w/2],[l/2,-w/2],[-l/2,w/2],[l/2,w/2]])B(s,h,s,TRIM,x,h/2,z);},t=c.type,V=VILLA[t];
+  if(t==='klassisk'||t==='rod'){const rod=t==='rod',{L,W,H}=V,body=rod?FALU:[0xe9dca4,0xf1eee6,0xc9d6dc,0xe6cfa8][c.pal],rc=rod?0x8a4632:[0x9c4a34,0x3d3f43,0x9c4a34,0x6a4a40][c.pal],floors=rod?[2.2]:[2.3,5.2],WD=0x9a7a56;
+    B(L,H,W,body,0,H/2+.4,0);B(L+.3,.6,W+.3,0x8f8680,0,.3,0);for(const[x,z]of[[-L/2,-W/2],[L/2,-W/2],[-L/2,W/2],[L/2,W/2]])B(.32,H,.32,TRIM,x,H/2+.4,z);
+    for(const fl of floors)for(const z of[-2.6,0,2.6])win(L/2+.02,fl,z,1.2,1.5,1);for(const fl of floors)for(const x of[-3.5,0,3.5]){win(x,fl,W/2+.02,1.2,1.5);win(x,fl,-W/2-.02,1.2,1.5);}
+    for(const s of[-1,1])B(L+.8,.35,W*.66,rc,0,H+.4+W*.2,s*W*.25,s*.72);gab(L,W,H+.4,body,H+.4+W*.2,W*.25,.35,.72);
+    /* the glazed veranda towards the water */B(3.2,.4,W*.7,WD,L/2+1.6,.6,0);glass(3,2.6,W*.66,0xdfe8ea,L/2+1.6,2.1,0);B(3.2,.25,W*.72,TRIM,L/2+1.6,3.5,0);for(const z of[-W*.33,0,W*.33])B(.18,2.8,.18,TRIM,L/2+3.1,2,z);
+    if(!rod&&c.pal%2===0){B(3,H+3,3,body,-L/2+1.5,(H+3)/2+.4,W/2-1.5);P('c',rc,-L/2+1.5,H+3.4+1.6,W/2-1.5,2.4,3.2,2.4,0,0,PI/4);win(-L/2+3.02,H+1.6,W/2-1.5,1,1.2,1);}
+    B(1,2.2,1,0x8a8478,-2,H+W*.4,1.5);}
+  else if(t==='modern'){const DK=0x2f2f34;B(14,3.6,9,0xf2f1ee,0,2.2,0);B(10,3.2,8.4,0x8a7a66,-1.5,5.6,-.3);B(14.2,.3,9.2,DK,0,4.1,0);B(10.2,.3,8.6,DK,-1.5,7.35,-.3);pane(.2,2.6,7.6,7.02,2.2,0);pane(.2,2.4,6.8,3.52,5.6,-.3);for(const x of[-4,0,4])pane(2.6,2.2,.2,x,2.2,4.52);
+    B(6,.3,10,0x9a7a56,10,.55,0);for(const z of[5,-5])glass(6,1,.08,0xcfe0e4,10,1.2,z);}
+  else if(t==='svart'){const BL=0x26272a;/* black-stained timber, a roof of one slope and a glass gable to the sea */B(13,5,8,BL,0,2.9,0);B(14.2,.4,9,0x3a3a3c,0,6.4,0,0,-.18);B(.3,2,8,BL,-6.4,6.4,0);
+    {const x1=(6.4-.2/Math.cos(.18)-5.4)/Math.tan(.18),h=6.4+6.5*Math.tan(.18)-.2/Math.cos(.18)-5.42;P('h',BL,(x1-6.5)/2,5.4,0,8,h,x1+6.5,0,0,PI/2);}/* the walls up under the sloping roof along both sides */
+    pane(.2,4.6,6.6,6.52,3,0);for(const z of[-2.2,0,2.2])B(.24,4.7,.14,0x1a1a1a,6.54,3,z);pane(4,1.4,.2,-2,3.2,4.02);B(5,.3,8,0x7a6650,9,.55,0);P('y',0x5a5a5a,-3,7.2,2,.25,2.6,.25);}
+  else if(t==='bod'){B(5,3.2,4,FALU,0,1.6,0);roof(5.6,4,3.8,0x8a4632,5,3.2,FALU);B(.12,2.2,1.8,0x6a2018,2.52,1.1,0);posts(5,4,3.2,.22);}
+  else if(t==='lada'){B(8,3.2,5.5,FALU,0,1.6,0);roof(8.6,5.5,3.9,0x6a6460,8,3.2,FALU);B(.15,2.4,2.4,0x6a2018,4.05,1.2,0);for(const z of[1.3,-1.3])B(.16,2.6,.2,TRIM,4.06,1.3,z);posts(8,5.5,3.2,.3);}
+  else if(t==='gard'){B(10,4,8,FALU,0,2,0);roof(10.6,8,4.9,0x94482f,10,4,FALU);B(1,2.4,1,0x8a8478,3,6,2);posts(10,8,4,.32);for(const x of[-3,0,3]){B(1.5,1.5,.12,TRIM,x,2.4,4.02);pane(1.1,1.1,.15,x,2.4,4.06);}
+    if(hash2(Math.round(c.x),Math.round(c.y||0),9)<.5){P('y',0xf0f0ea,-6.5,4.5,-3,.08,9,.08);B(.05,.5,1.8,0x2a5aa8,-6.5,8.6,-2.05);B(.06,.14,1.8,0xf2c230,-6.5,8.6,-2.05);}}/* some have a flagpole */
+  else{const{L,W,H}=V,cow=t==='ladugard',a=cow?FALU:t==='vagnslider'?0x86301f:0x8d877b;/* the farm's other buildings (issue 354) */B(L,H,W,a,0,H/2,0);roof(L+.8,W,cow?6.2:H+W*.16+.2,cow?0x8a4632:0x7a6f68,L,H,a);if(cow)for(const x of[-L/2,L/2])for(const z of[-W/2,W/2])B(.3,H,.3,TRIM,x,H/2,z);}
+  return o;}
 const burnFloor=t=>BURNS[t]?.26:t==='modern'||t==='svart'?.62:.7;/* the ash floor's top */
 function burnVilla(c){const V=VILLA[c.type],{L,W,y0,H}=V,F=RFIRE[BURNS[c.type]||'v'],src=houseParts(c),R=rng(c.seed||7),out=[],[r0,r1]=F.roof,[k0,k1]=F.crumble,ch=()=>RCHAR[Math.floor(R()*3)],gard=c.type==='gard',lada=BURNS[c.type]==='l',wood=c.type==='klassisk'||c.type==='rod'||gard,bod=c.type==='bod',mas=c.type==='modern';
   const add=(m,A,B,a,b,t0,t1,o)=>out.push({m,A,B,a,b,t0,t1,c0:F.black[0],c1:F.black[1],...o}),still=(A,a,o)=>add('p',A,A,a,a,0,0,o);
@@ -11823,14 +11799,6 @@ function ruinSync(){const D=WORLD.decor;if(!D||!R3.stat||R3.seed!==WORLD.seed+':
   G.structs.forEach((st,i)=>{const t0=st.burnt??null,id='f'+i;let r=M.get(id);if(r&&r.t0!==t0){ruinDrop(r);M.delete(id);r=null;}if(t0==null)return;
     if(!r)M.set(id,r=ruinMake(st.kind==='shed'?'l':'g',{x:st.x,y:st.y,a:st.a,h:groundY(st.x,st.y),form:st.form},t0));if(!r.done)ruinPose(r,G.time-t0);});
   (D.farm||[]).forEach((q,i)=>{if(!FMK[q.k].house)return;const t0=G.ddead.f?G.ddead.f[i]??null:null,id='d'+i;let r=M.get(id);if(r&&r.t0!==t0){ruinDrop(r);M.delete(id);r=null;}if(t0==null)return;if(!r)M.set(id,r=ruinMake('f',q,t0));if(!r.done)ruinPose(r,G.time-t0);});}
-function mkShed(){const g=new THREE.Group();g.add(mesh(box(5,3.2,4),mat(FALU),0,1.6,0));roofOn(g,5.6,4,3.8,0x8a4632,5,3.2,FALU);g.add(mesh(box(.12,2.2,1.8),mat(0x6a2018),2.52,1.1,0));for(const[x,z]of[[-2.5,-2],[2.5,-2],[-2.5,2],[2.5,2]])g.add(mesh(box(.22,3.2,.22),mat(TRIM),x,1.6,z));return g;}
-/* the farm's barn (shed) and dwelling (house), which stand among the structures with salvage in them */
-function mkFarm(kind,x0,y0){const g=new THREE.Group(),WM=winMatFor(x0,y0),V=kind!=='shed'&&kind!=='house'&&VILLA[kind];
-  if(V){/* what the ruins of the farm's other buildings are cut from (issue 354) */const{L,W,H}=V,cow=kind==='ladugard',c=cow?FALU:kind==='vagnslider'?0x86301f:0x8d877b;g.add(mesh(box(L,H,W),mat(c),0,H/2,0));roofOn(g,L+.8,W,cow?6.2:H+W*.16+.2,cow?0x8a4632:0x7a6f68,L,H,c);if(cow)for(const x of[-L/2,L/2])for(const z of[-W/2,W/2])g.add(mesh(box(.3,H,.3),mat(TRIM),x,H/2,z));return g;}/* the two that carried salvage before */
-  if(kind==='shed'){g.add(mesh(box(8,3.2,5.5),mat(FALU),0,1.6,0));roofOn(g,8.6,5.5,3.9,0x6a6460,8,3.2,FALU);g.add(mesh(box(.15,2.4,2.4),mat(0x6a2018),4.05,1.2,0));g.add(mesh(box(.16,2.6,.2),mat(TRIM),4.06,1.3,1.3));g.add(mesh(box(.16,2.6,.2),mat(TRIM),4.06,1.3,-1.3));for(const[x,z]of[[-4,-2.75],[4,-2.75],[-4,2.75],[4,2.75]])g.add(mesh(box(.3,3.2,.3),mat(TRIM),x,1.6,z));}
-  else{g.add(mesh(box(10,4,8),mat(FALU),0,2,0));roofOn(g,10.6,8,4.9,0x94482f,10,4,FALU);g.add(mesh(box(1,2.4,1),mat(0x8a8478),3,6,2));for(const[x,z]of[[-5,-4],[5,-4],[-5,4],[5,4]])g.add(mesh(box(.32,4,.32),mat(TRIM),x,2,z));for(const x of[-3,0,3]){g.add(mesh(box(1.5,1.5,.12),mat(TRIM),x,2.4,4.02));g.add(mesh(box(1.1,1.1,.15),WM,x,2.4,4.06));}
-    if(hash2(Math.round(x0),Math.round(y0),9)<.5){g.add(mesh(cyl(.08,.1,9,5),mat(0xf0f0ea),-6.5,4.5,-3));g.add(mesh(box(.05,.5,1.8),mat(0x2a5aa8),-6.5,8.6,-2.05));g.add(mesh(box(.06,.14,1.8),mat(0xf2c230),-6.5,8.6,-2.05));}}
-  return g;}
 function mkDecor(D,st){
   R3.villaM=[];for(const v of D.villas||[]){const m=hsHouse('v',v);m.rotation.y=-v.a;m.position.set(v.x,Math.max(0,v.h)-.1,v.y);st.add(m);R3.villaM.push(m);}
   mkCabins(D,st);mkYards(D,st);R3.farmM=(D.farm||[]).map(q=>{const g=fmMesh(q);st.add(g);return g;});
@@ -16572,8 +16540,9 @@ function filmBattle(dtr){const B=FILM_BF;FILM.amb=(FILM.amb||0)+dtr*7;while(FILM
 /* the lights the frame adds to the game's pool of point lights (asked for by updateSky) */
 function filmLightCands(){return FX.lts.map(q=>[q.ttl?0:-1,q.x,q.y,q.z,q.c,q.i*(q.ttl?Math.max(0,1-q.t/q.ttl):1),q.d]);}/* fires first, so the nearest takes the shadow light */
 
-/* ---- VARG at speed on the water: bow up, pitch and roll, spray off the bow and a wash along the sides ---- */
-function fVargWater(g,dtr,T,i,fast){g.rotation.z=.045+Math.sin(T*2.1+i)*.012;g.rotation.x=Math.sin(T*1.7+i*2)*.025;g.position.y=.75+Math.sin(T*2.4+i)*.1;
+/* ---- VARG at speed on the water: the bow a little up, pitch and roll, spray off the bow and a wash along the sides. The skirt rests on the surface as in the game (Magnus 29 Dec: they flew 0.75 m over it,
+   left from when VARG hovered, before 16 Oct), so it tips and rolls less than it did up there, and the stern stays at the water ---- */
+function fVargWater(g,dtr,T,i,fast){g.rotation.z=.018+Math.sin(T*2.1+i)*.007;g.rotation.x=Math.sin(T*1.7+i*2)*.012;g.position.y=HOVER_Y+Math.sin(T*2.4+i)*.04;
   const hd=-g.rotation.y,fx=Math.cos(hd),fz=Math.sin(hd),px=-fz,pz=fx,col=cA.setHex(0xf2f4f2).lerp(R3.sun.color,.5).getHex();
   g.userData.sp=(g.userData.sp||0)+dtr*(fast||150);while(g.userData.sp>1){g.userData.sp--;const r=Math.random,sd=r()<.5?-1:1,bow=r()<.65,along=bow?2.4+r():-1-r()*3.4,o=1.75,out=bow?2.5+r()*3.5:.8+r();
     fP(g.position.x+fx*along+px*sd*o,.4+r()*.2,g.position.z+fz*along+pz*sd*o,{v:[px*sd*out,bow?2+r()*3.5:.4+r()*.6,pz*sd*out],g:9,s0:bow?.5:.7,s1:bow?2.6:3.2,a:bow?.95:.6,ttl:bow?.75:1,c:col});}}

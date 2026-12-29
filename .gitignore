@@ -11,10 +11,7 @@ tests/.runtimes.json
 *-kontrollpunkter/
 tests/g2.js.*.tmp
 proto/grafik.html
-proto/krok.html
 proto/birka.html
-proto/vargpaint.html
-proto/hokpaint.html
 /proto/models.html
 /proto/buildings.html
 /proto/boats.html

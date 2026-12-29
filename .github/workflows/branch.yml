@@ -113,6 +113,10 @@ jobs:
         working-directory: tests
       - run: node proto/lantmat.js
       - run: node proto/buildings.js
+      - run: node proto/boats.js
+      - run: node proto/models.js
+      - run: node proto/birka.js
+      - run: node proto/ruiner.js
         if: always()
       - run: python3 proto/mkgalleri.py "$RUNNER_TEMP/galleri.html"
         if: always()

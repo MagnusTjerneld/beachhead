@@ -5,8 +5,8 @@
 const THREE=require('three');const L=require('./lib.js');L.seed();const{ok,done}=L.head();
 // the houses' own part of the source, with the small helpers they use
 const src=L.source(),cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('not found: '+a);return src.slice(i,j)+'\n';},line=a=>cut(a,'\n');
-const M=new Function('THREE',"const PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,GL=new THREE.MeshLambertMaterial(),winMatFor=()=>GL;\n"+line('const MATS=new Map()')+line('function rng(seed)')+line('function hash2(')+line('function mat(c){')+line('function box(w,h,d){')+line('function cyl(a,b,h,n){')+line('function mesh(geo,m,x,y,z){')
-  +line('function sh(g){')+cut('function gableGeo(right){','function mkBoat(')+cut('function mkVilla(v){',"/* spray from a hovercraft's")+cut('const CABIN={','function mkCabins(')+cut('function mkShed(){','function mkDecor(')+cut('/* BURNT HOUSES (issue 325)','/* burnt houses in the game')
+const M=new Function('THREE',"const PI=Math.PI,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,GL=new THREE.MeshLambertMaterial(),winMatFor=()=>GL;\n"+line('const MATS=new Map()')+line('function rng(seed)')+line('function hash2(')+line('const FALU=')+line('function mat(c){')+line('function box(w,h,d){')+line('function cyl(a,b,h,n){')+line('function mesh(geo,m,x,y,z){')
+  +line('function sh(g){')+cut('function gableGeo(right){','function mkBoat(')+cut('const CABIN={','function mkCabins(')+cut('/* BURNT HOUSES (issue 325)','/* burnt houses in the game')
   +'return{burnParts,burnVilla,houseParts,cabinParts,CABIN,VILLA,RFIRE,BURNS};')(THREE);
 const d=new THREE.Object3D(),v=new THREE.Vector3();
 const span=A=>{d.position.set(A[0],A[1],A[2]);d.scale.set(A[3],A[4],A[5]);d.rotation.set(A[6],A[8],A[7]);d.updateMatrix();const lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9];
