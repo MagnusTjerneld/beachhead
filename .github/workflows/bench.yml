@@ -40,3 +40,19 @@ jobs:
           name: bench-${{ matrix.sheet }}
           path: ${{ matrix.sheet }}.jpg
           retention-days: 7
+
+  # the bench itself, to be made into its artifact
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node proto/buildings.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-page
+          path: proto/buildings.html
+          retention-days: 7

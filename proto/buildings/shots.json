@@ -41,12 +41,12 @@
    "on": "b"
   },
   {
-   "m": "rake",
+   "m": "hassja",
    "scene": "close",
    "on": "b"
   },
   {
-   "m": "pall",
+   "m": "gardsgard",
    "scene": "close",
    "on": "b"
   }
@@ -63,24 +63,24 @@
    "on": "b",
    "cam": {
     "R": 1.1,
-    "yaw": 0.6,
+    "yaw": -0.2,
     "pit": 0.35
-   }
-  },
-  {
-   "m": "ladugard",
-   "scene": "close",
-   "on": "b",
-   "cam": {
-    "R": 1.1,
-    "yaw": 1.7,
-    "pit": 0.4
    }
   },
   {
    "m": "vagnslider",
    "scene": "close",
    "on": "b"
+  },
+  {
+   "m": "vagnslider",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.7,
+    "yaw": -1.0,
+    "pit": 0.12
+   }
   },
   {
    "m": "silo",
@@ -98,12 +98,12 @@
    "on": "b",
    "cam": {
     "R": 1.0,
-    "yaw": 0.9,
+    "yaw": -0.4,
     "pit": 0.3
    }
   },
   {
-   "m": "gardsgard",
+   "m": "bales",
    "scene": "close",
    "on": "b"
   }
@@ -130,8 +130,18 @@
    "on": "b",
    "cam": {
     "R": 0.7,
-    "yaw": -2.0,
+    "yaw": -2.2,
     "pit": 0.3
+   }
+  },
+  {
+   "m": "bondgard",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.9,
+    "yaw": 1.4,
+    "pit": 0.4
    }
   },
   {
@@ -140,13 +150,8 @@
    "on": "b"
   },
   {
-   "m": "hassja",
-   "scene": "close",
-   "on": "b"
-  },
-  {
-   "m": "bales",
-   "scene": "close",
+   "m": "bondgard",
+   "scene": "low",
    "on": "b"
   }
  ]
