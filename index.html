@@ -1583,7 +1583,7 @@ function ekaBerth(j,at,s){const c=Math.cos(j.a),n=Math.sin(j.a),off=1.35+BOAT_HL
 /* THE FMK (issue 354, Magnus 29 Dec: accepted, with machines that give cover and burn, on more ground than before): what stands at a farm on a divided island (W.decor.farm, laid out in W._divide). l and w: half
    the length and width of the ground it takes, o how far its middle lies along x (the cowshed's ramp); h how high it stands, over which aircraft fly; cov how many squares round it are cover (coverAt); house: it burns
    down as the farm's barn does; dur and size its fire, sink how much of it burns away; crush: a vehicle drives it down; tilt: it follows the ground's slope along x, roll: across too; far: not drawn further away than this */
-const FMK={ladugard:{l:14.4,w:5,o:-4.8,h:9.5,cov:2,house:1,dur:140,size:1.6},vagnslider:{l:7.1,w:3.5,h:5,cov:2,house:1,dur:110,size:1.2},angslada:{l:3.5,w:2.9,h:4.8,cov:1,house:1,dur:90,size:.9},silo:{l:2.1,w:2.1,h:10.8,cov:1},
+const FMK={ladugard:{l:14.4,w:5.3,o:-4.8,h:9.5,cov:2,house:1,dur:140,size:1.6},vagnslider:{l:7.1,w:3.5,h:5,cov:2,house:1,dur:110,size:1.2},angslada:{l:3.5,w:2.9,h:4.8,cov:1,house:1,dur:90,size:.9},silo:{l:2.1,w:2.1,h:10.8,cov:1},
   red:{l:2.35,w:1.2,o:.4,h:2.7,cov:1,dur:70,size:.8,boom:1,tilt:1,roll:1},grey:{l:1.7,w:.9,h:1.8,cov:1,dur:55,size:.6,boom:1,tilt:1,roll:1},rust:{l:1.7,w:.9,h:1.6,cov:1,tilt:1,roll:1},trailer:{l:2.7,w:1.3,o:.4,h:2.3,cov:1,dur:60,size:.8,sink:.45,tilt:1,roll:1},
   bales:{l:2,w:3.2,o:.6,h:2,cov:1,dur:120,size:1,sink:.75,tilt:1,roll:1},hassja:{l:4.5,w:.8,h:2.1,cov:1,dur:45,size:.7,sink:.8,crush:1,tilt:1},rake:{l:1.6,w:1.5,o:.8,h:1.5,tilt:1,roll:1,far:900},pall:{l:1.5,w:.8,o:.3,h:1.8,dur:40,size:.4,sink:.5,crush:1,far:900},
   gard:{l:4.5,w:.3,h:1.5,dur:35,size:.4,sink:.55,crush:1,tilt:1,far:650}};
@@ -2697,7 +2697,7 @@ function buildWorldTry(seed,tryK,type){
       const set=(k,L,tol,gap)=>{for(const[x,y,a]of L){const b=fmBox({k,x,y,a});if(!fits(b,tol,gap))continue;const q=seat({k,x,y,a,yard:1});if(FMK[k].roll&&fmGap(q,heightAt)>.14)continue;F2.push(q);hold(b,q);return q;}return null;};
       for(const q of F2)q.h=heightAt(q.x,q.y);
       for(const{l,f,cow,shed,barn}of farms){const Hs=ofFarm(f,'house')[0];
-        if(cow){set('silo',[[4.4,-7.4],[-4.4,-7.4],[0,-7.4],[7.4,-7.4],[12.2,-2]].map(([u,v])=>spot(cow,u,v,PI)),1,0);set('bales',[[-13,-8.6],[-4,-8.6],[4,-8.6],[14,-3],[14,3],[-14,8.6]].map(([u,v])=>spot(cow,u,v,PI/2)),1.1,.3);
+        if(cow){set('silo',[[4.4,-7.5],[-4.4,-7.5],[0,-7.5],[7.4,-7.5],[12.2,-2]].map(([u,v])=>spot(cow,u,v,PI)),1,0);set('bales',[[-13,-8.6],[-4,-8.6],[4,-8.6],[14,-3],[14,3],[-14,8.6]].map(([u,v])=>spot(cow,u,v,PI/2)),1.1,.3);
           /* the tractor and its trailer stand hitched, so they are fitted as one */for(const[u,v,da]of[[-3,8.3,.1],[-5,9.5,-.12],[2,8.6,PI-.1],[-8,8.3,0],[4,10.5,PI],[-15,8.3,0]]){const[x,y,a]=spot(cow,u,v,da),c=Math.cos(a),n=Math.sin(a);if(!fits({x:x+c*2.6,y:y+n*2.6,a,l:4.9,w:1.4},.9,.3))continue;
             const T2=[seat({k:'trailer',x,y,a,yard:1}),seat({k:'red',x:x+c*4.75,y:y+n*4.75,a,yard:1})];if(T2.some(q=>fmGap(q,heightAt)>.14))continue;for(const q of T2){F2.push(q);hold(fmBox(q),q);}break;}}
         if(shed){const[x,y,a]=spot(shed,1.6,.7,PI/2);F2.push({k:'grey',x,y,a,h:heightAt(shed.x,shed.y)+.03,yard:1,in:shed.id||'f'+F2.indexOf(shed)});}
@@ -2713,7 +2713,7 @@ function buildWorldTry(seed,tryK,type){
         for(let i=0;i<n;i++){const t=o+9*i+4.5,f=fenceAt(p.x+Math.cos(a)*t,p.y+Math.sin(a)*t,a);if(f)run.push(f);else flush();}flush();return put;};
       for(const{l,f,cow}of farms){const[c,n]=fc(f),P0=(u,v)=>({x:f.x+c*u-n*v,y:f.y+n*u+c*v}),s=cow&&(cow.y-f.y)*c-(cow.x-f.x)*n>0?-1:1;for(const u of[24,28,20,32])if(fence(P0(u,-36),P0(u,36),1,8)>2)break;for(const v of[34,38,30,42])if(fence(P0(-42,v*s),P0(12,v*s),1,6)>1)break;}
       {let left=LM_FENCE;for(const{l}of L2.map(l=>({l,o:R1(l,60)})).sort((a,b)=>a.o-b.o)){if(left<2)break;if(!l.poly||R1(l,61)>(l.croft?.8:l.year<1945?.45:l.year<1975?.14:.04))continue;for(let i=0;i<l.poly.length&&left>1;i++)if(l.croft||hash2(i,l.id,seed+376)<.7)left-=fence(l.poly[i],l.poly[(i+1)%l.poly.length],0,left);}}
-      for(const q of[...F2,...STR.filter(q=>q.form)]){const b=fmBox(q),T=FMK[q.form||q.k],r=T.house?2.4:1.3,c=Math.cos(b.a),n=Math.sin(b.a),nu=Math.ceil(b.l/1.2),nv=Math.ceil(b.w/1.2);for(let i=-nu;i<=nu;i++)for(let j=-nv;j<=nv;j++){const u=i/nu*b.l,v=j/nv*b.w;disc(b.x+c*u-n*v,b.y+n*u+c*v,r);}}
+      for(const q of[...F2,...STR.filter(q=>q.form)]){const b=fmBox(q),T=FMK[q.form||q.k],r=2.5,c=Math.cos(b.a),n=Math.sin(b.a),nu=Math.ceil(b.l/1.2),nv=Math.ceil(b.w/1.2);for(let i=-nu;i<=nu;i++)for(let j=-nv;j<=nv;j++){const u=i/nu*b.l,v=j/nv*b.w;disc(b.x+c*u-n*v,b.y+n*u+c*v,r);}}
       for(const q of Y2)disc(q.x,q.y,q.r+1.2);
       for(const t of P.things)if(t.t==='ruin'&&free(t.x,t.y)&&!W.road[cellIdx(t.x,t.y)]&&heightAt(t.x,t.y)>.8){Y2.push({k:'ruin',x:t.x,y:t.y,a:t.a+PI/2,h:heightAt(t.x,t.y),r:4});disc(t.x,t.y,6);}
 

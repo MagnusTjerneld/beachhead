@@ -4,7 +4,7 @@
 const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
 const g=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace(/\r/g,'');
 const grab=(a,end)=>{const i=g.indexOf(a);if(i<0)throw new Error('not found in index.html: '+a);const j=g.indexOf(end,i);return g.slice(i,j+end.length);};
-const game=[grab('const FALU=',';\n'),grab('function gableGeo(','GEOS.get(k);}\n'),grab('function gableSize(','\n'),grab('const CABIN={','}};\n'),grab('function cabinParts(c){','\n  return o;}\n'),
+const game=[grab('const FALU=',';\n'),grab('function gableGeo(','GEOS.get(k);}\n'),grab('function gableSize(','\n'),grab('const CABIN={','}};\n'),grab('const TORPT={','\nfunction cabinParts(').replace(/function cabinParts\($/,''),grab('function cabinParts(c){','\n  return o;}\n'),
   grab('const MATS=new Map()',';').replace(',GEOS=new Map()',''),grab('function mat(c){','\n'),grab('function box(w,h,d){','\n'),grab('function cyl(a,b,h,n){','\n'),grab('function mesh(geo,m,x,y,z){','\n'),grab('function gableUnder(','\n'),grab('function roofOn(','.4,.55);}\n'),
   grab('function mkVilla(v){','return sh(g);}\n'),grab('function mkShed(){','return g;}\n'),grab('function mkFarm(','return g;}\n'),grab('function hash2(','\n'),
   grab('function rng(seed){',';}\n'),grab('/* BURNT HOUSES (issue 325)','/* burnt houses in the game').replace(/\/\* burnt houses in the game$/,'')].join('');
