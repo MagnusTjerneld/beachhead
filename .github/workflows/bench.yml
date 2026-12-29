@@ -1,0 +1,42 @@
+# Pictures of the building bench on GitHub's machines (Magnus 29 Dec: nothing is started on the computer at home for now). It reads the code, keeps the pictures as artifacts and deploys nothing.
+# What is photographed stands in proto/buildings/shots.json: a sheet for each name
+name: Building bench pictures
+
+on:
+  push:
+    branches: ['claude/lantmateriet']
+    paths: ['proto/buildings/**', 'proto/models.js', '.github/workflows/bench.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        sheet: ['machines', 'buildings', 'yard']
+    env:
+      KB_SW: '1'
+      KB_W: '960'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - run: npm install -g playwright && npx playwright install --with-deps chromium
+      - run: node proto/buildings.js ${{ matrix.sheet }}.jpg "$(jq -c '.["${{ matrix.sheet }}"]' proto/buildings/shots.json)" 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench-${{ matrix.sheet }}
+          path: ${{ matrix.sheet }}.jpg
+          retention-days: 7

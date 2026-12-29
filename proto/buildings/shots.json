@@ -1,0 +1,153 @@
+{
+ "machines": [
+  {
+   "m": "grey",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "grey",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.0,
+    "yaw": 1.2,
+    "pit": 0.3
+   }
+  },
+  {
+   "m": "red",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "red",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.0,
+    "yaw": 1.2,
+    "pit": 0.3
+   }
+  },
+  {
+   "m": "rust",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "trailer",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "rake",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "pall",
+   "scene": "close",
+   "on": "b"
+  }
+ ],
+ "buildings": [
+  {
+   "m": "ladugard",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "ladugard",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.1,
+    "yaw": 0.6,
+    "pit": 0.35
+   }
+  },
+  {
+   "m": "ladugard",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.1,
+    "yaw": 1.7,
+    "pit": 0.4
+   }
+  },
+  {
+   "m": "vagnslider",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "silo",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "angslada",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "angslada",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 1.0,
+    "yaw": 0.9,
+    "pit": 0.3
+   }
+  },
+  {
+   "m": "gardsgard",
+   "scene": "close",
+   "on": "b"
+  }
+ ],
+ "yard": [
+  {
+   "m": "bondgard",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "bondgard",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.9,
+    "yaw": -1.0,
+    "pit": 0.5
+   }
+  },
+  {
+   "m": "bondgard",
+   "scene": "close",
+   "on": "b",
+   "cam": {
+    "R": 0.7,
+    "yaw": -2.0,
+    "pit": 0.3
+   }
+  },
+  {
+   "m": "bondgard",
+   "scene": "winter",
+   "on": "b"
+  },
+  {
+   "m": "hassja",
+   "scene": "close",
+   "on": "b"
+  },
+  {
+   "m": "bales",
+   "scene": "close",
+   "on": "b"
+  }
+ ]
+}
