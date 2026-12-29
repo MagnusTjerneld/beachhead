@@ -5,7 +5,7 @@ name: Building bench pictures
 on:
   push:
     branches: ['claude/lantmateriet']
-    paths: ['proto/buildings/**', 'proto/models.js', '.github/workflows/bench.yml']
+    paths: ['proto/ruiner*', 'proto/buildings/**', 'proto/models.js', '.github/workflows/bench.yml']
 
 permissions:
   contents: read
@@ -39,6 +39,28 @@ jobs:
         with:
           name: bench-${{ matrix.sheet }}
           path: ${{ matrix.sheet }}.jpg
+          retention-days: 7
+
+  # the burnt houses: a sheet of every kind over time, and the page, which is committed
+  ruins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+        working-directory: tests
+      - run: npm install -g playwright && npx playwright install --with-deps chromium
+      - run: KB_SW=1 node proto/ruiner.js ruins.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ruins
+          path: |
+            ruins.jpg
+            proto/ruiner.html
           retention-days: 7
 
   # the bench itself, to be made into its artifact

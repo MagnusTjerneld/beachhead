@@ -5,7 +5,7 @@ on:
   push:
     branches: ['claude/lantmateriet']
     # the building bench has pictures of its own (bench.yml): work on it does not start or stop these
-    paths-ignore: ['proto/buildings/**', 'proto/models.js', '.github/workflows/**']
+    paths-ignore: ['proto/ruiner*', 'proto/buildings/**', 'proto/models.js', '.github/workflows/**']
 
 permissions:
   contents: read
