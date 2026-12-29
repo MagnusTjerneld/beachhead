@@ -14202,7 +14202,7 @@ const LKS={
     the mirror image is something else than sky, below zero where there is no sea. What is sea was told by the height alone, with a tolerance of a few
     decimetres: the foot of a hull was painted as water and then left out of its own mirror image, a light gap between them (Magnus 29 Dec) */
  refl:LKG.cam+LKG.sky+LKG.sea+`uniform sampler2D tC;uniform mat4 vp;uniform float kAir;vec2 mid(vec2 u){return(floor(u/px)+.5)*px;}
-  void main(){gl_FragColor=vec4(0.,0.,0.,-1.);vec2 v0=mid(vUv+px*.25);float d=texture2D(tD,v0).r;if(d>=1.)return;vec3 r=ray(v0);float z=vz(d);vec3 w=cP+r*z;if(wet(tC,v0)<.02||!seaAt(w,z))return;
+  void main(){gl_FragColor=vec4(0.,0.,0.,-1.);vec2 v0=mid(vUv+px*.25);float d=texture2D(tD,v0).r;if(d>=1.)return;vec3 r=ray(v0);float z=vz(d);vec3 w=cP+r*z;if(wet(tC,v0)<.02||w.y>.02+z*1.2*length(cU)*px.y||!seaAt(w,z))return;/* a pixel at a hull's edge whose depth is the hull's: the ray would start behind it and see only sky, a light line along the hull */
    z=-cP.y/min(r.y,-1e-5);vec3 p=r*z;w=cP+p;float dist=length(p);vec3 N=waveN(w.xz,1./(1.+dist/90.)),R=reflect(p/dist,N);R.y=abs(R.y)+.008;R=normalize(R);gl_FragColor=vec4(0.);
    vec4 a=vp*vec4(p,1.),e=vp*vec4(R,0.);float T=900.;if(e.w<0.)T=min(T,(a.w-1.)/-e.w);if(T<=0.)return;vec4 b=a+e*T;vec2 s0=a.xy/a.w,s1=b.xy/b.w,ds=s1-s0;float i0=1./a.w,i1=1./b.w,F=1.;
    if(abs(ds.x)>1e-5)F=min(F,((ds.x>0.?1.:-1.)-s0.x)/ds.x);if(abs(ds.y)>1e-5)F=min(F,((ds.y>0.?1.:-1.)-s0.y)/ds.y);if(F<=0.)return;
@@ -14259,7 +14259,8 @@ const LKS={
     rt=mix(rt,vec3(1.),th);c*=rt;o=lin(c);fv=mix(.55,1.,is);fd=dist;
     if(sea&&kR>0.){float fd=1./(1.+dist/90.);vec3 N=waveN(w.xz,fd),R=reflect(V,N);R.y=abs(R.y)+.008;R=normalize(R);float F=seaF(dot(-V,N))*(1.-.35*wind*(1.-fd)),sp=(.03+.1*wind)*kRW;vec3 m=vec3(0.);
      /* the small waves smear the mirror image upwards. Each look is as soft as the step to the next, or the clouds lie as four copies on each other */for(int i=0;i<5;i++)m+=skyS(normalize(R+vec3(0.,sp*float(i)*.25,0.)),sp*.5)*(i==0||i==4?.125:.25);
-     vec4 rf=vec4(0.);float W=0.;for(int i=0;i<4;i++){vec4 q=texture2D(tR,vUv+(vec2(mod(float(i),2.),floor(float(i)*.5))*2.-1.)*px);if(q.a>=0.){rf+=q;W+=1.;}}if(W>0.){rf/=W;m=m*(1.-min(rf.a,1.))+rf.rgb;}
+     vec4 rf=vec4(0.);float W=0.;for(int i=0;i<4;i++){vec4 q=texture2D(tR,vUv+(vec2(mod(float(i),2.),floor(float(i)*.5))*2.-1.)*px);if(q.a>=0.){rf+=q;W+=1.;}}
+     /* at the edge of a hull: from the water a little further out */if(W<.5)for(int i=0;i<8;i++){float a=float(i)*.7854;vec4 q=texture2D(tR,vUv+vec2(cos(a),sin(a))*4.*px);if(q.a>=0.){rf+=q;W+=1.;}}if(W>0.){rf/=W;m=m*(1.-min(rf.a,1.))+rf.rgb;}
      o=mix(o,m,clamp(F*kR*(1.-ice),0.,1.)*wt);}
     if(kAir>0.){vec3 a=airT(cP.y,V.y,dist);vec3 b=normalize(vec3(V.x,max(V.y,.012),V.z));o=o*a+(th>0.?mix(skyL(b),skyC(b),th):skyL(b))*(1.-a);}}
    if(uF.x>0.){vec3 V=normalize(r),b=normalize(vec3(V.x,max(V.y,.012),V.z));float a=fogA(V,fd);if(a>0.)o=mix(o,mix(skyL(b),aL,.4)+sL*min(.125/pow(1.5-1.4142*dot(V,lD),1.5)+.06,.7)*fv,a);}
