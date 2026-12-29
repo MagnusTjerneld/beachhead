@@ -12317,19 +12317,9 @@ function mkCarrier(lampMat,winMat){const g=new THREE.Group(),q=bkTone(),H=mat(q.
   const nav=[],lamp=(c,x,y,z,to)=>{const m=mesh(new THREE.SphereGeometry(.32,8,6),new THREE.MeshBasicMaterial({color:c}),x,y,z);m.userData.noShadow=true;(to||g).add(m);nav.push({m,c});};lamp(0x3aff6a,wing[0],wing[2],wing[3]);lamp(0xff3a2a,wing[1],wing[2],wing[3]);lamp(0xffffff,...top);lamp(0xffffff,0,5.8,-45.9);lamp(0xff3a2a,...U.boomTip.slice(1),U.boomTip[0]);delete U.boomTip;
   U.flood={coneM,poolM};U.nav=nav;U.key=unitSkin().key;for(const n of nav)n.m.userData.solo=true;g.traverse(o=>{if(o.isMesh&&o.userData.noShadow)o.userData.solo=true;});
   const mounts=U.mounts;delete U.mounts;bake(g,true);U.mounts=mounts;bkDress(g,{[q.a]:[1,0,1],[q.b]:[1,0,.6],[q.c]:[1,0,0],[q.deck]:[0,1,0]});g.traverse(o=>{if(o.isMesh&&!o.userData.noShadow){o.castShadow=true;o.receiveShadow=true;}});return g;}
-/* the dark water along her sides (Magnus 29 Dec): a hull takes the light of the sky from the water beside it, and without that she seemed to lie on top of the
-   sea. A soft band from her water line (16.6 by 45.5 m from amidships) outward, darkest at the plates; under the foam, which has renderOrder 2. It darkens the
-   water's own colour and leaves the picture's alpha alone, so that the mirror image lies on top of it (wet in LKG.sea). Not part of the model: the model's measures
-   are checked against the rules (t263) */
-const SHIP_DARK={w:16.6,l:45.5,out:11,k:.82};
-function shipDark(g){const{w,l,out,k}=SHIP_DARK,X=2*(w+out),Z=2*(l+out),nx=96,nz=192,c=mkCanvas(nx,nz),x=c.getContext('2d'),I=x.createImageData(nx,nz);
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const dx=Math.max(0,Math.abs((i+.5)/nx-.5)*X-w),dz=Math.max(0,Math.abs((j+.5)/nz-.5)*Z-l),f=Math.max(0,1-Math.hypot(dx,dz)/out);I.data[(j*nx+i)*4+3]=Math.round(255*f*f);}
-  x.putImageData(I,0,0);const m=new THREE.Mesh(new THREE.PlaneGeometry(X,Z),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),color:0x04080c,transparent:true,opacity:k,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
-    blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor}));
-  m.rotation.x=-PI/2;m.position.y=.03;m.renderOrder=1;m.castShadow=m.receiveShadow=false;m.userData.noShadow=m.userData.solo=true;m.raycast=()=>{};g.add(m);return g;}
 /* a new hull tone with the season (seasonApply): the ship is built anew in the same place; what the game holds of her it reads from R3.ship */
 function shipSeason(){const o=R3.ship;if(!o||o.userData.key===unitSkin().key)return;if(BK.U)bkPaint(R3.renderer);if(R3.printM){o.remove(R3.printM);o.remove(R3.printEdge);R3.printM=R3.printEdge=R3.printKind=null;}
-  const s=shipDark(mkCarrier(R3.lampMat,R3.winMat));s.position.copy(o.position);s.rotation.copy(o.rotation);s.visible=o.visible;R3.scene.remove(o);R3.scene.add(s);R3.ship=s;LK.shT=-1e9;}
+  const s=mkCarrier(R3.lampMat,R3.winMat);s.position.copy(o.position);s.rotation.copy(o.rotation);s.visible=o.visible;R3.scene.remove(o);R3.scene.add(s);R3.ship=s;LK.shT=-1e9;}
 function init3D(){
   if(typeof THREE==='undefined')return false;
   let renderer;
@@ -12358,7 +12348,7 @@ function init3D(){
   water.rotation.x=-PI/2;water.position.set(WW/2,0,WH/2);water.receiveShadow=true;scene.add(water);
   const sky=mkSky();scene.add(sky);
   const clouds=mkClouds();scene.add(clouds.g);
-  const ship=shipDark(mkCarrier(lampMat,winMat));scene.add(ship);
+  const ship=mkCarrier(lampMat,winMat);scene.add(ship);
   const dyn=new THREE.Group();scene.add(dyn);
   R3={sky,clouds,fxSeen:new WeakSet(),sphere:new THREE.SphereGeometry(1,10,8),hemi,sun,spots,lhSpots,spotGroup:spots.concat(lhSpots),points,lampMat,winMat,night:0,renderer,scene,cam,dyn,water,ship,bars:new Map(),stat:null,terrain:null,ray:new THREE.Raycaster(),units:new Map(),enemies:new Map(),wrecks:new Map(),relays:new Map(),fx:new Map(),kroks:new Map(),structs:new Map(),route:null,lookAt:new THREE.Vector3(),snap:true,seed:null};
   applyShadow();
@@ -13438,15 +13428,20 @@ function seaLee(ev,nx,ny,st,dir){const n=nx*ny,out=new Float32Array(n),F=new Flo
   /* outside the grid the sea is open: eased in over the last 100 m, so the edge does not show */
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const e=clamp(Math.min(i,j,nx-1-i,ny-1-j)*st/100,0,1),k=j*nx+i;out[k]=lerp(1,out[k],e*e*(3-2*e));}
   return out;}
+/* the dark water along Birka's sides (Magnus 29 Dec): a hull takes the light of the sky from the water beside it, and without that she seemed to lie on top of
+   the sea. From her water line (w by l from amidships) and out metres outward, darkest at the plates; k is how much. Drawn by the water itself: a sheet of its own just
+   over the surface was covered by it up close. The mirror image comes on top */
+const SHIP_DARK={w:16.6,l:45.5,out:9,k:.78};
+function shipDark(U){const s=R3.ship;if(!s)return;const c=Math.cos(s.rotation.y),n=Math.sin(s.rotation.y);U.uShip.value.set(s.position.x,s.position.z,c,n);U.uShipK.value=s.visible?SHIP_DARK.k:0;}
 function mkWaterMat(){
   const m=new THREE.MeshPhongMaterial({color:0x21466f,transparent:true,opacity:.86,shininess:220,specular:0xdfe8ec});
   const U={uTime:{value:0},uWind:{value:.7},uWindDir:{value:new THREE.Vector2(1,0)},uHor:{value:new THREE.Color(0xa9bbc4)},uFoam:{value:new THREE.Color(0xe9f1f2)},uDepth:{value:null},uHasDepth:{value:0},uGrid:{value:new THREE.Vector2(1,1)},
-    uWaves:{value:null},uIce:{value:0},uFloe:{value:0},uChan:{value:Array.from({length:24},()=>new THREE.Vector2(-1e4,-1e4))},uChanN:{value:0}};
+    uWaves:{value:null},uIce:{value:0},uFloe:{value:0},uChan:{value:Array.from({length:24},()=>new THREE.Vector2(-1e4,-1e4))},uChanN:{value:0},uShip:{value:new THREE.Vector4(0,0,1,0)},uShipK:{value:0}};
   m.userData.U=U;
   m.onBeforeCompile=sh=>{if(SEA.k!=='0')U.uWaves.value=seaTex();Object.assign(sh.uniforms,U);
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWPos;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vWPos;uniform float uTime,uHasDepth,uIce,uFloe,uWind;uniform vec2 uWindDir;uniform vec3 uHor,uFoam;uniform sampler2D uDepth;uniform vec2 uGrid;uniform vec2 uChan[24];uniform int uChanN;${SEA.k==='0'?'':'uniform sampler2D uWaves;'}
+      varying vec3 vWPos;uniform float uTime,uHasDepth,uIce,uFloe,uWind;uniform vec2 uWindDir;uniform vec3 uHor,uFoam;uniform sampler2D uDepth;uniform vec2 uGrid;uniform vec2 uChan[24];uniform int uChanN;uniform vec4 uShip;uniform float uShipK;${SEA.k==='0'?'':'uniform sampler2D uWaves;'}
       ${NOISE_GLSL}
       /* the sea's own noise hashes without a sine (Hoskins' hash12 on cells wrapped at 289): a sine of large numbers is wrong on many
          phone GPUs, and the wind patches showed as squares with sharp edges over the whole sea on Android (Magnus 25 okt; the same
@@ -13501,6 +13496,8 @@ function mkWaterMat(){
          mask of moving sparks laid on top was tried the same evening and taken away: it slid over the water like a texture, Magnus) */
       {vec3 ds=reflectedLight.directSpecular;reflectedLight.directSpecular=ds/(1.0+1.1*ds);}`)
     .replace('#include <envmap_fragment>',`#include <envmap_fragment>
+      if(uShipK>0.0){vec2 q=vWPos.xz-uShip.xy;q=vec2(q.x*uShip.z-q.y*uShip.w,q.x*uShip.w+q.y*uShip.z);float sd=length(max(abs(q)-vec2(${SHIP_DARK.w.toFixed(1)},${SHIP_DARK.l.toFixed(1)}),0.0));
+       if(sd<${SHIP_DARK.out.toFixed(1)}){float sk=1.0-sd/${SHIP_DARK.out.toFixed(1)};outgoingLight*=mix(vec3(1.0),vec3(0.1,0.14,0.18),sk*sk*uShipK);}}/* Birka's sides (shipDark) */
       {vec3 V=normalize(cameraPosition-vWPos);float fr=pow(1.0-clamp(V.y,0.0,1.0),6.0);outgoingLight=mix(outgoingLight,uHor,fr*0.32*(1.0+0.9*clamp(1.0-rough,0.0,1.0)));/* a calm patch mirrors the sky more */
        ${SEA.k==='B'?SEA_GLSL.draw:''}
        if(uHasDepth>0.5){vec2 uv=(vWPos.xz/2200.0*uGrid+0.5)/(uGrid+1.0);
@@ -13595,7 +13592,7 @@ function updateSky(){
   lerpHex(A[2],B[2],t,R3.hemi.color);lerpHex(A[3],B[3],t,R3.hemi.groundColor);R3.hemi.intensity=lerp(A[4],B[4],t);
   if(SE.snow>0)R3.hemi.groundColor.lerp(cA.setHex(0x9aa6c0),.55*SE.snow);/* snow lights up the night (and the shade by day) from below */
   lerpHex(A[5],B[5],t,R3.sun.color);R3.sun.intensity=lerp(A[6],B[6],t);
-  const n=lerp(A[7],B[7],t);R3.night=n;{const WU=R3.water.material.userData.U;if(WU){WU.uTime.value=performance.now()/1000;WU.uWind.value=film?.65:SEA.wind||seaWind(G.seed||0,h);WU.uWindDir.value.set(Math.cos(CLOUD.dir),Math.sin(CLOUD.dir));}}
+  const n=lerp(A[7],B[7],t);R3.night=n;{const WU=R3.water.material.userData.U;if(WU){WU.uTime.value=performance.now()/1000;WU.uWind.value=film?.65:SEA.wind||seaWind(G.seed||0,h);WU.uWindDir.value.set(Math.cos(CLOUD.dir),Math.sin(CLOUD.dir));shipDark(WU);}}
   {const kf=SIKT_K[SIKT.k]||1,mf=SE.haze*clamp(1-Math.abs(h-7.5)/3.5,0,1);R3.mist=mf;/* autumn's morning mist: the fog comes closer, purely to look at */
     sc.fog.near=lerp(240,150,n)*kf*(1-.6*mf);sc.fog.far=lerp(1000,720,n)*kf*(1-.4*mf);if(PHOTO){sc.fog.near*=4;sc.fog.far*=2.8;}}
   {const WU=R3.water.material.userData.U;if(WU){R3.water.material.color.setHex(0x21466f).lerp(cA.setHex(0x52626a),SE.gray*.7);
