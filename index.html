@@ -5597,7 +5597,7 @@ const flyAlt=(x,y,base,margin)=>{const g=groundY(x,y);return Math.max(g+base,can
    A flight round the island and between its scenery, with a slow half turn round each stop, as if one filmed a commercial for it; the button Visa ön on the title screen. ifPlan makes the whole flight before it
    starts, from the island and a number: which stops, in which order, the way between them, how high, how fast and where the camera looks, ten times a second. It needs no screen (tests/t270.js). The stops are only
    what anyone sees from the sea or the chart: nothing in the choice asks where the enemy or the installations are, so the film gives nothing away */
-const IFP={dt:.1,stops:6,apart:190,cruise:36,hold:5.6,clear:5,slope:.42,acc:9};
+const IFP={dt:.1,most:125,stops:6,apart:190,cruise:36,hold:5.6,clear:5,slope:.42,acc:9};
 function ifStops(seed,skip){const W=WORLD,D=W.decor||{},R=rng(seed*7919+353),C=[],add=(k,x,y,w,r,up,h,s)=>skip&&skip.has(k+Math.round(x)+','+Math.round(y))||C.push({k,x,y,w:w*(.75+R()*.5),r,up,h:h==null?groundY(x,y)+(s||3):h}),near=(L,q,d)=>(L||[]).filter(o=>Math.hypot(o.x-q.x,o.y-q.y)<d);
   add('birka',CARRIER.x,CARRIER.y,9,135,26,9);if(D.light)add('fyr',D.light.x,D.light.y,11,52,15,(D.light.h||0)+9);if(W.harbor)add('hamn',W.harbor.x,W.harbor.y,6,105,34,4);
   for(const v of D.villas||[]){const n=near(D.villas,v,120).length,j=near(D.jetties,v,75).length;add(n>2?'villor':'villa',v.x,v.y,4+Math.min(n,4)*.6+(j?1.5:0)+(v.style==='modern'||v.style==='svart'?.8:0),n>2?58:40,n>2?20:13);}
@@ -5606,7 +5606,7 @@ function ifStops(seed,skip){const W=WORLD,D=W.decor||{},R=rng(seed*7919+353),C=[
   for(const j of D.jetties||[]){const n=near(D.boats,{x:j.x+Math.cos(j.a)*j.len,y:j.y+Math.sin(j.a)*j.len},26).length;if(n)add('brygga',j.x+Math.cos(j.a)*j.len*.6,j.y+Math.sin(j.a)*j.len*.6,3.5+Math.min(n,6)*.5,30,9,1.5);}
   for(const o of W.islets||[])if(o.r>22)add('holme',o.x,o.y,3.5,o.r+45,20,3);
   /* the highest ground, for the view over it all */{let b=null,h=0;for(let i=0;i<GW*GH;i+=3){if(W.isletMask&&W.isletMask[i])continue;const c=cellCenter(i),e=heightAt(c.x,c.y);if(e>h){h=e;b=c;}}if(b&&h>14)add('höjd',b.x,b.y,5.5,85,30);}
-  C.sort((a,b)=>b.w-a.w);const S=[],n={};for(let left=C.slice();S.length<IFP.stops&&left.length;){let bi=-1,bs=0;left.forEach((c,i)=>{const s=c.w*Math.pow(.42,n[c.k]||0);if(s>bs&&S.every(q=>Math.hypot(q.x-c.x,q.y-c.y)>IFP.apart)){bs=s;bi=i;}});if(bi<0)break;const c=left.splice(bi,1)[0];n[c.k]=(n[c.k]||0)+1;S.push(c);}
+  C.sort((a,b)=>b.w-a.w);const S=[],n={};for(let left=C.slice();S.length<(skip&&skip.max||IFP.stops)&&left.length;){let bi=-1,bs=0;left.forEach((c,i)=>{const s=c.w*Math.pow(.42,n[c.k]||0);if(s>bs&&S.every(q=>Math.hypot(q.x-c.x,q.y-c.y)>IFP.apart)){bs=s;bi=i;}});if(bi<0)break;const c=left.splice(bi,1)[0];n[c.k]=(n[c.k]||0)+1;S.push(c);}
   /* the shortest way round them all */
   let mx=0,my=0;for(const s of S){mx+=s.x/S.length;my+=s.y/S.length;}S.sort((a,b)=>Math.atan2(a.y-my,a.x-mx)-Math.atan2(b.y-my,b.x-mx));const N=S.length,d=(a,b)=>Math.hypot(S[a%N].x-S[b%N].x,S[a%N].y-S[b%N].y);
   for(let r=0,go=true;go&&r<20;r++){go=false;for(let i=0;i<N-1;i++)for(let j=i+2;j<N;j++)if((j+1)%N!==i&&d(i,j)+d(i+1,j+1)<d(i,i+1)+d(j,j+1)-.1){const t=S.slice(i+1,j+1).reverse();S.splice(i+1,t.length,...t);go=true;}}
@@ -5636,6 +5636,7 @@ function ifPlan(seed,sun,skip){const S=ifStops(seed,skip);if(S.length<2)return n
   const V=Q.map(q=>q<0?IFP.cruise:S[Math.floor(q)].r*S[Math.floor(q)].A/IFP.hold);for(let i=1;i<N;i++)V[i]=Math.min(V[i],Math.sqrt(V[i-1]**2+2*IFP.acc*(L[i]-L[i-1])));for(let i=N-2;i>=0;i--)V[i]=Math.min(V[i],Math.sqrt(V[i+1]**2+2*IFP.acc*(L[i+1]-L[i])));
   /* ---- ten times a second: where it is and where it looks ---- */
   const F=[];{let i=0,l=0;while(i<N-2){while(i<N-2&&L[i+1]<=l)i++;const f=clamp((l-L[i])/((L[i+1]-L[i])||1),0,1);F.push({x:lerp(X[i],X[i+1],f),y:lerp(Z[i],Z[i+1],f),z:lerp(Y[i],Y[i+1],f),i,q:Q[i]});l+=lerp(V[i],V[i+1],f)*IFP.dt;if(F.length>4000)break;}}
+  /* too long a film: the stop that costs the longest way round goes */if(F.length*IFP.dt>IFP.most&&S.length>4&&(!skip||skip.n<12)){let w=null,wd=0;S.forEach((q,i)=>{if(q.k==='birka')return;const a=S[(i+S.length-1)%S.length],b=S[(i+1)%S.length],e=D2(a,q)+D2(q,b)-D2(a,b);if(e>wd){wd=e;w=q;}});if(w){const k=new Set(skip||[]);k.n=Math.max(5,skip?skip.n:0)+1;for(const q of ifStops(seed,skip))if(Math.hypot(q.x-w.x,q.y-w.y)<1)k.add(q.k+Math.round(q.x)+','+Math.round(q.y));k.max=S.length-1;const P=ifPlan(seed,sun,k);if(P)return P;}}
   const M=F.length,yaw=[],pit=[],zo=[];let py=null;
   /* it turns to the next stop while it still flies towards it, and lets go of the last a little after leaving */
   const inn=S.map((_,s)=>F.findIndex(q=>q.q>=s&&q.q<s+1)),out=S.map((_,s)=>{let e=-1;F.forEach((q,i)=>{if(q.q>=s&&q.q<s+1)e=i;});return e;}),LEAD=3.2/IFP.dt,LAG=1.1/IFP.dt;
@@ -15864,7 +15865,7 @@ function titleWake(skip){
 function showTitle(){
   TITLE.on=true;TITLE.man=null;TITLE.route=null;if(TITLE.ext)TITLE.ext.for=null;TITLE.dir=null;TITLE.floor=null;TITLE.landFor=null;TITLE.vy=null;TITLE.alt=null;TITLE.cam=null;TITLE.sp=null;TITLE.savedTod=G.tod;$('title').hidden=false;$('titleStage').appendChild(paneCam);fitPanes();
 }
-function startGame(){const first=TITLE.on;ifStop();
+function startGame(){const first=TITLE.on;if(typeof IFILM!=='undefined'&&IFILM.on)ifStop();
   if(TITLE.on){TITLE.on=false;$('title').hidden=true;if(TITLE.drone)TITLE.drone.visible=false;if(TITLE.ext&&TITLE.ext.wing){for(const g of TITLE.ext.wing)g.visible=false;TITLE.ext.get.visible=false;}if(TITLE.savedTod!=null)G.tod=TITLE.savedTod;placePanes();if(R3)R3.snap=true;}
   $('intro').hidden=true;G.running=true;if(first||!G.helpWas)setPaused(false);G.helpWas=false;uiTick(true);
 }
