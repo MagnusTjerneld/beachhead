@@ -35,6 +35,9 @@ for(const sikt of['lang','medel','kort'])for(const mist of[0,.5,1]){const M=make
 {const g=new Function('clamp',cut('function fogGround(','\nfunction lkFogMap(')+'return fogGround;')((v,a,b)=>Math.min(b,Math.max(a,v))),N=40,hAt=(x,y)=>x<100?-5:20-(Math.hypot(x-300,y-200)<30?6:0)+(Math.hypot(x-300,y-60)<20?15:0),H=g(hAt,N,400),q=(x,y)=>H[Math.floor(y/10)*N+Math.floor(x/10)];
   ok(q(20,200)<.5&&q(300,200)>14.5&&q(300,60)<33&&H.every((v,k)=>v<=Math.max(0,hAt((k%N+.5)*10,(Math.floor(k/N)+.5)*10))+3.001),'the fog fills a hollow, leaves a hilltop clear and lies at the water over the sea');}
 
+// the fog banks lie still when the camera climbs (issue 361): a texture whose size follows the camera stretches from the map's corner, and the banks slide. Only fixed sizes, and a fade between them
+{const f=cut('float fogA(vec3 V,float D)','void main()'),n=[...f.matchAll(/texture2DLodEXT\(tCl,([^,]+),/g)].map(m=>m[1]);ok(n.length===3&&n.every(q=>/^u\/\d+\.$/.test(q)),'the fog banks are read at fixed sizes, whatever the camera\'s height: '+n.join(', '));}
+
 // (c) the passes: no loose ends, and every uniform is given a value by lkDraw or lkClouds
 const P=new Function(cut('const LKG=','/* ---------- textures made once')+'return LKS;')(),feed=cut('function lkClouds(','\nfunction drawHud(')+cut('function ppPass(','{');
 for(const k in P){const code=P[k].replace(/\/\*[^]*?\*\//g,''),u=[...code.matchAll(/uniform\s+(?:highp\s+)?\w+\s+([^;]+);/g)].flatMap(m=>m[1].split(',').map(x=>x.trim())),body=code.replace(/uniform[^;]+;/g,'');
